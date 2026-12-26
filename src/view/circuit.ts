@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Track, type TrackDef } from 'race-manager-3d-engine';
 import { buildTrackModel, createStage } from 'race-manager-3d-engine/render';
+import cameras from '../../content/generated/parc-ferme/tracks/cameras/hockenheim.json';
 import definition from '../../content/hockenheim.json';
 import { buildGround } from '../../content/generated/parc-ferme/client/src/race/ground';
 import { buildScenery } from '../../content/generated/parc-ferme/client/src/race/scenery';
@@ -9,7 +10,7 @@ import { lookOf } from '../../content/generated/parc-ferme/client/src/race/track
 
 // Parc Fermé world.ts, dry Hockenheim only. No TV, rooms or worker dependencies.
 export function circuit(canvas: HTMLCanvasElement) {
-  const track = new Track(definition as unknown as TrackDef);
+  const track = new Track({ ...definition, cameras } as unknown as TrackDef);
   const look = lookOf(track.def.id);
   const { palette } = look;
   const stage = createStage(canvas, track, { sky: palette.sky, ground: palette.bounce });
@@ -31,5 +32,5 @@ export function circuit(canvas: HTMLCanvasElement) {
   });
   const road = roads.getObjectByName('Road_main_asphalt');
   if (!road) throw new Error('Hockenheim asphalt missing');
-  return { stage, track, road, horizon };
+  return { stage, track, road, horizon, solids: scenery.solids };
 }

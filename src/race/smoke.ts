@@ -1,9 +1,8 @@
 import {
-  createRace, createRaceContext, ENGINE_VERSION, initPhysics, raceChecksum, raceResults,
-  step, TICK_RATE, Track, type CarResult, type RaceContext, type RaceSetup, type TrackDef,
+  createRace, ENGINE_VERSION, raceChecksum, raceResults,
+  step, TICK_RATE, type CarResult, type RaceContext, type RaceSetup,
 } from 'race-manager-3d-engine';
-import hockenheim from '../../content/hockenheim.json' with { type: 'json' };
-import { c1Rules } from '../rules/c1/rules.ts';
+export { prepareContext as prepareSmoke } from './context.ts';
 
 // Stable keys belong to the fixture. Only the engine uses temporary grid indices.
 function seat(number: number, code: string, pace: number) {
@@ -23,22 +22,6 @@ const setup = {
   seed: 27, weather: 'dry', laps: 1,
   entries: [seat(27, 'ONE', 80), seat(28, 'TWO', 75)],
 } satisfies RaceSetup;
-
-export async function prepareSmoke() {
-  await initPhysics();
-  // Build the lines from this car, surface and track on each invocation.
-  // JSON imports widen coordinate pairs to number[]; Track validates the definition.
-  const track = new Track(hockenheim as unknown as TrackDef);
-  const ctx = createRaceContext(track, c1Rules);
-  const line = ctx.lines.main;
-  for (let i = 0; i < line.path.count; i++) {
-    const edge = Math.abs(line.d[i]) + c1Rules.vehicle.width / 2;
-    if (!(edge <= line.path.halves[i]) || !Number.isFinite(line.vCap[i]) || line.vCap[i] <= 0) {
-      throw new Error(`Invalid C1 racing line at sample ${i}`);
-    }
-  }
-  return ctx;
-}
 
 function nonFinite(value: unknown) {
   return typeof value === 'number' && !Number.isFinite(value);

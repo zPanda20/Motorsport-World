@@ -35,6 +35,24 @@
     "parc-ferme/rules/openwheel/gravel.ts": "95b73aed2c24dce24f454c0306852eb8afd257cdbf836b6a14c8c00064c908e2",
     "parc-ferme/rules/openwheel/runoff.ts": "53a36bb034078a89481e2a9a473ce8be2070a7b581e58ed1c06b306854059261",
     "parc-ferme/shared/rng.ts": "5a90afb2044a06f1f4444df5d086353a7d4e10792dff98b0fa7ad78bab5b1c8d",
-    "parc-ferme/tracks/hockenheim.json": "30ecb00298f39b5c200043b3f9655cb645c0291757f374e5bc25dfb73c4a9d6d"
+    "parc-ferme/tracks/hockenheim.json": "30ecb00298f39b5c200043b3f9655cb645c0291757f374e5bc25dfb73c4a9d6d",
+    "livery-garage/assets/class-1/lamborghini.glb": "3a8f503e61a230cd72f4f777749d6118e89ff7232a138cbd701b1bb698c22dc4",
+    "livery-garage/assets/class-1/peugeot.glb": "c10912c4a5d914254d20641ec41706eb09a1bb2062e3573be3a04376c6134526",
+    "livery-garage/assets/class-1/volvo.glb": "a6f1ad388814ec8a271af30cb55a4ef987b1385a87ced64c89612d482fcb003c",
+    "livery-garage/liveries/class-1/lamborghini-squadra-corse-1.webp": "f3cff9fe9c9d9b5700ac61b813fe8c0d83edc4c7a4f2e95d592fff9768c7ef59",
+    "livery-garage/liveries/class-1/lamborghini-squadra-corse-2.webp": "bddfd07c918ad7d50a14aba8d7ef10b3226cebfcefa7631468696a7a4fabc976",
+    "livery-garage/liveries/class-1/lamborghini-squadra-corse-3.webp": "9e458129e30310d6791f52e2c08704f7ecf9d5c9be2a46f5e60c914ca17c4a74",
+    "livery-garage/liveries/class-1/mazda-motorsports-2.webp": "f5710bae80a5f3d81376dbcdf996c0bb34c96bdd0e38e4f99aad9b2291ce0f08",
+    "livery-garage/liveries/class-1/mazda-motorsports-3.webp": "eef3bcbbb06212f1c8367b92b43a02be02b1ef491c574fe544b27631c0961ba8",
+    "livery-garage/liveries/class-1/peugeot-sport-1.webp": "51cb68a0a6d7fd9186667d087be7cedd6be8fe03f0cfe2539efa27da5a2d800f",
+    "livery-garage/liveries/class-1/peugeot-sport-2.webp": "54602d9a705325139d7e7eb7d3de73e9c24407d8006778b6013229e9b2826ea3",
+    "livery-garage/liveries/class-1/peugeot-sport-3.webp": "ce25a5e957ff4d60d80a325c208ef3c98d9b114b257b8936c2cb5cfe5755bfd2",
+    "livery-garage/liveries/class-1/volvo-motorsport-1.webp": "d184e9ea999126338667e48b4c3de4ec5a822b5e9b4edd7c4fcc05cac80efb4f",
+    "livery-garage/liveries/class-1/volvo-motorsport-2.webp": "02affedea0978f719e9f55b7b26058f4cfe74fb1cbef9d402020bc09ad0737e2",
+    "livery-garage/liveries/class-1/volvo-motorsport-3.webp": "f226bcb4a1b752d77dd7250dff602f6f3a53a8c4b8a8656ed7d404e203ed57a3",
+    "parc-ferme/tracks/cameras/hockenheim.json": "4a42f1cd7eb7176b825f43c8cfd034aca6567e8ffd32a73a2f0ece4e9cdc7528",
+    "livery-garage/assets/class-1/badges/lamborghini.png": "49db5582868f387752d0c5c9a131544f623b122929fbd8ee398ab4b308863c1c",
+    "livery-garage/assets/class-1/badges/peugeot.png": "99ede6e061e8de2c4d6ecfa884316970a30679059d6a6387460b38dc1b4fe70f",
+    "livery-garage/assets/class-1/badges/volvo.png": "02b0f5b939eeccacb9c8d2a70e5b2a482fd1278233e069de4a55bed501d44c6f"
   }
 }

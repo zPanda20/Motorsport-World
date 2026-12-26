@@ -11,7 +11,9 @@
     "test": "node --import tsx --test \"tests/*.test.ts\"",
     "build": "vite build",
     "preview": "vite preview",
+    "race": "tsx scripts/race.ts",
     "sim": "tsx scripts/sim.ts",
+    "capture:m0": "tsx scripts/captureM0.ts",
     "capture": "tsx scripts/capture.ts"
   },
   "dependencies": {

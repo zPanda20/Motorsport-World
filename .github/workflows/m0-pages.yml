@@ -1,8 +1,8 @@
-name: M0 Pages preview
+name: M1 Pages preview
 
 on:
   push:
-    branches: [dev/m0-c1-integration]
+    branches: [dev/m1-hockenheim]
 
 permissions: {}
 
@@ -31,6 +31,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run sim
+      - run: npm run race
       - run: npm run build -- --base "$BASE_PATH"
       - name: Check the Pages build in Chrome
         run: |
@@ -55,6 +56,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified M0 build
+      - name: Deploy verified M1 build
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

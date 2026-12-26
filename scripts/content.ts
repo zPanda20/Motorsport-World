@@ -7,7 +7,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { prepareCar } from 'race-manager-3d-engine/render';
 import sources from '../content/sources.json' with { type: 'json' };
 import { dimensions } from '../src/rules/c1/dimensions.ts';
-import { mazdaSpec } from '../src/view/mazdaSpec.ts';
+import { factorySpec } from '../src/view/factorySpec.ts';
+import { teams } from '../src/race/grid.ts';
 
 const root = 'content/generated/';
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -42,20 +43,24 @@ async function prepare([key, digest]: [string, string]) {
 await mkdir(root + 'cache', { recursive: true });
 const files = Object.entries(sources.sha256);
 for (let i = 0; i < files.length; i += 6) await Promise.all(files.slice(i, i + 6).map(prepare));
-const data = await readFile(root + 'livery-garage/assets/class-1/mazda.glb');
-const gltf = await new GLTFLoader().parseAsync(Uint8Array.from(data).buffer, '');
-const model = prepareCar(gltf.scene, mazdaSpec).root;
-const size = new Box3().setFromObject(model, true).getSize(new Vector3());
-const wheel = (id: string) => model.getObjectByName('Wheel_' + id)!;
-for (const id of ['FL', 'FR', 'RL', 'RR']) {
-  assert(Math.abs(new Box3().setFromObject(wheel(id), true).min.y) < 0.001, id + ' tyre off ground');
+console.log('Verified', files.length, 'source inputs');
+for (const id of Object.keys(teams) as (keyof typeof teams)[]) {
+  const data = await readFile(root + 'livery-garage/assets/class-1/' + id + '.glb');
+  const gltf = await new GLTFLoader().parseAsync(Uint8Array.from(data).buffer, '');
+  const model = prepareCar(gltf.scene, factorySpec(id)).root;
+  const size = new Box3().setFromObject(model, true).getSize(new Vector3());
+  const wheel = (id: string) => model.getObjectByName('Wheel_' + id)!;
+  for (const corner of ['FL', 'FR', 'RL', 'RR']) {
+    assert(Math.abs(new Box3().setFromObject(wheel(corner), true).min.y) < 0.001, corner + ' tyre off ground');
+  }
+  const wheelbase = wheel('FL').position.z - wheel('RL').position.z;
+  const measured = { length: size.z, width: size.x, height: size.y, wheelbase };
+  for (const key of Object.keys(dimensions) as (keyof typeof dimensions)[]) {
+    const tolerance = id === 'mazda' || key === 'wheelbase' ? 0.001 : 0.10;
+    assert(Math.abs(measured[key] - dimensions[key]) < tolerance, 'Unexpected ' + id + ' ' + key);
+  }
+  console.log(id, size.toArray(), wheelbase);
 }
-const wheelbase = wheel('FL').position.z - wheel('RL').position.z;
-const measured = { length: size.z, width: size.x, height: size.y, wheelbase };
-for (const key of Object.keys(dimensions) as (keyof typeof dimensions)[]) {
-  assert(Math.abs(measured[key] - dimensions[key]) < 0.001, 'Unexpected Mazda ' + key);
-}
-console.log('Verified', files.length, 'inputs and four tyres. Mazda metres', dimensions);
 
 const { Track, buildLines } = await import('race-manager-3d-engine');
 const { c1Rules } = await import('../src/rules/c1/rules.ts');
