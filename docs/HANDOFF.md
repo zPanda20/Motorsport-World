@@ -1,6 +1,6 @@
 # Motorsport World • M1 owner review
 
-The owner approved M0. [PR #1](https://github.com/zPanda20/Motorsport-World/pull/1) merged at `4d9d36ced692feea6e92cdfbfa7881e69a2bdf13`. M1 is isolated on `dev/m1-hockenheim`. Leave M1 unmerged until reviewed. Do not begin M2 yet.
+The owner approved M0. [PR #1](https://github.com/zPanda20/Motorsport-World/pull/1) merged at `4d9d36ced692feea6e92cdfbfa7881e69a2bdf13`. M1 is isolated on `dev/m1-hockenheim`. Race implementation `9b5d152c8afc4d9e038f8f231631f3ed20153a64` in [PR #2](https://github.com/zPanda20/Motorsport-World/pull/2). The follow-up changes capture scheduling and records evidence only. Leave M1 unmerged until reviewed. Do not begin M2 yet.
 
 ## Run and review
 
@@ -33,6 +33,10 @@ Open [localhost](http://127.0.0.1:5173/). See [README](../README.md) for the Pag
 - The [original Mazda viewer](https://zpanda20.github.io/Motorsport-World/?m0) remains available. M0 proof and archived captures are in [M0](M0.md) and [evidence](evidence/). The one-lap two-Mazda smoke remains at 6,662 ticks and `656ef5da21ba05cb`. M0 eligibility covers P48/P49 and 625 finisher combinations.
 
 ## Verification and open risks
+
+[Local production browser log](evidence/m1-browser.json) · [Lap-one battle](evidence/m1-battle.png)
+
+The first Linux Actions run passed the build and simulation tests, then missed a narrow time window during capture. At that point the slower software renderer had advanced to 19 s during the launch sequence. The harness now pauses via the actual controls at race-time checkpoints before reading pixels. Leave the browser race and checksum checks enabled.
 
 - 12 automated tests passed including irregular worker batches versus headless. Chrome completed the race with camera, pause and speed changes. Every lap time, position, stable ID and checksum matched. Four models, four badges and twelve liveries loaded. `npm run capture` writes start, launch, follow-0 through follow-11, corner, eight consecutive battle frames, laps 2–5, results and m1-browser.json in captures/.
 - Visual checks found a blank fixed shot on pause caused by zero time multiplied by infinite interpolation rate. Snap on zero delta, guard camera transforms and check screenshots for blank frames. A cold Vite start also reloaded mid-download. Include the director in dependency optimisation and distinguish dev URL modules from downloaded art.

@@ -61,16 +61,27 @@ try {
   assert.match(await status.innerText(), /Lap/);
   await shot('start');
   assert.equal(await page.locator('#rows button').count(), 12);
-  await play.click();
-  await page.waitForTimeout(400);
-  await play.click();
-  await page.waitForTimeout(200);
+  // Freeze on the first displayed crossing of a checkpoint. Reading pixels on
+  // a software renderer can take seconds, even while playback keeps moving.
+  async function pauseAt(target: number | string) {
+    await play.click();
+    await page.waitForFunction(goal => {
+      const text = document.querySelector('output')!.textContent!;
+      if (text.includes('failed') || text.includes('Results')) throw Error('Missed checkpoint ' + goal + ': ' + text);
+      const match = text.match(/(\d+):(\d+\.\d+)/);
+      if (typeof goal === 'number' ? !match || +match[1] * 60 + +match[2] < goal : !text.includes(goal)) return false;
+      document.querySelector<HTMLButtonElement>('#play')!.click();
+      return true;
+    }, target, { timeout: 120000 });
+    assert.equal(await play.innerText(), 'Resume');
+    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+  }
+  await pauseAt(0.4);
   await shot('paused-grid');
-  await play.click();
-  await focus.filter({ hasText: /[1-9]\d* km\/h/ }).waitFor();
-  for (let i = 0; i < 5; i++) await shot('launch-' + i);
-  await play.click();
-  await page.waitForTimeout(500);
+  for (const [i, t] of [3.2, 3.6, 4, 4.4, 4.8].entries()) {
+    await pauseAt(t);
+    await shot('launch-' + i);
+  }
   const paused = await status.innerText();
   for (const car of Array.from({ length: 12 }, (_, i) => i)) {
     await page.locator('#rows button').nth(car).click();
@@ -81,24 +92,26 @@ try {
   assert.equal(await status.innerText(), paused);
   console.log('Paused', paused);
   await speed.selectOption('3');
-  await play.click();
-  await page.waitForTimeout(1800);
+  await pauseAt(9);
   await shot('approach');
-  await page.waitForTimeout(1000);
+  await pauseAt(12);
   await shot('corner');
   // Follow Costa into the lap-one fight for sixth at normal speed.
   await page.locator('#rows button').nth(7).click();
   await speed.selectOption('6');
-  await status.filter({ hasText: /0:(3[89]|4[0-6])\./ }).waitFor({timeout: 60000});
+  await pauseAt(43);
   await speed.selectOption('1');
-  await status.filter({ hasText: /0:4[6-9]\./ }).waitFor({timeout: 30000});
+  await pauseAt(46.5);
   const frames = await page.evaluate(async () => {
     const canvas = document.querySelector('canvas')!;
+    const toggle = document.querySelector<HTMLButtonElement>('#play')!;
+    toggle.click();
     const frames: string[] = [];
     for (let i = 0; i < 8; i++) {
       await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
       frames.push(canvas.toDataURL('image/png').split(',')[1]);
     }
+    toggle.click();
     return frames;
   });
   assert(new Set(frames).size > 1, 'No visible motion');
@@ -109,10 +122,11 @@ try {
   await focus.filter({ hasText: 'TV' }).waitFor();
   await speed.selectOption('30');
   for (let i = 2; i <= 5; i++) {
-    await status.filter({ hasText: 'Lap ' + i }).waitFor({ timeout: 120000 });
+    await pauseAt('Lap ' + i);
     await shot('lap-' + i);
     console.log(await status.innerText(), await focus.innerText());
   }
+  await play.click();
   await status.filter({ hasText: 'Results' }).waitFor({ timeout: 120000 });
   await shot('results');
   const line = log.find(l => l.startsWith('info M1 result '));
