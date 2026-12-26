@@ -1,0 +1,96 @@
+[
+  {
+    "seed": 27,
+    "checksum": "04873369f91d789c",
+    "ticks": 31973,
+    "entryId": "c1-test-mazda-motorsports-seat-1",
+    "plan": {
+      "pace": "save",
+      "stop": 0
+    },
+    "position": 1,
+    "totalTime": 516.099999999857,
+    "lapTimes": [
+      105.61666666666181,
+      101.98333333339752,
+      101.23333333331951,
+      102.81666666657316,
+      104.449999999905
+    ],
+    "extra": {
+      "stops": 0,
+      "lane": 0,
+      "queue": 0,
+      "service": 0,
+      "hold": 0,
+      "phase": 0,
+      "arrival": 0,
+      "wear": 0.6905145888750478,
+      "mode": "save",
+      "stop": 0,
+      "decisions": [
+        {
+          "entryId": "c1-test-mazda-motorsports-seat-1",
+          "tick": 1,
+          "author": "player",
+          "field": "pace",
+          "value": "save"
+        },
+        {
+          "entryId": "c1-test-mazda-motorsports-seat-1",
+          "tick": 1,
+          "author": "player",
+          "field": "stop",
+          "value": 0
+        }
+      ]
+    }
+  },
+  {
+    "seed": 27,
+    "checksum": "6c313072f179bb2e",
+    "ticks": 32585,
+    "entryId": "c1-test-mazda-motorsports-seat-1",
+    "plan": {
+      "pace": "push",
+      "stop": 2
+    },
+    "position": 3,
+    "totalTime": 519.6333333331871,
+    "lapTimes": [
+      102.49999999999532,
+      102.60000000006202,
+      111.4666666666478,
+      99.4333333332429,
+      103.63333333323908
+    ],
+    "extra": {
+      "stops": 1,
+      "lane": 34.79999999999931,
+      "queue": 0,
+      "service": 2.499999999999996,
+      "hold": 0,
+      "phase": 0,
+      "arrival": 11668,
+      "wear": 0.8260425106237724,
+      "mode": "push",
+      "stop": 2,
+      "decisions": [
+        {
+          "entryId": "c1-test-mazda-motorsports-seat-1",
+          "tick": 1,
+          "author": "player",
+          "field": "pace",
+          "value": "push"
+        },
+        {
+          "entryId": "c1-test-mazda-motorsports-seat-1",
+          "tick": 1,
+          "author": "player",
+          "field": "stop",
+          "value": 2
+        }
+      ]
+    }
+  }
+]

@@ -1,5 +1,6 @@
 import { prepareContext } from './context.ts';
 import { startSession } from './session.ts';
+import { strategyRules } from '../rules/c1/management.ts';
 import type { WorkerReply, WorkerRequest } from './protocol.ts';
 
 function send(message: WorkerReply, transfer: Transferable[] = []) {
@@ -9,12 +10,24 @@ function fail(error: unknown) {
   send({ type: 'error', message: String(error) });
 }
 
-async function run() {
-  const session = startSession(await prepareContext(), true);
+async function run(strategy: boolean) {
+  const ctx = await prepareContext(strategy ? strategyRules : undefined);
+  // Preview only tick zero. The first Start binds authority before any tick,
+  // even when the user leaves the page paused for several minutes.
+  let session = startSession(ctx, true, strategy ? null : undefined);
+  let started = !strategy;
   self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
     try {
-      if (data.type !== 'advance') throw Error('Unexpected worker request');
-      const packet = session.advance(data.tick);
+      if (data.type === 'start' && !started) {
+        started = true;
+        if (data.team !== null) {
+          session.dispose();
+          session = startSession(ctx, true, data.team);
+        }
+        return;
+      }
+      if (data.type !== 'advance' || !started) throw Error('Unexpected worker request');
+      const packet = session.advance(data.tick, data.orders);
       send(packet, packet.frames.map(f => f.frame.buffer));
       if (packet.result) session.dispose();
     } catch (error) {
@@ -24,4 +37,8 @@ async function run() {
   };
   send({ type: 'ready', info: session.info, frame: session.initial() });
 }
-void run().catch(fail);
+self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
+  if (data.type !== 'init') return fail('Expected session settings');
+  self.onmessage = null;
+  void run(data.strategy).catch(fail);
+};

@@ -1,6 +1,26 @@
-# Motorsport World • M1 owner review
+# Motorsport World • M2 owner review
 
-The owner approved M0. [PR #1](https://github.com/zPanda20/Motorsport-World/pull/1) merged at `4d9d36ced692feea6e92cdfbfa7881e69a2bdf13`. M1 is isolated on `dev/m1-hockenheim`. Race implementation `9b5d152c8afc4d9e038f8f231631f3ed20153a64` in [PR #2](https://github.com/zPanda20/Motorsport-World/pull/2). The first Pages preview was at 1e99fa8. C1 m1.2 supersedes its physics and reference result. Leave M1 unmerged until reviewed. Do not begin M2 yet.
+M1 was approved and [PR #2](https://github.com/zPanda20/Motorsport-World/pull/2) merged into main at f289d1129ba42fa6f9eebc343921cd660841f58c. M2 lives on dev/m2-strategy. Leave unmerged for owner feedback. Do not begin M3.
+
+## One race under management
+
+[Pages](https://zpanda20.github.io/Motorsport-World/) opens M2. Keep ?m1 for the approved spectator test and ?m0 for the single Mazda. Before Start, select any works team or leave the field with the crews. The choice locks at launch. Set each driver's pace and one tyre change separately, or delegate either to the crew. Live changes apply at the first available simulation tick. Paused changes wait for resume.
+
+Choose Lamborghini, set #63 Save, #64 Balanced, #65 Push and all three to Pit lap 1. Follow #65 at 1× from 1:55 through 2:25. The team shares a single box. On seed 27 the third car queues 3.15 s. The pit lane crosses the timing line, so the tower can show lap two during the first stop. Try returning #63 to AI pace and #65 to Save after the exit. The debrief shows the resulting lap times.
+
+## M2 evidence and limitations
+
+The [contract](CONTRACTS.md) describes the worker, temporary crew policy and compressed test wear. No dependency, asset or reference revision changed. From a clean checkout use Node 24.16.0 with npm 11.13.0 and installed Chrome. Run `npm ci`, `npm run content`, `npm run typecheck`, `npm test`, `npm run strategy`, `npm run build`, `npm run capture:m2`. Use `npm run dev` locally. The workflow retains its original filename and now targets only dev/m2-strategy. The Pages environment allows this branch. Leave the earlier development branches idle.
+
+- [Comparison](evidence/m2-comparison.json) changes only Mazda #27's orders. Save without a stop finished first in 516.100 s with 31% tyre life. Push with a lap-two stop finished third in 519.633 s with 17% left. Push was 3.117 s quicker on lap one. The stop cost track position, with 34.8 s in the lane including 2.5 s of service. A separate solo run without degradation measured net loss of 14.133 s over two laps. The later laps include traffic. These times do not establish an optimal strategy.
+- 22 automated tests passed. The unattended run finished all 12 cars, checksum `8ff2dc769f969d2b`. Tests reject rival and spectator orders, invalid laps and late cancellation. The shifted grid test checks stable identity. The shared-box test uses seed 1 for two waiting cars and 27 for an unrelated Peugeot which needed 0.35 s to release safely and never queued for Mazda. Neither test required ghosting through another car.
+- [Chrome log](evidence/m2-browser.json) and [queue screenshot](evidence/m2-queue.png). The capture compares all classifications, commands, telemetry results and the checksum with a headless replay at the same accepted ticks. Real-time clicks can land on different ticks. Set PIT_CLIP=1 to also write captures/m2-pit.webm. Inspected the approach, queue, tyre service, exit sequence and results with no obvious wheel separation, reversed cars, flicker or clipping.
+- Review revealed an invalid assertion about simultaneous waiting, index-based order IDs on reordered grids and repeated edits during pause. Split the arrival cases, validated the actual seat ID and coalesced pending selections per field. The capture changes two fields twice on pause and checks five accepted orders in all. The independent reviewer verified the fixes in round two.
+- The 20-team check uses a synthetic allocation and release case. The stock apron cannot fit 20 full-size boxes. A synthetic longer apron accommodates the extra stalls. No scheduled stops in heat policy tests. No championship, extra track geometry or long-run balance work. Review queue cost, tyre choices and timing readability with the owner. Only after M2 approval, start M3 with the 24-entry weekend and idempotent result handling.
+
+## Approved M1 archive
+
+The owner approved M0. [PR #1](https://github.com/zPanda20/Motorsport-World/pull/1) merged at `4d9d36ced692feea6e92cdfbfa7881e69a2bdf13`. M1 was developed on `dev/m1-hockenheim`. Race implementation `9b5d152c8afc4d9e038f8f231631f3ed20153a64` in [PR #2](https://github.com/zPanda20/Motorsport-World/pull/2). The first Pages preview was at 1e99fa8. C1 m1.2 supersedes its physics and reference result.
 
 ## M1 slipstream revision
 
@@ -35,7 +55,7 @@ npm run capture:m0
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open [localhost](http://127.0.0.1:5173/). See [README](../README.md) for the Pages base path and commands for an already running server. First setup downloads 51 pinned files and npm dependencies. The production browser uses same-origin assets. The existing workflow filename now targets M1. GitHub's github-pages environment allows main, the original M0 branch and this exact branch. Keep the previous branch idle. Check the latest Actions run and deployed revision before diagnosing an old build.
+Open [localhost](http://127.0.0.1:5173/). See [README](../README.md) for the Pages base path and commands for an already running server. First setup downloads 51 pinned files and npm dependencies. The production browser uses same-origin assets. At M1 the workflow targeted dev/m1-hockenheim. Keep the previous branch idle. Check the latest Actions run and deployed revision before diagnosing an old build.
 
 ## Scope and implementation
 
@@ -54,4 +74,3 @@ The first Linux Actions run passed the build and simulation tests, then missed a
 - Visual checks found a blank fixed shot on pause caused by zero time multiplied by infinite interpolation rate. Snap on zero delta, guard camera transforms and check screenshots for blank frames. A cold Vite start also reloaded mid-download. Include the director in dependency optimisation and distinguish dev URL modules from downloaded art.
 - Independent review reproduced the classification and found a cropped start and misleading pre-line gap estimates. Widened the start shot and withheld gaps until crossing. Round two passed including all eight battle frames. No obvious reversed heading, wheel separation, flicker or stretched numbers in sampled views. The moving field uses engine road poses. Only the static Mazda test measures each wheel against rendered triangles.
 - Passing still varies by lap. No passes were confirmed on laps two or five in this fixture. No broad balance or sustained frame-rate benchmark. Large WebGL and physics bundles trigger Vite size warnings. Verify rights before wider distribution.
-- Next decision belongs to the owner. If the race reads clearly and M1 is approved, scope M2 to one team's pace and tyre-stop choices. Test three teammates queueing with twelve boxes and reject rival orders. Leave unrelated management and season work for later.

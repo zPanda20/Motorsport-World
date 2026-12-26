@@ -1,0 +1,7 @@
+.strategy { margin: 0 0 10px; font-size: 13px }
+.strategy select { min-width: 0; padding: 4px }
+.strategy select:disabled { color: #eee; background: #373737; opacity: 1; cursor: default }
+#team { width: 100% }
+.strategy .choices { display: grid; grid-template-columns: auto 1fr 1fr; gap: 5px; align-items: center; margin-top: 6px }
+.strategy .telemetry, #debrief { white-space: pre-line; line-height: 1.4 }
+#strategy-notice:not(:empty) { margin-top: 6px }

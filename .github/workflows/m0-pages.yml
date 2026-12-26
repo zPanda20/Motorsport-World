@@ -1,8 +1,8 @@
-name: M1 Pages preview
+name: M2 Pages preview
 
 on:
   push:
-    branches: [dev/m1-hockenheim]
+    branches: [dev/m2-strategy]
 
 permissions: {}
 
@@ -41,6 +41,7 @@ jobs:
           url="http://127.0.0.1:4173$BASE_PATH"
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "$url" -o /dev/null
           npm run capture -- "$url"
+          npm run capture:m2 -- "$url"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
@@ -56,6 +57,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified M1 build
+      - name: Deploy verified M2 build
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

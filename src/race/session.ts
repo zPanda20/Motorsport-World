@@ -2,15 +2,16 @@ import {
   createRace, raceChecksum, raceResults, step, TICK_RATE, writeFrame,
   type RaceContext, type RaceEvent, type Race,
 } from 'race-manager-3d-engine';
-import { setup } from './grid.ts';
+import type { Order, Model } from './strategy.ts';
+import { setup, teams } from './grid.ts';
 import type { RaceSummary, WorkerReply } from './protocol.ts';
 
 const limit = 180 * setup.laps * TICK_RATE;
 const invalid = (v: unknown) => typeof v === 'number' && !Number.isFinite(v);
 
-function summary(race: Race): RaceSummary {
+function summary(race: Race, team?: Model | null): RaceSummary {
   const results = raceResults(race);
-  if (results.length !== setup.entries.length || race.log.length) throw Error('Unexpected classification or commands');
+  if (results.length !== setup.entries.length || (team === undefined && race.log.length)) throw Error('Unexpected classification or commands');
   const seen = new Set<string>();
   const classification = results.map((row, i) => {
     const entry = setup.entries[row.car];
@@ -27,23 +28,45 @@ function summary(race: Race): RaceSummary {
     }
     return { ...row, entryId: entry.entryId, driverId: entry.driver.id };
   });
-  return { seed: setup.seed, ticks: race.tick, checksum: raceChecksum(race), classification };
+  const result = { seed: setup.seed, ticks: race.tick, checksum: raceChecksum(race), classification };
+  if (team === undefined) return result;
+  return { ...result, team, orders: race.log.map(c => ({ ...c.value as Order, tick: c.tick })) };
 }
 
-export function startSession(ctx: RaceContext, watched: boolean) {
-  const race = createRace(ctx, setup, { frames: watched ? 'latest' : 'none' });
+export function startSession(ctx: RaceContext, watched: boolean, team?: Model | null) {
+  if (team != null && !Object.hasOwn(teams, team)) throw Error('Unknown team');
+  const grid = team === undefined ? setup : { ...setup, entries: setup.entries.map(entry => ({
+    ...entry, calls: { managed: entry.model === team },
+  })) };
+  const race = createRace(ctx, grid, { frames: watched ? 'latest' : 'none' });
   const info = race.info();
   return {
     info,
     initial: () => writeFrame(race),
     dispose: () => race.dispose(),
-    advance(target: number): Extract<WorkerReply, { type: 'frames' }> {
+    advance(target: number, orders: Order[] = []): Extract<WorkerReply, { type: 'frames' }> {
       if (!Number.isSafeInteger(target) || target < race.tick || target > limit) throw Error('Invalid target tick');
+      if (orders.length && (race.finished || target === race.tick)) throw Error('No tick for orders');
+      const commands = orders.map(order => ({
+        car: setup.entries.findIndex(e => e.entryId === order.entryId), type: 'strategy', value: order,
+      }));
+      const receipts: Extract<WorkerReply, { type: 'frames' }>['receipts'] = [];
       const frames = [];
       const events: RaceEvent[] = [];
       while (race.tick < target && !race.finished) {
         const before = race.tick;
-        const next = step(race);
+        const next = step(race, commands);
+        if (commands.length) {
+          // Rejections and accepted commands are ordered within this one tick.
+          for (const order of orders) {
+            const refused = next.rejected.findIndex(r =>
+              (r.command.value as Order).entryId === order.entryId &&
+              (r.command.value as Order).pace === order.pace && (r.command.value as Order).stop === order.stop);
+            const rejection = refused < 0 ? undefined : next.rejected.splice(refused, 1)[0].reason;
+            receipts.push({ order, tick: race.tick, rejection });
+          }
+          commands.length = 0;
+        }
         if (race.tick !== before + 1 || invalid(race.t) || next.events.some(e => invalid(e.t) || invalid(e.value)))
           throw Error('Invalid clock or event at tick ' + race.tick);
         events.push(...next.events);
@@ -57,15 +80,38 @@ export function startSession(ctx: RaceContext, watched: boolean) {
         }
       }
       if (!race.finished && race.tick >= limit) throw Error('Race exceeded tick limit');
-      return { type: 'frames', frames, events, result: race.finished ? summary(race) : undefined };
+      return { type: 'frames', frames, events, receipts, result: race.finished ? summary(race, team) : undefined };
     },
   };
 }
 
-export function headless(ctx: RaceContext) {
-  const session = startSession(ctx, false);
+// Replay only accepted decisions, stopping immediately before each command tick.
+export function replayOrders(ctx: RaceContext, record: RaceSummary) {
+  if (record.team === undefined || !record.orders) throw Error('Missing strategy record');
+  const session = startSession(ctx, false, record.team);
   try {
+    const log = record.orders;
+    for (let i = 0; i < log.length;) {
+      const tick = log[i].tick;
+      session.advance(tick - 1);
+      const batch = [];
+      while (log[i]?.tick === tick) {
+        const { tick: _, ...order } = log[i++];
+        batch.push(order);
+      }
+      if (session.advance(tick, batch).receipts.some(r => r.rejection)) throw Error('Order replay failed');
+    }
     return session.advance(limit).result!;
+  } finally { session.dispose(); }
+}
+
+export function headless(ctx: RaceContext, team?: Model | null, orders: Order[] = []) {
+  const session = startSession(ctx, false, team);
+  try {
+    const packet = session.advance(limit, orders);
+    const failed = packet.receipts.find(r => r.rejection);
+    if (failed) throw Error(failed.rejection);
+    return packet.result!;
   } finally {
     session.dispose();
   }

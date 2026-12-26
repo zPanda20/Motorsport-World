@@ -6,6 +6,10 @@ import type { RaceSummary, WorkerReply, WorkerRequest } from '../race/protocol.t
 import { circuit } from './circuit.ts';
 import { loadField } from './factory.ts';
 import './race.css';
+import { modes, type Model, type Order, type Telemetry } from '../race/strategy.ts';
+import { strategyControls } from './strategy.ts';
+
+const strategy = !new URLSearchParams(location.search).has('m1');
 
 document.body.innerHTML = `
 <main>
@@ -18,6 +22,7 @@ document.body.innerHTML = `
       <select aria-label="Playback speed">${[1, 3, 6, 12, 30].map(n => '<option value="'+n+'">'+n+'×</option>').join('')}</select>
       <button id="restart">Restart</button>
     </nav>
+    <div id="management"></div>
     <button id="tv">Auto TV</button> · Select a driver to follow
     <div id="focus"></div>
     <div id="rows"></div>
@@ -29,7 +34,7 @@ document.body.innerHTML = `
 </main>`;
 const status = document.querySelector('output')!;
 const play = document.querySelector<HTMLButtonElement>('#play')!;
-const speed = document.querySelector('select')!;
+const speed = document.querySelector<HTMLSelectElement>('nav select')!;
 const focus = document.querySelector('#focus')!;
 const clock = new PlaybackClock();
 clock.paused = true;
@@ -47,7 +52,22 @@ const rows = setup.entries.map(({ driver, model }, i) => {
 document.querySelector<HTMLButtonElement>('#restart')!.onclick = () => location.reload();
 document.querySelector<HTMLButtonElement>('#tv')!.onclick = () => { follow = null; dirty = true; };
 speed.onchange = () => { clock.speed = Number(speed.value); };
+let team: Model | null = null;
+let started = false;
+const orders: Order[] = [];
+const controls = strategy ? strategyControls(document.querySelector('#management')!, order => {
+  // Several edits during pause are one pending choice per car and field.
+  const pending = orders.find(o => o.entryId === order.entryId && ('pace' in o) === ('pace' in order));
+  if (pending) Object.assign(pending, order);
+  else orders.push(order);
+  controls!.notice(clock.paused ? 'Order queued for resume' : 'Order pending');
+}) : null;
+let start: () => void;
 play.onclick = () => {
+  if (!started) {
+    started = true;
+    start();
+  }
   clock.paused = !clock.paused;
   play.textContent = clock.paused ? 'Resume' : 'Pause';
   dirty = true;
@@ -61,6 +81,20 @@ function time(s: number) {
 function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSummary) {
   const state = result ? 'Results' : 'Lap ' + leaderLap(tl, clock.t) + ' / ' + setup.laps;
   status.textContent = state + ' · ' + time(clock.t);
+  if (controls && started) {
+    const telemetry: Telemetry[] = [];
+    for (const [i, seat] of setup.entries.entries()) {
+      if (team ? seat.model !== team : i !== car) continue;
+      const read = (name: string) => sampleChannel(tl, clock.t, i, name);
+      telemetry.push({
+        car: i, pace: modes[read('mode')], stop: read('stop'), wear: read('wear'),
+        queue: read('queue'), hold: read('hold'), lane: read('lane'), service: read('service'),
+        stops: read('stops'), phase: read('phase'), lastLap: read('lastLap'),
+        lockedThrough: read('closed'), finished: Boolean(read('done')),
+      });
+    }
+    controls.update(telemetry, result);
+  }
   const driver = setup.entries[car].driver;
   const kph = Math.round(sampleCar(tl, clock.t, car).speed * 3.6);
   const condition = sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Grass'
@@ -81,6 +115,15 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
 async function watch() {
   const canvas = document.querySelector('canvas')!;
   const worker = new Worker(new URL('../race/worker.ts', import.meta.url), { type: 'module' });
+  const post = (data: WorkerRequest) => worker.postMessage(data);
+  post({ type: 'init', strategy });
+  start = () => {
+    if (!controls) return;
+    const plan = controls.start();
+    team = plan.team;
+    orders.push(...plan.orders);
+    post({ type: 'start', team });
+  };
   let tl: TimelineBuffer | undefined;
   let result: RaceSummary | undefined;
   let pending = true;
@@ -100,6 +143,14 @@ async function watch() {
         tl = new TimelineBuffer(data.info);
         tl.addFrame(0, data.frame);
       } else {
+        const feedback: string[] = [];
+        for (const r of data.receipts) {
+          const seat = setup.entries.find(e => e.entryId === r.order.entryId)!;
+          controls?.resolve(r.order, !r.rejection);
+          if (r.rejection) feedback.push('#' + seat.driver.number + ' · ' + r.rejection);
+        }
+        if (data.receipts.length) controls?.notice(feedback.join(' · ') ||
+          'Accepted at ' + time(data.receipts[0].tick / TICK_RATE));
         for (const f of data.frames) tl!.addFrame(f.tick, f.frame);
         tl!.addEvents(data.events);
         if (data.result) {
@@ -133,12 +184,16 @@ async function watch() {
       const dt = Math.max(0, Math.min(0.5, (now - last) / 1000));
       last = now;
       if (!tl) return;
-      if (!pending && !result && tl.newest - clock.t < 2 + clock.speed / 2) {
-        const tick = Math.ceil((clock.t + 4 + clock.speed) * TICK_RATE);
-        worker.postMessage({ type: 'advance', tick } satisfies WorkerRequest);
+      // Keep the management window short. Orders go into the first unsimulated
+      // tick. At high playback rates the worker may be up to 3 s ahead.
+      const ahead = team ? Math.max(0.4, clock.speed / 10) : 4 + clock.speed;
+      if (!pending && !result && (!strategy || !clock.paused) &&
+          (orders.length || tl.newest - clock.t < ahead / 2)) {
+        const tick = Math.ceil(Math.max(tl.newest + 0.04, clock.t + ahead) * TICK_RATE);
+        post({ type: 'advance', tick, orders: orders.splice(0) });
         pending = true;
       }
-      if (tl.newest === 0) return;
+      if (!strategy && tl.newest === 0) return;
       if (!director) {
         director = new LiveDirector(tl, track, spots);
         play.disabled = false;
@@ -188,7 +243,7 @@ async function watch() {
         play.disabled = speed.disabled = true;
         play.textContent = 'Finished';
         document.querySelector('#proof')!.textContent = 'Seed ' + final.seed + ' · ' + final.checksum;
-        console.info('M1 result ' + JSON.stringify(final));
+        console.info((strategy ? 'M2 result ' : 'M1 result ') + JSON.stringify(final));
       }
     } catch (error) { fail(error); }
     finally { if (!failed) requestAnimationFrame(render); }

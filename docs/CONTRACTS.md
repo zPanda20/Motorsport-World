@@ -1,4 +1,14 @@
-# M1 contracts and source register
+# M2 contracts and source register
+
+## M2 strategy trial
+
+- No new dependencies or assets. Adapted the engine v0.5.0 pitRules example and the Parc Fermé [pit rules](https://github.com/zPanda20/parc-ferme/blob/6886484f97e4db18afda2ad10cc44af74930173b/rules/openwheel/pits.ts). Kept the 500 m commitment, 180 m approach, 80 km/h limiter and actual Hockenheim apron geometry. C1 m2.1 adds distinct 7 m queue positions, 2.5 s fixed service and a speed-dependent release gap. Cars keep collision detection at the stalls.
+- Four teams use boxes 1, 4, 7 and 10 of the existing 12. Stacking uses pit arrival tick then grid order. Queue time measures waiting at the stall, hold time measures delay after service. Both are included in total pit lane time. Lane traversal time includes distance other cars cover on track. It is not the net time loss.
+- The five-lap fixture consumes approximately 14%, 20% or 29% of a set per full main-route lap at Save, Balanced or Push. Respective speed factors are 0.982, 1 and 1.016. The wear penalty rises from 0 to 24.5% over the life of the set. Clean-air pace is recalculated before the approved tow. The pit route uses its own caps. All values are provisional and limited to M2.
+- The crew splits the three seats between Push with lap-two service, Balanced with lap-three service and Save without service. Rotation varies by team. Returning an individual field to AI restores the crew choice or stays out if that lap has closed. A driver can run worn tyres to the finish. No failure is forced.
+- The worker previews tick zero and binds authority to one team at first start. Managed sessions hold roughly 0.4–3 s of simulated lookahead depending on speed. The worker validates each order using the frozen entry list and its own pit decision state. Accepted orders in RaceSummary carry stable entry IDs and actual ticks. Per-car decisions in the classification record author and resolved value. Crew defaults use tick zero. A grid order supersedes the respective default at tick one. Replay rebuilds the same fixture and applies accepted orders at their recorded ticks.
+- Live telemetry uses engine channels from the displayed frame. The optional controls live in src/view/strategy.ts. Use ?m1 for the unchanged M1 fixture, or ?m0 for the orbit diagnostic.
+
 
 ## Inputs and ownership
 

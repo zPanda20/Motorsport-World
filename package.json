@@ -12,6 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "race": "tsx scripts/race.ts",
+    "strategy": "tsx scripts/strategy.ts",
+    "capture:m2": "tsx scripts/capture.ts --strategy",
     "sim": "tsx scripts/sim.ts",
     "capture:m0": "tsx scripts/captureM0.ts",
     "capture": "tsx scripts/capture.ts"
