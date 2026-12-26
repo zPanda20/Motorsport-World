@@ -1,10 +1,27 @@
-# Motorsport World • M2 owner review
+# Motorsport World • M3 championship
 
-M1 was approved and [PR #2](https://github.com/zPanda20/Motorsport-World/pull/2) merged into main at f289d1129ba42fa6f9eebc343921cd660841f58c. M2 lives on dev/m2-strategy. Leave unmerged for owner feedback. Do not begin M3.
+M2 approved. [PR #3](https://github.com/zPanda20/Motorsport-World/pull/3) merged at f2d2abe061ab4e204b08e0a00e2f414bc7bb88b9. M3 uses dev/m3-championship. Keep it separate from main until the owner reviews the season. M4 is out of scope.
+
+## M3 review build
+
+Use [Pages](https://zpanda20.github.io/Motorsport-World/) or follow the commands in README.md. On a clean checkout run npm ci, npm run content, npm run typecheck, npm test, npm run season and npm run build. Start npm run dev and use npm run capture:m3 -- http://127.0.0.1:5173/ with installed Chrome. The workflow on this branch builds for /Motorsport-World/ and runs each browser regression before deployment. The Pages environment allows this exact branch.
+
+- Dependencies unchanged. CI Node 24.16.0, engine 0.5.0 at 28a273c41fa633c249c469722c37f4d1092e8f5c, Three 0.188.0, Vite 8.4.5, TypeScript 7.1.2, tsx 4.23.16 and Playwright 1.56.1. The 106 verified inputs now include Parc Fermé Fuji and Spa. Generated assets stay out of git.
+- src/world/season.ts derives the field and standings from one versioned log. src/storage/season.ts guards one browser save against stale tabs. src/race/championship.ts is shared by the season worker, watched races and CLI. src/view/championship.ts contains temporary controls. The [contracts](CONTRACTS.md) detail provisional scoring, penalties, transfers, shared pit boxes, seeds and credits.
+- Start with the 24-car Hockenheim test. Watch Heat A, return when saved, then simulate the rest. Replay A to check unchanged points. Start a 54-car season to replace the test. Simulate or watch each race. An interrupted race starts again from the last cut. Past races are reproducible from the same build and revision. A new season uses the same seeds.
+- [Reference save](evidence/m3-season.json) contains 15 session reports. Each of three rounds has 54 entrants, 48 heat starters, 20 feature starters and 54 payments. Seeds start at 27. Feature winner times are 36:37.067, 35:33.600 and 35:19.883 over 22/22/16 laps. At 3× allow about 12 minutes plus time for the rest of the field. Checksums are 8ef1610c18b8e5c8, d9169896dcaa281e and e038b809c30a4e8a. Mia Koch wins with 147 points. P20/P21 tie on 17 and a seventh place decides it.
+- Local checks include typecheck, 34 tests, build, Node replay of every cut with repeated events, Chrome 158 watched and replayed short heat a2b53b66a915ae8e and full season. The capture script compares the browser log against the Node reference, checks tables, cuts, requests and errors and writes captures/m3-*. Inspect the feature starts for orientation and contact. CI provides the clean install and final release gate.
+- Review caught a scheduled service missed after a spin at Spa. Feature AI now retries before the last lap. BMW #3 went from 244.567 to 49.2 seconds behind. M2 live calls retain their exact lap. Also fixed the circuit label and rank lapped cars by distance first. Only the Spa feature changed in the reference.
+- Limitations include one local save, no mid-session checkpoint, no cross-version migration, dry conditions, timed solo laps, a scripted retirement in Heat A of each round, equal car performance, temporary independent paint and provisional rewards. Validate balance over more seeds before adopting these rules. Vite warns about large chunks. Confirm rights before broader distribution.
+- After owner approval only, M4 should start with BMW factory, independent and manufacturer decisions in the same saved world, with an authority check and a traceable budget or support consequence. Keep UI decisions with the owner.
+
+## Approved M2 archive
+
+M1 was approved and [PR #2](https://github.com/zPanda20/Motorsport-World/pull/2) merged into main at f289d1129ba42fa6f9eebc343921cd660841f58c. M2 lives on dev/m2-strategy.
 
 ## One race under management
 
-[Pages](https://zpanda20.github.io/Motorsport-World/) opens M2. Keep ?m1 for the approved spectator test and ?m0 for the single Mazda. Before Start, select any works team or leave the field with the crews. The choice locks at launch. Set each driver's pace and one tyre change separately, or delegate either to the crew. Live changes apply at the first available simulation tick. Paused changes wait for resume.
+[Pages](https://zpanda20.github.io/Motorsport-World/) now opens M3. Append ?m2 for the M2 trial. Keep ?m1 for the approved spectator test and ?m0 for the single Mazda. Before Start, select any works team or leave the field with the crews. The choice locks at launch. Set each driver's pace and one tyre change separately, or delegate either to the crew. Live changes apply at the first available simulation tick. Paused changes wait for resume.
 
 Choose Lamborghini, set #63 Save, #64 Balanced, #65 Push and all three to Pit lap 1. Follow #65 at 1× from 1:55 through 2:25. The team shares a single box. On seed 27 the third car queues 3.15 s. The pit lane crosses the timing line, so the tower can show lap two during the first stop. Try returning #63 to AI pace and #65 to Save after the exit. The debrief shows the resulting lap times.
 

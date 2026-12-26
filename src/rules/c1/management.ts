@@ -30,9 +30,10 @@ export const strategyRules: RulesPlugin<Managed, PitState> = {
     const seat = ctx.entry as typeof setup.entries[number];
     const teamIndex = setup.entries.findIndex(e => e.model === seat.model);
     const variant = setup.entries.filter(e => e.model === seat.model).findIndex(e => e.entryId === seat.entryId);
-    if (variant < 0) throw Error('Unknown C1 seat');
-    const plan = (variant + teamIndex) % 3;
-    const stop = [2, 3, 0][plan];
+    const feature = ctx.entry.calls.feature === true;
+    if (!feature && variant < 0) throw Error('Unknown C1 seat');
+    const plan = feature ? ctx.index % 3 : (variant + teamIndex) % 3;
+    const stop = feature ? (plan === 2 ? 0 : Math.round(ctx.setup.laps * (plan ? 0.56 : 0.46))) : [2, 3, 0][plan];
     const mode = modes[2 - plan];
     const who = { tick: 0, author: 'crew' as const, entryId: seat.entryId };
     return { ...car, ext: {
@@ -81,7 +82,8 @@ export const strategyRules: RulesPlugin<Managed, PitState> = {
       const e = car.ext;
       const mode = tuning[e.mode];
       if (race.racing(car) && car.path === 'main' && car.lap > 0) {
-        e.wear = Math.min(1, e.wear + mode.wear * car.v * dt / race.lapLength);
+        e.wear = Math.min(1, e.wear + mode.wear * car.v * dt / race.lapLength *
+          (car.entry.calls.feature ? 5 / race.setup.laps : 1));
       }
       const loss = 0.025 * e.wear + 0.22 * e.wear ** 4;
       e.base = e.rating * mode.speed * (1 - loss);

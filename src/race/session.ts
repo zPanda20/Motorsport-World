@@ -3,13 +3,16 @@ import {
   type RaceContext, type RaceEvent, type Race,
 } from 'race-manager-3d-engine';
 import type { Order, Model } from './strategy.ts';
+import type { Seat } from '../world/roster.ts';
 import { setup, teams } from './grid.ts';
 import type { RaceSummary, WorkerReply } from './protocol.ts';
 
 const limit = 180 * setup.laps * TICK_RATE;
+export type Field = { seed: number; laps: number; weather: string; entries: Seat[] };
 const invalid = (v: unknown) => typeof v === 'number' && !Number.isFinite(v);
 
 function summary(race: Race, team?: Model | null): RaceSummary {
+  const setup = race.setup as Field;
   const results = raceResults(race);
   if (results.length !== setup.entries.length || (team === undefined && race.log.length)) throw Error('Unexpected classification or commands');
   const seen = new Set<string>();
@@ -33,12 +36,13 @@ function summary(race: Race, team?: Model | null): RaceSummary {
   return { ...result, team, orders: race.log.map(c => ({ ...c.value as Order, tick: c.tick })) };
 }
 
-export function startSession(ctx: RaceContext, watched: boolean, team?: Model | null) {
+export function startSession(ctx: RaceContext, watched: boolean, team?: Model | null, field?: Field) {
+  const limit = (field ? 270 * field.laps : 180 * setup.laps) * TICK_RATE;
   if (team != null && !Object.hasOwn(teams, team)) throw Error('Unknown team');
   const grid = team === undefined ? setup : { ...setup, entries: setup.entries.map(entry => ({
     ...entry, calls: { managed: entry.model === team },
   })) };
-  const race = createRace(ctx, grid, { frames: watched ? 'latest' : 'none' });
+  const race = createRace(ctx, field ?? grid, { frames: watched ? 'latest' : 'none' });
   const info = race.info();
   return {
     info,
@@ -71,7 +75,8 @@ export function startSession(ctx: RaceContext, watched: boolean, team?: Model | 
           throw Error('Invalid clock or event at tick ' + race.tick);
         events.push(...next.events);
         for (const car of race.cars) {
-          if (Object.values(car).some(invalid)) throw Error('Non-finite car state at tick ' + race.tick);
+          if (field ? !Number.isFinite(car.x + car.z + car.v + car.s + car.d + car.progress + car.yaw)
+            : Object.values(car).some(invalid)) throw Error('Non-finite car state at tick ' + race.tick);
         }
         if (watched && race.tick % info.frameTicks === 0) {
           const frame = writeFrame(race);

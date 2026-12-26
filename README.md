@@ -1,6 +1,19 @@
 # Motorsport World
 
-[Manage a team on GitHub Pages](https://zpanda20.github.io/Motorsport-World/) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+[Test the M3 championship](https://zpanda20.github.io/Motorsport-World/) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+
+## Spectator championship
+
+Start with **New 24-car test** for one shortened Hockenheim weekend, or use the default **54-car season** for Hockenheim, Fuji and Spa. Replacing a season clears its results. Progress saves in this browser after each session. Reloading during a race returns to the last completed session.
+
+1. Select **Simulate Practice**, then **Simulate Timed qualifying**. Check P48 and P49 in the full field.
+2. Select **Watch Heat A**, then **Start race**. Choose a driver, use Auto TV or adjust speed. Return via **Championship** once the save is confirmed. Simulate or watch Heat B and the feature the same way.
+3. Alternatively choose **Simulate rest of season**. Stop after any session. Select an earlier round and race for **Replay**. Replays check the original result and leave the save untouched.
+4. Inspect weekend results, points and trial prizes for every entrant. Select Drivers, Teams, Manufacturers or Independents to compare completed rounds. Check the 17-point tie at P20/P21 in the [reference season](docs/evidence/m3-season.json).
+
+The UI is temporary. AI crews run all cars. Heat A includes a seeded test retirement. Independent liveries, points, prize units, pit plans and distances are provisional.
+
+## Earlier race tests
 
 Three cars each from Mazda Motorsports, Peugeot Sport, Lamborghini Squadra Corse and Volvo Motorsport race five dry laps at Hockenheim. The grid, fictional drivers and ratings are provisional. The owner leads UI design. These are temporary test controls.
 
@@ -23,7 +36,7 @@ npm run content
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In PowerShell use `npm.cmd` if script execution is disabled. Initial setup needs npm, GitHub codeload and raw.githubusercontent.com. Preparation verifies 51 inputs, checks each model and computes the diagnostic corner pose. Repeat after changing the sources, vehicle or handling. Verified content is cached locally. All race assets ship with the built site.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In PowerShell use `npm.cmd` if script execution is disabled. Initial setup needs npm, GitHub codeload and raw.githubusercontent.com. Preparation verifies the inputs listed in content/sources.json, checks all 20 models, packs C1 lines for three circuits and computes the diagnostic corner pose. Repeat after changing the sources, vehicle or handling. Verified content is cached locally. All race assets ship with the built site.
 
 ## Verify
 
@@ -31,6 +44,9 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 | --- | --- |
 | `npm run typecheck` | Check the app, scripts, configuration and tests |
 | `npm test` | Check the field, line, worker batches against headless, failure guards, P48/P49 and all 625 heat cases |
+| `npm run season -- --small` | Short 24-entry weekend with reloads and duplicate delivery checks |
+| `npm run season` | All 15 sessions with fresh lines. Outputs the save JSON and reports per-session timings on stderr |
+| `npm run capture:m3 -- http://127.0.0.1:5173/` | Run Chrome against the local server. Check the short weekend and its replay, compare the full season with the reference and capture all three starts. Add `--quick` to run only the short weekend |
 | `npm run strategy` | Compare Mazda #27 saving without a stop against pushing with a lap-two stop on seed 27 |
 | `npm run capture:m2` | After a root build, check a three-car queue, live changes, delegation and the full replay in Chrome. Optionally set PIT_CLIP=1 to record the stop |
 | `npm run race` | M1, five laps, seed 27, 30,949 ticks, checksum `9925f6439d0b1d16` and [12 results](docs/evidence/m1race.json) |
@@ -43,6 +59,6 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 
 ## Pages deployment
 
-Pushes to `dev/m2-strategy` run the [Pages workflow](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). The workflow retains its original filename. It checks a clean install, source hashes, types, tests and both simulations. It builds with `--base /Motorsport-World/`, runs M1 and M2 in Chrome against that build and deploys only after success. Leave the M0 and M1 branches idle so their historical workflows cannot replace this preview.
+Pushes to `dev/m3-championship` run the [Pages workflow](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). The workflow retains its original filename. It checks a clean install, source hashes, types, tests and both simulations. It builds with `--base /Motorsport-World/`, runs M1, M2 and M3 in Chrome against that build and deploys only after success. Leave the M0, M1 and M2 branches idle so their historical workflows cannot replace this preview.
 
 Read the [handoff](docs/HANDOFF.md), [contracts and credits](docs/CONTRACTS.md), [game design](docs/GAME_DESIGN.md), [roadmap](docs/ROADMAP.md) and [working agreement](AGENTS.md). Await owner review before M3.
