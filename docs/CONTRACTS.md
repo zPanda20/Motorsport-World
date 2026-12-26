@@ -1,4 +1,16 @@
-# M2 contracts and source register
+# M3 contracts and source register
+
+## C1 spectator trial
+
+- Source pins below are unchanged. The manifest extends Garage coverage to 20 C1 bodies and badges, with 30 works liveries. The other 24 seats use simple two-colour test paint via RaceCar.applyLivery. Physics uses one shared C1 vehicle. Stable seat, team and driver IDs persist between sessions.
+- Fuji and Spa use the same Parc Fermé revision and shape attribution as Hockenheim. Height data via Mapterhorn comes from the [Geospatial Information Authority of Japan](https://www.gsi.go.jp/ENGLISH/) for Fuji and Service public de Wallonie under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for Spa. The view selects the credit by track.
+- The content script rebuilds each line from pinned tracks, engine and C1 rules using Parc Fermé packedLines.ts. Vite fingerprints the generated files. Browser workers unpack full precision values. Node computes fresh lines. Regenerate after changes to physics or inputs.
+- Each weekend has five reports. Practice and qualifying use separate solo runs under identical dry conditions with a warm-up and one flying lap per driver. Stage seeds are 27 + 100 × round index + stage index, both zero-based. Solo seeds multiply the stage seed by 1000 and add roster index. An eligible car chosen by seed retires at 75 s in Heat A to exercise exclusion.
+- The fastest 48 valid times alternate between A and B. Order finishers by distance, then time plus penalty, then grid order. Preserve engine order among non-finishers. Pass official ranks to selectFeature. Vacancies transfer only after both results. Empty grids resolve without starting a race. The simulation worker and the viewer share eventFor, raceContext, startSession and classify.
+- Heat points descend from 15 to 1. Feature points are 40/32/26/22/18/15/12/10/9/8/7/6/5/4/2. Only finishers score. Each team and make counts two best finishers per race. Independents are a subset of team standings. Ties use counts of wins, seconds and lower places across all scoring races, then stable ID. Standings settle on weekend closure.
+- Trial prizes use 100 units plus 10 per place above last. Feature starters precede other heat entrants ordered by heat position then qualifying rank. Other qualifiers follow. Each payment is keyed by round and seat.
+- IndexedDB motorsport-world-c1 holds one version 1 report log at seasons/trial. Compare revisions and commit atomically after each session. Restore derives grids and standings from reports. Replays require the current revision and matching report. A repeated finish is idempotent. Change the version or migrate before changing incompatible rules, seats or seeds. No cloud or mid-session save.
+
 
 ## M2 strategy trial
 

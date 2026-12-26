@@ -7,8 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { prepareCar } from 'race-manager-3d-engine/render';
 import sources from '../content/sources.json' with { type: 'json' };
 import { dimensions } from '../src/rules/c1/dimensions.ts';
-import { factorySpec } from '../src/view/factorySpec.ts';
-import { teams } from '../src/race/grid.ts';
+import { bodies, factorySpec } from '../src/view/factorySpec.ts';
 
 const root = 'content/generated/';
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -44,7 +43,7 @@ await mkdir(root + 'cache', { recursive: true });
 const files = Object.entries(sources.sha256);
 for (let i = 0; i < files.length; i += 6) await Promise.all(files.slice(i, i + 6).map(prepare));
 console.log('Verified', files.length, 'source inputs');
-for (const id of Object.keys(teams) as (keyof typeof teams)[]) {
+for (const id of Object.keys(bodies)) {
   const data = await readFile(root + 'livery-garage/assets/class-1/' + id + '.glb');
   const gltf = await new GLTFLoader().parseAsync(Uint8Array.from(data).buffer, '');
   const model = prepareCar(gltf.scene, factorySpec(id)).root;
@@ -66,7 +65,15 @@ const { Track, buildLines } = await import('race-manager-3d-engine');
 const { c1Rules } = await import('../src/rules/c1/rules.ts');
 const definition = JSON.parse(await readFile('content/hockenheim.json', 'utf8'));
 const track = new Track(definition);
-const line = buildLines(c1Rules, track).lines.main;
+const { pack, linesToJson } = await import('../content/generated/parc-ferme/server/src/sim/packedLines.ts');
+const { tracks } = await import('../src/race/tracks.ts');
+const home = buildLines(c1Rules, track);
+// Always regenerate from the pinned inputs. Vite hashes each file for deployment.
+for (const [id, definition] of Object.entries(tracks)) {
+  const lines = id === 'hockenheim' ? home : buildLines(c1Rules, new Track(definition));
+  await writeFile(root + id + '.lines', linesToJson(pack(lines)));
+}
+const line = home.lines.main;
 const turn = definition.data.turns.find((t: { name: string }) => t.name === 'Nordkurve');
 const i = line.path.indexAt(turn.s);
 const point = (j: number) => line.path.pointAt(line.path.ss[j], line.d[j]);

@@ -1,13 +1,21 @@
 import { createRaceContext, initPhysics, Track, type RulesPlugin, type TrackDef } from 'race-manager-3d-engine';
 import hockenheim from '../../content/hockenheim.json' with { type: 'json' };
+import { linesFromJson, unpack } from '../../content/generated/parc-ferme/server/src/sim/packedLines.ts';
 import { c1Rules } from '../rules/c1/rules.ts';
 
-export async function prepareContext(rules: RulesPlugin = c1Rules) {
+export async function prepareContext(rules: RulesPlugin = c1Rules, definition: unknown = hockenheim) {
   await initPhysics();
-  // Build the lines from this car, surface and track on each invocation.
+  // Node computes fresh reference lines. The championship worker uses the same
+  // inputs packed by npm run content, with all float64 values preserved.
   // JSON imports widen coordinate pairs to number[]; Track validates the definition.
-  const track = new Track(hockenheim as unknown as TrackDef);
-  const ctx = createRaceContext(track, rules);
+  const track = new Track(definition as TrackDef);
+  const assets = import.meta.env && rules === c1Rules
+    ? import.meta.glob<string>('../../content/generated/*.lines', { query: '?url', eager: true, import: 'default' })
+    : undefined;
+  const file = assets?.['../../content/generated/' + track.def.id + '.lines'];
+  const ctx = file ? { track, rules, slower: new Map(),
+    ...unpack(linesFromJson(await (await fetch(file)).text()), track),
+  } : createRaceContext(track, rules);
   const line = ctx.lines.main;
   for (let i = 0; i < line.path.count; i++) {
     const edge = Math.abs(line.d[i]) + rules.vehicle.width / 2;

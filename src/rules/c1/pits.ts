@@ -48,9 +48,9 @@ export function allocateBoxes(teams: string[], data: Boxes) {
   });
 }
 
-// Heat policy is a fixture trial, not a championship implementation.
-export function scheduledStop(kind: 'heat' | 'race', lap: number, stop: number, laps: number) {
-  return kind === 'race' && lap > 0 && lap < laps && lap === stop;
+// The AI retries a missed feature stop after a spin. A zero plan stays out.
+export function scheduledStop(kind: 'heat' | 'race', lap: number, stop: number, laps: number, retry = false) {
+  return kind === 'race' && lap > 0 && lap < laps && stop > 0 && (lap === stop || (retry && lap > stop));
 }
 
 function waiting(race: R, car: C) {
@@ -97,7 +97,7 @@ export const pitRules = {
   },
   mayPass: (_, car, other) => car.path === 'main' && other.path === 'main' && car.branch !== 'pit' && other.branch !== 'pit',
   takeBranch: (race, car) => !car.ext.pit.stops &&
-    scheduledStop('race', car.lap, car.ext.stop, race.setup.laps),
+    scheduledStop('race', car.lap, car.ext.stop, race.setup.laps, car.entry.calls.feature === true),
   onBranchIn(race, car) {
     car.ext.pit.arrival = race.tick;
     car.ext.pit.phase = 1;

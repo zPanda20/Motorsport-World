@@ -1,7 +1,7 @@
 import { TimelineBuffer, standingsAt, sampleChannel, sampleCar, leaderLap, TICK_RATE } from 'race-manager-3d-engine';
 import { LiveDirector, PlaybackClock, REACH, buildCameraSpots, trackWorld, type Shot } from 'race-manager-3d-engine/director';
 import { CameraRig, CarField, Effects } from 'race-manager-3d-engine/render';
-import { setup, teams } from '../race/grid.ts';
+import { setup as trial, teams } from '../race/grid.ts';
 import type { RaceSummary, WorkerReply, WorkerRequest } from '../race/protocol.ts';
 import { circuit } from './circuit.ts';
 import { loadField } from './factory.ts';
@@ -9,14 +9,27 @@ import './race.css';
 import { modes, type Model, type Order, type Telemetry } from '../race/strategy.ts';
 import { strategyControls } from './strategy.ts';
 
-const strategy = !new URLSearchParams(location.search).has('m1');
+const params = new URLSearchParams(location.search);
+const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
+const setup = championship?.event.field ?? trial;
+const strategy = !championship && !params.has('m1');
+const trackId = championship?.event.track ?? 'hockenheim';
+const credit = {
+  hockenheim: '<a href="https://www.lgl-bw.de/">LGL</a> (<a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>)',
+  fuji: '<a href="https://www.gsi.go.jp/ENGLISH/">Geospatial Information Authority of Japan</a>',
+  spa: 'Service public de Wallonie (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)',
+}[trackId];
 
+const trackName = { hockenheim: 'Hockenheim', fuji: 'Fuji', spa: 'Spa' }[trackId];
 document.body.innerHTML = `
 <main>
-  <canvas aria-label="Hockenheim race"></canvas>
+  <canvas aria-label="${trackName} race"></canvas>
   <aside>
-    <strong>Hockenheim · C1 · Dry</strong>
-    <output>Loading 12 cars and circuit…</output>
+    <strong>${trackName} · C1 · Dry</strong>
+    ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
+      ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
+      ' · <a href="./">Championship</a></div>' : ''}
+    <output>Loading ${setup.entries.length} cars and circuit…</output>
     <nav>
       <button id="play" disabled>Start race</button>
       <select aria-label="Playback speed">${[1, 3, 6, 12, 30].map(n => '<option value="'+n+'">'+n+'×</option>').join('')}</select>
@@ -29,8 +42,7 @@ document.body.innerHTML = `
     <small id="proof"></small>
   </aside>
   <footer>Shape © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
-    (ODbL) via Protomaps · Heights <a href="https://www.lgl-bw.de/">LGL</a>
-    (<a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>) via Mapterhorn</footer>
+    (ODbL) via Protomaps · Heights ${credit} via Mapterhorn</footer>
 </main>`;
 const status = document.querySelector('output')!;
 const play = document.querySelector<HTMLButtonElement>('#play')!;
@@ -38,12 +50,16 @@ const speed = document.querySelector<HTMLSelectElement>('nav select')!;
 const focus = document.querySelector('#focus')!;
 const clock = new PlaybackClock();
 clock.paused = true;
+if (championship) {
+  speed.value = '3';
+  clock.speed = 3;
+}
 let follow: number | null = null;
 let dirty = true;
 
 const rows = setup.entries.map(({ driver, model }, i) => {
   const button = document.createElement('button');
-  button.title = teams[model].name;
+  button.title = championship?.event.field.entries[i].teamName ?? teams[model as Model].name;
   button.innerHTML = `<span></span><span>#${driver.number}</span><span>${driver.name}<small>${model}</small></span><span></span>`;
   button.onclick = () => { follow = i; dirty = true; };
   document.querySelector('#rows')!.append(button);
@@ -116,7 +132,7 @@ async function watch() {
   const canvas = document.querySelector('canvas')!;
   const worker = new Worker(new URL('../race/worker.ts', import.meta.url), { type: 'module' });
   const post = (data: WorkerRequest) => worker.postMessage(data);
-  post({ type: 'init', strategy });
+  post({ type: 'init', strategy, event: championship?.event });
   start = () => {
     if (!controls) return;
     const plan = controls.start();
@@ -162,14 +178,14 @@ async function watch() {
       pending = false;
     } catch (error) { fail(error); }
   };
-  const { track, stage, solids, horizon } = circuit(canvas);
+  const { track, stage, solids, horizon } = circuit(canvas, trackId);
   stage.renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   const spots = buildCameraSpots(track, trackWorld(track, solids));
   const effects = new Effects();
   stage.scene.add(effects.object);
   const field = new CarField(stage.scene, effects, track);
   const rig = new CameraRig(stage, track, spots, effects, { chase: 8, rear: 7 });
-  try { field.setCars(await loadField()); } catch (error) { return fail(error); }
+  try { field.setCars(await loadField(setup.entries)); } catch (error) { return fail(error); }
   let director: LiveDirector | undefined;
   let previous: Shot | undefined;
   let lostSpot = false;
@@ -243,7 +259,14 @@ async function watch() {
         play.disabled = speed.disabled = true;
         play.textContent = 'Finished';
         document.querySelector('#proof')!.textContent = 'Seed ' + final.seed + ' · ' + final.checksum;
-        console.info((strategy ? 'M2 result ' : 'M1 result ') + JSON.stringify(final));
+        if (championship) {
+          status.textContent = 'Verifying result…';
+          void championship.finish(final).then(message => {
+            status.textContent = message;
+            console.info('M3 result ' + final.checksum);
+            document.querySelector('#proof')!.setAttribute('data-verified', 'true');
+          }).catch(fail);
+        } else console.info((strategy ? 'M2 result ' : 'M1 result ') + JSON.stringify(final));
       }
     } catch (error) { fail(error); }
     finally { if (!failed) requestAnimationFrame(render); }

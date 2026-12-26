@@ -54,7 +54,7 @@ async function shot(name: string) {
   assert(colours > 30, name + ' is blank');
 }
 try {
-  await page.goto(strategy ? url : new URL('?m1', url).href, {timeout: 60000});
+  await page.goto(new URL(strategy ? '?m2' : '?m1', url).href, {timeout: 60000});
   const status = page.locator('output');
   const play = page.locator('#play');
   const speed = page.locator('nav select');

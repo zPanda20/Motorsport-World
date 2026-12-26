@@ -1,3 +1,4 @@
+import { raceContext, type Event } from './championship.ts';
 import { prepareContext } from './context.ts';
 import { startSession } from './session.ts';
 import { strategyRules } from '../rules/c1/management.ts';
@@ -10,11 +11,11 @@ function fail(error: unknown) {
   send({ type: 'error', message: String(error) });
 }
 
-async function run(strategy: boolean) {
-  const ctx = await prepareContext(strategy ? strategyRules : undefined);
+async function run(strategy: boolean, event?: Event) {
+  const ctx = event ? await raceContext(event) : await prepareContext(strategy ? strategyRules : undefined);
   // Preview only tick zero. The first Start binds authority before any tick,
   // even when the user leaves the page paused for several minutes.
-  let session = startSession(ctx, true, strategy ? null : undefined);
+  let session = startSession(ctx, true, strategy ? null : undefined, event?.field);
   let started = !strategy;
   self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
     try {
@@ -40,5 +41,5 @@ async function run(strategy: boolean) {
 self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
   if (data.type !== 'init') return fail('Expected session settings');
   self.onmessage = null;
-  void run(data.strategy).catch(fail);
+  void run(data.strategy, data.event).catch(fail);
 };

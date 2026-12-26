@@ -1,2 +1,12 @@
-if (new URLSearchParams(location.search).has('m0')) void import('./main.ts');
-else void import('./race.ts');
+const params = new URLSearchParams(location.search);
+if (params.has('m0')) void import('./main.ts');
+else if (params.has('watch') || params.has('m1') || params.has('m2')) {
+  void import('./race.ts').catch(err => {
+    document.body.textContent = String(err) + ' ';
+    const link = document.createElement('a');
+    link.textContent = 'Return to championship';
+    link.href = location.pathname;
+    document.body.append(link);
+    console.error(err);
+  });
+} else void import('./season.ts');
