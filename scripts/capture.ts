@@ -96,20 +96,14 @@ try {
   await shot('approach');
   await pauseAt(12);
   await shot('corner');
-  // Seed 27 puts Falk in the grass after contact, then Garnier in the tow.
-  await page.locator('#rows button').nth(6).click();
-  await pauseAt(22);
+  // Riva picks up a tow on the long straight.
+  const riva = page.locator('#rows button').filter({ hasText: '#63' });
+  await riva.click();
+  await speed.selectOption('6');
+  await pauseAt(36);
   await speed.selectOption('1');
-  for (const at of [24, 25, 26, 27, 28, 30, 33, 36]) {
-    await pauseAt(at);
-    console.log(await status.innerText(), await focus.innerText());
-    if (at === 28) assert.match(await focus.innerText(), /#42 FAL · 0 km\/h · Grass/);
-    if (at === 36) assert.doesNotMatch(await focus.innerText(), /Grass/);
-    await shot('spin-' + at);
-  }
-  await page.locator('#rows button').nth(1).click();
   await pauseAt(40);
-  assert.match(await focus.innerText(), /#14 .* · Tow/);
+  assert.match(await focus.innerText(), /#63 .* · Tow/);
   await shot('tow');
   const frames = await page.evaluate(async () => {
     const canvas = document.querySelector('canvas')!;
@@ -134,6 +128,24 @@ try {
     await pauseAt('Lap ' + i);
     await shot('lap-' + i);
     console.log(await status.innerText(), await focus.innerText());
+    if (i === 3) {
+      // Check the pass in the viewer as well as in the streamed race events.
+      await riva.click();
+      await speed.selectOption('6');
+      await pauseAt(235);
+      await speed.selectOption('1');
+      await pauseAt(241);
+      assert.match(await focus.innerText(), /#63 .* · Tow/);
+      assert.equal(await riva.locator('span').first().innerText(), '5');
+      await shot('lap3-tow');
+      await pauseAt(246);
+      await shot('lap3-alongside');
+      await pauseAt(249);
+      assert.equal(await riva.locator('span').first().innerText(), '4');
+      await shot('lap3-pass');
+      await page.locator('#tv').click();
+      await speed.selectOption('30');
+    }
   }
   await play.click();
   await status.filter({ hasText: 'Results' }).waitFor({ timeout: 120000 });

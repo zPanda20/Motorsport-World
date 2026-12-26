@@ -49,7 +49,7 @@ export const smokeRules = {
 // Use the same barrier widths as Parc Fermé's scenery, including pit-lane clearance.
 export const c1Rules: RulesPlugin<Draft> = {
   ...smokeRules,
-  version: 'm1.1',
+  version: 'm1.2',
   surfaces: { ...smokeRules.surfaces, grass },
   runoff,
   recovery,

@@ -52,6 +52,13 @@ test('M1 headless and irregular playback requests produce the same five-lap resu
       if (packet.result) {
         assert(reference.ticks - tick < session.info.frameTicks);
         assert.deepEqual(packet.result, reference);
+        // Count confirmed passes at the time of the move, not its later confirmation tick.
+        const crossings = tl.events.filter(e => e.type === 'lap');
+        const passes = Array.from({ length: setup.laps }, () => 0);
+        for (const e of tl.events) {
+          if (e.type === 'overtake') passes[crossings.filter(lap => lap.t <= e.t).length]++;
+        }
+        assert.deepEqual(passes, [13, 0, 1, 4, 0]);
         break;
       }
     }

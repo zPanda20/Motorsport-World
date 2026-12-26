@@ -33,14 +33,19 @@ test('a car can spin deep into grass, stop, turn and rejoin without touching a w
   } finally { race.dispose(); }
 });
 
-test('seed 27 hits the scenery barrier after leaving the asphalt and recovers slowly', () => {
-  const race = createRace(ctx, setup, { frames: 'none' });
+test('a harder shove reaches the scenery barrier only after crossing the grass', () => {
+  // A forced incident keeps the barrier check independent of who overtakes whom.
+  const race = createRace(ctx, { ...setup, entries: setup.entries.slice(0, 1) }, { frames: 'none' });
   try {
-    const car = race.cars[6];
+    const car = race.cars[0];
     const walls = barriersOf(ctx.track, runoff.width);
-    while (race.t < 36) {
+    while (race.tick < 6.5 * TICK_RATE) step(race);
+    car.vx = car.tx * 30 + car.tz * 12;
+    car.vz = car.tz * 30 - car.tx * 12;
+    race.startSpin(car, 5);
+    for (let i = 0; i < TICK_RATE * 15; i++) {
       for (const e of step(race).events) {
-        if (e.type === 'barrier' && e.cars.includes(car.idx)) {
+        if (e.type === 'barrier') {
           const wall = (car.d > 0 ? walls.right : walls.left)[car.i];
           const { length, width } = race.rules.vehicle;
           assert(car.off > 10);
@@ -48,10 +53,9 @@ test('seed 27 hits the scenery barrier after leaving the asphalt and recovers sl
         }
       }
     }
-    const incident = race.events.filter(e => e.cars.includes(car.idx) &&
-      ['spin', 'off', 'barrier', 'rejoin'].includes(e.type));
-    assert.deepEqual(incident.map(e => e.type), ['spin', 'off', 'barrier', 'rejoin']);
-    assert(incident[3].t - incident[0].t > 9);
+    const incident = race.events.filter(e => ['off', 'barrier', 'rejoin'].includes(e.type));
+    assert.deepEqual(incident.map(e => e.type), ['off', 'barrier', 'rejoin']);
+    assert(incident[2].t - incident[0].t > 9);
     assert.equal(car.state, 'drive');
   } finally { race.dispose(); }
 });
@@ -70,7 +74,12 @@ test('tow follows the leader across the line, fades on pullout and never boosts 
     const base = car.pace.asphalt;
     applyTow(race, TICK);
     const peak = car.ext.tow;
-    assert(peak > 0.05 && peak <= 0.10);
+    assert(peak > 0.08 && peak <= 0.12);
+    leader.d = 1.5;
+    car.ext.tow = 0;
+    applyTow(race, TICK);
+    assert(Math.abs(car.ext.tow / peak - 0.75) < 1e-10);
+    leader.d = 0;
     assert.equal(leader.ext.tow, 0);
     for (let i = 0; i < 10; i++) applyTow(race, TICK);
     assert.equal(car.pace.asphalt, base * (1 + peak));

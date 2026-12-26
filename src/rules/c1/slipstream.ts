@@ -4,8 +4,8 @@ import { SLIPSTREAM } from '../../../content/generated/parc-ferme/config/overtak
 // Adapted from Parc Fermé rules/openwheel/overtaking.ts. Equal C1 aero,
 // no dive orders. Keep the clean-air pace so a tow never compounds.
 export type Draft = { base: number; tow: number };
-// Provisional C1 peak instead of the open-wheel 17%. Keep its falloff curve.
-const strength = 0.10;
+// Keep Parc Fermé’s time falloff and use a lower peak for C1.
+const strength = 0.12;
 const straight = 1 / 250;
 const flatOut = 0.985;
 const eligible = (car: Car) => car.path === 'main' && car.state === 'drive' && !car.finished && car.off === 0;
@@ -34,7 +34,10 @@ export function applyTow(race: Race<Draft>, dt: number) {
       if (other === car || !eligible(other)) continue;
       const along = (other.s - car.s + path.length) % path.length;
       if (along <= length / 2 || along > path.length / 2) continue;
-      const overlap = 1 - Math.abs(other.d - car.d) / width;
+      // Keep more of the tow during the first move out to pass.
+      // At half width the car keeps 75%, falling to zero at the same edge.
+      const offset = (other.d - car.d) / width;
+      const overlap = 1 - offset * offset;
       if (overlap <= 0) continue;
       let share = overlap * towLeft((along - length) / Math.max(1, car.v));
       for (let n = 0; n < speedPower; n++) share *= Math.min(1, other.v / maxSpeed);

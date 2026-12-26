@@ -7,7 +7,7 @@ Three cars each from Mazda Motorsports, Peugeot Sport, Lamborghini Squadra Corse
 - Select **Start race**. The field waits briefly on the grid before launch.
 - Select a driver to follow that car. **Auto TV** returns to the live director.
 - Pause, resume or choose 1×, 3×, 6×, 12× or 30×. Live gaps are seconds behind the leader after crossing the line. Final positions show total times.
-- At 1× follow #42 at 0:24–0:36 for a spin, stop on the grass and rejoin. Switch to #14 around 0:40 to see **Tow** on the straight.
+- Follow #63 Nina Riva at 1× around 4:00 on lap three. Look for **Tow** on the straight and the pass for fourth at 4:07.5. On lap four follow #28 Hugo Reed at 5:40–5:50.
 - **Restart** reloads the same seed. [Inspect the original M0 Mazda](https://zpanda20.github.io/Motorsport-World/?m0) separately.
 
 ## Run locally
@@ -28,7 +28,7 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 | --- | --- |
 | `npm run typecheck` | Check the app, scripts, configuration and tests |
 | `npm test` | Check the field, line, worker batches against headless, failure guards, P48/P49 and all 625 heat cases |
-| `npm run race` | Five laps, seed 27, 31,156 ticks, checksum `54bf18a079699755` and [12 results](docs/evidence/m1race.json) |
+| `npm run race` | Five laps, seed 27, 30,949 ticks, checksum `9925f6439d0b1d16` and [12 results](docs/evidence/m1race.json) |
 | `npm run sim` | Repeat the M0 smoke race, checksum `656ef5da21ba05cb` |
 | `npm run build` | Build the browser app in `dist/` |
 | `npm run preview` | Serve the build at the printed URL |
