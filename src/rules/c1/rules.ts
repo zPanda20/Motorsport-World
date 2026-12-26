@@ -1,4 +1,6 @@
 import { drawStart, type RaceKnobs, type RulesPlugin } from 'race-manager-3d-engine';
+import { grass, recovery, runoff } from '../../../content/generated/parc-ferme/rules/openwheel/runoff.ts';
+import { applyTow, carrySpeed, type Draft } from './slipstream.ts';
 import { dimensions } from './dimensions.ts';
 
 // Provisional M0 dry setup. Start and racecraft defaults follow the engine's
@@ -17,7 +19,7 @@ const knobs: RaceKnobs = {
 
 const { length, width, wheelbase } = dimensions;
 
-export const c1Rules: RulesPlugin<null> = {
+export const smokeRules = {
   id: 'c1',
   version: 'm0.1',
   vehicle: {
@@ -42,4 +44,27 @@ export const c1Rules: RulesPlugin<null> = {
       ext: null,
     };
   },
+} satisfies RulesPlugin<null>;
+
+// Use the same barrier widths as Parc Fermé's scenery, including pit-lane clearance.
+export const c1Rules: RulesPlugin<Draft> = {
+  ...smokeRules,
+  version: 'm1.2',
+  surfaces: { ...smokeRules.surfaces, grass },
+  runoff,
+  recovery,
+  knobs: { ...knobs, slipstream: 0 },
+  setupCar(ctx) {
+    const car = smokeRules.setupCar(ctx);
+    return {
+      ...car,
+      pace: { ...car.pace, grass: 1 },
+      grip: { ...car.grip, grass: 1 },
+      ext: { base: car.pace.asphalt, tow: 0 },
+    };
+  },
+  channels: ['tow', 'off'],
+  channelValues: (_, car) => [car.ext.tow, car.off],
+  beforeTick: applyTow,
+  drive: carrySpeed,
 };

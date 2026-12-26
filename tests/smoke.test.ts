@@ -28,7 +28,8 @@ test('two independent seed 27 starts finish the same dry lap with both entries',
   assert.equal(first.seed, 27);
   assert.equal(first.weather, 'dry');
   assert.deepEqual(first.commands, []);
-  assert.match(first.checksum, /^[0-9a-f]{16}$/);
+  assert.equal(first.ticks, 6662);
+  assert.equal(first.checksum, '656ef5da21ba05cb');
   const rows = first.classification;
   assert.deepEqual(rows.map(r => r.entryId).sort(), ['m0-mazda-27', 'm0-mazda-28']);
   assert.equal(new Set(rows.map(r => r.driverId)).size, 2);

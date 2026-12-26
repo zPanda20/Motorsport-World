@@ -1,14 +1,26 @@
-# Motorsport World • M0 owner review
+# Motorsport World • M1 owner review
 
-Branch `dev/m0-c1-integration` from `ed446a45680b4d05d45a6e375c804d69af1418a5`. Implementation commit `fde8cc8894e2c45e505a62323aba9fe53a0288ce`, tree `dca4cd337a364022c25792c3ae46fcaaf48040be`. The following commit adds documentation and evidence only. **Stop here until the owner approves.** No M1 work or merge.
+The owner approved M0. [PR #1](https://github.com/zPanda20/Motorsport-World/pull/1) merged at `4d9d36ced692feea6e92cdfbfa7881e69a2bdf13`. M1 is isolated on `dev/m1-hockenheim`. Race implementation `9b5d152c8afc4d9e038f8f231631f3ed20153a64` in [PR #2](https://github.com/zPanda20/Motorsport-World/pull/2). The first Pages preview was at 1e99fa8. C1 m1.2 supersedes its physics and reference result. Leave M1 unmerged until reviewed. Do not begin M2 yet.
 
-## GitHub Pages preview
+## M1 slipstream revision
 
-[Open the public M0 diagnostic](https://zpanda20.github.io/Motorsport-World/) or inspect the [workflow runs](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). Only pushes to `dev/m0-c1-integration` trigger this workflow. It verifies the content, types, tests and repeated simulation, builds with `npm run build -- --base /Motorsport-World/`, then checks that exact build in Chrome before deploying `dist/`. The race results appear in the Actions log. The website is the static orbit diagnostic.
+C1 m1.2 follows the owner's request for more passing after lap one on top of d9591f8. Kept the seed, grid, driver ratings, collision rules, grass and recovery unchanged. Compared the original 10% cap (17/0/0/0/0 confirmed passes by lap), a 12% cap alone (7/0/0/0/0) and 12% with quadratic lateral falloff (13/0/1/4/0). Picked the last because it sustains the tow as drivers pull alongside. The same three-metre width and braking cutoffs still apply. The new seed-27 run has eight contacts and no spins. Both grass tests now use controlled slides so they remain independent of race order.
 
-## Resume and reproduce
+The regression in tests/session.test.ts counts confirmed overtake events by move time against leader lap crossings. Other trial seeds 28, 29 and 30 produced 9, 1 and 1 later passes. A spin accounted for much of the first count. Keep this small sample in mind before further tuning.
 
-Read [M0](M0.md), [contracts and credits](CONTRACTS.md) and the [input manifest](../content/sources.json). Tested on Windows with Node 24.16.0, npm 11.13.0, TypeScript 7.1.2, Vite 8.4.5, Three.js 0.188.0, Rapier compat 0.21.0, tsx 4.23.16, Playwright 1.56.1 and Chrome 158.0.8127.109. Use Node 22.13+.
+## M1.1 physics history
+
+Reused Parc Fermé grass, recovery and barrier definitions plus its tow curve. The engine already supported all three. Checked upstream engine 5d64fbd and Parc Fermé 13e6e62 against the pins. No dependency upgrade required. See [handling notes](CONTRACTS.md#c1-m12-handling).
+
+Seed 27, same grid with the new runoff rules and tow hooks enabled versus disabled, reached field peaks of 295.2 versus 283.0 km/h. The highest actual tow was 8.9%. The initial C1 cap was 10%. These are single-run observations, including traffic and incidents. A separate forced spin travelled 10.9 m beyond the kerb without hitting a barrier. Independent source review found no blocking issues. Pinned the M0 checksum and tightened the stopped-car assertion.
+
+## Run and review
+
+[Pages race](https://zpanda20.github.io/Motorsport-World/) · [Actions](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml) · [Roadmap](ROADMAP.md) · [Contracts and source revisions](CONTRACTS.md)
+
+Choose **Start race**. Select any timing row to follow, then **Auto TV** to return. Follow #63 at 1× from 4:00 to 4:10 on lap three for the pass on #15. On lap four follow #16 around 5:26 and #28 around 5:48. The grid waits for launch. Restart reloads this scenario. The owner leads UI design. Keep these HTML controls replaceable.
+
+Use Node 22.13+ and installed Chrome. Tested on Windows with Node 24.16.0, npm 11.13.0, TypeScript 7.1.2, Vite 8.4.5, Three.js 0.188.0, Rapier compat 0.21.0, tsx 4.23.16, Playwright 1.56.1 and Chrome 158.0.8127.109. Shared engine v0.5.0 at `28a273c41fa633c249c469722c37f4d1092e8f5c` remains unpatched.
 
 ```sh
 npm ci
@@ -16,30 +28,30 @@ npm run content
 npm run typecheck
 npm test
 npm run sim
+npm run race
 npm run build
 npm run capture
+npm run capture:m0
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open [the diagnostic](http://127.0.0.1:5173). Use Left, Right, Front ¾, Rear ¾, drag and zoom. Switch to Nordkurve for the corner. Use `npm run capture -- http://127.0.0.1:5173` from a second terminal for a live server check. Chrome is needed for the capture command. Initial install and preparation require internet. Browser runtime is local.
+Open [localhost](http://127.0.0.1:5173/). See [README](../README.md) for the Pages base path and commands for an already running server. First setup downloads 51 pinned files and npm dependencies. The production browser uses same-origin assets. The existing workflow filename now targets M1. GitHub's github-pages environment allows main, the original M0 branch and this exact branch. Keep the previous branch idle. Check the latest Actions run and deployed revision before diagnosing an old build.
 
-## Results
+## Scope and implementation
 
-- A separate clean worktree passed locked installation, 32 source checks, GLB measurements, typecheck, [10/10 tests](evidence/tests.txt), production build, CLI and browser captures. Vite warns about the main JS chunk at 786 kB minified, 219 kB gzip. No engine patch needed.
-- Seed 27, one dry lap, two entries, no commands. [Both v0.5.0 runs](evidence/v05.json) took 6,662 ticks at 60 Hz. Checksums `656ef5da21ba05cb` and `656ef5da21ba05cb`. P1 m0-mazda-27 in 103.800 s, P2 m0-mazda-28 in 104.516667 s. Both finished without penalty. The simulation tick count also includes time outside the measured lap.
-- Compared the same fixture and Chrome captures in an isolated install of [v0.4.0](https://github.com/zPanda20/race-manager-3d-engine/tree/c001356c251fe701ada4a5c77cbf9ba813097a69), the tag used by Garage and Parc Fermé. [Both older runs](evidence/v04.json) match except for the version label. Grid, sides, rear and corner PNGs match exactly. Of 15 images, 13 matched byte for byte. Six pixels in orbit frame 6 and one roof pixel differed by one channel level at most. Chose v0.5.0 for compatibility with the current contract. Its optional risk multiplier defaults to 1 and the separate market is unused.
-- Eligibility checked all 625 pairs from 0 to 24 finishers. P48 advanced, P49 missed, odd/even heats were disjoint. All fields contained exactly min(20, A+B) unique official finishers. Checked penalties before cuts, P11 onward in order, classified retirements, DSQ, DNS and an empty field. The 54 IDs are a capacity fixture only.
+- Fixed dry Hockenheim, five laps and twelve seats from four factory teams. Provisional fictional drivers, car numbers and ratings live in `src/race/grid.ts`. Each car uses its own Livery Garage variant with matching body, badge and number. The scene reuses Parc Fermé scenery and camera positions. No new assets in upstream projects.
+- The worker uses the same `startSession` and C1 rules as the CLI. Physics runs at 60 Hz. Playback receives 30 Hz frames with bounded lookahead and interpolates them locally. Timing and car poses read the timeline. TV direction uses the engine live director, with chase fallback if an accelerated shot leaves camera range. No race commands, strategy, saves or career UI.
+- The reference is [seed 27](evidence/m1race.json). All 12 finished all five laps. #14 Luc Garnier won in 8:18.617, #27 Mika Sato finished 0.700 s behind. Checksum `9925f6439d0b1d16` at tick 30,949 includes the engine cooldown. The result uses the full race.
+- The [original Mazda viewer](https://zpanda20.github.io/Motorsport-World/?m0) remains available. M0 proof and archived captures are in [M0](M0.md) and [evidence](evidence/). The one-lap two-Mazda smoke remains at 6,662 ticks and `656ef5da21ba05cb`. M0 eligibility covers P48/P49 and 625 finisher combinations.
 
-## Browser and independent QA
+## Verification and open risks
 
-[Grid](evidence/grid.png) · [Left](evidence/left.png) · [Right](evidence/right.png) · [Nordkurve](evidence/nordkurve.png) · [Eight consecutive orbit frames, row order](evidence/orbit.png) · [Browser log](evidence/browser.json)
+[Local production browser log](evidence/m1-browser.json) · [Lap-three tow](evidence/m1-battle.png)
 
-- Verified the Vite dev server in Chrome and checked the production bundle through Playwright file routing. Separate sandbox processes initially timed out on loopback. Starting Chrome and Vite in one session succeeded. All required model, badge and paint requests returned 200, no console errors or failed requests.
-- Compared Mazda Motorsports variant 1 with Garage's factory side reference. Orange/green panels, white stitching, wing markings, both badges, readable #27 on both doors and roof aligned with the source. No visible flicker, stretching, reversed heading or levitation in the captured poses. The final orbit frame matched the stationary hold. Full-resolution sequence, rear and roof regenerate in captures/.
-- Initial grid gaps up to 5.4 mm came from the analytical road and triangle mesh differing. Adjusted hubs to the mesh, verified zero residual at displayed precision on all four wheels at both sites, and raised hemisphere lighting for the shaded side. Independent review round 1 found the splitter cropped on high camera angles. Widened vertical field of view as the camera rises and repeated checks. Round 2 passed with the whole car visible.
+The first Linux Actions run passed the build and simulation tests, then missed a narrow time window during capture. At that point the slower software renderer had advanced to 19 s during the launch sequence. The harness now pauses via the actual controls at race-time checkpoints before reading pixels. Leave the browser race and checksum checks enabled.
 
-## Limits and next decision
-
-The owner leads UI design. Only the diagnostic view exists. No moving race broadcast, strategy, championship persistence or performance target has been verified. The dry handling is provisional. Confirm redistribution rights before broader release. Keep the 12 pit boxes distinct from the 24 grid places. Up to 20 teams could reach the feature, so M2 must test queues and safe release. No decision yet on zero-finisher policy, points or prizes.
-
-After approval only, start M1 with an identity and asset check for three seats each at Mazda, Peugeot, Lamborghini and Volvo. Then verify the 12-car five-lap dry Hockenheim race with identical watched and headless classifications and checksums across camera, pause and speed changes.
+- 15 automated tests passed including irregular worker batches versus headless. Chrome completed the race with camera, pause and speed changes. Every lap time, position, stable ID and checksum matched. Four models, four badges and twelve liveries loaded. `npm run capture` writes start, launch, follow-0 through follow-11, corner, tow and pass checks, eight consecutive battle frames, laps 2–5, results and m1-browser.json in captures/.
+- Visual checks found a blank fixed shot on pause caused by zero time multiplied by infinite interpolation rate. Snap on zero delta, guard camera transforms and check screenshots for blank frames. A cold Vite start also reloaded mid-download. Include the director in dependency optimisation and distinguish dev URL modules from downloaded art.
+- Independent review reproduced the classification and found a cropped start and misleading pre-line gap estimates. Widened the start shot and withheld gaps until crossing. Round two passed including all eight battle frames. No obvious reversed heading, wheel separation, flicker or stretched numbers in sampled views. The moving field uses engine road poses. Only the static Mazda test measures each wheel against rendered triangles.
+- Passing still varies by lap. No passes were confirmed on laps two or five in this fixture. No broad balance or sustained frame-rate benchmark. Large WebGL and physics bundles trigger Vite size warnings. Verify rights before wider distribution.
+- Next decision belongs to the owner. If the race reads clearly and M1 is approved, scope M2 to one team's pace and tyre-stop choices. Test three teammates queueing with twelve boxes and reject rival orders. Leave unrelated management and season work for later.
