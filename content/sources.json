@@ -1,0 +1,40 @@
+{
+  "revisions": {
+    "livery-garage": "d3f1e5cc435ef8b516861e4cf0ebaf234db7e3ca",
+    "parc-ferme": "6886484f97e4db18afda2ad10cc44af74930173b"
+  },
+  "sha256": {
+    "livery-garage/assets/class-1/badges/mazda.png": "af020750a8d34823b2365a5198b71ebe22f7200fea4b90e965f79466edcc56e9",
+    "livery-garage/assets/class-1/mazda.glb": "f727312901971d8952208d366ced2022a6af9c8528500629d447cc6132ff91a8",
+    "livery-garage/liveries/class-1/mazda-motorsports-1.webp": "581717f616d4da4e468d52d7b059d29dece7621249210e2e538aada6ead4dc73",
+    "parc-ferme/client/src/race/bridge.ts": "0ef5e585df31b9de527e5f7af4187f5f69f748785e562a5e573d9fb137e119ab",
+    "parc-ferme/client/src/race/ground.ts": "67848e6a383580d97de7424baf87a52e3cbed0b0b81cb9cb5ad4aafebc01b350",
+    "parc-ferme/client/src/race/land.ts": "1c2e0b3ac221713784e2d1b90cbf154832240de75b067cd75f567ba71a1a7993",
+    "parc-ferme/client/src/race/pitLane.ts": "5643ad41c13b86f6c7510ccb43d8f37e365e153a843937e04df9820aac8f3c4d",
+    "parc-ferme/client/src/race/scenery.ts": "7b9b75431f839a494f93b84485c90031e60646954bc0e1f6ca52b9f3874bfdb5",
+    "parc-ferme/client/src/race/sea.ts": "1b10c4cfb4d3a25512413e29fa8870fce67c81a350e2f81354a41e5a39eabd02",
+    "parc-ferme/client/src/race/trackside/around.ts": "677494eb75afc07ca20b4959dea6cd31a662515b1ce4826fc583de4218336f0f",
+    "parc-ferme/client/src/race/trackside/bathurst.ts": "8bb3e50376655e348cc6b1c49ec8e32f6a00df3cc7395a13a83febd76fc4b6f6",
+    "parc-ferme/client/src/race/trackside/boardNames.ts": "0006e82f914cbf1b905a045a1369b124582f894714ae13b818c6f73b6235ea47",
+    "parc-ferme/client/src/race/trackside/boats.ts": "98513fcf3054d0571924c77ddf1daaa53256ea13b1a067ec014c61f6391d5028",
+    "parc-ferme/client/src/race/trackside/build.ts": "c27e2ac1706a068542258c966a427509289f8d194ef243ee182bdf3492e51c10",
+    "parc-ferme/client/src/race/trackside/city.ts": "ce91f60977cb99e35ae4dc9c783b09504b07a75e11433b92da96a31eda1cc887",
+    "parc-ferme/client/src/race/trackside/country.ts": "4765c114ee1261131f1a93182983c51e0d917ddd789061394252750235152e64",
+    "parc-ferme/client/src/race/trackside/horizon.ts": "e170f642a2cc2ae492b993befbd484ddbc7f7b00401f0960c5c59f5acefddba7",
+    "parc-ferme/client/src/race/trackside/imolaPits.ts": "8668b305987ac60d30807e2e54eff809c637b8be8a0a546247c845c3ea45fd7c",
+    "parc-ferme/client/src/race/trackside/landmarks.ts": "32059b3dd85bad3bc104a4ff833737452c5c3a03fcfbef74b9a3f635d4915946",
+    "parc-ferme/client/src/race/trackside/looks.ts": "ce5c118ae15914707920d7b60c9dc1ffefad72c00dbb92695c75650791a39bba",
+    "parc-ferme/client/src/race/trackside/oldPits.ts": "0a6276b259ff3e32a15e2db63634e3b2d563154ffed4684cc0d4819d4bc6a291",
+    "parc-ferme/client/src/race/trackside/room.ts": "f935d8be310385a8f20fe573cc81bfa452ae6faaaf132db02adf97b056252db8",
+    "parc-ferme/client/src/race/trackside/stands.ts": "853a937652df6bdfc5e39e9ff095c59b7b6729cfac50571b1d5c893345422559",
+    "parc-ferme/client/src/race/trackside/street.ts": "b9b37cd393ced473994424ad7b3f81b6828f8dee9323988b13719984626ccfe7",
+    "parc-ferme/client/src/race/trackside/sunset.ts": "0bdf153eda067b5a619ce17b4df7d3c6aa430d1bbeddf528e13b054d60d677a1",
+    "parc-ferme/client/src/race/trackside/town.ts": "95938b4bae583a333fc06f886813d8e1d856b7679c81ce8eca0c43c5b37eea96",
+    "parc-ferme/client/src/race/trackside/trackside.ts": "1604ad92cac88c86aa2062df8e6722b13fbbf05468fa33073f6acb6e26f862f0",
+    "parc-ferme/client/src/race/trackside/trees.ts": "64a2be560573e978cfee0a541f9b47a8251111222f6d8dba2532d5aeab6ce920",
+    "parc-ferme/rules/openwheel/gravel.ts": "95b73aed2c24dce24f454c0306852eb8afd257cdbf836b6a14c8c00064c908e2",
+    "parc-ferme/rules/openwheel/runoff.ts": "53a36bb034078a89481e2a9a473ce8be2070a7b581e58ed1c06b306854059261",
+    "parc-ferme/shared/rng.ts": "5a90afb2044a06f1f4444df5d086353a7d4e10792dff98b0fa7ad78bab5b1c8d",
+    "parc-ferme/tracks/hockenheim.json": "30ecb00298f39b5c200043b3f9655cb645c0291757f374e5bc25dfb73c4a9d6d"
+  }
+}

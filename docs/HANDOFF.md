@@ -1,15 +1,8 @@
-# Motorsport World • current handoff
+# Motorsport World • M0 integration in progress
 
-## Starting state
-
-- Stage — M0 ready to start. No implementation or runtime verification has occurred in this repository.
-- Owner — creating a fresh repository and leading UI design.
-- Direction — single-player management with delegation and spectator mode. Browser first, desktop later. Preserve existing low-poly visuals.
-- Next task — follow M0.md. First inspect source access, engine versions, Mazda asset dependencies and Hockenheim line preparation.
-- Risks — version mismatch, model loading, racing-line cache, graphics performance and later pit capacity. Existing grid slots cover the largest planned heat.
-- Deferred — final interface, scoring amounts, prize allocation, zero-finisher policy and detailed sporting choices. These do not block M0.
-- Next review — owner checks the numbered Mazda and integration evidence before authorising the 12-car broadcast.
-
-## Replace the starting state after each milestone
-
-Record the branch and revision, work completed, user decisions, remaining proposals, source revisions, commands and results, seed, captures and logs, reviewer findings, unresolved issues and the next smallest task. Distinguish tested behaviour from assumptions.
+Branch dev/m0-c1-integration from ed446a4. Owner approval required before M1.
+No UI direction set. Test seat 27 uses Mazda Motorsports factory variant 1.
+Use engine v0.5.0 release build, compare with v0.4.0. See content/sources.json for the pinned input files. No modifications to upstream repositories.
+GLB measures 5.010 × 1.948 × 1.146 m on a 2.750 m wheelbase. Use Garage's larger projection box only for paint.
+Use the actual engine track mesh and Parc Fermé scenery. Keep dry race rules independent of rendering and build lines fresh from C1 inputs.
+Pending integration checks include clean install, line generation, two-run proof, 625 combinations, both sides, corner, console, review and evidence.
