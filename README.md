@@ -1,19 +1,33 @@
 # Motorsport World
 
-Single-player motorsport management and spectator simulation. Browser first, desktop later. The first racing class is C1.
+Single-player motorsport management and spectator simulation. Browser first, desktop later. **M0 is a compatibility proof.** Inspect Mazda Motorsports #27 at the Hockenheimring, then run the separate two-car race and championship capacity checks.
 
-## Start here
+![Mazda #27 on the starting grid](docs/evidence/grid.png)
 
-This repository begins as a design and development kit. The first task builds a small working prototype. Open the repository in Codex, ensure it can read the four GitHub projects listed in docs/ROADMAP.md and paste the prompt below.
+## Launch the diagnostic
 
-> Begin Motorsport World milestone M0 only. Read AGENTS.md, docs/HANDOFF.md, docs/M0.md and the relevant design and roadmap sections. Inspect the source projects read-only. State the smallest plan and any material blockers, then implement and verify M0 in this repository. Keep the existing low-poly art direction. I will work on the UI, so use replaceable diagnostic controls only. Return the exact launch command, browser evidence, test results, unresolved risks and updated handoff. Stop for my review before M1.
+Use Node 22.13+ and npm. Tested on Windows with Node 24.16.0 and npm 11.13.0. From the repository root run
 
-## Project guide
+```sh
+npm ci
+npm run content
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
 
-- [Game design](docs/GAME_DESIGN.md) records the world, people, C1 regulations and provisional choices.
-- [Roadmap](docs/ROADMAP.md) maps source projects, architecture and milestone checks.
-- [M0 task](docs/M0.md) defines the first deliverable.
-- [Handoff](docs/HANDOFF.md) records actual progress across sessions.
-- [Codex instructions](AGENTS.md) govern changes and review.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. On Windows PowerShell, use `npm.cmd` if script execution is disabled. Drag to orbit, scroll to zoom, choose a side or switch from the grid to Nordkurve. The car stays still. These controls are temporary.
 
-After M0, add tested installation and launch instructions here. Keep the original four projects independent.
+First setup requires npm, GitHub codeload and raw.githubusercontent.com. Content preparation checks 32 pinned inputs, validates the GLB and computes a corner pose. Repeat after changing the sources, vehicle or handling. Verified inputs are cached locally. The built site needs no GitHub connection.
+
+## Verify
+
+| Command | Expected outcome |
+| --- | --- |
+| `npm run typecheck` | Check application, scripts and tests |
+| `npm test` | Check the line, repeatability, failure guards, P48/P49 and all 625 heat cases |
+| `npm run sim` | Two dry, one-lap runs with seed 27 and no commands. Both finish in 6,662 ticks with checksum `656ef5da21ba05cb` |
+| `npm run build` | Build the browser proof in `dist/` |
+| `npm run preview` | Serve the build at the printed URL |
+| `npm run capture` | After building, run Playwright against the actual files in `dist/`. Requires installed Google Chrome. Writes PNGs and `browser.json` in `captures/` |
+| `npm run capture -- http://127.0.0.1:5173` | Run the same checks against the running dev server |
+
+Check the [visual evidence and handoff](docs/HANDOFF.md), [contracts and credits](docs/CONTRACTS.md), [M0 task](docs/M0.md), [game design](docs/GAME_DESIGN.md), [roadmap](docs/ROADMAP.md) and [working agreement](AGENTS.md). Await owner review before M1.

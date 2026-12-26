@@ -1,0 +1,20 @@
+> motorsport-world@0.0.1 test
+> node --import tsx --test "tests/*.test.ts"
+✔ 54 entries → P48 through, P49 out, disjoint 24-car odd and even heats (4.4099ms)
+✔ timed penalty demotes P48 before the heat grids are assigned (0.5001ms)
+✔ all 625 finisher pairs preserve eligibility, quotas and transfer order (21.8414ms)
+✔ classified retirement, disqualification and non-start are ineligible even with vacancies (0.5114ms)
+✔ heat penalties change P10 and reserve order before transfers, independent of start order (0.3394ms)
+✔ zero finishers leave the feature empty (0.3034ms)
+✔ duplicate, missing and eliminated entries cannot silently change a cut (1.1233ms)
+✔ fresh Mazda C1 line fits the Hockenheim grid and slows for Nordkurve (3.3742ms)
+✔ two independent seed 27 starts finish the same dry lap with both entries (349.7334ms)
+✔ abort a stalled race or a transient non-finite tick before accepting results (2.0699ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13278.1981

@@ -1,0 +1,92 @@
+[
+  {
+    "engine": "0.4.0",
+    "track": "hockenheim",
+    "rules": "m0.1",
+    "seed": 27,
+    "weather": "dry",
+    "laps": 1,
+    "commands": [],
+    "ticks": 6662,
+    "checksum": "656ef5da21ba05cb",
+    "classification": [
+      {
+        "entryId": "m0-mazda-27",
+        "driverId": "test-27",
+        "car": 0,
+        "position": 1,
+        "finishTime": 103.79999999999525,
+        "penalty": 0,
+        "totalTime": 103.79999999999525,
+        "lapsDown": 0,
+        "lapTimes": [
+          103.79999999999525
+        ],
+        "bestLap": 103.79999999999525,
+        "gridPosition": 1,
+        "status": "finished"
+      },
+      {
+        "entryId": "m0-mazda-28",
+        "driverId": "test-28",
+        "car": 1,
+        "position": 2,
+        "finishTime": 104.51666666666188,
+        "penalty": 0,
+        "totalTime": 104.51666666666188,
+        "lapsDown": 0,
+        "lapTimes": [
+          104.51666666666188
+        ],
+        "bestLap": 104.51666666666188,
+        "gridPosition": 2,
+        "status": "finished"
+      }
+    ]
+  },
+  {
+    "engine": "0.4.0",
+    "track": "hockenheim",
+    "rules": "m0.1",
+    "seed": 27,
+    "weather": "dry",
+    "laps": 1,
+    "commands": [],
+    "ticks": 6662,
+    "checksum": "656ef5da21ba05cb",
+    "classification": [
+      {
+        "entryId": "m0-mazda-27",
+        "driverId": "test-27",
+        "car": 0,
+        "position": 1,
+        "finishTime": 103.79999999999525,
+        "penalty": 0,
+        "totalTime": 103.79999999999525,
+        "lapsDown": 0,
+        "lapTimes": [
+          103.79999999999525
+        ],
+        "bestLap": 103.79999999999525,
+        "gridPosition": 1,
+        "status": "finished"
+      },
+      {
+        "entryId": "m0-mazda-28",
+        "driverId": "test-28",
+        "car": 1,
+        "position": 2,
+        "finishTime": 104.51666666666188,
+        "penalty": 0,
+        "totalTime": 104.51666666666188,
+        "lapsDown": 0,
+        "lapTimes": [
+          104.51666666666188
+        ],
+        "bestLap": 104.51666666666188,
+        "gridPosition": 2,
+        "status": "finished"
+      }
+    ]
+  }
+]
