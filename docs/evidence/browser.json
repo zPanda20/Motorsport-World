@@ -1,0 +1,15 @@
+{
+  "log": [
+    "Browser 158.0.8127.109",
+    "info Grid s (m) 4568.45 tyre gaps (mm) [0,0,0,0]",
+    "info Engine 0.5.0 · factory variant 1 · 3 plates",
+    "info Nordkurve s (m) 231.11 tyre gaps (mm) [0,0,0,0]",
+    "info Grid s (m) 4568.45 tyre gaps (mm) [0,0,0,0]"
+  ],
+  "assets": [
+    "200 /assets/mazda-motorsports-1-BOXKoOXE.webp",
+    "200 /assets/mazda-Cy5k1na1.png",
+    "200 /assets/mazda-bsWGom1Y.glb"
+  ],
+  "errors": []
+}

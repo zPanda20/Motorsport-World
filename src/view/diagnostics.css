@@ -1,0 +1,11 @@
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  font: 14px system-ui, sans-serif;
+}
+canvas { width: 100%; height: 100%; }
+section { padding: 8px 12px; line-height: 1.8; }
+output, button, select { margin-right: 6px; }
+small { display: block; color: #444; }
