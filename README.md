@@ -4,6 +4,10 @@ Single-player motorsport management and spectator simulation. Browser first, des
 
 ![Mazda #27 on the starting grid](docs/evidence/grid.png)
 
+## GitHub Pages preview
+
+[Open the public M0 diagnostic](https://zpanda20.github.io/Motorsport-World/) or inspect the [workflow runs](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). Only pushes to `dev/m0-c1-integration` trigger this workflow. It verifies the content, types, tests and repeated simulation, builds with `npm run build -- --base /Motorsport-World/`, then checks that exact build in Chrome before deploying `dist/`. The race results appear in the Actions log. The website is the static orbit diagnostic.
+
 ## Launch the diagnostic
 
 Use Node 22.13+ and npm. Tested on Windows with Node 24.16.0 and npm 11.13.0. From the repository root run

@@ -2,6 +2,10 @@
 
 Branch `dev/m0-c1-integration` from `ed446a45680b4d05d45a6e375c804d69af1418a5`. Implementation commit `fde8cc8894e2c45e505a62323aba9fe53a0288ce`, tree `dca4cd337a364022c25792c3ae46fcaaf48040be`. The following commit adds documentation and evidence only. **Stop here until the owner approves.** No M1 work or merge.
 
+## GitHub Pages preview
+
+[Open the public M0 diagnostic](https://zpanda20.github.io/Motorsport-World/) or inspect the [workflow runs](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). Only pushes to `dev/m0-c1-integration` trigger this workflow. It verifies the content, types, tests and repeated simulation, builds with `npm run build -- --base /Motorsport-World/`, then checks that exact build in Chrome before deploying `dist/`. The race results appear in the Actions log. The website is the static orbit diagnostic.
+
 ## Resume and reproduce
 
 Read [M0](M0.md), [contracts and credits](CONTRACTS.md) and the [input manifest](../content/sources.json). Tested on Windows with Node 24.16.0, npm 11.13.0, TypeScript 7.1.2, Vite 8.4.5, Three.js 0.188.0, Rapier compat 0.21.0, tsx 4.23.16, Playwright 1.56.1 and Chrome 158.0.8127.109. Use Node 22.13+.

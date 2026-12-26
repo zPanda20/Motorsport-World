@@ -1,0 +1,60 @@
+name: M0 Pages preview
+
+on:
+  push:
+    branches: [dev/m0-c1-integration]
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      BASE_PATH: /Motorsport-World/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.16.0
+          cache: npm
+      - run: npm ci
+      - run: npm run content
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run sim
+      - run: npm run build -- --base "$BASE_PATH"
+      - name: Check the Pages build in Chrome
+        run: |
+          node node_modules/vite/bin/vite.js preview --base "$BASE_PATH" --host 127.0.0.1 --port 4173 --strictPort &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          url="http://127.0.0.1:4173$BASE_PATH"
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 "$url" -o /dev/null
+          npm run capture -- "$url"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified M0 build
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
