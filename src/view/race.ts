@@ -1,4 +1,4 @@
-import { TimelineBuffer, standingsAt, sampleCar, leaderLap, TICK_RATE } from 'race-manager-3d-engine';
+import { TimelineBuffer, standingsAt, sampleChannel, sampleCar, leaderLap, TICK_RATE } from 'race-manager-3d-engine';
 import { LiveDirector, PlaybackClock, REACH, buildCameraSpots, trackWorld, type Shot } from 'race-manager-3d-engine/director';
 import { CameraRig, CarField, Effects } from 'race-manager-3d-engine/render';
 import { setup, teams } from '../race/grid.ts';
@@ -63,7 +63,9 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
   status.textContent = state + ' · ' + time(clock.t);
   const driver = setup.entries[car].driver;
   const kph = Math.round(sampleCar(tl, clock.t, car).speed * 3.6);
-  focus.textContent = `${mode} · #${driver.number} ${driver.code} · ${kph} km/h`;
+  const condition = sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Grass'
+    : sampleChannel(tl, clock.t, car, 'tow') >= 0.01 ? ' · Tow' : '';
+  focus.textContent = `${mode} · #${driver.number} ${driver.code} · ${kph} km/h${condition}`;
   for (const r of result?.classification ?? standingsAt(tl, clock.t)) {
     const row = rows[r.car];
     row.style.order = String(r.position);

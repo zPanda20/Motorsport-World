@@ -96,12 +96,21 @@ try {
   await shot('approach');
   await pauseAt(12);
   await shot('corner');
-  // Follow Costa into the lap-one fight for sixth at normal speed.
-  await page.locator('#rows button').nth(7).click();
-  await speed.selectOption('6');
-  await pauseAt(43);
+  // Seed 27 puts Falk in the grass after contact, then Garnier in the tow.
+  await page.locator('#rows button').nth(6).click();
+  await pauseAt(22);
   await speed.selectOption('1');
-  await pauseAt(46.5);
+  for (const at of [24, 25, 26, 27, 28, 30, 33, 36]) {
+    await pauseAt(at);
+    console.log(await status.innerText(), await focus.innerText());
+    if (at === 28) assert.match(await focus.innerText(), /#42 FAL · 0 km\/h · Grass/);
+    if (at === 36) assert.doesNotMatch(await focus.innerText(), /Grass/);
+    await shot('spin-' + at);
+  }
+  await page.locator('#rows button').nth(1).click();
+  await pauseAt(40);
+  assert.match(await focus.innerText(), /#14 .* · Tow/);
+  await shot('tow');
   const frames = await page.evaluate(async () => {
     const canvas = document.querySelector('canvas')!;
     const toggle = document.querySelector<HTMLButtonElement>('#play')!;

@@ -2,7 +2,10 @@ import {
   createRace, ENGINE_VERSION, raceChecksum, raceResults,
   step, TICK_RATE, type CarResult, type RaceContext, type RaceSetup,
 } from 'race-manager-3d-engine';
-export { prepareContext as prepareSmoke } from './context.ts';
+import { prepareContext } from './context.ts';
+import { smokeRules } from '../rules/c1/rules.ts';
+
+export const prepareSmoke = () => prepareContext(smokeRules);
 
 // Stable keys belong to the fixture. Only the engine uses temporary grid indices.
 function seat(number: number, code: string, pace: number) {

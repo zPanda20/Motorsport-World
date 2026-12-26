@@ -2,7 +2,7 @@
 
 ## Inputs and ownership
 
-[Source manifest](../content/sources.json) pins the 50 prepared inputs by commit and SHA-256. The engine release tarball and npm dependency integrity values are in package-lock.json. Imports remain read-only. No upstream checkout or authentication is required.
+[Source manifest](../content/sources.json) pins the 51 prepared inputs by commit and SHA-256. The engine release tarball and npm dependency integrity values are in package-lock.json. Imports remain read-only. No upstream checkout or authentication is required.
 
 | Source | Revision | Use |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ The engine package declares UNLICENSED. No general redistribution grant was foun
 
 ## Content and view
 
-- Run `npm run content` before compilation. Only verified bytes are used. Generated files and the cache stay untracked. The imported scene modules reference map registries for Monaco, Imola and Surfers Paradise. Preparation removes those imports and clears the four registries. Hockenheim uses the source procedural landscape. Open-wheel runoff and gravel helpers supply visual boundaries only. No open-wheel line cache, online rooms or Parc Fermé worker is imported. M1 uses the shared engine director.
+- Run `npm run content` before compilation. Only verified bytes are used. Generated files and the cache stay untracked. The imported scene modules reference map registries for Monaco, Imola and Surfers Paradise. Preparation removes those imports and clears the four registries. Hockenheim uses the source procedural landscape. The simulation and scenery both use the Parc Fermé runoff width. Hockenheim has grass and no mapped gravel beds. No open-wheel line cache, online rooms or Parc Fermé worker is imported. M1 uses the shared engine director.
 - All dimensions are metres. The GLB axes are +Y up, +Z forward and +X driver's left. The true envelope is 5.010 × 1.948 × 1.146 (Volvo height 1.150) with a 2.750 wheelbase. The 5.2 × 2 × 1.2 box belongs to the five-panel livery projection. Check real vertex bounds, wheel nodes and paint materials on import. Load the full texture and badge explicitly so missing files fail visibly.
 - The M0 diagnostic reads the engine's first grid slot or a prepared position and tangent on the C1 line near the source Nordkurve marker at 232 m. Use the engine road normal and lift. Each hub follows the rendered road triangle within a 10 mm correction budget, with residual below 0.1 mm along the car's local vertical. This is a static visual adjustment. No view state enters the race.
 
@@ -27,6 +27,12 @@ The engine package declares UNLICENSED. No general redistribution grant was foun
 - `prepareContext()` and `startSession()` create the same race for both paths. The worker sends a tick-zero frame and timeline metadata. Each absolute tick request returns events and transferable frames every two physics ticks. The viewer requests one batch at a time and stays a few seconds behind the worker. Pause, focus and speed belong to the view. The race never receives them.
 - `TimelineBuffer` feeds the engine's director, camera rig, field and timing. Hockenheim camera positions and scenery obstacles only affect rendering. The final tick may fall between frames. Publish results after playback reaches the last frame. Compare all driver and entry IDs, lap times, positions, statuses, ticks and checksum to [the headless fixture](evidence/m1race.json).
 - Each watched run retains one race in memory. Restart reloads the page. There is no save, replay or standings write.
+
+## C1 m1.1 handling
+
+- Use the pinned Parc Fermé [runoff, grass and recovery definitions](https://github.com/zPanda20/parc-ferme/blob/6886484f97e4db18afda2ad10cc44af74930173b/rules/openwheel/runoff.ts) directly. The engine narrows the nominal 15 m buffer where other roads intervene. It slows spinning cars to below 1 m/s, holds for a seeded 1–2.5 s, limits the turn rate to 0.9 rad/s and checks traffic before returning from the grass. Pit branches retain their own walls.
+- Adapted only tow and speed carry from [overtaking.ts](https://github.com/zPanda20/parc-ferme/blob/6886484f97e4db18afda2ad10cc44af74930173b/rules/openwheel/overtaking.ts). Import the verified config/overtaking.ts curve. Use a provisional C1 peak of 10%, a 2 s reach, 3 m lateral falloff and 2.5 s full-strength fade. Strength scales with the square of the leader's speed fraction. Only the strongest tow applies. Clear it for braking, bends, spins and off-track driving. The engine's flat 2% boost is disabled for M1. Engine following and traffic checks run after the speed hook.
+- The timeline channels `tow` and `off` report the fractional pace increase and metres beyond the kerb. The focus line shows Tow at 1% or above, or Grass off track. Revisit this label when adding circuits with other surfaces.
 
 ## M0 regression checks
 

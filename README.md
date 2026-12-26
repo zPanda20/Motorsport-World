@@ -7,6 +7,7 @@ Three cars each from Mazda Motorsports, Peugeot Sport, Lamborghini Squadra Corse
 - Select **Start race**. The field waits briefly on the grid before launch.
 - Select a driver to follow that car. **Auto TV** returns to the live director.
 - Pause, resume or choose 1×, 3×, 6×, 12× or 30×. Live gaps are seconds behind the leader after crossing the line. Final positions show total times.
+- At 1× follow #42 at 0:24–0:36 for a spin, stop on the grass and rejoin. Switch to #14 around 0:40 to see **Tow** on the straight.
 - **Restart** reloads the same seed. [Inspect the original M0 Mazda](https://zpanda20.github.io/Motorsport-World/?m0) separately.
 
 ## Run locally
@@ -19,7 +20,7 @@ npm run content
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In PowerShell use `npm.cmd` if script execution is disabled. Initial setup needs npm, GitHub codeload and raw.githubusercontent.com. Preparation verifies 50 inputs, checks each model and computes the diagnostic corner pose. Repeat after changing the sources, vehicle or handling. Verified content is cached locally. All race assets ship with the built site.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In PowerShell use `npm.cmd` if script execution is disabled. Initial setup needs npm, GitHub codeload and raw.githubusercontent.com. Preparation verifies 51 inputs, checks each model and computes the diagnostic corner pose. Repeat after changing the sources, vehicle or handling. Verified content is cached locally. All race assets ship with the built site.
 
 ## Verify
 
@@ -27,7 +28,7 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 | --- | --- |
 | `npm run typecheck` | Check the app, scripts, configuration and tests |
 | `npm test` | Check the field, line, worker batches against headless, failure guards, P48/P49 and all 625 heat cases |
-| `npm run race` | Five laps, seed 27, 31,035 ticks, checksum `9135fdf607619a0d` and [12 results](docs/evidence/m1race.json) |
+| `npm run race` | Five laps, seed 27, 31,156 ticks, checksum `54bf18a079699755` and [12 results](docs/evidence/m1race.json) |
 | `npm run sim` | Repeat the M0 smoke race, checksum `656ef5da21ba05cb` |
 | `npm run build` | Build the browser app in `dist/` |
 | `npm run preview` | Serve the build at the printed URL |
