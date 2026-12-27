@@ -1,6 +1,12 @@
 # Motorsport World
 
-[Try the two C1 competitions](https://zpanda20.github.io/Motorsport-World/?overlap) · [Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+[Test LMP900](https://zpanda20.github.io/Motorsport-World/?lmp900) · [Try the two C1 competitions](https://zpanda20.github.io/Motorsport-World/?overlap) · [Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+
+## LMP900 · Five-lap prototype trial
+
+[Start at Le Mans](https://zpanda20.github.io/Motorsport-World/?lmp900=race&track=le-mans&model=audi&format=lmp900) and press **Start race**, or open **LMP900 race trial** to choose the circuit and pole car. All ten models race with two cars per team. Click any driver to follow, use Escape for Auto TV and Shift+Space to pause. **Change trial** returns to the selected grid. The race uses dry settings and no scheduled stops, with no effect on career saves.
+
+Run `npm run content` after updating, then `npm run dev` and open `http://127.0.0.1:5173/?lmp900`. Use `npm run lmp900` to compare watched and headless results. Run `npm run capture:lmp900 -- http://127.0.0.1:5173/` for Chrome checks. This first LMP900 trial is single-class. GT1 will share the track in a later step.
 
 ## After M6 · Overlapping C1 races
 

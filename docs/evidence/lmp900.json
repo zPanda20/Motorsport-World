@@ -1,0 +1,28 @@
+[
+  {
+    "track": "le-mans",
+    "model": "audi",
+    "format": "lmp900",
+    "checksum": "503c6b991c675109",
+    "ticks": 62358,
+    "seconds": 1039.3,
+    "passes": 215,
+    "lastPass": 1024.3499999993971,
+    "finishers": 20,
+    "winner": "lmp900-trial-01-phantom-talon-lmp900-seat-1",
+    "fastest": 200.01666666656124
+  },
+  {
+    "track": "hockenheim",
+    "model": "bentley",
+    "format": "lmp900",
+    "checksum": "c03f4717c8666241",
+    "ticks": 28429,
+    "seconds": 473.81666666666666,
+    "passes": 42,
+    "lastPass": 137.9666666666686,
+    "finishers": 20,
+    "winner": "lmp900-trial-01-phantom-talon-lmp900-seat-1",
+    "fastest": 89.35000000005348
+  }
+]

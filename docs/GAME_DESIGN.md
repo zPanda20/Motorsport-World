@@ -62,6 +62,10 @@ Two teammates are due to stop on the same lap. The lead engineer has worked with
 - Give delegated principals different priorities within the same budget and authority limits. Send an explanation when they make a consequential choice. Group low-impact stories so the player can advance several months without constant interruptions.
 - Keep staff history in the game. Reuse the shared engine's driver market for driver contracts and validate game-side permissions. Avoid processing a transfer twice.
 
+### Prototype and GT racing
+
+The owner selected LMP900 as the second class. The intended series will race LMP900 and GT1 together. Keep class, manufacturer and team distinct on each entry. A mixed race needs one shared track, clock, traffic and overall finish order, with results and points by class. The first trial runs LMP900 alone. Performance and race format remain provisional.
+
 ### Codex delivery order and checks
 
 | When | Smallest useful addition | Pass condition |

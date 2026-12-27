@@ -1,4 +1,15 @@
-# Motorsport World • Two C1 competitions
+# Motorsport World • LMP900
+
+[PR #8](https://github.com/zPanda20/Motorsport-World/pull/8) approved and merged at ed7dc3f157e5e386b557b2ca88b7f7fa5db43db8. Work continues on dev/second-class with its own exact github-pages deployment rule. Hold for owner review.
+
+- Owner selected LMP900 and specified future multi-class racing with GT1. The standalone [LMP900 trial](https://zpanda20.github.io/Motorsport-World/?lmp900) defaults to Audi R8 at Le Mans. Five laps, 20 entrants, ten models and two paints per team. Driver ratings come from the existing fictional roster. No new tracks, ovals, ePrix, career edits or new save format.
+- Garage d2ba60de99924a9fbe0cef532f1c904068c5c78b adds 41 pinned inputs. Class-specific asset paths and generated lines prevent C1 collisions. Engine and dependency versions remain as in M6 below. See CONTRACTS for provisional tuning and the mixed-class constraint.
+- Run npm ci, npm run content, npm run typecheck, npm test, npm run lmp900, npm run build -- --base /Motorsport-World/ and npm run dev. In a second terminal run npm run capture:lmp900 -- http://127.0.0.1:5173/ using Chrome. Windows can use npm.cmd. The workflow includes C1 and overlap regressions before deployment.
+- Local verification passed 72/72 tests and type checking. Content verified 324 inputs, all forty-seven bodies and ground contact on four wheels each. Checked 172,241 packed samples across 33 prototype layouts for valid speeds and clearance. Full race comparisons cover two of these layouts. Seed 27, Audi on pole at Le Mans, 503c6b991c675109 with 215 overtake events. Bentley on pole at Hockenheim, c03f4717c8666241 with 42. All 20 finished both. See docs/evidence/lmp900.json and lmp900-browser.json. Timing, overtake rates and abbreviated five-lap races are trial values. In particular, inspect high-speed drafting at Le Mans before settling the multi-class balance.
+- Independent review caught Vite URL modules being counted as vehicle downloads, the obsolete C1 tab title, and non-LMP900 entries defaulting to C1. Corrected all three, including a session regression check for an unregistered GT1 entry. The reporting script uses the engine's overtake event. The first Le Mans finish shot froze damage smoke on screen, so the viewer now clears transient particles on the results frame. Inspected Le Mans and Hockenheim grids, all ten chase views and three consecutive frames for the Audi and Bentley. No obvious alignment, wheel, paint or flicker problems in those samples. Existing large bundle warning remains.
+- Next proposed step after approval is a shared LMP900 and GT1 traffic test on one circuit with overall and per-class results. Confirm class pace ranges, lapping etiquette and scoring before expanding the series.
+
+## Two C1 competitions archive
 
 M6 approved. [PR #7](https://github.com/zPanda20/Motorsport-World/pull/7) merged to main at c4b16ff15da677f41d35ed8b2e4ff9b16cba5bc6. The next step follows the first After M6 item in GAME_DESIGN. Branch dev/c1-overlap has its own exact github-pages deployment rule. Hold for owner review.
 
@@ -8,7 +19,7 @@ M6 approved. [PR #7](https://github.com/zPanda20/Motorsport-World/pull/7) merged
 - With the engineer at Cup then Trophy, date one seeds 27/127 give 47a932dd64c46390 and c40bddf9f6cd9fad. Date two seeds 227/327 give 2821e940c19e79d2 and afa0c1e03a1ef318. Balances 101 and 111. Without the engineer, Cup changes to 6079b658d6371588 and Trophy is unchanged. Both viewing orders and delegation agree on complete race reports. Local tests passed 69/69.
 
 - Independent review found the first finish left Restart pointing at a stale revision. The write now supplies the current revision, replaces the URL and offers Replay. A Playwright context fix also lets the test open a competing tab. Retested in Chrome 158.0.8127.109 on the Pages build. Stale assignment, restart after scoring, opposite replay, reload, reset and delegation passed. No console, page or request errors. See docs/evidence/overlap.json and overlap-browser.json. Regenerate captures/overlap-*.png with capture:overlap. Inspected grid, chase and TV shots and three consecutive frames on each circuit. No obvious new contact, alignment, paint or flicker issues in these samples. This is not exhaustive camera coverage.
-- The Pages job runs on push to dev/c1-overlap. Review its latest successful run before approval. The existing large Three.js and vehicle bundles still produce a Vite warning. No release merge before owner approval. Next bounded proposal after review is a second class fixture with its own rules and eligibility. Confirm the class with the owner before importing art.
+- The overlap branch was approved after the clean Pages checks and public Chrome verification. Its successor is the LMP900 trial above.
 
 ## M6 archive
 

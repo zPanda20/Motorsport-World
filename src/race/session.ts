@@ -42,6 +42,10 @@ export function startSession(ctx: RaceContext, watched: boolean, team?: Model | 
   const grid = team === undefined ? setup : { ...setup, entries: setup.entries.map(entry => ({
     ...entry, calls: { managed: entry.model === team },
   })) };
+  // The pinned engine has one vehicle envelope and line set per session.
+  const expectedClass = ctx.rules.id === 'lmp900' ? 'lmp900' : 'c1';
+  if ((field ?? grid).entries.some(e => e.classId !== expectedClass))
+    throw Error('Grid does not match vehicle class');
   const race = createRace(ctx, field ?? grid, { frames: watched ? 'latest' : 'none' });
   const info = race.info();
   return {

@@ -92,6 +92,14 @@ The engine package declares UNLICENSED. No general redistribution grant was foun
 - Adapted only tow and speed carry from [overtaking.ts](https://github.com/zPanda20/parc-ferme/blob/6886484f97e4db18afda2ad10cc44af74930173b/rules/openwheel/overtaking.ts). Import the verified config/overtaking.ts curve. Use a provisional C1 peak of 12%, a 2 s reach, 3 m lateral falloff and 2.5 s full-strength fade. The lateral multiplier is max(0, 1 − (offset / 3 m)²). A car halfway out of the wake keeps 75% of the available tow. Strength scales with the square of the leader's speed fraction. Only the strongest tow applies. Clear it for braking, bends, spins and off-track driving. The engine's flat 2% boost is disabled for M1. Engine following and traffic checks run after the speed hook.
 - The timeline channels `tow` and `off` report the fractional pace increase and metres beyond the kerb. The focus line shows Tow at 1% or above, or Grass off track. Revisit this label when adding circuits with other surfaces.
 
+## LMP900 trial
+
+- Livery Garage [d2ba60d](https://github.com/zPanda20/livery-garage/tree/d2ba60de99924a9fbe0cef532f1c904068c5c78b) supplies ten bodies, ten badges, twenty team paints and src/lmp900.ts. The SHA-256 manifest pins these 41 inputs separately. Only the type import for SeriesCar is adapted. Keep Garage geometry, materials, plate normals, badge positions, embedded helmets and colours. Rights and credit caveats for Garage content still apply.
+- The renderer uses class and model as the template key. The entry owns its paint, number and programme. Do not identify a car solely by manufacturer. For instance, the C1 and prototype Toyota teams use matching livery names on different surfaces.
+- Both the page and worker parse a track ID, a pole model and the lmp900 format. The grid builder validates 20 eligible seats. Driver IDs are from the independent test roster. The trial never enters the career calendar.
+- The prototype rules reuse the current dry racecraft, slipstream, recovery and gravel behaviour. The 4.65 m × 1.992 m envelope and 2.74 m wheelbase come from the Garage meshes. Mass 900 kg, 91 m/s maximum, 10.2 m/s² acceleration, 15.5 m/s² braking, grip 1.39 and downforce 0.00047 are provisional game inputs. npm run content separately builds lmp900-<track>.lines. The Node proof computes fresh lines.
+- The engine currently reads a single rules.vehicle across the field. Before mixing classes, verify per-entry performance, contact dimensions, reference speeds, lap-down behaviour and class order in one simulation. Keep traffic and the clock shared. Do not simulate isolated classes and splice the results.
+
 ## Overlapping C1 races
 
 - `eventsFor` binds a zero-based date and one engineer assignment to Cup and Trophy event IDs. Entry and seat IDs include the competition. Driver IDs stay with people. Each Mazda programme owns three cars and shares one organisation.

@@ -2,7 +2,8 @@ import { TimelineBuffer, standingsAt, sampleChannel, sampleCar, leaderLap, TICK_
 import { LiveDirector, PlaybackClock, REACH, buildCameraSpots, trackWorld, type Shot } from 'race-manager-3d-engine/director';
 import { CameraRig, CarField, Effects } from 'race-manager-3d-engine/render';
 import { layouts } from '../race/catalogue.ts';
-import { loadLayout, parseTrial, trialField } from '../race/trial.ts';
+import { prototypeModels, type Prototype } from '../race/prototypes.ts';
+import { loadLayout, parseExhibition, exhibitionField } from '../race/trial.ts';
 import { setup as trial, teams } from '../race/grid.ts';
 import type { RaceSummary, WorkerReply, WorkerRequest } from '../race/protocol.ts';
 import { circuit } from './circuit.ts';
@@ -15,7 +16,8 @@ import { fight, interval } from './broadcast.ts';
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
-const exhibition = params.get('m6') === 'race' ? parseTrial(params) : undefined;
+const exhibition = params.get('m6') === 'race' || params.get('lmp900') === 'race' ? parseExhibition(params) : undefined;
+const prototypes = exhibition?.format === 'lmp900';
 async function loadRound() {
   const { openRound, parseRef } = await import('../storage/overlap.ts');
   return openRound(parseRef(params));
@@ -23,7 +25,7 @@ async function loadRound() {
 const overlap = params.has('overlap') ? await loadRound() : undefined;
 const event = overlap?.event ?? championship?.event;
 if ((exhibition && event) || (overlap && (championship || params.has('m2') || params.has('m1')))) throw Error('Choose one race');
-const practiceGrid = exhibition && trialField(exhibition);
+const practiceGrid = exhibition && exhibitionField(exhibition);
 const setup = event?.field ?? practiceGrid ?? trial;
 const strategy = !event && !exhibition && !params.has('m1');
 const trackId = exhibition?.track ?? event?.track ?? 'hockenheim';
@@ -35,12 +37,12 @@ const credit = exhibition ? layouts[trackId][1] : {
 
 const trackName = layouts[trackId][0];
 const back = new URLSearchParams(params);
-back.set('m6', 'setup');
+back.set(prototypes ? 'lmp900' : 'm6', 'setup');
 document.body.innerHTML = `
 <main>
   <canvas aria-label="${trackName} race"></canvas>
   <aside aria-label="Race controls and timing">
-    <strong>${trackName} · C1 · Dry</strong>
+    <strong>${trackName} · ${prototypes ? 'LMP900' : 'C1'} · Dry</strong>
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
       ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
@@ -100,10 +102,11 @@ battle.onclick = () => {
   if (chase !== null) { follow = chase; dirty = true; }
 };
 
+const modelLabel = (id: string) => prototypes ? prototypeModels[id as Prototype] : id;
 const rows = setup.entries.map(({ driver, model }, i) => {
   const button = document.createElement('button');
   button.title = practiceGrid?.entries[i].teamName ?? event?.field.entries[i].teamName ?? teams[model as Model].name;
-  button.innerHTML = `<span></span><span>#${driver.number}</span><span>${driver.name}<small>${model}</small></span><span></span>`;
+  button.innerHTML = `<span></span><span>#${driver.number}</span><span>${driver.name}<small>${modelLabel(model)}</small></span><span></span>`;
   button.onclick = () => { follow = i; dirty = true; };
   tower.append(button);
   return button;
@@ -222,7 +225,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
       : delta === null || !crossed.has(r.car) ? '—' : '+' + delta.toFixed(2);
     row.children[3].textContent = value;
     const { driver, model } = setup.entries[r.car];
-    row.setAttribute('aria-label', ['P' + r.position, '#' + driver.number, driver.name, row.title, model, value].join(', '));
+    row.setAttribute('aria-label', ['P' + r.position, '#' + driver.number, driver.name, row.title, modelLabel(model), value].join(', '));
   }
 }
 
@@ -345,6 +348,9 @@ async function watch() {
       const chasing = follow !== null || lostSpot || shot.cam === 'chase';
       if (elapsed === 0 || elapsed > 0.18 || (chasing && clock.speed > 1)) rig.snap();
       field.update(tl, clock.t, elapsed);
+      // The result shot can remain on screen indefinitely. Do not freeze
+      // transient smoke and sparks in front of the finishers.
+      if (final) effects.clear();
       // The pole sitter and the other lane must both fit past the timing line.
       const start = follow === null && !lostSpot && shot.cam === 'start';
       stage.camera.zoom = Math.min(start ? 0.74 : 1, stage.camera.aspect / (start ? 2 : 1.15));
@@ -378,7 +384,7 @@ async function watch() {
             document.querySelector('#proof')!.setAttribute('data-verified', 'true');
           }).catch(fail);
         } else if (exhibition) {
-          console.info('M6 result ' + JSON.stringify(final));
+          console.info((prototypes ? 'LMP900 result ' : 'M6 result ') + JSON.stringify(final));
           document.querySelector('#proof')!.setAttribute('data-verified', 'true');
         } else console.info((strategy ? 'M2 result ' : 'M1 result ') + JSON.stringify(final));
       }

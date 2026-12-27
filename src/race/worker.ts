@@ -1,4 +1,5 @@
-import { loadLayout, parseTrial, trialContext, trialField } from './trial.ts';
+import { prototypeRules } from '../rules/lmp900.ts';
+import { loadLayout, parseExhibition, trialContext, exhibitionField } from './trial.ts';
 import { raceContext } from './championship.ts';
 import { savedEvent, type SessionRef } from './savedEvent.ts';
 import { prepareContext } from './context.ts';
@@ -15,14 +16,15 @@ function fail(error: unknown) {
 
 async function run(strategy: boolean, ref?: SessionRef, trial?: string) {
   if (trial && (ref || strategy)) throw Error('Conflicting race modes');
-  const exhibition = trial ? parseTrial(new URLSearchParams(trial)) : undefined;
+  const exhibition = trial ? parseExhibition(new URLSearchParams(trial)) : undefined;
   if (ref && strategy) throw Error('Career race authority is fixed');
   const event = ref && (await savedEvent(ref, true)).event;
-  const ctx = exhibition ? trialContext(await prepareContext(undefined, await loadLayout(exhibition.track)), exhibition)
+  const ctx = exhibition?.format === 'lmp900' ? await prepareContext(prototypeRules, await loadLayout(exhibition.track))
+    : exhibition ? trialContext(await prepareContext(undefined, await loadLayout(exhibition.track)), exhibition)
     : event ? await raceContext(event) : await prepareContext(strategy ? strategyRules : undefined);
   // Preview only tick zero. The first Start binds authority before any tick,
   // even when the user leaves the page paused for several minutes.
-  let session = startSession(ctx, true, strategy ? null : undefined, exhibition ? trialField(exhibition) : event?.field);
+  let session = startSession(ctx, true, strategy ? null : undefined, exhibition ? exhibitionField(exhibition) : event?.field);
   let started = !strategy;
   self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
     try {

@@ -4,6 +4,7 @@ import { roster, type Seat } from '../world/roster.ts';
 import { strategyRules } from '../rules/c1/management.ts';
 import { c1Rules } from '../rules/c1/rules.ts';
 import { layouts, makes, models, type Layout, type Make } from './catalogue.ts';
+import { parsePrototype, prototypeField, type PrototypeTrial } from './prototypes.ts';
 import { worksPaint } from './worksPaint.ts';
 import type { Field } from './session.ts';
 
@@ -19,6 +20,18 @@ export function parseTrial(params: URLSearchParams): Trial {
   if (!track || !Object.hasOwn(layouts, track) || !model || !Object.hasOwn(makes, model) ||
       !format || !Object.hasOwn(formats, format)) throw Error('Unavailable C1 race. Choose a listed layout, make and grid.');
   return { track, model, format } as Trial;
+}
+
+export function parseExhibition(params: URLSearchParams) {
+  if (params.has('lmp900')) {
+    if (['m6', 'm1', 'm2', 'watch', 'overlap'].some(key => params.has(key))) throw Error('Conflicting race modes');
+    return parsePrototype(params);
+  }
+  return parseTrial(params);
+}
+
+export function exhibitionField(trial: Trial | PrototypeTrial) {
+  return trial.format === 'lmp900' ? prototypeField(trial) : trialField(trial);
 }
 
 // Exhibition grids reuse the fictional drivers and numbers, independently of the

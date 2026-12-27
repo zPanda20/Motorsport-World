@@ -16,6 +16,8 @@
     "season": "tsx scripts/season.ts",
     "catalogue": "tsx scripts/catalogue.ts",
     "matrix": "tsx scripts/matrix.ts",
+    "lmp900": "tsx scripts/lmp900.ts",
+    "capture:lmp900": "tsx scripts/captureLmp900.ts",
     "overlap": "tsx scripts/overlap.ts",
     "capture:overlap": "tsx scripts/captureOverlap.ts",
     "capture:m6": "tsx scripts/captureM6.ts",
