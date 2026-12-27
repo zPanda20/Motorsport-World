@@ -5,7 +5,7 @@ else if (params.has('watch') || params.has('m1') || params.has('m2')) {
     document.body.textContent = String(err) + ' ';
     const link = document.createElement('a');
     link.textContent = 'Return to championship';
-    link.href = location.pathname;
+    link.href = params.has('watch') && !params.has('m4') ? '?m3' : location.pathname;
     document.body.append(link);
     console.error(err);
   });

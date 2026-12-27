@@ -32,7 +32,7 @@ export const strategyRules: RulesPlugin<Managed, PitState> = {
     const variant = setup.entries.filter(e => e.model === seat.model).findIndex(e => e.entryId === seat.entryId);
     const feature = ctx.entry.calls.feature === true;
     if (!feature && variant < 0) throw Error('Unknown C1 seat');
-    const plan = feature ? ctx.index % 3 : (variant + teamIndex) % 3;
+    const plan = feature ? (ctx.entry.calls.split ?? ctx.index % 3) : (variant + teamIndex) % 3;
     const stop = feature ? (plan === 2 ? 0 : Math.round(ctx.setup.laps * (plan ? 0.56 : 0.46))) : [2, 3, 0][plan];
     const mode = modes[2 - plan];
     const who = { tick: 0, author: 'crew' as const, entryId: seat.entryId };

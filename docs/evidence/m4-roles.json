@@ -1,0 +1,630 @@
+[
+  {
+    "role": "factory",
+    "choices": [
+      {
+        "factory": "back",
+        "supplier": "bmw",
+        "customer": "base",
+        "support": "gipfel",
+        "before": {
+          "factory": 300,
+          "independent": 600,
+          "manufacturer": 300
+        },
+        "cost": {
+          "factory": 80,
+          "independent": 360,
+          "manufacturer": 120
+        },
+        "income": {
+          "factory": 68,
+          "independent": 57,
+          "manufacturer": 0
+        },
+        "after": {
+          "factory": 288,
+          "independent": 297,
+          "manufacturer": 180
+        },
+        "reasons": [
+          "Player chose the works plan.",
+          "Gipfel AI signs BMW for access to engineering support.",
+          "Gipfel AI keeps a reserve for later rounds.",
+          "BMW AI backs Mia Koch on pace."
+        ]
+      }
+    ],
+    "weekends": [
+      {
+        "track": "hockenheim",
+        "checksums": [
+          "84c686c709a3f3d1",
+          "e1406ff507e1f11d",
+          "7331c2cf84ef4592"
+        ],
+        "cars": [
+          {
+            "driver": "Ari Keller",
+            "make": "BMW",
+            "qualifying": 2,
+            "lapMs": 98200,
+            "feature": 2,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          },
+          {
+            "driver": "Romy West",
+            "make": "BMW",
+            "qualifying": 39,
+            "lapMs": 99100,
+            "feature": null
+          },
+          {
+            "driver": "Felix Haas",
+            "make": "BMW",
+            "qualifying": 17,
+            "lapMs": 98783,
+            "feature": 20,
+            "pit": {
+              "queue": 0,
+              "service": 0,
+              "stops": 0,
+              "mode": "save"
+            }
+          },
+          {
+            "driver": "Mia Koch",
+            "make": "BMW",
+            "qualifying": 1,
+            "lapMs": 98000,
+            "feature": 1,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          },
+          {
+            "driver": "Bram Maas",
+            "make": "BMW",
+            "qualifying": 20,
+            "lapMs": 98800,
+            "feature": 12,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "balanced"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "independent",
+    "choices": [
+      {
+        "factory": "split",
+        "supplier": "mazda",
+        "customer": "coach",
+        "support": "works",
+        "before": {
+          "factory": 300,
+          "independent": 600,
+          "manufacturer": 300
+        },
+        "cost": {
+          "factory": 0,
+          "independent": 280,
+          "manufacturer": 120
+        },
+        "income": {
+          "factory": 80,
+          "independent": 48,
+          "manufacturer": 0
+        },
+        "after": {
+          "factory": 380,
+          "independent": 368,
+          "manufacturer": 180
+        },
+        "reasons": [
+          "Works AI splits the three strategies to spread risk.",
+          "Player signed the supplier deal.",
+          "Player set driver spending.",
+          "BMW AI supports its only eligible team."
+        ]
+      }
+    ],
+    "weekends": [
+      {
+        "track": "hockenheim",
+        "checksums": [
+          "9ea67077bc6d35a0",
+          "db470ac82ac2f04c",
+          "a6242be51f9280e4"
+        ],
+        "cars": [
+          {
+            "driver": "Ari Keller",
+            "make": "BMW",
+            "qualifying": 1,
+            "lapMs": 98117,
+            "feature": 1,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          },
+          {
+            "driver": "Romy West",
+            "make": "BMW",
+            "qualifying": 14,
+            "lapMs": 98750,
+            "feature": 13,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "balanced"
+            }
+          },
+          {
+            "driver": "Felix Haas",
+            "make": "BMW",
+            "qualifying": 4,
+            "lapMs": 98433,
+            "feature": 17,
+            "pit": {
+              "queue": 0,
+              "service": 0,
+              "stops": 0,
+              "mode": "save"
+            }
+          },
+          {
+            "driver": "Mia Koch",
+            "make": "Mazda",
+            "qualifying": 2,
+            "lapMs": 98150,
+            "feature": 2,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "balanced"
+            }
+          },
+          {
+            "driver": "Bram Maas",
+            "make": "Mazda",
+            "qualifying": 30,
+            "lapMs": 98933,
+            "feature": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "manufacturer",
+    "choices": [
+      {
+        "factory": "split",
+        "supplier": "bmw",
+        "customer": "base",
+        "support": "works",
+        "before": {
+          "factory": 300,
+          "independent": 600,
+          "manufacturer": 300
+        },
+        "cost": {
+          "factory": 0,
+          "independent": 360,
+          "manufacturer": 120
+        },
+        "income": {
+          "factory": 82,
+          "independent": 41,
+          "manufacturer": 0
+        },
+        "after": {
+          "factory": 382,
+          "independent": 281,
+          "manufacturer": 180
+        },
+        "reasons": [
+          "Works AI splits the three strategies to spread risk.",
+          "Gipfel AI signs BMW for access to engineering support.",
+          "Gipfel AI keeps a reserve for later rounds.",
+          "Player set the BMW allocation."
+        ]
+      },
+      {
+        "factory": "split",
+        "supplier": "bmw",
+        "customer": "coach",
+        "support": "gipfel",
+        "before": {
+          "factory": 382,
+          "independent": 281,
+          "manufacturer": 180
+        },
+        "cost": {
+          "factory": 0,
+          "independent": 100,
+          "manufacturer": 120
+        },
+        "income": {
+          "factory": 44,
+          "independent": 61,
+          "manufacturer": 0
+        },
+        "after": {
+          "factory": 426,
+          "independent": 242,
+          "manufacturer": 60
+        },
+        "reasons": [
+          "Works AI splits the three strategies to spread risk.",
+          "Gipfel keeps its season supplier.",
+          "Gipfel AI can afford coaching through Spa.",
+          "BMW AI backs Mia Koch on pace."
+        ]
+      },
+      {
+        "factory": "split",
+        "supplier": "bmw",
+        "customer": "coach",
+        "support": "none",
+        "before": {
+          "factory": 426,
+          "independent": 242,
+          "manufacturer": 60
+        },
+        "cost": {
+          "factory": 0,
+          "independent": 100,
+          "manufacturer": 0
+        },
+        "income": {
+          "factory": 58,
+          "independent": 54,
+          "manufacturer": 0
+        },
+        "after": {
+          "factory": 484,
+          "independent": 196,
+          "manufacturer": 60
+        },
+        "reasons": [
+          "Works AI splits the three strategies to spread risk.",
+          "Gipfel keeps its season supplier.",
+          "Gipfel AI can afford coaching through Spa.",
+          "BMW AI has insufficient funds for another allocation."
+        ]
+      }
+    ],
+    "weekends": [
+      {
+        "track": "hockenheim",
+        "checksums": [
+          "fd1ecf832c6e43f2",
+          "afd6fdf22f770b69",
+          "402ccf9bba793798"
+        ],
+        "cars": [
+          {
+            "driver": "Ari Keller",
+            "make": "BMW",
+            "qualifying": 1,
+            "lapMs": 98117,
+            "feature": 1,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          },
+          {
+            "driver": "Romy West",
+            "make": "BMW",
+            "qualifying": 14,
+            "lapMs": 98750,
+            "feature": 10,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "balanced"
+            }
+          },
+          {
+            "driver": "Felix Haas",
+            "make": "BMW",
+            "qualifying": 4,
+            "lapMs": 98433,
+            "feature": 16,
+            "pit": {
+              "queue": 0,
+              "service": 0,
+              "stops": 0,
+              "mode": "save"
+            }
+          },
+          {
+            "driver": "Mia Koch",
+            "make": "BMW",
+            "qualifying": 2,
+            "lapMs": 98350,
+            "feature": 3,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "balanced"
+            }
+          },
+          {
+            "driver": "Bram Maas",
+            "make": "BMW",
+            "qualifying": 47,
+            "lapMs": 99167,
+            "feature": null
+          }
+        ]
+      },
+      {
+        "track": "fuji",
+        "checksums": [
+          "2a219afc01984003",
+          "7b5236db37fed495",
+          "829ebc94741eea92"
+        ],
+        "cars": [
+          {
+            "driver": "Ari Keller",
+            "make": "BMW",
+            "qualifying": 9,
+            "lapMs": 95400,
+            "feature": 5,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          },
+          {
+            "driver": "Romy West",
+            "make": "BMW",
+            "qualifying": 53,
+            "lapMs": 96067,
+            "feature": null
+          },
+          {
+            "driver": "Felix Haas",
+            "make": "BMW",
+            "qualifying": 15,
+            "lapMs": 95467,
+            "feature": null
+          },
+          {
+            "driver": "Mia Koch",
+            "make": "BMW",
+            "qualifying": 1,
+            "lapMs": 94467,
+            "feature": 1,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          },
+          {
+            "driver": "Bram Maas",
+            "make": "BMW",
+            "qualifying": 2,
+            "lapMs": 95017,
+            "feature": 4,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "balanced"
+            }
+          }
+        ]
+      },
+      {
+        "track": "spa",
+        "checksums": [
+          "05c20203f69af67f",
+          "c1c83e57d6e61db6",
+          "e533ead634067076"
+        ],
+        "cars": [
+          {
+            "driver": "Ari Keller",
+            "make": "BMW",
+            "qualifying": 6,
+            "lapMs": 129800,
+            "feature": 8,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          },
+          {
+            "driver": "Romy West",
+            "make": "BMW",
+            "qualifying": 49,
+            "lapMs": 130700,
+            "feature": null
+          },
+          {
+            "driver": "Felix Haas",
+            "make": "BMW",
+            "qualifying": 11,
+            "lapMs": 129917,
+            "feature": 19,
+            "pit": {
+              "queue": 0,
+              "service": 0,
+              "stops": 0,
+              "mode": "save"
+            }
+          },
+          {
+            "driver": "Mia Koch",
+            "make": "BMW",
+            "qualifying": 1,
+            "lapMs": 129150,
+            "feature": 7,
+            "pit": {
+              "queue": 0,
+              "service": 0,
+              "stops": 0,
+              "mode": "save"
+            }
+          },
+          {
+            "driver": "Bram Maas",
+            "make": "BMW",
+            "qualifying": 15,
+            "lapMs": 129983,
+            "feature": 13,
+            "pit": {
+              "queue": 0.21666666666666665,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "role": "spectator",
+    "choices": [
+      {
+        "factory": "split",
+        "supplier": "bmw",
+        "customer": "base",
+        "support": "gipfel",
+        "before": {
+          "factory": 300,
+          "independent": 600,
+          "manufacturer": 300
+        },
+        "cost": {
+          "factory": 0,
+          "independent": 360,
+          "manufacturer": 120
+        },
+        "income": {
+          "factory": 66,
+          "independent": 56,
+          "manufacturer": 0
+        },
+        "after": {
+          "factory": 366,
+          "independent": 296,
+          "manufacturer": 180
+        },
+        "reasons": [
+          "Works AI splits the three strategies to spread risk.",
+          "Gipfel AI signs BMW for access to engineering support.",
+          "Gipfel AI keeps a reserve for later rounds.",
+          "BMW AI backs Mia Koch on pace."
+        ]
+      }
+    ],
+    "weekends": [
+      {
+        "track": "hockenheim",
+        "checksums": [
+          "990330c547f8d9da",
+          "7a35199384126706",
+          "74d6263a71779819"
+        ],
+        "cars": [
+          {
+            "driver": "Ari Keller",
+            "make": "BMW",
+            "qualifying": 3,
+            "lapMs": 98483,
+            "feature": 4,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          },
+          {
+            "driver": "Romy West",
+            "make": "BMW",
+            "qualifying": 39,
+            "lapMs": 99100,
+            "feature": null
+          },
+          {
+            "driver": "Felix Haas",
+            "make": "BMW",
+            "qualifying": 17,
+            "lapMs": 98783,
+            "feature": 20,
+            "pit": {
+              "queue": 0,
+              "service": 0,
+              "stops": 0,
+              "mode": "save"
+            }
+          },
+          {
+            "driver": "Mia Koch",
+            "make": "BMW",
+            "qualifying": 1,
+            "lapMs": 98000,
+            "feature": 1,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "push"
+            }
+          },
+          {
+            "driver": "Bram Maas",
+            "make": "BMW",
+            "qualifying": 20,
+            "lapMs": 98800,
+            "feature": 14,
+            "pit": {
+              "queue": 0,
+              "service": 2.499999999999996,
+              "stops": 1,
+              "mode": "balanced"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

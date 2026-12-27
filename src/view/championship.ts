@@ -1,11 +1,10 @@
-import { roster } from '../world/roster.ts';
 import { points } from '../world/scoring.ts';
-import { grid, heatGrids, stages, type Season, type RaceStage, type Stage } from '../world/season.ts';
+import { entrants, needsPlan, grid, heatGrids, stages, type Season, type RaceStage, type Stage } from '../world/season.ts';
 import './championship.css';
 
 export type Actions = {
   next(watch: boolean): void;
-  auto(): void;
+  auto(weekend: boolean): void;
   replay(round: number, stage: RaceStage): void;
   reset(size: 24 | 54): void;
 };
@@ -59,25 +58,28 @@ function advancement(w: Weekend, stage: 'a' | 'b', r: Row, place: number) {
 
 export function renderSeason(host: HTMLElement, season: Season, actions: Actions) {
   const { weekends, size, next, standings } = season;
-  const entries = roster(size);
+  const entries = entrants(season);
   const seats = new Map(entries.map(e => [e.entryId, e]));
   const drivers = new Map(entries.map(e => [e.driver.id, '#' + e.driver.number + ' ' + e.driver.name]));
   const teams = new Map(entries.map(e => [e.organisationId, e.teamName]));
   const latest = weekends.length - 1;
   const current = weekends[latest];
   const label = (i: number) => 'Round ' + (i + 1) + ' · ' + tracks[weekends[i].track];
+  const ready = next && !needsPlan(season);
   const canWatch = next && race(next) && grid(size, current, next).length > 0;
   host.classList.add('championship');
   host.innerHTML = `
     <h1>C1 · ${size} cars · ${next ? label(latest) : 'Season complete'}</h1>
     <div class="tools">
       ${canWatch && next ? '<button id="watch">Watch ' + names[next] + '</button>' : ''}
-      ${next ? '<button id="next">Simulate ' + names[next] + '</button><button id="auto">Simulate rest of season</button>' : ''}
-      <button id="new-54">New 54-car season</button>
+      ${ready ? '<button id="next">Simulate ' + names[next] + '</button>' : ''}
+      ${ready && season.career ? '<button id="weekend">Simulate weekend</button>' : ''}
+      ${ready ? '<button id="auto">' + (season.career ? 'Delegate rest of season' : 'Simulate rest of season') + '</button>' : ''}
+      ${season.career ? '' : `<button id="new-54">New 54-car season</button>
       <button id="new-24">New 24-car test</button>
-      <a href="?m2">M2 race</a>
+      <a href="./">M4 careers</a> <a href="?m2">M2 race</a>`}
     </div>
-    <p>Spectator · ${size === 24 ? 'Hockenheim test weekend' : 'Hockenheim → Fuji → Spa'} · AI crews · Independent cars use test paint.</p>
+    <p>${season.career ? "Career" : "Spectator"} · ${size === 24 ? 'Hockenheim test weekend' : 'Hockenheim → Fuji → Spa'} · AI crews · Independent cars use test paint.</p>
     <div class="data">
       <section>
         <div class="tools">
@@ -108,12 +110,13 @@ export function renderSeason(host: HTMLElement, season: Season, actions: Actions
   const results = find<HTMLTableElement>('results');
   const cut = find('cut');
 
-  if (next) {
+  if (ready) {
     find('next').onclick = () => actions.next(false);
     if (canWatch) find('watch').onclick = () => actions.next(true);
-    find('auto').onclick = actions.auto;
+    if (season.career) find('weekend').onclick = () => actions.auto(true);
+    find('auto').onclick = () => actions.auto(false);
   }
-  for (const n of [24, 54] as const) {
+  if (!season.career) for (const n of [24, 54] as const) {
     find('new-' + n).onclick = () => {
       if (!weekends[0].practice || confirm('Replace this season and its results with a new ' + n + '-car field?'))
         actions.reset(n);

@@ -1,4 +1,5 @@
-import { raceContext, type Event } from './championship.ts';
+import { raceContext } from './championship.ts';
+import { savedEvent, type SessionRef } from './savedEvent.ts';
 import { prepareContext } from './context.ts';
 import { startSession } from './session.ts';
 import { strategyRules } from '../rules/c1/management.ts';
@@ -11,7 +12,9 @@ function fail(error: unknown) {
   send({ type: 'error', message: String(error) });
 }
 
-async function run(strategy: boolean, event?: Event) {
+async function run(strategy: boolean, ref?: SessionRef) {
+  if (ref && strategy) throw Error('Career race authority is fixed');
+  const event = ref && (await savedEvent(ref, true)).event;
   const ctx = event ? await raceContext(event) : await prepareContext(strategy ? strategyRules : undefined);
   // Preview only tick zero. The first Start binds authority before any tick,
   // even when the user leaves the page paused for several minutes.
@@ -28,6 +31,7 @@ async function run(strategy: boolean, event?: Event) {
         return;
       }
       if (data.type !== 'advance' || !started) throw Error('Unexpected worker request');
+      if (event && data.orders.length) throw Error('Weekend orders are locked');
       const packet = session.advance(data.tick, data.orders);
       send(packet, packet.frames.map(f => f.frame.buffer));
       if (packet.result) session.dispose();
@@ -41,5 +45,5 @@ async function run(strategy: boolean, event?: Event) {
 self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
   if (data.type !== 'init') return fail('Expected session settings');
   self.onmessage = null;
-  void run(data.strategy, data.event).catch(fail);
+  void run(data.strategy, data.ref).catch(fail);
 };

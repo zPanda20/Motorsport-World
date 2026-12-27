@@ -1,4 +1,15 @@
-# M3 contracts and source register
+# M4 contracts and source register
+
+## BMW career trial
+
+- The browser stores the M4 career in seasons/career, separately from the existing seasons/trial. Format v2 adds the starting role and a calendar prefix of committed plans to the 54-entry result log. An empty plan delegates all decisions. Rebuild in chronological order with lockPlan and resolve. The first plan signs the season supplier. Future prizes cannot fund current purchases.
+- Only the factory principal sets factory. Only the independent sets supplier and customer. Only the manufacturer sets support. Spectators have no writable sporting fields. Unknown fields, unavailable packages, overspend and changes after commitment fail before saving. Only a new career changes the role. This is a local simulation authority boundary. It does not defend against editing the database itself.
+- Both workers load the requested revision from IndexedDB. They derive entry assignments and effects from the save. Career workers reject race orders, stale revisions and sessions outside the current cut or a completed replay. M4 watch links carry m4. Original unmarked M3 watch links still use the trial slot.
+- BMW Works begins with 300, Gipfel 600 and the manufacturer 300 trial units. Principals receive 5% of team prize totals rounded down after a complete weekend. No BMW replenishment. Every successful works request costs the factory 40 and uses the same 120-unit package allocated by BMW. A request with no remaining funding is refused for free. AI prioritises a request, then an eligible Gipfel, then BMW Works. No other team can use the single package.
+- Works feature strategy is split by seat. Keller pushes to 46% distance, West uses balanced pace until 56% and Haas saves without a scheduled stop. Backing Keller costs 80 for +0.004 to his asphalt pace factor. Coaching Gipfel costs 100 for +0.003 to both drivers. The package adds 0.005 for each recipient. Apply these once at car setup, before tyre and tow effects. The report records feature strategy, actual service and queue time from the engine.
+- BMW costs 360 with access to support, Mazda 180 without it. Gipfel keeps the same seat identities and paint with either supplier. Rendering, simulation and make scoring use the contracted model. Other teams keep their M3 assignments. All rates, AI policies and fixtures are provisional. No change to the shared engine or its market module.
+
+## M3 source register
 
 ## C1 spectator trial
 

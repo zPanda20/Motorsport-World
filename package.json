@@ -14,6 +14,8 @@
     "race": "tsx scripts/race.ts",
     "strategy": "tsx scripts/strategy.ts",
     "season": "tsx scripts/season.ts",
+    "careers": "tsx scripts/careers.ts",
+    "capture:m4": "tsx scripts/captureM4.ts",
     "capture:m3": "tsx scripts/captureM3.ts",
     "capture:m2": "tsx scripts/capture.ts --strategy",
     "sim": "tsx scripts/sim.ts",
