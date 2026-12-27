@@ -4,8 +4,9 @@ import { availableParallelism } from 'node:os';
 import { circuits } from '../src/race/catalogue.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { Box3, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { prepareCar } from 'race-manager-3d-engine/render';
@@ -51,7 +52,47 @@ async function prepare([key, digest]: [string, string]) {
   await writeFile(file, adapt(key, bytes));
 }
 
+// CI starts with an empty cache. Fetch only the listed blobs in each pinned
+// tree instead of sending hundreds of individual requests to the raw CDN.
+async function primeCache() {
+  const groups = new Map<string, string[]>();
+  for (const key of Object.keys(sources.sha256)) {
+    const repo = key.split('/')[0] as keyof typeof sources.revisions;
+    const revision = (sources.overrides as Record<string, string>)[key] ?? sources.revisions[repo];
+    const id = repo + '/' + revision;
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id)!.push(key);
+  }
+  for (const [id, keys] of groups) {
+    const [repo, revision] = id.split('/');
+    const dir = await mkdtemp(join(tmpdir(), 'mw-content-'));
+    const git = (...args: string[]) => promisify(execFile)('git', args, {
+      cwd: dir, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1' },
+    });
+    const paths = keys.map(key => key.slice(repo.length + 1));
+    try {
+      await git('init', '--quiet');
+      await git('remote', 'add', 'origin', 'https://github.com/zPanda20/' + repo + '.git');
+      await git('fetch', '--quiet', '--depth=1', '--no-tags', '--filter=blob:none', 'origin', revision);
+      await git('restore', '--source=' + revision, '--worktree', '--', ...paths);
+      for (const [i, key] of keys.entries()) {
+        const digest = sources.sha256[key as keyof typeof sources.sha256];
+        const bytes = await readFile(join(dir, paths[i]));
+        assert.equal(hash(bytes), digest, 'Source mismatch for ' + key);
+        await writeFile(root + 'cache/' + digest, bytes);
+      }
+      console.log('Verified', keys.length, 'files from', id);
+    } catch (err) {
+      if (err instanceof assert.AssertionError) throw err;
+      console.warn('Git fetch failed for', id, 'using individual downloads instead');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+}
+
 await mkdir(root + 'cache', { recursive: true });
+if (process.env.GITHUB_ACTIONS === 'true' || process.argv.includes('--git')) await primeCache();
 const files = Object.entries(sources.sha256);
 for (let i = 0; i < files.length; i += 6) await Promise.all(files.slice(i, i + 6).map(prepare));
 console.log('Verified', files.length, 'source inputs');

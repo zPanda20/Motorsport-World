@@ -73,7 +73,7 @@ npm run content
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In PowerShell use `npm.cmd` if script execution is disabled. Initial setup needs npm, GitHub codeload and raw.githubusercontent.com. Preparation verifies the inputs listed in content/sources.json, checks all 37 models, packs C1 lines for 33 circuits and computes the diagnostic corner pose. Repeat after changing the sources, vehicle or handling. Verified content is cached locally. All race assets ship with the built site.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In PowerShell use `npm.cmd` if script execution is disabled. Initial setup needs npm, GitHub codeload and raw.githubusercontent.com. Preparation verifies the inputs listed in content/sources.json, checks all 37 models, packs C1 lines for 33 circuits and computes the diagnostic corner pose. Repeat after changing the sources, vehicle or handling. Verified content is cached locally. For bulk downloads use `npm run content -- --git` with Git installed. Actions uses this path automatically. All race assets ship with the built site.
 
 ## Verify
 
