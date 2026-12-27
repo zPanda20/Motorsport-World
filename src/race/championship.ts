@@ -4,7 +4,7 @@ import { strategyRules } from '../rules/c1/management.ts';
 import { entryEffects } from 'race-manager-3d-engine/market';
 import { config } from '../world/market.ts';
 import { projectFor } from '../world/staff.ts';
-import { decisions } from '../world/career.ts';
+import { decisions, tyreFor, tyrePlans } from '../world/career.ts';
 import { calendar, entrants, grid, stages, type TrackId, type Stage, type Season, type Weekend, type Report } from '../world/season.ts';
 import { prepareContext } from './context.ts';
 import { startSession, type Field } from './session.ts';
@@ -35,6 +35,8 @@ export function eventFor(s: Season, w: Weekend, stage: Stage): Event {
     const lead = works && seat.driver.number === 1 && choice.factory === 'back';
     const coached = customer && choice.customer === 'coach';
     const preparation = (supported ? 0.005 : 0) + (lead ? 0.004 : 0) + (coached ? 0.003 : 0);
+    const tyre = feature && tour && tyreFor(choice, seat.driver.number);
+    if (tyre) return { ...seat, calls: { feature, preparation, split: tyrePlans[tyre], principalPlan: true, ...effects } };
     const split = works && feature ? seat.driver.number - 1 : undefined;
     return { ...seat, calls: { feature, preparation, split, ...effects } };
   });

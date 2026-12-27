@@ -1,3 +1,4 @@
+import { loadLayout, parseTrial, trialContext, trialField } from './trial.ts';
 import { raceContext } from './championship.ts';
 import { savedEvent, type SessionRef } from './savedEvent.ts';
 import { prepareContext } from './context.ts';
@@ -12,13 +13,16 @@ function fail(error: unknown) {
   send({ type: 'error', message: String(error) });
 }
 
-async function run(strategy: boolean, ref?: SessionRef) {
+async function run(strategy: boolean, ref?: SessionRef, trial?: string) {
+  if (trial && (ref || strategy)) throw Error('Conflicting race modes');
+  const exhibition = trial ? parseTrial(new URLSearchParams(trial)) : undefined;
   if (ref && strategy) throw Error('Career race authority is fixed');
   const event = ref && (await savedEvent(ref, true)).event;
-  const ctx = event ? await raceContext(event) : await prepareContext(strategy ? strategyRules : undefined);
+  const ctx = exhibition ? trialContext(await prepareContext(undefined, await loadLayout(exhibition.track)), exhibition)
+    : event ? await raceContext(event) : await prepareContext(strategy ? strategyRules : undefined);
   // Preview only tick zero. The first Start binds authority before any tick,
   // even when the user leaves the page paused for several minutes.
-  let session = startSession(ctx, true, strategy ? null : undefined, event?.field);
+  let session = startSession(ctx, true, strategy ? null : undefined, exhibition ? trialField(exhibition) : event?.field);
   let started = !strategy;
   self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
     try {
@@ -31,7 +35,7 @@ async function run(strategy: boolean, ref?: SessionRef) {
         return;
       }
       if (data.type !== 'advance' || !started) throw Error('Unexpected worker request');
-      if (event && data.orders.length) throw Error('Weekend orders are locked');
+      if ((event || exhibition) && data.orders.length) throw Error('Weekend orders are locked');
       const packet = session.advance(data.tick, data.orders);
       send(packet, packet.frames.map(f => f.frame.buffer));
       if (packet.result) session.dispose();
@@ -45,5 +49,5 @@ async function run(strategy: boolean, ref?: SessionRef) {
 self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
   if (data.type !== 'init') return fail('Expected session settings');
   self.onmessage = null;
-  void run(data.strategy, data.ref).catch(fail);
+  void run(data.strategy, data.ref, data.trial).catch(fail);
 };

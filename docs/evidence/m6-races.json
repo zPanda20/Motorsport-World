@@ -1,0 +1,619 @@
+{
+  "models": [
+    "mazda",
+    "lamborghini",
+    "peugeot",
+    "volvo",
+    "polestar",
+    "lynk-co",
+    "renault",
+    "alpine",
+    "mg",
+    "wuling",
+    "mercedes",
+    "jaguar",
+    "kia",
+    "bmw",
+    "toyota",
+    "nissan",
+    "honda",
+    "citroen",
+    "maserati",
+    "alfa-romeo",
+    "aston-martin",
+    "dodge-viper",
+    "ford",
+    "porsche",
+    "audi",
+    "lancia",
+    "dacia",
+    "lotus",
+    "byd",
+    "ferrari",
+    "mclaren",
+    "cupra",
+    "mitsubishi",
+    "lexus",
+    "subaru",
+    "volkswagen",
+    "hyundai"
+  ],
+  "output": [
+    {
+      "id": "hockenheim",
+      "format": "works",
+      "cars": 24,
+      "finished": 24,
+      "checksum": "f1242a7a9f5fa452",
+      "stops": 0,
+      "queue": 0,
+      "passes": 64,
+      "lastPass": [
+        472.7499999998987,
+        19,
+        11
+      ],
+      "winnerSeconds": 498.9499999998726
+    },
+    {
+      "id": "hockenheim",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "cd6983255d3360b3",
+      "stops": 20,
+      "queue": 8.800000000000017,
+      "passes": 47,
+      "lastPass": [
+        486.2166666665531,
+        17,
+        11
+      ],
+      "winnerSeconds": 524.6666666665159
+    },
+    {
+      "id": "hockenheim",
+      "format": "customer",
+      "cars": 24,
+      "finished": 24,
+      "checksum": "5526fdb86944fec1",
+      "stops": 0,
+      "queue": 0,
+      "passes": 58,
+      "lastPass": [
+        187.51666666670803,
+        21,
+        17
+      ],
+      "winnerSeconds": 498.6166666665396
+    },
+    {
+      "id": "hockenheim",
+      "format": "feature",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "5a4e095bd0e6acc5",
+      "stops": 14,
+      "queue": 0,
+      "passes": 42,
+      "lastPass": [
+        519.3499999998563,
+        10,
+        1
+      ],
+      "winnerSeconds": 518.1333333331885
+    },
+    {
+      "id": "fuji",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "b94fd864a422cc3c",
+      "stops": 20,
+      "queue": 12.70000000000021,
+      "passes": 60,
+      "lastPass": [
+        488.4666666665511,
+        11,
+        9
+      ],
+      "winnerSeconds": 514.949999999858
+    },
+    {
+      "id": "spa",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "e439a4d3fe520bad",
+      "stops": 20,
+      "queue": 6.283333333333316,
+      "passes": 39,
+      "lastPass": [
+        591.2999999997909,
+        1,
+        3
+      ],
+      "winnerSeconds": 681.5666666663732
+    },
+    {
+      "id": "barcelona",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "7de8e7a2bc5321b4",
+      "stops": 20,
+      "queue": 10.366666666666761,
+      "passes": 51,
+      "lastPass": [
+        523.1499999998529,
+        18,
+        16
+      ],
+      "winnerSeconds": 510.599999999862
+    },
+    {
+      "id": "monza",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "ba5377dd4f4475ac",
+      "stops": 20,
+      "queue": 13.850000000000268,
+      "passes": 57,
+      "lastPass": [
+        488.3166666665512,
+        11,
+        17
+      ],
+      "winnerSeconds": 552.6166666664905
+    },
+    {
+      "id": "watkins-glen-long",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "d74d6d38b7bf0df0",
+      "stops": 20,
+      "queue": 16.266666666667025,
+      "passes": 58,
+      "lastPass": [
+        496.83333333321013,
+        16,
+        14
+      ],
+      "winnerSeconds": 538.3833333331701
+    },
+    {
+      "id": "watkins-glen-short",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "ad850e18946e7203",
+      "stops": 20,
+      "queue": 11.666666666666826,
+      "passes": 42,
+      "lastPass": [
+        345.50000000001444,
+        8,
+        12
+      ],
+      "winnerSeconds": 357.66666666666777
+    },
+    {
+      "id": "kyalami",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "630f8279ba49eb70",
+      "stops": 20,
+      "queue": 9.850000000000069,
+      "passes": 45,
+      "lastPass": [
+        311.95000000004495,
+        8,
+        12
+      ],
+      "winnerSeconds": 511.699999999861
+    },
+    {
+      "id": "le-mans",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "622c39ac60d2403a",
+      "stops": 20,
+      "queue": 9.516666666666719,
+      "passes": 151,
+      "lastPass": [
+        1145.1999999992872,
+        19,
+        18
+      ],
+      "winnerSeconds": 1167.249999999265
+    },
+    {
+      "id": "valencia",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "a8dc5270571d4d5c",
+      "stops": 20,
+      "queue": 15.23333333333367,
+      "passes": 64,
+      "lastPass": [
+        343.01666666668336,
+        6,
+        12
+      ],
+      "winnerSeconds": 498.0999999998734
+    },
+    {
+      "id": "silverstone",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "22ef71da8905b361",
+      "stops": 20,
+      "queue": 5.499999999999986,
+      "passes": 58,
+      "lastPass": [
+        292.7833333333957,
+        8,
+        17
+      ],
+      "winnerSeconds": 622.8166666664266
+    },
+    {
+      "id": "portimao",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "5bc1952e8dd854fe",
+      "stops": 20,
+      "queue": 7.883333333333311,
+      "passes": 62,
+      "lastPass": [
+        475.38333333322964,
+        13,
+        8
+      ],
+      "winnerSeconds": 549.3999999998267
+    },
+    {
+      "id": "nurburgring",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "8e5a594fdb0da5b6",
+      "stops": 20,
+      "queue": 9.933333333333406,
+      "passes": 23,
+      "lastPass": [
+        137.3000000000014,
+        15,
+        14
+      ],
+      "winnerSeconds": 592.9166666664538
+    },
+    {
+      "id": "mugello",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "295dc30ef3488338",
+      "stops": 20,
+      "queue": 11.533333333333486,
+      "passes": 51,
+      "lastPass": [
+        362.74999999999875,
+        11,
+        17
+      ],
+      "winnerSeconds": 552.0833333331576
+    },
+    {
+      "id": "red-bull-ring",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "49e65b10138b55c8",
+      "stops": 20,
+      "queue": 15.30000000000034,
+      "passes": 56,
+      "lastPass": [
+        410.8833333332883,
+        19,
+        14
+      ],
+      "winnerSeconds": 449.7333333332507
+    },
+    {
+      "id": "sachsenring",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "fd4a6d616387eca5",
+      "stops": 20,
+      "queue": 6.183333333333317,
+      "passes": 57,
+      "lastPass": [
+        446.6999999999224,
+        19,
+        10
+      ],
+      "winnerSeconds": 426.38333333327193
+    },
+    {
+      "id": "norisring",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "1ff4d0648b000a49",
+      "stops": 20,
+      "queue": 13.000000000000226,
+      "passes": 41,
+      "lastPass": [
+        72.61666666666383,
+        15,
+        6
+      ],
+      "winnerSeconds": 275.6500000000757
+    },
+    {
+      "id": "montreal",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "fc09b7eec00d3935",
+      "stops": 20,
+      "queue": 7.733333333333311,
+      "passes": 28,
+      "lastPass": [
+        399.0999999999657,
+        4,
+        10
+      ],
+      "winnerSeconds": 489.41666666654794
+    },
+    {
+      "id": "mosport",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "7a26ccf4984802f6",
+      "stops": 20,
+      "queue": 16.01666666666704,
+      "passes": 29,
+      "lastPass": [
+        117.7999999999946,
+        17,
+        16
+      ],
+      "winnerSeconds": 378.316666666649
+    },
+    {
+      "id": "laguna-seca",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "b7c7b70e111e02d4",
+      "stops": 20,
+      "queue": 15.23333333333367,
+      "passes": 31,
+      "lastPass": [
+        112.21666666666158,
+        17,
+        13
+      ],
+      "winnerSeconds": 434.89999999993086
+    },
+    {
+      "id": "daytona",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "cbccbe726c9ace28",
+      "stops": 20,
+      "queue": 16.383333333333685,
+      "passes": 120,
+      "lastPass": [
+        494.83333333321195,
+        14,
+        13
+      ],
+      "winnerSeconds": 526.6666666665141
+    },
+    {
+      "id": "indianapolis",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "713c6ed767e38a8b",
+      "stops": 20,
+      "queue": 6.549999999999982,
+      "passes": 42,
+      "lastPass": [
+        305.21666666671774,
+        19,
+        18
+      ],
+      "winnerSeconds": 438.9666666665938
+    },
+    {
+      "id": "interlagos",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "b29a923a145a133a",
+      "stops": 20,
+      "queue": 8.550000000000004,
+      "passes": 34,
+      "lastPass": [
+        303.08333333338635,
+        5,
+        6
+      ],
+      "winnerSeconds": 472.48333333323
+    },
+    {
+      "id": "surfers-paradise",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "ad593b98d3e375a2",
+      "stops": 20,
+      "queue": 11.650000000000158,
+      "passes": 65,
+      "lastPass": [
+        582.066666666466,
+        19,
+        18
+      ],
+      "winnerSeconds": 572.0166666664728
+    },
+    {
+      "id": "suzuka",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "0303c868d43e1f2e",
+      "stops": 20,
+      "queue": 8.866666666666687,
+      "passes": 55,
+      "lastPass": [
+        606.7666666664435,
+        13,
+        9
+      ],
+      "winnerSeconds": 595.7999999997845
+    },
+    {
+      "id": "mount-panorama",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "70a3a3ed6febf33b",
+      "stops": 20,
+      "queue": 8.833333333333352,
+      "passes": 73,
+      "lastPass": [
+        494.24999999987915,
+        13,
+        9
+      ],
+      "winnerSeconds": 603.383333333111
+    },
+    {
+      "id": "imola",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "ca7cce0512b7f4f8",
+      "stops": 20,
+      "queue": 10.316666666666759,
+      "passes": 77,
+      "lastPass": [
+        550.1499999998283,
+        18,
+        14
+      ],
+      "winnerSeconds": 545.6499999998301
+    },
+    {
+      "id": "chang",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "957a39d6d457e1d4",
+      "stops": 20,
+      "queue": 14.016666666666943,
+      "passes": 74,
+      "lastPass": [
+        417.9666666666152,
+        8,
+        15
+      ],
+      "winnerSeconds": 489.06666666654826
+    },
+    {
+      "id": "long-beach",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "aa6588850f2d71d5",
+      "stops": 20,
+      "queue": 11.950000000000173,
+      "passes": 50,
+      "lastPass": [
+        329.55000000002894,
+        12,
+        16
+      ],
+      "winnerSeconds": 411.5833333332854
+    },
+    {
+      "id": "cleveland",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "847e8cec62f99377",
+      "stops": 20,
+      "queue": 7.0833333333333135,
+      "passes": 70,
+      "lastPass": [
+        267.8333333334184,
+        15,
+        0
+      ],
+      "winnerSeconds": 396.88333333329876
+    },
+    {
+      "id": "dijon",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "51794b5fd1718d7c",
+      "stops": 20,
+      "queue": 17.400000000000293,
+      "passes": 28,
+      "lastPass": [
+        343.9000000000159,
+        0,
+        3
+      ],
+      "winnerSeconds": 374.5666666666524
+    },
+    {
+      "id": "enna-pergusa",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "b77851d808dc0cfe",
+      "stops": 20,
+      "queue": 11.666666666666826,
+      "passes": 26,
+      "lastPass": [
+        428.63333333327216,
+        11,
+        10
+      ],
+      "winnerSeconds": 529.8166666665112
+    },
+    {
+      "id": "brno",
+      "format": "pit",
+      "cars": 20,
+      "finished": 20,
+      "checksum": "39e74ebf67ab9bea",
+      "stops": 20,
+      "queue": 10.783333333333449,
+      "passes": 51,
+      "lastPass": [
+        521.8666666665207,
+        19,
+        9
+      ],
+      "winnerSeconds": 605.3166666664425
+    }
+  ]
+}

@@ -37,7 +37,7 @@ function summary(race: Race, team?: Model | null): RaceSummary {
 }
 
 export function startSession(ctx: RaceContext, watched: boolean, team?: Model | null, field?: Field) {
-  const limit = (field ? 270 * field.laps : 180 * setup.laps) * TICK_RATE;
+  const limit = (field ? (ctx.track.def.id === 'le-mans' ? 460 : 270) * field.laps : 180 * setup.laps) * TICK_RATE;
   if (team != null && !Object.hasOwn(teams, team)) throw Error('Unknown team');
   const grid = team === undefined ? setup : { ...setup, entries: setup.entries.map(entry => ({
     ...entry, calls: { managed: entry.model === team },

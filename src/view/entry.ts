@@ -1,6 +1,6 @@
 const params = new URLSearchParams(location.search);
 if (params.has('m0')) void import('./main.ts');
-else if (params.has('watch') || params.has('m1') || params.has('m2')) {
+else if (params.get('m6') === 'race' || params.has('watch') || params.has('m1') || params.has('m2')) {
   void import('./race.ts').catch(err => {
     document.body.textContent = String(err) + ' ';
     const link = document.createElement('a');

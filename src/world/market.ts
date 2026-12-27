@@ -2,6 +2,7 @@ import {
   DEFAULT_MARKET, OIL_TYPES, marketProblems, partnerProblems, startOffSeason, stepOffSeason,
   type MarketConfig, type MarketDecision, type MarketNews, type MarketState, type MarketTeam,
 } from 'race-manager-3d-engine/market';
+import { makes as catalogue, models } from '../race/catalogue.ts';
 import type { Role } from './career.ts';
 import { roster, type Seat } from './roster.ts';
 
@@ -15,7 +16,12 @@ export const config: MarketConfig = {
 
 const works = 'bmw-works-racing';
 const grid = roster(54);
-const makes = new Map(grid.map(e => [e.model, e.make]));
+const initial = [...new Set(grid.map(e => e.model))];
+const makes = new Map(Object.entries(catalogue));
+const suppliers = [...initial, ...models.filter(id => !initial.includes(id))].map((id, i) => ({
+  id, carLevel: 78 + i % 9, support: 65 + i % 8, price: id === 'bmw' ? 24 : id === 'mazda' ? 12 : 12 + i % 8,
+  customerSlots: id === 'bmw' || id === 'mazda' ? 12 : 2,
+}));
 const reserves: [string, string, number][] = [
   ['Samira Vale', 'VAL', 84], ['Daniel Jin', 'JIN', 79], ['Lewis Tan', 'TAN', 83],
   ['Ines Rocha', 'ROC', 86], ['Remy Petit', 'PET', 80], ['Marko Kovac', 'KOV', 87],
@@ -33,11 +39,7 @@ export const driverName = (id: string) => people.get(id)?.name ?? id;
 export function createMarket(seed: number, funds: number, supplier: 'bmw' | 'mazda' = 'bmw'): MarketState {
   const state: MarketState = {
     version: 1, seed, season: 1, teams: [], contracts: [], standings: [], moves: [], inSeason: null, offSeason: null,
-    manufacturers: [...makes.keys()].map((id, i) => ({
-      id, carLevel: 78 + i % 9, support: 65 + i % 8, price: id === 'bmw' ? 24 : id === 'mazda' ? 12 : 12 + i % 8,
-      // Both Gipfel choices must always have room, even at the foot of the standings.
-      customerSlots: id === 'bmw' || id === 'mazda' ? 12 : 2,
-    })),
+    manufacturers: structuredClone(suppliers.slice(0, initial.length)),
     oilPartners: [
       { id: 'Aster', type: 'budget', cash: 6 }, { id: 'Arc', type: 'power', cash: 7 },
       { id: 'Paceway', type: 'budget', cash: 5 }, { id: 'Cobalt', type: 'power', cash: 6 },
@@ -85,7 +87,7 @@ export function auditMarket(s: MarketState) {
     const expected = grid.filter(e => e.organisationId === t.id);
     if (!Number.isFinite(t.money) || t.money < 0 || !Number.isFinite(t.setupKnowledge) || t.setupKnowledge < 0 ||
         t.setupKnowledge > 1 || t.tyre !== 'control' || !makes.has(t.manufacturer) ||
-        (t.id === 'gipfel' && !['bmw', 'mazda'].includes(t.manufacturer)) ||
+        !s.manufacturers.some(m => m.id === t.manufacturer) ||
         !expected.length || expected.length !== t.seats.length || expected.some(e =>
           t.kind !== (e.independent ? 'customer' : 'factory') || !t.seats.some(x => x.id === e.seatId) ||
           (!e.independent && t.manufacturer !== e.model)))
@@ -148,8 +150,7 @@ export function marketOptions(s: MarketState, role: Role): Option[] {
   if (role !== 'factory' && role !== 'independent') return [];
   const t = s.teams.find(t => t.id === (role === 'factory' ? works : 'gipfel'))!;
   if (phase === 'manufacturers' && t.kind === 'customer' && t.manufacturerUntil <= s.season) {
-    return s.manufacturers.filter(m => ['bmw', 'mazda'].includes(m.id) &&
-      (m.id === t.manufacturer || m.price <= t.money)).map(m => ({
+    return suppliers.filter(m => m.id === t.manufacturer || m.price <= t.money).map(m => ({
         label: (m.id === t.manufacturer ? 'Renew ' : 'Switch to ') + makes.get(m.id) + ' · ' + m.price + ' for one year',
         decision: { type: 'manufacturer', team: t.id, manufacturer: m.id, seasons: 1 },
       }));
@@ -175,6 +176,16 @@ export function advanceMarket(s: MarketState, role: Role, decision?: MarketDecis
     // Gipfel's standing instruction is to renew. Other customers use the engine's bidding.
     const team = s.teams.find(t => t.id === 'gipfel')!;
     choices.push({ type: 'manufacturer', team: team.id, manufacturer: team.manufacturer, seasons: 1 });
+  }
+  // Invite an unrepresented supplier only on explicit selection, keeping
+  // old seeded seasons unchanged. A signed supplier has capacity for Gipfel
+  // even when the other eleven independents also bid for that marque.
+  const deal = choices[0];
+  if (deal?.type === 'manufacturer') {
+    const offer = suppliers.find(m => m.id === deal.manufacturer)!;
+    const present = s.manufacturers.some(m => m.id === offer.id);
+    const list = present ? s.manufacturers : [...s.manufacturers, offer];
+    s = { ...s, manufacturers: list.map(m => m.id === offer.id ? { ...m, customerSlots: 12 } : m) };
   }
   const { state, news, rejected } = stepOffSeason(s, choices, config);
   if (rejected.length) throw Error('Market decision rejected · ' + rejected[0].reason);

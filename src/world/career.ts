@@ -1,17 +1,30 @@
+import type { Make } from '../race/catalogue.ts';
 import type { Payment } from './scoring.ts';
 
 export type Role = 'factory' | 'independent' | 'manufacturer' | 'spectator';
-export type Plan = {
+export const tyreSeats = { factory: [1, 2, 3], independent: [54, 55], manufacturer: [], spectator: [] } as const;
+// The same three pace/stop combinations already used by the feature crews.
+export const tyrePlans = { early: 0, late: 1, save: 2 } as const;
+type TyreChoice = keyof typeof tyrePlans;
+type Tyres = Partial<Record<`tyre${typeof tyreSeats[Role][number]}`, TyreChoice>>;
+type Spending = {
   factory?: 'split' | 'back' | 'request';
   supplier?: 'bmw' | 'mazda';
   customer?: 'base' | 'coach';
   support?: 'works' | 'gipfel' | 'none';
 };
+export type Plan = Spending & Tyres;
+
+export function tyreFor(plan: Tyres, number: number) {
+  return plan[`tyre${number}` as keyof Tyres];
+}
+
 export type Career = { role: Role; plans: Plan[]; terms?: {
-  year: number; supplier: 'bmw' | 'mazda'; funds: Funds;
+  year: number; supplier: Make; funds: Funds;
 } };
 export type Funds = Record<Exclude<Role, 'spectator'>, number>;
-export type Decision = Required<Plan> & {
+export type Decision = Omit<Required<Spending>, 'supplier'> & Tyres & {
+  supplier: Make;
   before: Funds; cost: Funds; income: Funds; after: Funds; reasons: string[];
 };
 
@@ -25,17 +38,21 @@ const tracks = ['hockenheim', 'fuji', 'spa'];
 const permissions: Record<Role, string[]> = {
   factory: ['factory'], independent: ['supplier', 'customer'], manufacturer: ['support'], spectator: [],
 };
-const options: Record<keyof Plan, string[]> = {
+const options: Record<keyof Spending, string[]> = {
   factory: ['split', 'back', 'request'], supplier: ['bmw', 'mazda'],
   customer: ['base', 'coach'], support: ['works', 'gipfel', 'none'],
 };
 
-function checkPlan(role: Role, plan: Plan, round: number) {
+function checkPlan(role: Role, plan: Plan, round: number, multiYear: boolean) {
   if (!plan || Object.getPrototypeOf(plan) !== Object.prototype) throw Error('Invalid weekend plan');
   for (const [key, value] of Object.entries(plan)) {
+    if (multiYear && tyreSeats[role].some(n => key === 'tyre' + n)) {
+      if (typeof value !== 'string' || !Object.hasOwn(tyrePlans, value)) throw Error('Invalid tyre plan');
+      continue;
+    }
     if (!permissions[role].includes(key)) throw Error('No authority over ' + key);
     if (key === 'supplier' && round > 0) throw Error('Supplier locked for the season');
-    if (!options[key as keyof Plan].includes(value)) throw Error('Invalid choice for ' + key);
+    if (!options[key as keyof Spending].includes(value)) throw Error('Invalid choice for ' + key);
   }
 }
 
@@ -61,12 +78,12 @@ export function decisions(c: Career, payments: Payment[]): Decision[] {
       !Array.isArray(c.plans) || c.plans.length > tracks.length) throw Error('Invalid career');
   const history: Decision[] = [];
   for (const [round, plan] of c.plans.entries()) {
-    checkPlan(c.role, plan, round);
+    checkPlan(c.role, plan, round, !!c.terms);
     if (c.terms && plan.supplier) throw Error('Supplier changes are off-season only');
     const before = { ...(history.at(-1)?.after ?? c.terms?.funds ?? opening) };
     const factory = plan.factory ?? 'split';
     const supplier = c.terms?.supplier ?? history[0]?.supplier ?? plan.supplier ?? 'bmw';
-    const fee = !c.terms && round === 0 ? prices[supplier] : 0;
+    const fee = !c.terms && round === 0 ? prices[plan.supplier ?? 'bmw'] : 0;
     // The long career reserves an extra season's supplier and payroll costs.
     const canCoach = before.independent - fee >= (tracks.length - round) * prices.coach + (c.terms ? 180 : 0);
     const customer = plan.customer ?? (canCoach ? 'coach' : 'base');
@@ -83,7 +100,8 @@ export function decisions(c: Career, payments: Payment[]): Decision[] {
       after[account] += income[account] - cost[account];
     }
     const reasons = [
-      plan.factory ? 'Player chose the works plan.' : 'Works AI splits the three strategies to spread risk.',
+      plan.factory ? 'Player chose the works plan.' : c.terms && c.role === 'factory' && tyreSeats.factory.some(n => tyreFor(plan, n))
+        ? 'Works AI keeps the preparation budget in reserve.' : 'Works AI splits the three strategies to spread risk.',
       round || c.terms ? 'Gipfel keeps its season supplier.' : plan.supplier ? 'Player signed the supplier deal.' :
         'Gipfel AI signs BMW for access to engineering support.',
       plan.customer ? 'Player set driver spending.' : canCoach ?
@@ -93,7 +111,7 @@ export function decisions(c: Career, payments: Payment[]): Decision[] {
         (c.terms ? 'BMW AI backs its customer team.' : 'BMW AI backs Mia Koch on pace.') : factory === 'request' ?
         'BMW AI honours the works request.' : 'BMW AI supports its only eligible team.',
     ];
-    history.push({ factory, supplier, customer, support, before, cost, income, after, reasons });
+    history.push({ factory, supplier, customer, support, before, cost, income, after, reasons, ...plan });
   }
   return history;
 }

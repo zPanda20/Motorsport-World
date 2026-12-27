@@ -79,7 +79,7 @@ export function renderSeason(host: HTMLElement, season: Season, actions: Actions
       <button id="new-24">New 24-car test</button>
       <a href="?m4">M4 careers</a> <a href="?m2">M2 race</a>`}
     </div>
-    <p>${season.career ? "Career" : "Spectator"} · ${size === 24 ? 'Hockenheim test weekend' : 'Hockenheim → Fuji → Spa'} · AI crews · Independent cars use test paint.</p>
+    <p>${season.career ? "Career" : "Spectator"} · ${size === 24 ? 'Hockenheim test weekend' : 'Hockenheim → Fuji → Spa'} · AI crews · Independent teams keep their colours when suppliers change.</p>
     <div class="data">
       <section>
         <div class="tools">

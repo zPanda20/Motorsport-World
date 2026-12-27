@@ -2,7 +2,7 @@ import { setup, teams } from '../race/grid.ts';
 
 type Original = typeof setup.entries[number];
 export type Seat = Omit<Original, 'model' | 'organisationId' | 'driver'> & {
-  calls: { feature?: boolean; preparation?: number; split?: number; marketPace?: number; development?: number; wearFactor?: number };
+  calls: { feature?: boolean; preparation?: number; split?: number; principalPlan?: boolean; marketPace?: number; development?: number; wearFactor?: number };
   organisationId: string;
   driver: Omit<Original['driver'], 'team'> & { team: string };
   model: string;

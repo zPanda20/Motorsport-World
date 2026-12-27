@@ -1,8 +1,8 @@
-name: M5 Pages preview
+name: M6 Pages preview
 
 on:
   push:
-    branches: [dev/m5-year-two]
+    branches: [dev/m6-catalogue]
 
 permissions: {}
 
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 50
     permissions:
       contents: read
     env:
@@ -45,6 +45,7 @@ jobs:
           npm run capture:m3 -- "$url"
           npm run capture:m4 -- "$url"
           npm run capture:m5 -- "$url"
+          npm run capture:m6 -- "$url"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
@@ -60,6 +61,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified M5 build
+      - name: Deploy verified M6 build
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

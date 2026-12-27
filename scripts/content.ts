@@ -1,3 +1,7 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { availableParallelism } from 'node:os';
+import { circuits } from '../src/race/catalogue.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -12,26 +16,34 @@ import { bodies, factorySpec } from '../src/view/factorySpec.ts';
 const root = 'content/generated/';
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-// Use only the scenery code. Remove other layouts' static map imports and
-// registrations before compilation. Hockenheim uses procedural scenery.
+// Retain Imola and Surfers Paradise maps. Monaco is outside this catalogue.
 function adapt(key: string, bytes: Buffer) {
   if (!key.endsWith('.ts')) return bytes;
   return Buffer.from(bytes.toString()
-    .replace(/^import \w+ from '.*\/tracks\/.*\.json';\n/gm, '')
-    .replace(/^(const (?:FILES|CITIES|TOWNS|MAPS): Record<string, \w+> = )\{ .* \};/gm, '$1{};'));
+    .replace(/^import monaco from '.*\/tracks\/.*\.json';\n/gm, '')
+    .replace(/^(const (?:FILES|TOWNS): Record<string, \w+> = )\{ monaco \};/gm, '$1{};'));
 }
 
 async function prepare([key, digest]: [string, string]) {
   const repo = key.split('/')[0] as keyof typeof sources.revisions;
   const path = key.slice(repo.length + 1);
-  const url = 'https://raw.githubusercontent.com/zPanda20/' + repo + '/' + sources.revisions[repo] + '/' + path;
+  const revision = (sources.overrides as Record<string, string>)[key] ?? sources.revisions[repo];
+  const url = 'https://raw.githubusercontent.com/zPanda20/' + repo + '/' + revision + '/' + path;
   const file = path === 'tracks/hockenheim.json' ? 'content/hockenheim.json' : root + key;
   const cache = root + 'cache/' + digest;
   let bytes = await readFile(cache).catch(() => null);
   if (!bytes || hash(bytes) !== digest) {
-    const response = await fetch(url, { signal: AbortSignal.timeout(45000) });
-    if (!response.ok) throw new Error(url + ' returned ' + response.status);
-    bytes = Buffer.from(await response.arrayBuffer());
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const response = await fetch(url, { signal: AbortSignal.timeout(45000) });
+        if (!response.ok) throw new Error(url + ' returned ' + response.status);
+        bytes = Buffer.from(await response.arrayBuffer());
+        break;
+      } catch (err) {
+        if (attempt === 2) throw err;
+        await new Promise(resolve => setTimeout(resolve, 1500 * (attempt + 1)));
+      }
+    }
     assert.equal(hash(bytes), digest, 'Source mismatch for ' + key);
     await writeFile(cache, bytes);
   }
@@ -66,13 +78,16 @@ const { c1Rules } = await import('../src/rules/c1/rules.ts');
 const definition = JSON.parse(await readFile('content/hockenheim.json', 'utf8'));
 const track = new Track(definition);
 const { pack, linesToJson } = await import('../content/generated/parc-ferme/server/src/sim/packedLines.ts');
-const { tracks } = await import('../src/race/tracks.ts');
+const groups = Math.min(3, availableParallelism());
 const home = buildLines(c1Rules, track);
 // Always regenerate from the pinned inputs. Vite hashes each file for deployment.
-for (const [id, definition] of Object.entries(tracks)) {
-  const lines = id === 'hockenheim' ? home : buildLines(c1Rules, new Track(definition));
-  await writeFile(root + id + '.lines', linesToJson(pack(lines)));
-}
+await writeFile(root + 'hockenheim.lines', linesToJson(pack(home)));
+const other = circuits.filter(id => id !== 'hockenheim');
+await Promise.all(Array.from({ length: groups }, async (_, group) => {
+  const ids = other.filter((_, index) => index % groups === group);
+  const { stdout } = await promisify(execFile)(process.execPath, ['--import', 'tsx', 'scripts/lines.ts', ...ids]);
+  console.log(stdout.trim());
+}));
 const line = home.lines.main;
 const turn = definition.data.turns.find((t: { name: string }) => t.name === 'Nordkurve');
 const i = line.path.indexAt(turn.s);

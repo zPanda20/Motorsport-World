@@ -1,4 +1,5 @@
-import { decisions, prices, type Decision, type Plan, type Role } from '../world/career.ts';
+import { makes } from '../race/catalogue.ts';
+import { decisions, prices, tyreFor, tyreSeats, type Decision, type Plan, type Role } from '../world/career.ts';
 import { points } from '../world/scoring.ts';
 import { entrants, needsPlan, type Season, type Weekend } from '../world/season.ts';
 
@@ -11,6 +12,7 @@ export const roles = {
 };
 const tracks = { hockenheim: 'Hockenheim', fuji: 'Fuji', spa: 'Spa' };
 const names = { factory: 'BMW Works', independent: 'Gipfel', manufacturer: 'BMW programme' };
+const tyres = { early: 'Push · pit at 46%', late: 'Balanced · pit at 56%', save: 'Save · no stop' };
 
 export function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', id = '') {
   const node = document.createElement(tag);
@@ -34,21 +36,34 @@ export function select(row: HTMLElement, id: string, title: string, options: Rec
   return field;
 }
 
-function explain(host: HTMLElement, d: Decision, view: Role, lead: string) {
+function explain(host: HTMLElement, d: Decision, view: Role, lead: string, principal?: Role) {
   const accounts = (Object.keys(names) as (keyof typeof names)[])
     .filter(key => view === 'spectator' || view === 'manufacturer' || view === key);
   const balance = accounts.map(key => names[key] + ' ' + d.before[key] + ' − ' + d.cost[key] +
     ' cost + ' + d.income[key] + ' income = ' + d.after[key]);
-  const factory = { split: 'split strategies', back: lead + ' +0.4%', request: 'support requested' };
+  const factory = { split: principal === 'factory' ? 'standard preparation' : 'split strategies', back: lead + ' +0.4%', request: 'support requested' };
   const support = { works: 'BMW Works +0.5%', gipfel: 'Gipfel +0.5%', none: 'held back' };
-  const make = d.supplier === 'bmw' ? 'BMW' : 'Mazda';
+  const make = makes[d.supplier];
   host.append(element('p', balance.join(' · ') + ' trial units'),
     element('p', 'Works ' + factory[d.factory] + ' · Gipfel ' + make +
       (d.customer === 'coach' ? ' with coaching +0.3%' : ' without coaching') +
       ' · BMW support ' + support[d.support]));
   const why = element('details');
   why.append(element('summary', 'Decision notes'));
-  why.append(element('p', 'Works feature plans · #1 Push and pit at 46% · #2 Balanced and pit at 56% · #3 Save and stay out.'));
+  if (principal && tyreSeats[principal].length) {
+    const defaults = ['early', 'late', 'save'] as const;
+    const selected = tyreSeats[principal].map(n => tyreFor(d, n) ?? (principal === 'factory' ? defaults[n - 1] : undefined));
+    const plans = tyreSeats[principal].map((n, i) => {
+      const choice = selected[i];
+      return '#' + n + ' ' + (choice ? tyres[choice] : 'Crew');
+    });
+    host.append(element('p', 'Feature · ' + plans.join(' / ')));
+    const stops = selected.filter(t => t && t !== 'save');
+    if (new Set(stops).size < stops.length)
+      host.append(element('p', 'Shared pit box · Matching stops risk a queue.'));
+  }
+  if (principal !== 'factory')
+    why.append(element('p', 'Works feature plans · #1 Push and pit at 46% · #2 Balanced and pit at 56% · #3 Save and stay out.'));
   for (const reason of d.reasons) why.append(element('p', reason));
   host.append(why);
 }
@@ -65,8 +80,8 @@ function prepare(host: HTMLElement, s: Season, actions: Actions) {
     fields.push(select(row, key, label, { '': 'Delegate to AI', ...options }));
   }
   if (c.role === 'factory') {
-    choice('factory', 'Works strategy', {
-      split: 'Split the three cars · free', back: 'Back #1 ' + leadName(s) + ' · ' + prices.back, request: 'Ask BMW for support · ' + prices.request,
+    choice('factory', c.terms ? 'Works preparation' : 'Works strategy', {
+      split: c.terms ? 'Standard · free' : 'Split the three cars · free', back: 'Back #1 ' + leadName(s) + ' · ' + prices.back, request: 'Ask BMW for support · ' + prices.request,
     });
   } else if (c.role === 'independent') {
     if (!c.terms && !c.plans.length) choice('supplier', 'Season supplier', { bmw: 'BMW · ' + prices.bmw, mazda: 'Mazda · ' + prices.mazda });
@@ -76,6 +91,13 @@ function prepare(host: HTMLElement, s: Season, actions: Actions) {
       works: 'BMW Works · ' + prices.works, gipfel: 'Gipfel Racing · ' + prices.gipfel, none: 'Keep the funds',
     });
   }
+  if (c.terms && tyreSeats[c.role].length) {
+    const seats = entrants(s);
+    for (const n of tyreSeats[c.role]) {
+      const driver = seats.find(e => e.driver.number === n)!.driver;
+      choice(`tyre${n}`, 'Feature #' + n + ' ' + driver.name, tyres);
+    }
+  }
   const submit = element('button', c.role === 'spectator' ? 'Accept AI decisions' : 'Confirm weekend', 'commit');
   const preview = element('div', '', 'preview');
   preview.setAttribute('aria-live', 'polite');
@@ -84,7 +106,7 @@ function prepare(host: HTMLElement, s: Season, actions: Actions) {
     preview.replaceChildren();
     try {
       const draft = { ...c, plans: [...c.plans, plan()] };
-      explain(preview, decisions(draft, s.standings.payments).at(-1)!, c.role, leadName(s));
+      explain(preview, decisions(draft, s.standings.payments).at(-1)!, c.role, leadName(s), c.terms && c.role);
       submit.disabled = false;
     } catch (err) {
       submit.disabled = true;
@@ -187,6 +209,7 @@ export function renderCareer(host: HTMLElement, season: Season, actions: Actions
 
   // The report has no path to the plan callback. Changing a filter only redraws the report.
   const history = decisions(c, season.standings.payments);
+  const principal = c.terms && c.role;
   const filters = tools();
   const round = select(filters, 'report-round', 'Weekend report', Object.fromEntries(
     history.map((_, i) => [i, tracks[season.weekends[i].track]])));
@@ -200,7 +223,7 @@ export function renderCareer(host: HTMLElement, season: Season, actions: Actions
     report.replaceChildren();
     const i = round.selectedIndex;
     const role = view.value as Role;
-    explain(report, history[i], role, leadName(season));
+    explain(report, history[i], role, leadName(season), principal);
     const w = season.weekends[i];
     if (w.feature) debrief(report, w, season, role);
   }

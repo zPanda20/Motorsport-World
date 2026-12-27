@@ -78,7 +78,10 @@ export const pitRules = {
   branches: { pit: { decideAt: PIT_DECIDE, lineUpAt: 180, catches: false } },
   createState({ track, setup }) {
     const def = track.def.data;
-    const data = def?.pitBoxes as Boxes;
+    const source = def?.pitBoxes as Boxes;
+    // Brno has only 11.7 m for release from the last stall. Reserve that
+    // stall so even the last assigned crew retains the full clearance.
+    const data = source && track.def.id === 'brno' ? { ...source, count: source.count - 1 } : source;
     const limit = def?.pitLimit as { from: number; to: number };
     const pit = track.branch('pit');
     if (!pit || !data || !limit) throw Error('Missing pit lane');

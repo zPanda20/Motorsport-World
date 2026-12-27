@@ -1,21 +1,12 @@
 import * as THREE from 'three';
 import { configureLiveryTexture, loadCar, RaceCar } from 'race-manager-3d-engine/render';
 import { bodies, factorySpec } from './factorySpec.ts';
+import { customerPaint, drawCustomerPaint } from './paint.ts';
 import { setup } from '../race/grid.ts';
 import type { Seat } from '../world/roster.ts';
 
 type Entry = Pick<Seat, 'model' | 'livery' | 'driver'>;
 
-// Temporary independent test paint. The shared engine projects its two-colour
-// stripes on the actual model, keeping both teammates in the same colours.
-const testPaint: Record<string, [string, string]> = {
-  woodvale: ['#217758', '#f4dc7c'], regen: ['#c8e4ef', '#27243c'],
-  firth: ['#843baf', '#ffdb45'], rondine: ['#b81739', '#f6f2d9'],
-  summit: ['#00bacc', '#11243e'], sirena: ['#263aae', '#fb742a'],
-  aurora: ['#ffce1b', '#151a22'], garrigue: ['#f6efdc', '#1e64d7'],
-  silbury: ['#274949', '#baff33'], westport: ['#fb751e', '#172435'],
-  gipfel: ['#ac1c75', '#f2f4ff'], harbour: ['#151724', '#2effcf'],
-};
 const urls = import.meta.glob<string>('../../content/generated/livery-garage/**/*.{glb,png,webp}', {
   eager: true, query: '?url', import: 'default',
 });
@@ -42,12 +33,24 @@ async function templateFor(model: Entry['model']) {
 }
 
 export async function loadField(entries: readonly Entry[] = setup.entries) {
+  const customerTextures = new Map<string, THREE.Texture>();
   const templates = new Map([...new Set(entries.map(e => e.model))].map(m => [m, templateFor(m)]));
   return Promise.all(entries.map(async ({ model, livery, driver }) => {
     if (livery.startsWith('test-')) {
-      const car = new RaceCar(await templates.get(model)!);
-      const [paint, paint2] = testPaint[driver.team];
-      await car.applyLivery({ paint, paint2 });
+      const template = await templates.get(model)!;
+      const car = new RaceCar(template);
+      const team = driver.team;
+      let paint = customerTextures.get(team);
+      if (!paint) {
+        const canvas = document.createElement('canvas');
+        canvas.width = template.layout.width;
+        canvas.height = template.layout.height;
+        drawCustomerPaint(canvas.getContext('2d')!, template.layout, team);
+        paint = configureLiveryTexture(new THREE.CanvasTexture(canvas));
+        customerTextures.set(team, paint);
+      }
+      car.setColours(customerPaint[team].base, customerPaint[team].contrast);
+      car.setLiveryTexture(paint);
       car.setNumber(driver.number, { plate: 'white' });
       return car;
     }

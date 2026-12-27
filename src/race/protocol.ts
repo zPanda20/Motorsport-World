@@ -13,7 +13,7 @@ export type RaceSummary = {
 
 // The worker never receives camera or playback controls. Tick demand is absolute.
 export type WorkerRequest =
-  | { type: 'init'; strategy: boolean; ref?: SessionRef }
+  | { type: 'init'; strategy: boolean; ref?: SessionRef; trial?: string }
   | { type: 'start'; team: Model | null }
   | { type: 'advance'; tick: number; orders: Order[] };
 export type WorkerReply =

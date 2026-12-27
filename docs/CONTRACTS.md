@@ -1,3 +1,17 @@
+# M6 contracts and source register
+
+## Content
+
+- [Manifest](../content/sources.json) pins 283 upstream files by SHA-256. [Livery Garage](https://github.com/zPanda20/livery-garage/tree/bd87f63e029e96bb71d38f1f79c881d8589b2c17) provides 37 C1 meshes, 37 badges, the first three factory liveries per model and the mounting dimensions adapted from src/class1.ts. Extra team variants are outside this trial. Projected independent colours, graphics and number plates use the engine’s livery layout and follow the team across models.
+- [Parc Fermé](https://github.com/zPanda20/parc-ferme/tree/6886484f97e4db18afda2ad10cc44af74930173b) provides the original circuit scene, cameras, maps, line packing and gravel behaviour. Only the five additional track and camera pairs for Long Beach, Cleveland, Dijon, Enna-Pergusa and Brno use [the later revision](https://github.com/zPanda20/parc-ferme/tree/f937eef673ba7514c2c96cb8ea871cb43069e79f). Scene preparation removes Monaco-only land and town imports and keeps the Imola and Surfers Paradise maps. No upstream files are modified. The shared engine and package lock are unchanged.
+- See [per-layout notes](CATALOGUE.md) and [source credits](https://github.com/zPanda20/parc-ferme/blob/f937eef673ba7514c2c96cb8ea871cb43069e79f/docs/tracks.md). Shape © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via Protomaps under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). See src/race/catalogue.ts for terrain and other credits. Retain attribution in the viewer. The rights caveat below still applies. Review Garage artwork, marks, engine and track data before any wider release.
+
+## Race and career
+
+- The exhibition accepts a listed track, model and format. The worker and view independently derive the same field, including stable trial seats, team and driver IDs. All use dry seed 27, five laps, the existing vehicle and 60 Hz clock. One livery per works seat and one independent scheme per team. No career orders, session writes or eligibility changes. The live broadcast reads existing frames and events.
+- Real careers keep their original year-one field and calendar. The independent principal can invite a new manufacturer during the winter supplier phase. A selected make has capacity for all 12 independent teams. BMW costs 24, Mazda 12 and the other makes use provisional 12–19 prices. Unselected new suppliers stay outside AI bidding until invited.
+- V3 accepts optional tyre1, tyre2, tyre3 for the factory principal or tyre54, tyre55 for the independent principal. The fields are seat decisions for the feature only, committed before practice. early pushes and stops at 46%, late runs balanced and stops at 56%, save stays out. Omission preserves the existing crew choice. The worker rejects unrecognised choices and unauthorised seats. V2, spectator and director plans gain no extra authority.
+
 # M5 contracts and source register
 
 ## Year two

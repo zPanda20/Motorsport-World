@@ -1,9 +1,7 @@
 import * as THREE from 'three';
 import { Track, type TrackDef } from 'race-manager-3d-engine';
 import { buildTrackModel, createStage } from 'race-manager-3d-engine/render';
-import hockenheim from '../../content/generated/parc-ferme/tracks/cameras/hockenheim.json';
-import fuji from '../../content/generated/parc-ferme/tracks/cameras/fuji.json';
-import spa from '../../content/generated/parc-ferme/tracks/cameras/spa.json';
+import type { Layout } from '../race/catalogue.ts';
 import { tracks } from '../race/tracks.ts';
 import type { TrackId } from '../world/season.ts';
 import { buildGround } from '../../content/generated/parc-ferme/client/src/race/ground';
@@ -12,8 +10,11 @@ import { buildHorizon } from '../../content/generated/parc-ferme/client/src/race
 import { lookOf } from '../../content/generated/parc-ferme/client/src/race/trackside/looks';
 
 // Parc Fermé world.ts, dry circuits only.
-export function circuit(canvas: HTMLCanvasElement, id: TrackId = 'hockenheim') {
-  const definition = tracks[id], cameras = { hockenheim, fuji, spa }[id];
+export function circuit(canvas: HTMLCanvasElement, id: Layout = 'hockenheim', override?: TrackDef) {
+  const definitions = import.meta.glob('../../content/generated/parc-ferme/tracks/cameras/*.json', { eager: true, import: 'default' });
+  const definition = override ?? tracks[id as TrackId];
+  const cameras = definitions['../../content/generated/parc-ferme/tracks/cameras/' + id + '.json'];
+  if (definition?.id !== id || !Array.isArray(cameras) || !cameras.length) throw Error('Invalid camera or layout for ' + id);
   const track = new Track({ ...definition, cameras } as unknown as TrackDef);
   const look = lookOf(track.def.id);
   const { palette } = look;
