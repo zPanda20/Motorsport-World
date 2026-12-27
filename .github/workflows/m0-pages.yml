@@ -1,8 +1,8 @@
-name: M6 Pages preview
+name: C1 overlap Pages preview
 
 on:
   push:
-    branches: [dev/m6-catalogue]
+    branches: [dev/c1-overlap]
 
 permissions: {}
 
@@ -33,6 +33,7 @@ jobs:
       - run: npm test
       - run: npm run sim
       - run: npm run race
+      - run: npm run overlap
       - run: npm run build -- --base "$BASE_PATH"
       - name: Check the Pages build in Chrome
         run: |
@@ -47,6 +48,7 @@ jobs:
           npm run capture:m4 -- "$url"
           npm run capture:m5 -- "$url"
           npm run capture:m6 -- "$url"
+          npm run capture:overlap -- "$url"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
@@ -62,6 +64,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified M6 build
+      - name: Deploy verified overlap build
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

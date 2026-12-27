@@ -105,7 +105,7 @@ export function grid(size: Season['size'], w: Weekend, stage: Stage) {
   return roster(size).map(e => e.entryId);
 }
 
-function official(ids: string[], rows: Row[]) {
+export function official(ids: string[], rows: Row[]) {
   const unseen = new Set(ids);
   for (const r of rows) {
     if (!unseen.delete(r.entryId)) throw Error('Unexpected or duplicate entry');

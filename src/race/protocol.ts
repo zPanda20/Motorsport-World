@@ -1,6 +1,10 @@
+import type { RoundRef } from '../storage/overlap.ts';
+import type { Pair } from '../world/overlap.ts';
 import type { SessionRef } from './savedEvent.ts';
 import type { Model, Order } from './strategy.ts';
 import type { CarResult, RaceEvent, TimelineInfo } from 'race-manager-3d-engine';
+
+export type RemoteTiming = { tick: number; lap: number; order: number[]; finished: boolean };
 
 export type RaceSummary = {
   seed: number;
@@ -13,11 +17,11 @@ export type RaceSummary = {
 
 // The worker never receives camera or playback controls. Tick demand is absolute.
 export type WorkerRequest =
-  | { type: 'init'; strategy: boolean; ref?: SessionRef; trial?: string }
+  | { type: 'init'; strategy: boolean; ref?: SessionRef; trial?: string; overlap?: RoundRef }
   | { type: 'start'; team: Model | null }
   | { type: 'advance'; tick: number; orders: Order[] };
 export type WorkerReply =
   | { type: 'ready'; info: TimelineInfo; frame: Float32Array }
   | { type: 'frames'; frames: { tick: number; frame: Float32Array }[]; events: RaceEvent[];
-      receipts: { order: Order; tick: number; rejection?: string }[]; result?: RaceSummary }
+      receipts: { order: Order; tick: number; rejection?: string }[]; result?: RaceSummary; pair?: Pair; updates?: RemoteTiming[] }
   | { type: 'error'; message: string };
