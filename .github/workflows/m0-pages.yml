@@ -8,7 +8,8 @@ permissions: {}
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  # A superseded branch build must not publish an older preview.
+  cancel-in-progress: true
 
 jobs:
   build:
