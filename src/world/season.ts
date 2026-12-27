@@ -1,5 +1,8 @@
 import { selectFeature, type HeatResult } from './eligibility.ts';
 import { decisions, type Career, type Role, type Plan } from './career.ts';
+import { auditMarket, marketEntries } from './market.ts';
+import { presets, progressStaff } from './staff.ts';
+import type { Tour } from './years.ts';
 import { roster } from './roster.ts';
 import { score, type Finish, type Round } from './scoring.ts';
 
@@ -14,13 +17,13 @@ export type Weekend = {
   id: string; track: TrackId; automatic?: string[]; transfers?: string[];
 } & Partial<Record<Stage, Row[]>>;
 export type Season = {
-  career?: Career; size: 24 | 54; weekends: Weekend[]; next: Stage | null;
+  tour?: Tour; career?: Career; size: 24 | 54; weekends: Weekend[]; next: Stage | null;
   standings: ReturnType<typeof score>; log: Report[];
 };
 
-function weekend(size: number, i: number): Weekend {
+function weekend(size: number, i: number, year?: number): Weekend {
   const track = calendar[i];
-  return { id: 'c1-trial-' + size + '-' + track, track };
+  return { id: 'c1-trial-' + size + '-' + track + (year ? '-y' + year : ''), track };
 }
 
 export function newSeason(size: Season['size'] = 54): Season {
@@ -34,6 +37,33 @@ export function startCareer(role: Role): Season {
   return { ...newSeason(), career };
 }
 
+export function startYear(tour: Tour): Season {
+  const { market, staff, history } = tour;
+  auditMarket(market);
+  const year = market.season;
+  if (year !== history.length + 1 || staff.employment.at(-1)?.year !== year ||
+      staff.role !== staff.employment.at(-1)?.role) throw Error('Invalid career year');
+  if (!Object.hasOwn(presets, tour.finance)) throw Error('Unknown finance preset');
+  if (tour.winter) {
+    const { state, staff: hired } = tour.winter;
+    if (!state.offSeason || state.season !== year || state.seed !== market.seed)
+      throw Error('Invalid winter market');
+    // A pending appointment takes authority immediately. Validate its complete
+    // progression against the prior employer before exposing any winter options.
+    const expected = progressStaff(staff, year + 1, staff.role === 'spectator' ? {} :
+      { job: hired.role, project: hired.project?.kind ?? 'none' });
+    if (JSON.stringify(expected) !== JSON.stringify(hired)) throw Error('Invalid winter appointment');
+  }
+  const works = market.teams.find(t => t.id === 'bmw-works-racing')!;
+  const customer = market.teams.find(t => t.id === 'gipfel')!;
+  const supplier = customer.manufacturer;
+  if (supplier !== 'bmw' && supplier !== 'mazda') throw Error('Unexpected supplier');
+  const funds = { factory: works.money, independent: customer.money, manufacturer: 300 };
+  return { size: 54, tour, next: 'practice', log: [], weekends: [weekend(54, 0, year)],
+    standings: score(marketEntries(market), []),
+    career: { role: staff.role, plans: [], terms: { year, supplier, funds } } };
+}
+
 export function needsPlan(s: Season) {
   return !!s.career && s.next === 'practice' && s.career.plans.length < s.weekends.length;
 }
@@ -42,12 +72,13 @@ export function needsPlan(s: Season) {
 // can act, and only before the first session of the weekend.
 export function lockPlan(s: Season, plan: Plan): Season {
   if (!s.career || !needsPlan(s)) throw Error('Weekend plan locked');
-  const career = { role: s.career.role, plans: [...s.career.plans, plan] };
+  const career = { ...s.career, plans: [...s.career.plans, plan] };
   decisions(career, s.standings.payments);
   return { ...s, career: structuredClone(career) };
 }
 
 export function entrants(s: Season) {
+  if (s.tour) return marketEntries(s.tour.market);
   const entries = roster(s.size);
   // Contracts start at Hockenheim and cover the entire season.
   if (s.career?.plans[0]?.supplier === 'mazda') {
@@ -125,7 +156,7 @@ export function resolve(s: Season, report: Report): Season {
   if (stage === 'feature') {
     result.standings = score(entrants(s), weekends.map(round));
     if (s.size === 54 && weekends.length < calendar.length) {
-      weekends.push(weekend(s.size, weekends.length));
+      weekends.push(weekend(s.size, weekends.length, s.tour?.market.season));
       result.next = 'practice';
     }
   } else if (result.next && !grid(s.size, w, result.next).length) {
@@ -136,26 +167,32 @@ export function resolve(s: Season, report: Report): Season {
 }
 
 export type Save = { version: 1; size: Season['size']; log: Report[] }
-  | { version: 2; size: 54; career: Career; log: Report[] };
+  | { version: 2; size: 54; career: Career; log: Report[] }
+  | { version: 3; size: 54; tour: Tour; plans: Plan[]; log: Report[] };
 export function snapshot(s: Season): Save {
+  if (s.tour) return { version: 3, size: 54, tour: s.tour, plans: s.career!.plans, log: s.log };
   return s.career ? { version: 2, size: 54, career: s.career, log: s.log }
     : { version: 1, size: s.size, log: s.log };
 }
 export function restore(data: Save) {
   if (!Array.isArray(data.log) || data.log.length > 15) throw Error('Unsupported save');
   if (data.version === 1) return data.log.reduce(resolve, newSeason(data.size));
-  if (data.version !== 2 || data.size !== 54 || !Array.isArray(data.career?.plans)) throw Error('Unsupported save');
-  let s = startCareer(data.career.role);
+  if ((data.version !== 2 && data.version !== 3) || data.size !== 54 ||
+      (data.version === 2 ? !data.career : !data.tour)) throw Error('Unsupported save');
+  const plans = data.version === 3 ? data.plans : data.career?.plans;
+  if (!Array.isArray(plans)) throw Error('Invalid commitments');
+  let s = data.version === 3 ? startYear(data.tour) : startCareer(data.career.role);
   // Rebuild each budget using only prizes already earned at that cut.
   const nextPlan = () => {
     const index = s.career!.plans.length;
-    if (needsPlan(s) && index < data.career.plans.length) s = lockPlan(s, data.career.plans[index]);
+    if (needsPlan(s) && index < plans.length) s = lockPlan(s, plans[index]);
   };
   for (const report of data.log) {
     nextPlan();
     s = resolve(s, report);
   }
   nextPlan();
-  if (s.career!.plans.length !== data.career.plans.length) throw Error('Unexpected future plan');
+  if (s.tour?.winter && s.next) throw Error('Premature off-season');
+  if (s.career!.plans.length !== plans.length) throw Error('Unexpected future plan');
   return s;
 }

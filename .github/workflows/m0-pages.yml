@@ -1,8 +1,8 @@
-name: M4 Pages preview
+name: M5 Pages preview
 
 on:
   push:
-    branches: [dev/m4-careers]
+    branches: [dev/m5-year-two]
 
 permissions: {}
 
@@ -44,6 +44,7 @@ jobs:
           npm run capture:m2 -- "$url"
           npm run capture:m3 -- "$url"
           npm run capture:m4 -- "$url"
+          npm run capture:m5 -- "$url"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
@@ -59,6 +60,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified M4 build
+      - name: Deploy verified M5 build
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

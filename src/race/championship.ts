@@ -1,6 +1,9 @@
 import { createRace, type RaceContext, type RulesPlugin } from 'race-manager-3d-engine';
 import { c1Rules } from '../rules/c1/rules.ts';
 import { strategyRules } from '../rules/c1/management.ts';
+import { entryEffects } from 'race-manager-3d-engine/market';
+import { config } from '../world/market.ts';
+import { projectFor } from '../world/staff.ts';
 import { decisions } from '../world/career.ts';
 import { calendar, entrants, grid, stages, type TrackId, type Stage, type Season, type Weekend, type Report } from '../world/season.ts';
 import { prepareContext } from './context.ts';
@@ -12,7 +15,8 @@ import type { RaceSummary } from './protocol.ts';
 const laps = { hockenheim: [5, 22], fuji: [5, 22], spa: [4, 16] };
 export type Event = { track: TrackId; stage: Stage; id: string; career: boolean; field: Field };
 export function eventFor(s: Season, w: Weekend, stage: Stage): Event {
-  const { size, career } = s;
+  const { size, career, tour } = s;
+  const project = tour && projectFor(tour.staff);
   const choice = career && decisions(career, s.standings.payments)[calendar.indexOf(w.track)];
   if (career && !choice) throw Error('Missing weekend plan');
   const seats = new Map(entrants(s).map(e => [e.entryId, e]));
@@ -21,16 +25,21 @@ export function eventFor(s: Season, w: Weekend, stage: Stage): Event {
     const seat = seats.get(key)!;
     const works = seat.organisationId === 'bmw-works-racing';
     const customer = seat.organisationId === 'gipfel';
-    if (!choice || (!works && !customer)) return { ...seat, calls: { feature } };
+    const eligible = project && project.team === seat.organisationId && calendar.indexOf(w.track) >= project.round;
+    const effects = tour ? {
+      marketPace: entryEffects(tour.market, seat.seatId, config).pace,
+      development: eligible ? project.pace : 1, wearFactor: eligible ? project.wear : 1,
+    } : {};
+    if (!choice || (!works && !customer)) return { ...seat, calls: { feature, ...effects } };
     const supported = choice.support === (works ? 'works' : 'gipfel');
     const lead = works && seat.driver.number === 1 && choice.factory === 'back';
     const coached = customer && choice.customer === 'coach';
     const preparation = (supported ? 0.005 : 0) + (lead ? 0.004 : 0) + (coached ? 0.003 : 0);
     const split = works && feature ? seat.driver.number - 1 : undefined;
-    return { ...seat, calls: { feature, preparation, split } };
+    return { ...seat, calls: { feature, preparation, split, ...effects } };
   });
   if (!entries.length) throw Error('Cannot launch empty race');
-  const seed = 27 + calendar.indexOf(w.track) * 100 + stages.indexOf(stage);
+  const seed = (tour ? tour.market.seed + 1000 * (tour.market.season - 1) : 27) + calendar.indexOf(w.track) * 100 + stages.indexOf(stage);
   const distance = size === 24 ? (feature ? 5 : 2) : laps[w.track][+feature];
   return { track: w.track, career: !!career, stage, id: w.id, field: { entries, seed, laps: distance, weather: 'dry' } };
 }

@@ -1,0 +1,302 @@
+[
+  {
+    "year": 1,
+    "seed": 27,
+    "champions": [
+      [
+        "driver-koc",
+        136
+      ],
+      [
+        "gipfel",
+        195
+      ],
+      [
+        "BMW",
+        245
+      ],
+      [
+        "gipfel",
+        195
+      ]
+    ],
+    "features": [
+      "74d6263a71779819",
+      "0f523c7c71655a2a",
+      "e533ead634067076"
+    ],
+    "minTeamCash": 384,
+    "contracts": 54,
+    "moves": 0
+  },
+  {
+    "year": 2,
+    "seed": 1027,
+    "champions": [
+      [
+        "driver-koc",
+        165
+      ],
+      [
+        "bmw-works-racing",
+        291
+      ],
+      [
+        "BMW",
+        291
+      ],
+      [
+        "gipfel",
+        86
+      ]
+    ],
+    "features": [
+      "eba78dae40aa50f6",
+      "4b03fe14daabb2eb",
+      "e4d2569784fd5ced"
+    ],
+    "minTeamCash": 415.97,
+    "contracts": 54,
+    "moves": 31
+  },
+  {
+    "year": 3,
+    "seed": 2027,
+    "champions": [
+      [
+        "driver-koc",
+        122
+      ],
+      [
+        "mazda-motorsports",
+        162
+      ],
+      [
+        "BMW",
+        263
+      ],
+      [
+        "gipfel",
+        151
+      ]
+    ],
+    "features": [
+      "70ddad8180768b7f",
+      "c2e6fa0cc1788646",
+      "95e5417f161c48a7"
+    ],
+    "minTeamCash": 429.52,
+    "contracts": 54,
+    "moves": 52
+  },
+  {
+    "year": 4,
+    "seed": 3027,
+    "champions": [
+      [
+        "driver-koc",
+        154
+      ],
+      [
+        "bmw-works-racing",
+        286
+      ],
+      [
+        "BMW",
+        286
+      ],
+      [
+        "gipfel",
+        98
+      ]
+    ],
+    "features": [
+      "dd15fb5415065e2d",
+      "3b14cf1c63e230b4",
+      "767a52f9015be456"
+    ],
+    "minTeamCash": 362.78,
+    "contracts": 54,
+    "moves": 67
+  },
+  {
+    "year": 5,
+    "seed": 4027,
+    "champions": [
+      [
+        "driver-koc",
+        126
+      ],
+      [
+        "bmw-works-racing",
+        212
+      ],
+      [
+        "BMW",
+        257
+      ],
+      [
+        "gipfel",
+        98
+      ]
+    ],
+    "features": [
+      "44e088896ea20c5c",
+      "29430bbdddc48c08",
+      "31cd4f261d3d6c03"
+    ],
+    "minTeamCash": 354.33,
+    "contracts": 54,
+    "moves": 79
+  },
+  {
+    "year": 6,
+    "seed": 5027,
+    "champions": [
+      [
+        "driver-koc",
+        165
+      ],
+      [
+        "bmw-works-racing",
+        275
+      ],
+      [
+        "BMW",
+        275
+      ],
+      [
+        "rondine",
+        107
+      ]
+    ],
+    "features": [
+      "3e71caa877010979",
+      "4090859fc4c1b19d",
+      "37f11677339ae1c5"
+    ],
+    "minTeamCash": 358.1,
+    "contracts": 54,
+    "moves": 92
+  },
+  {
+    "year": 7,
+    "seed": 6027,
+    "champions": [
+      [
+        "driver-ree",
+        164
+      ],
+      [
+        "mazda-motorsports",
+        231
+      ],
+      [
+        "BMW",
+        256
+      ],
+      [
+        "gipfel",
+        118
+      ]
+    ],
+    "features": [
+      "ed40bfe3d0c1ecb3",
+      "dd03532809365e02",
+      "f0693a217112e226"
+    ],
+    "minTeamCash": 347.92,
+    "contracts": 54,
+    "moves": 108
+  },
+  {
+    "year": 8,
+    "seed": 7027,
+    "champions": [
+      [
+        "driver-koc",
+        156
+      ],
+      [
+        "bmw-works-racing",
+        296
+      ],
+      [
+        "BMW",
+        296
+      ],
+      [
+        "gipfel",
+        61
+      ]
+    ],
+    "features": [
+      "624da4a76314a603",
+      "0699af96a7e370a4",
+      "e4fdb856d2839307"
+    ],
+    "minTeamCash": 353.7,
+    "contracts": 54,
+    "moves": 129
+  },
+  {
+    "year": 9,
+    "seed": 8027,
+    "champions": [
+      [
+        "driver-koc",
+        143
+      ],
+      [
+        "mazda-motorsports",
+        243
+      ],
+      [
+        "BMW",
+        293
+      ],
+      [
+        "gipfel",
+        139
+      ]
+    ],
+    "features": [
+      "5f9e739aacd99a59",
+      "4ca5f8c56aed3c5b",
+      "c0a8b984cb3a5008"
+    ],
+    "minTeamCash": 359,
+    "contracts": 54,
+    "moves": 153
+  },
+  {
+    "year": 10,
+    "seed": 9027,
+    "champions": [
+      [
+        "driver-koc",
+        164
+      ],
+      [
+        "bmw-works-racing",
+        302
+      ],
+      [
+        "BMW",
+        302
+      ],
+      [
+        "silbury",
+        42
+      ]
+    ],
+    "features": [
+      "6518b128b1656632",
+      "ed353735de0e3a5b",
+      "42617d8c852e295d"
+    ],
+    "minTeamCash": 349.5,
+    "contracts": 54,
+    "moves": 177
+  }
+]

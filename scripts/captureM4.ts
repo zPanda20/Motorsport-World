@@ -36,7 +36,7 @@ try {
   await page.click('#new-24');
   await page.waitForSelector('h1:text-matches("24 cars")');
   const legacy = await saved('trial');
-  await page.goto(url);
+  await page.goto(new URL('?m4', url).href);
   await ready('#start-factory');
   await shot('start');
   for (const [role, plan] of scenarios) {

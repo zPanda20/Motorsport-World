@@ -14,6 +14,8 @@
     "race": "tsx scripts/race.ts",
     "strategy": "tsx scripts/strategy.ts",
     "season": "tsx scripts/season.ts",
+    "decade": "tsx scripts/decade.ts",
+    "capture:m5": "tsx scripts/captureM5.ts",
     "careers": "tsx scripts/careers.ts",
     "capture:m4": "tsx scripts/captureM4.ts",
     "capture:m3": "tsx scripts/captureM3.ts",

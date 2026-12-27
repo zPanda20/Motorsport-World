@@ -28,7 +28,7 @@ document.body.innerHTML = `
     <strong>${trackName} · C1 · Dry</strong>
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
-      ' · <a href="' + (championship.ref.slot === 'trial' ? '?m3' : './') + '">Championship</a></div>' : ''}
+      ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
     <output>Loading ${setup.entries.length} cars and circuit…</output>
     <nav>
       <button id="play" disabled>Start race</button>

@@ -7,11 +7,11 @@ export type SessionRef = { slot: SlotName; revision: number; round: number; stag
 // Neither worker accepts a field, role, car setup or budget from the viewer.
 // Resolve the exact same saved commitment for playback and simulation.
 export async function savedEvent(ref: SessionRef, watching: boolean) {
-  if (ref.slot !== 'trial' && ref.slot !== 'career') throw Error('Invalid save slot');
+  if (ref.slot !== 'trial' && ref.slot !== 'career' && ref.slot !== 'years') throw Error('Invalid save slot');
   const { season, revision } = await load(ref.slot);
   const { stage, round } = ref;
   const w = season.weekends[round];
-  if (!Number.isInteger(round) || !w || revision !== ref.revision || (ref.slot === 'career' && !season.career))
+  if (!Number.isInteger(round) || !w || revision !== ref.revision || (ref.slot !== 'trial' && !season.career))
     throw Error('Session expired. Reload your season.');
   if (watching && stage !== 'a' && stage !== 'b' && stage !== 'feature') throw Error('Not a race');
   const replay = watching && Boolean(w[stage]?.length);

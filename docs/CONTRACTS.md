@@ -1,4 +1,15 @@
-# M4 contracts and source register
+# M5 contracts and source register
+
+## Year two
+
+- The default page owns IndexedDB seasons/years, save v3. The saved tour contains finance, active market, staff, prior tables and closing balances, latest news, and optional winter state. Store current plans and reports alongside it. Rebuild commitments and tables on load. Preserve the completed grid until winter settlement. Include the year in round IDs, keep seat and entry IDs stable, and use a revision-checked transaction for every phase. M5 watch links include m5. M4 remains at ?m4 and M3 at ?m3.
+- Each season uses the same three circuits. The seed is 27 + 1000 per elapsed year + 100 per elapsed round + the zero-based session index. The medium shortcut replays the first 15 official reports with delegated plans. Regenerate the evidence if a sporting rule, fixture, seed or AI choice changes.
+- The pinned engine market owns expiration, supplier bidding, partner deals, placements, driver answers and settlement. The game supplies 54 numbered seats, eight reserves, 22 teams and 20 eligible makes. A person carries their own ratings and code. A car keeps its number, organisation and paint key. Customer paint is projected onto the new body. Factory models cannot change. Active manufacturer counts depend on the customers' choices.
+- Each winter the player can accept a job at Gipfel, BMW Works or BMW Motorsport, unless spectating. The new employer owns all subsequent choices. Reconstruct the pending appointment against the old staff history on reload. The new role may issue one instruction per phase. The engine resolves remaining decisions. The independent may renew or change between BMW and Mazda, with a standing instruction to renew. Team principals can choose oil and issue one-year equal-status offers. The BMW director may exclude a seat from placement. Driver acceptance is autonomous. Staff skill and title progression are recorded separately from driver ability.
+- Provisional finances use 400/320/240 team funds and 100/80/60 annual sponsorship on easy/medium/hard. Initial suppliers and driver contracts are already funded. All teams receive the same 5% share of their round prizes, rounded down by team. Apply the sponsor and single project cost at winter opening. The engine awards the additional team standings prize and settles oil income, cars and salaries once. BMW's separate 300-unit support allocation resets each year. The M4 preparation prices remain. BMW and Mazda supply cost 24 and 12 respectively in M5. Check balances at each cut. Finance never enters physics.
+- The engine's entryEffects supplies the market pace multiplier. Apply it once in C1 car setup after additive preparation and alongside a single engineering multiplier. Power oil gives +0.15%. Initial setup loss on a change is 0.3%. Fuel and failure modifiers are disabled. Control tyres only. One next-season project can be built for the new employer. Spend 40 for +0.2% pace from Spa or 25 for 5% lower feature tyre wear from Fuji. The BMW director develops Works. Delegation alternates durability in even years and pace in odd years. The other team's staff still progress.
+- This is a local diagnostic. Version checks enforce the sporting rules during play. Browser data is editable and has no anti-tamper guarantee.
+
 
 ## BMW career trial
 
