@@ -5,6 +5,7 @@ import type { Plan } from '../world/career.ts';
 import { renderCareer } from './career.ts';
 import { renderSeason } from './championship.ts';
 
+import { renderCatalogue } from './catalogue.ts';
 import { renderYears } from './years.ts';
 const query = new URLSearchParams(location.search);
 const legacy = query.has('m3');
@@ -18,7 +19,12 @@ status.setAttribute('aria-live', 'polite');
 const stop = document.createElement('button');
 stop.textContent = 'Stop after session';
 stop.hidden = true;
-document.body.append(status, stop, years, panel, host);
+const catalogue = document.createElement('div');
+if (slot === 'years') {
+  catalogue.className = 'championship';
+  renderCatalogue(catalogue);
+}
+document.body.append(status, stop, catalogue, years, panel, host);
 const worker = new Worker(new URL('../race/seasonWorker.ts', import.meta.url), { type: 'module' });
 const post = (request: Request) => worker.postMessage(request);
 
@@ -42,7 +48,7 @@ async function open() {
     location.assign('?' + ({ trial: 'm3&', career: 'm4&', years: 'm5&' }[slot]) + 'watch=' + round + '-' + stage + '&rev=' + revision);
   }
   function block(message: string) {
-    years.inert = panel.inert = host.inert = true;
+    catalogue.inert = years.inert = panel.inert = host.inert = true;
     status.textContent = message;
   }
   function updated() {
@@ -74,7 +80,7 @@ async function open() {
   function display() {
     auto = false;
     stop.hidden = true;
-    years.inert = panel.inert = host.inert = false;
+    catalogue.inert = years.inert = panel.inert = host.inert = false;
     status.textContent = revision ? 'Saved on this browser · ' + season.log.length + ' sessions complete' :
       'Autosaves on this browser after each session';
     if (slot === 'years') {

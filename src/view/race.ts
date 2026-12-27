@@ -1,6 +1,8 @@
 import { TimelineBuffer, standingsAt, sampleChannel, sampleCar, leaderLap, TICK_RATE } from 'race-manager-3d-engine';
 import { LiveDirector, PlaybackClock, REACH, buildCameraSpots, trackWorld, type Shot } from 'race-manager-3d-engine/director';
 import { CameraRig, CarField, Effects } from 'race-manager-3d-engine/render';
+import { layouts } from '../race/catalogue.ts';
+import { loadLayout, parseTrial, trialField } from '../race/trial.ts';
 import { setup as trial, teams } from '../race/grid.ts';
 import type { RaceSummary, WorkerReply, WorkerRequest } from '../race/protocol.ts';
 import { circuit } from './circuit.ts';
@@ -8,65 +10,118 @@ import { loadField } from './factory.ts';
 import './race.css';
 import { modes, type Model, type Order, type Telemetry } from '../race/strategy.ts';
 import { strategyControls } from './strategy.ts';
+import { battlesAt } from 'race-manager-3d-engine/director';
+import { fight, interval } from './broadcast.ts';
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
-const setup = championship?.event.field ?? trial;
-const strategy = !championship && !params.has('m1');
-const trackId = championship?.event.track ?? 'hockenheim';
-const credit = {
+const exhibition = params.get('m6') === 'race' ? parseTrial(params) : undefined;
+if (exhibition && championship) throw Error('Choose one race');
+const practiceGrid = exhibition && trialField(exhibition);
+const setup = championship?.event.field ?? practiceGrid ?? trial;
+const strategy = !championship && !exhibition && !params.has('m1');
+const trackId = exhibition?.track ?? championship?.event.track ?? 'hockenheim';
+const credit = exhibition ? layouts[trackId][1] : {
   hockenheim: '<a href="https://www.lgl-bw.de/">LGL</a> (<a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>)',
   fuji: '<a href="https://www.gsi.go.jp/ENGLISH/">Geospatial Information Authority of Japan</a>',
   spa: 'Service public de Wallonie (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)',
-}[trackId];
+}[championship?.event.track ?? 'hockenheim'];
 
-const trackName = { hockenheim: 'Hockenheim', fuji: 'Fuji', spa: 'Spa' }[trackId];
+const trackName = layouts[trackId][0];
+const back = new URLSearchParams(params);
+back.set('m6', 'setup');
 document.body.innerHTML = `
 <main>
   <canvas aria-label="${trackName} race"></canvas>
-  <aside>
+  <aside aria-label="Race controls and timing">
     <strong>${trackName} · C1 · Dry</strong>
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
       ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
-    <output>Loading ${setup.entries.length} cars and circuit…</output>
-    <nav>
-      <button id="play" disabled>Start race</button>
+    ${exhibition ? '<a id="setup">Change trial</a>' : ''}
+    <output aria-live="off">Loading ${setup.entries.length} cars and circuit…</output>
+    <nav aria-label="Playback">
+      <button id="play" aria-keyshortcuts="Shift+Space" disabled>Start race</button>
       <select aria-label="Playback speed">${[1, 3, 6, 12, 30].map(n => '<option value="'+n+'">'+n+'×</option>').join('')}</select>
       <button id="restart">Restart</button>
     </nav>
     <div id="management"></div>
-    <button id="tv">Auto TV</button> · Select a driver to follow
+    <button id="tv" aria-keyshortcuts="Escape">Auto TV</button>
+    <button id="gap" title="Switch between gap to leader and interval to car ahead">Gap to leader</button>
+    <details id="keys"><summary>Race controls</summary>
+      Shift + Space starts or pauses. Escape returns to Auto TV.
+      In timing, use ↑ and ↓ to move by position, Home or End to jump, and Enter to follow.
+      Select a battle to follow the chasing car. Select the gap button to switch timing.
+      With reduced motion the race starts at 1× following a single car.
+    </details>
     <div id="focus"></div>
-    <div id="rows"></div>
-    <small id="proof"></small>
+    <button id="battle" disabled>No close battle</button>
+    <div id="rows" role="group" aria-label="Select a driver to follow"></div>
+    <small id="proof" role="status"></small>
   </aside>
   <footer>Shape © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
     (ODbL) via Protomaps · Heights ${credit} via Mapterhorn</footer>
 </main>`;
+if (exhibition) document.querySelector<HTMLAnchorElement>('#setup')!.href = '?' + back;
 const status = document.querySelector('output')!;
 const play = document.querySelector<HTMLButtonElement>('#play')!;
 const speed = document.querySelector<HTMLSelectElement>('nav select')!;
 const focus = document.querySelector('#focus')!;
+const gap = document.querySelector<HTMLButtonElement>('#gap')!;
+const battle = document.querySelector<HTMLButtonElement>('#battle')!;
+const tv = document.querySelector<HTMLButtonElement>('#tv')!;
+const tower = document.querySelector<HTMLElement>('#rows')!;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let intervals = false;
 const clock = new PlaybackClock();
 clock.paused = true;
-if (championship) {
+if ((championship || exhibition) && !reduced) {
   speed.value = '3';
   clock.speed = 3;
 }
-let follow: number | null = null;
+let follow: number | null = reduced ? 0 : null;
 let dirty = true;
+gap.onclick = () => {
+  intervals = !intervals;
+  gap.textContent = intervals ? 'Interval to car ahead' : 'Gap to leader';
+  dirty = true;
+};
+let chase: number | null = null;
+battle.onclick = () => {
+  if (chase !== null) { follow = chase; dirty = true; }
+};
 
 const rows = setup.entries.map(({ driver, model }, i) => {
   const button = document.createElement('button');
-  button.title = championship?.event.field.entries[i].teamName ?? teams[model as Model].name;
+  button.title = practiceGrid?.entries[i].teamName ?? championship?.event.field.entries[i].teamName ?? teams[model as Model].name;
   button.innerHTML = `<span></span><span>#${driver.number}</span><span>${driver.name}<small>${model}</small></span><span></span>`;
   button.onclick = () => { follow = i; dirty = true; };
-  document.querySelector('#rows')!.append(button);
+  tower.append(button);
   return button;
 });
+tower.classList.toggle('compact', rows.length > 12);
+// Style order follows the race. DOM order remains stable for driver identity.
+tower.onkeydown = e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const order = rows.slice().sort((a, b) => Number(a.style.order) - Number(b.style.order));
+  const i = order.indexOf(e.target as HTMLButtonElement);
+  if (i < 0) return;
+  const next = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 :
+    e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : null;
+  if (next === null) return;
+  e.preventDefault();
+  order[Math.max(0, Math.min(rows.length - 1, next))].focus();
+};
 document.querySelector<HTMLButtonElement>('#restart')!.onclick = () => location.reload();
-document.querySelector<HTMLButtonElement>('#tv')!.onclick = () => { follow = null; dirty = true; };
+tv.onclick = () => { follow = null; dirty = true; };
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
+      (e.target instanceof HTMLElement && e.target.closest('input,select,textarea,[contenteditable]'))) return;
+  const action = e.key === 'Escape' ? tv : e.key === ' ' && e.shiftKey ? play : null;
+  if (!action) return;
+  e.preventDefault();
+  if (!e.repeat) action.click();
+});
 speed.onchange = () => { clock.speed = Number(speed.value); };
 let team: Model | null = null;
 let started = false;
@@ -113,18 +168,37 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
   }
   const driver = setup.entries[car].driver;
   const kph = Math.round(sampleCar(tl, clock.t, car).speed * 3.6);
-  const condition = sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Grass'
+  const condition = sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Off track'
     : sampleChannel(tl, clock.t, car, 'tow') >= 0.01 ? ' · Tow' : '';
   focus.textContent = `${mode} · #${driver.number} ${driver.code} · ${kph} km/h${condition}`;
-  for (const r of result?.classification ?? standingsAt(tl, clock.t)) {
+  if (exhibition?.format === 'pit' || exhibition?.format === 'feature') {
+    const read = (channel: string) => sampleChannel(tl, clock.t, car, channel);
+    focus.textContent += ' · Stops ' + Math.round(read('stops')) + ' · Queue ' + read('queue').toFixed(1) + ' s';
+  }
+  const live = result ? [] : standingsAt(tl, clock.t);
+  const crossed = new Set(live.filter(r => sampleCar(tl, clock.t, r.car).progress >= 0).map(r => r.car));
+  const pair = result ? null : fight(battlesAt(tl, clock.t, 1, live), live, crossed, car);
+  tv.setAttribute('aria-pressed', String(follow === null));
+  chase = pair?.cars[1] ?? null;
+  battle.disabled = !pair;
+  battle.hidden = gap.hidden = !!result;
+  battle.textContent = pair
+    ? 'Battle P' + pair.position + ' · ' + pair.cars.map(i => '#' + setup.entries[i].driver.number).join(' vs ') +
+      ' · ' + pair.gap.toFixed(2) + ' s'
+    : 'No battle within 1 s';
+  for (const r of result?.classification ?? live) {
     const row = rows[r.car];
     row.style.order = String(r.position);
     row.setAttribute('aria-pressed', String(r.car === car));
     row.children[0].textContent = String(r.position);
-    row.children[3].textContent = 'status' in r
-      ? r.status === 'finished' ? time(r.totalTime!) : 'DNF'
-      : r.retired ? 'DNF' : r.finished ? 'Finished' : r.position === 1 ? 'Leader'
-      : r.gap === null || sampleCar(tl, clock.t, r.car).progress < 0 ? '—' : '+' + r.gap.toFixed(2);
+    const delta = 'status' in r ? null : intervals ? interval(live, r, crossed) : r.gap;
+    const value = 'status' in r
+      ? r.status !== 'finished' ? 'DNF' : r.lapsDown ? '+' + r.lapsDown + ' lap(s)' : time(r.totalTime!)
+      : r.retired ? 'DNF' : r.finished ? 'Finished' : r.onBranch ? 'Pits' : r.position === 1 ? 'Leader'
+      : delta === null || !crossed.has(r.car) ? '—' : '+' + delta.toFixed(2);
+    row.children[3].textContent = value;
+    const { driver, model } = setup.entries[r.car];
+    row.setAttribute('aria-label', ['P' + r.position, '#' + driver.number, driver.name, row.title, model, value].join(', '));
   }
 }
 
@@ -132,7 +206,7 @@ async function watch() {
   const canvas = document.querySelector('canvas')!;
   const worker = new Worker(new URL('../race/worker.ts', import.meta.url), { type: 'module' });
   const post = (data: WorkerRequest) => worker.postMessage(data);
-  post({ type: 'init', strategy, ref: championship?.ref });
+  post({ type: 'init', strategy, ref: championship?.ref, trial: exhibition ? params.toString() : undefined });
   start = () => {
     if (!controls) return;
     const plan = controls.start();
@@ -178,7 +252,7 @@ async function watch() {
       pending = false;
     } catch (error) { fail(error); }
   };
-  const { track, stage, solids, horizon } = circuit(canvas, trackId);
+  const { track, stage, solids, horizon } = circuit(canvas, trackId, exhibition ? await loadLayout(trackId) : undefined);
   stage.renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   const spots = buildCameraSpots(track, trackWorld(track, solids));
   const effects = new Effects();
@@ -237,8 +311,12 @@ async function watch() {
           rig.setMode('chase');
         }
       }
-      // Fixed rigs interpolate at infinite rate. At dt=0 that would produce NaN.
-      if (elapsed === 0 || elapsed > 0.18) rig.snap();
+      // Alternating between damped and instant chase at 3x changes the
+      // following distance by several metres as frames cross the 180 ms
+      // threshold. Keep a fixed offset at accelerated speeds. At rest
+      // snapping also prevents the fixed rigs from interpolating at dt=0.
+      const chasing = follow !== null || lostSpot || shot.cam === 'chase';
+      if (elapsed === 0 || elapsed > 0.18 || (chasing && clock.speed > 1)) rig.snap();
       field.update(tl, clock.t, elapsed);
       // The pole sitter and the other lane must both fit past the timing line.
       const start = follow === null && !lostSpot && shot.cam === 'start';
@@ -266,6 +344,9 @@ async function watch() {
             console.info('M3 result ' + final.checksum);
             document.querySelector('#proof')!.setAttribute('data-verified', 'true');
           }).catch(fail);
+        } else if (exhibition) {
+          console.info('M6 result ' + JSON.stringify(final));
+          document.querySelector('#proof')!.setAttribute('data-verified', 'true');
         } else console.info((strategy ? 'M2 result ' : 'M1 result ') + JSON.stringify(final));
       }
     } catch (error) { fail(error); }

@@ -108,7 +108,9 @@ try {
     await speed.selectOption('6');
     await pauseAt(36);
     await speed.selectOption('1');
-    await pauseAt(40);
+    // The seed-27 tow briefly drops out at 40.30–40.42 and 241.37–241.48.
+    // Allow a full 0.5 s renderer step inside each sustained tow window.
+    await pauseAt(41);
     assert.match(await focus.innerText(), /#63 .* · Tow/);
     await shot('tow');
     const frames = await page.evaluate(async () => {
@@ -140,7 +142,7 @@ try {
         await speed.selectOption('6');
         await pauseAt(235);
         await speed.selectOption('1');
-        await pauseAt(241);
+        await pauseAt(242);
         assert.match(await focus.innerText(), /#63 .* · Tow/);
         assert.equal(await riva.locator('span').first().innerText(), '5');
         await shot('lap3-tow');

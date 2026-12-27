@@ -1,6 +1,17 @@
 # Motorsport World
 
-[Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+[Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+
+## M6 · Catalogue trial
+
+[Choose a car and circuit](https://zpanda20.github.io/Motorsport-World/?m6) or [try the shared pit test](https://zpanda20.github.io/Motorsport-World/?m6=race&track=hockenheim&model=lexus&format=pit). Choose **Load race** and **Start race**. Change trial returns to the last selection. The five-lap dry races use seed 27 and leave career saves alone.
+
+- **Works heat** puts the selected make on pole and fields three factory cars for each of eight makes. Start with Lexus to see Subaru, Volkswagen and Hyundai alongside it.
+- **Independent heat** fields twelve two-car teams. **Split strategies** and **Shared pit test** mix 12 works and eight independent cars. The pit test calls all 20 in on lap two.
+- Select a row to follow a car. In timing, use the arrow keys, Home or End and Enter. Escape returns to Auto TV. Shift+Space starts or pauses. The gap button switches to intervals. The battle button follows a chasing car within a second. Reduced motion starts in chase view at 1×.
+- In the multi-year career, choose any of the 37 makes when negotiating a new supply deal as Gipfel. Factory and independent principals can choose a feature strategy per seat before practice. Leave it to the crew to keep existing behaviour.
+
+See the [model and circuit checks](docs/CATALOGUE.md) for the 33 road layouts, exclusions and coverage. The saved championship keeps its three-round calendar.
 
 ## M5 · Year two
 
@@ -11,7 +22,7 @@ Choose a job and finance preset, then **Start year one**. To try the market imme
 3. **Confirm weekend**, simulate practice and qualifying, then watch Heat A. To test a promotion or change of employer, start another off-season and choose a new job. As BMW director, step through suppliers and partners. Exclude #1 from factory placement to send Koch to #2 in the reference winter.
 4. The game saves after each completed session, commitment and market phase. **New career** asks before replacing the M5 slot. Earlier seasons retain standings and closing funds. Replays are available for the active season.
 
-The provisional three-round calendar, prices, roles and market rules are in [CONTRACTS.md](docs/CONTRACTS.md). Customer cars still use test paint.
+The provisional three-round calendar, prices, roles and market rules are in [CONTRACTS.md](docs/CONTRACTS.md). Independent paint follows the team across supplier changes.
 
 ## M4 · The BMW weekend
 
@@ -62,7 +73,7 @@ npm run content
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In PowerShell use `npm.cmd` if script execution is disabled. Initial setup needs npm, GitHub codeload and raw.githubusercontent.com. Preparation verifies the inputs listed in content/sources.json, checks all 20 models, packs C1 lines for three circuits and computes the diagnostic corner pose. Repeat after changing the sources, vehicle or handling. Verified content is cached locally. All race assets ship with the built site.
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In PowerShell use `npm.cmd` if script execution is disabled. Initial setup needs npm, GitHub codeload and raw.githubusercontent.com. Preparation verifies the inputs listed in content/sources.json, checks all 37 models, packs C1 lines for 33 circuits and computes the diagnostic corner pose. Repeat after changing the sources, vehicle or handling. Verified content is cached locally. For bulk downloads use `npm run content -- --git` with Git installed. Actions uses this path automatically. All race assets ship with the built site.
 
 ## Verify
 
@@ -70,6 +81,9 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 | --- | --- |
 | `npm run typecheck` | Check the app, scripts, configuration and tests |
 | `npm test` | Check the field, line, worker batches against headless, failure guards, P48/P49 and all 625 heat cases |
+| `npm run catalogue` | Simulate all 33 pit tests and three more Hockenheim grids. Write captures/m6-races.json |
+| `npm run matrix -- http://127.0.0.1:5173/` | With the dev server running, render 37 models per layout in Chrome. Save grid photos and captures/m6-matrix.json |
+| `npm run capture:m6 -- http://127.0.0.1:5173/` | Test the chooser, camera controls, pit race, winter supplier and feature plans in Chrome |
 | `npm run decade` | Simulate ten seasons and compare each reloaded winter with uninterrupted play. Writes the opening reports and [decade summary](docs/evidence/m5-decade.json) under `captures/` |
 | `npm run capture:m5 -- http://127.0.0.1:5173/` | Check the browser save, appointments, supplier, partner, offer, year-two grid and watched heat. Writes frames and a browser log under `captures/` |
 | `npm run careers` | Play the Hockenheim cases and delegate the director's remaining season. Add `-- --full` for all four complete seasons |
@@ -89,6 +103,6 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 
 ## Pages deployment
 
-Pushes to `dev/m5-year-two` run the [Pages workflow](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). The workflow retains its original filename. It checks a clean install, source hashes, types, tests and both simulations. It builds with `--base /Motorsport-World/`, runs M1 through M5 in Chrome against that build and deploys only after success. Leave the M0 through M4 branches idle so their historical workflows cannot replace this preview.
+Pushes to `dev/m6-catalogue` run the [Pages workflow](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). The workflow retains its original filename. It checks a clean install, source hashes, types, tests and both simulations. It builds with `--base /Motorsport-World/`, runs M1 through M6 in Chrome against that build and deploys only after success. Leave the M0 through M5 branches idle so their historical workflows cannot replace this preview.
 
-Read the [handoff](docs/HANDOFF.md), [contracts and credits](docs/CONTRACTS.md), [game design](docs/GAME_DESIGN.md), [roadmap](docs/ROADMAP.md) and [working agreement](AGENTS.md). Await owner review before M3.
+Read the [handoff](docs/HANDOFF.md), [contracts and credits](docs/CONTRACTS.md), [game design](docs/GAME_DESIGN.md), [roadmap](docs/ROADMAP.md) and [working agreement](AGENTS.md). Await owner approval before merging M6.

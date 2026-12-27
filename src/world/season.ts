@@ -1,3 +1,4 @@
+import type { Make } from '../race/catalogue.ts';
 import { selectFeature, type HeatResult } from './eligibility.ts';
 import { decisions, type Career, type Role, type Plan } from './career.ts';
 import { auditMarket, marketEntries } from './market.ts';
@@ -56,8 +57,7 @@ export function startYear(tour: Tour): Season {
   }
   const works = market.teams.find(t => t.id === 'bmw-works-racing')!;
   const customer = market.teams.find(t => t.id === 'gipfel')!;
-  const supplier = customer.manufacturer;
-  if (supplier !== 'bmw' && supplier !== 'mazda') throw Error('Unexpected supplier');
+  const supplier = customer.manufacturer as Make; // Validated by auditMarket.
   const funds = { factory: works.money, independent: customer.money, manufacturer: 300 };
   return { size: 54, tour, next: 'practice', log: [], weekends: [weekend(54, 0, year)],
     standings: score(marketEntries(market), []),
