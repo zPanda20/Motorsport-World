@@ -6,7 +6,7 @@ Use the [race trial](https://zpanda20.github.io/Motorsport-World/?m6) to choose 
 
 - Chrome drew all 1,221 model and road combinations in batches. The [grid checks](evidence/m6-matrix.json) verify the first works design on each pole grid, all three works designs per model at Hockenheim and one independent design per model at Hockenheim. They use the rendered road triangles for contact and check heading, WebGL errors and asset requests. The final row with &customer is the extra independent pass.
 - The [race checks](evidence/m6-races.json) use a Lexus-led mixed grid with a shared pit call on lap two. Each row requires a distinct stop and exit for each of 20 cars. Hockenheim also runs works, customer and staggered grids. The checksums cover race simulation, independent of the camera.
-- The moving browser sample covers Hockenheim and Brno. The full matrix covers static placement. Use npm run catalogue and npm run matrix with the development server as described in [README](../README.md).
+- The [moving browser sample](evidence/m6-browser.json) covers Hockenheim and Brno. The full matrix covers static placement. Use npm run catalogue and npm run matrix with the development server as described in [README](../README.md).
 
 ## Models
 

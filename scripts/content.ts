@@ -74,7 +74,14 @@ async function primeCache() {
       await git('init', '--quiet');
       await git('remote', 'add', 'origin', 'https://github.com/zPanda20/' + repo + '.git');
       await git('fetch', '--quiet', '--depth=1', '--no-tags', '--filter=blob:none', 'origin', revision);
-      await git('restore', '--source=' + revision, '--worktree', '--', ...paths);
+      // Some Git versions lazily fetch one missing blob per restore path.
+      // Request the exact object IDs in one round trip before materialising.
+      const { stdout } = await git('ls-tree', '-r', revision, '--', ...paths);
+      const blobs = stdout.trim().split('\n').map(row => row.split(/\s+/)[2]);
+      assert.equal(blobs.length, paths.length, 'Missing pinned paths in ' + id);
+      await git('fetch', '--quiet', '--no-tags', '--no-write-fetch-head', 'origin', ...new Set(blobs));
+      // Respect byte-for-byte upstream digests even on Windows.
+      await git('-c', 'core.autocrlf=false', 'restore', '--source=' + revision, '--worktree', '--', ...paths);
       for (const [i, key] of keys.entries()) {
         const digest = sources.sha256[key as keyof typeof sources.sha256];
         const bytes = await readFile(join(dir, paths[i]));

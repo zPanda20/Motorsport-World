@@ -311,8 +311,12 @@ async function watch() {
           rig.setMode('chase');
         }
       }
-      // Fixed rigs interpolate at infinite rate. At dt=0 that would produce NaN.
-      if (elapsed === 0 || elapsed > 0.18) rig.snap();
+      // Alternating between damped and instant chase at 3x changes the
+      // following distance by several metres as frames cross the 180 ms
+      // threshold. Keep a fixed offset at accelerated speeds. At rest
+      // snapping also prevents the fixed rigs from interpolating at dt=0.
+      const chasing = follow !== null || lostSpot || shot.cam === 'chase';
+      if (elapsed === 0 || elapsed > 0.18 || (chasing && clock.speed > 1)) rig.snap();
       field.update(tl, clock.t, elapsed);
       // The pole sitter and the other lane must both fit past the timing line.
       const start = follow === null && !lostSpot && shot.cam === 'start';
