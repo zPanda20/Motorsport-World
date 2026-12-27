@@ -47,6 +47,11 @@ export function startSession(ctx: RaceContext, watched: boolean, team?: Model | 
   return {
     info,
     initial: () => writeFrame(race),
+    // A second, delegated race needs timing only, never a second 3D scene.
+    timing: () => ({
+      tick: race.tick, lap: Math.max(1, Math.min(race.setup.laps, race.cars[race.order[0]].lap)),
+      order: [...race.order], finished: race.finished,
+    }),
     dispose: () => race.dispose(),
     advance(target: number, orders: Order[] = []): Extract<WorkerReply, { type: 'frames' }> {
       if (!Number.isSafeInteger(target) || target < race.tick || target > limit) throw Error('Invalid target tick');

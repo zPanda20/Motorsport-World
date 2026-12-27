@@ -71,7 +71,7 @@ function table(ids: string[]) {
   return rows;
 }
 
-function rank(a: Standing, b: Standing) {
+export function rank(a: Standing, b: Standing) {
   if (a.points !== b.points) return b.points - a.points;
   // Wins, then seconds, etc. Use a locale-independent fallback for a dead heat.
   for (let i = 0; i < a.countback.length; i++) {

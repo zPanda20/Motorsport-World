@@ -1,6 +1,14 @@
 # Motorsport World
 
-[Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+[Try the two C1 competitions](https://zpanda20.github.io/Motorsport-World/?overlap) · [Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+
+## After M6 · Overlapping C1 races
+
+Open **Two C1 competitions** or visit `?overlap`. Assign the Mazda engineer to one competition or neither. Confirm, then watch either circuit with **Start race** or choose **Delegate both**. While watching, check the other circuit’s lap, leader and Mazda positions above the clock. Use **Both competitions** after the finish to see both tables and the shared budget. Replay either result without charging again. Round two swaps the circuits.
+
+This two-round trial has its own local save. Closing a race before it finishes keeps the confirmed engineer assignment and restarts both races next time. Reset affects only this trial. Costs and the preparation benefit are provisional.
+
+Use `npm run overlap` for a headless comparison and `npm run capture:overlap -- http://127.0.0.1:5173/` with Chrome and the development server running for the save, replay and visual checks.
 
 ## M6 · Catalogue trial
 

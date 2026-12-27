@@ -23,5 +23,7 @@ export function renderCatalogue(host: HTMLElement) {
   row.append(go);
   box.append(row, element('p', 'Five dry laps · AI crews · Separate from the saved career. Heats run without stops. ' +
     'The shared pit test sends the field in on lap two.'));
-  host.append(box);
+  const overlap = element('a', 'Two C1 competitions · Mazda trial');
+  overlap.href = '?overlap';
+  host.append(overlap, box);
 }

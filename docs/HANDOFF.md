@@ -1,6 +1,18 @@
-# Motorsport World • M6 catalogue
+# Motorsport World • Two C1 competitions
 
-M5 approved and [PR #6](https://github.com/zPanda20/Motorsport-World/pull/6) merged as cb9a72710fb27e6ece7865c8cd16740cdb2093cc. M6 branch dev/m6-catalogue has its own exact github-pages environment rule. Stay on this branch for review. Do not merge, change the career calendar or start further work without owner approval.
+M6 approved. [PR #7](https://github.com/zPanda20/Motorsport-World/pull/7) merged to main at c4b16ff15da677f41d35ed8b2e4ff9b16cba5bc6. The next step follows the first After M6 item in GAME_DESIGN. Branch dev/c1-overlap has its own exact github-pages deployment rule. Hold for owner review.
+
+- Open [the trial](https://zpanda20.github.io/Motorsport-World/?overlap). Two simultaneous five-lap 12-car C1 races. Cup at Hockenheim, Trophy at Fuji, then switch venues. Original works drivers in Cup. BMW, Toyota, Nissan and a second Mazda trio in Trophy. No new vehicles, circuit data, ovals or ePrix layouts. The career calendar, dependency versions and source pins from M6 remain unchanged.
+- Provisional budget starts at 100 units. Each programme pays 10, the one shared travelling engineer costs 30 and adds 0.5% preparation for the chosen trio. Mazda heat points pay one unit each. See CONTRACTS for the worker and IndexedDB boundary. There is no mid-race save or switching of the live camera between circuits.
+- Run npm ci, npm run content, npm run typecheck, npm test, npm run overlap, npm run build -- --base /Motorsport-World/ and npm run dev. In a second terminal run npm run capture:overlap -- http://127.0.0.1:5173/ with Chrome installed. Windows can use npm.cmd. The Pages workflow runs this after the earlier Chrome checks against a clean production build.
+- With the engineer at Cup then Trophy, date one seeds 27/127 give 47a932dd64c46390 and c40bddf9f6cd9fad. Date two seeds 227/327 give 2821e940c19e79d2 and afa0c1e03a1ef318. Balances 101 and 111. Without the engineer, Cup changes to 6079b658d6371588 and Trophy is unchanged. Both viewing orders and delegation agree on complete race reports. Local tests passed 69/69.
+
+- Independent review found the first finish left Restart pointing at a stale revision. The write now supplies the current revision, replaces the URL and offers Replay. A Playwright context fix also lets the test open a competing tab. Retested in Chrome 158.0.8127.109 on the Pages build. Stale assignment, restart after scoring, opposite replay, reload, reset and delegation passed. No console, page or request errors. See docs/evidence/overlap.json and overlap-browser.json. Regenerate captures/overlap-*.png with capture:overlap. Inspected grid, chase and TV shots and three consecutive frames on each circuit. No obvious new contact, alignment, paint or flicker issues in these samples. This is not exhaustive camera coverage.
+- The Pages job runs on push to dev/c1-overlap. Review its latest successful run before approval. The existing large Three.js and vehicle bundles still produce a Vite warning. No release merge before owner approval. Next bounded proposal after review is a second class fixture with its own rules and eligibility. Confirm the class with the owner before importing art.
+
+## M6 archive
+
+M5 approved and [PR #6](https://github.com/zPanda20/Motorsport-World/pull/6) merged as cb9a72710fb27e6ece7865c8cd16740cdb2093cc. M6 was reviewed on dev/m6-catalogue.
 
 ## M6 review build
 

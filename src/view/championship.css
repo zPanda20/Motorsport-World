@@ -14,6 +14,10 @@ body:has(.championship) { margin: 0; background: #17191b; color: white; font: 14
 .championship th { background: #303235; position: sticky; top: 0; white-space: nowrap }
 .championship .cut td { border-bottom: 2px solid #ccc }
 .championship tr:hover { background: #41464b }
+.championship .paired { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 490px), 1fr)); gap: 24px }
+.championship .paired h2 { font-size: 16px }
+.championship .paired section { overflow-x: auto }
+.championship .paired .works { font-weight: bold }
 @media (max-width: 980px) {
   .championship .data { grid-template-columns: minmax(0, 1fr) }
   .championship td { white-space: nowrap }

@@ -48,6 +48,15 @@ Treat each row as a separate review. The first playable proof ends at M1. Each l
 
 **Scope.** Use compressed tyre wear only in test fixtures so the five-lap proof can exercise strategy. Measure pit loss before setting competitive tyre rules. Keep multiplayer, player driving, extra classes and a new livery editor outside the opening milestones.
 
+### After M6 · Two simultaneous C1 competitions
+
+Use the existing dry five-lap C1 race on both circuits. Run Hockenheim and Fuji together, then swap venues. Reuse the catalogue, engine and career scoring rules. The test uses two separate 12-car grids and one Mazda budget.
+
+- Assign a single engineer once per date. No driver, seat or entry can appear in both races.
+- Watch either competition while the other runs under delegation. Show its live progress. For fixed assignments, both viewing choices and delegation must yield identical paired reports.
+- Save a confirmed decision before either race. Score both together. Reload both tables and reconcile both incomes and costs exactly once. Reject stale tabs and incomplete pairs. Replays cannot spend or score.
+- Keep this trial separate from existing saves. Another class, team entry and failure, manufacturer withdrawal and return, and editing remain separate future steps.
+
 ## How to run the work in Codex
 
 Agree on the important game choices first. Give Codex a single milestone, a fixed scenario and an observable finish condition at a time.

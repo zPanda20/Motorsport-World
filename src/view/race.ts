@@ -16,16 +16,22 @@ import { fight, interval } from './broadcast.ts';
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
 const exhibition = params.get('m6') === 'race' ? parseTrial(params) : undefined;
-if (exhibition && championship) throw Error('Choose one race');
+async function loadRound() {
+  const { openRound, parseRef } = await import('../storage/overlap.ts');
+  return openRound(parseRef(params));
+}
+const overlap = params.has('overlap') ? await loadRound() : undefined;
+const event = overlap?.event ?? championship?.event;
+if ((exhibition && event) || (overlap && (championship || params.has('m2') || params.has('m1')))) throw Error('Choose one race');
 const practiceGrid = exhibition && trialField(exhibition);
-const setup = championship?.event.field ?? practiceGrid ?? trial;
-const strategy = !championship && !exhibition && !params.has('m1');
-const trackId = exhibition?.track ?? championship?.event.track ?? 'hockenheim';
+const setup = event?.field ?? practiceGrid ?? trial;
+const strategy = !event && !exhibition && !params.has('m1');
+const trackId = exhibition?.track ?? event?.track ?? 'hockenheim';
 const credit = exhibition ? layouts[trackId][1] : {
   hockenheim: '<a href="https://www.lgl-bw.de/">LGL</a> (<a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>)',
   fuji: '<a href="https://www.gsi.go.jp/ENGLISH/">Geospatial Information Authority of Japan</a>',
   spa: 'Service public de Wallonie (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)',
-}[championship?.event.track ?? 'hockenheim'];
+}[event?.track ?? 'hockenheim'];
 
 const trackName = layouts[trackId][0];
 const back = new URLSearchParams(params);
@@ -38,6 +44,9 @@ document.body.innerHTML = `
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
       ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
+    ${overlap ? '<div>' + (overlap.replay ? 'Replay · ' : '') +
+      (overlap.ref.series === 'cup' ? 'Cup' : 'Trophy') +
+      ' · <a href="?overlap" id="both">Both competitions</a></div><div id="parallel"></div>' : ''}
     ${exhibition ? '<a id="setup">Change trial</a>' : ''}
     <output aria-live="off">Loading ${setup.entries.length} cars and circuit…</output>
     <nav aria-label="Playback">
@@ -75,7 +84,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let intervals = false;
 const clock = new PlaybackClock();
 clock.paused = true;
-if ((championship || exhibition) && !reduced) {
+if ((event || exhibition) && !reduced) {
   speed.value = '3';
   clock.speed = 3;
 }
@@ -93,7 +102,7 @@ battle.onclick = () => {
 
 const rows = setup.entries.map(({ driver, model }, i) => {
   const button = document.createElement('button');
-  button.title = practiceGrid?.entries[i].teamName ?? championship?.event.field.entries[i].teamName ?? teams[model as Model].name;
+  button.title = practiceGrid?.entries[i].teamName ?? event?.field.entries[i].teamName ?? teams[model as Model].name;
   button.innerHTML = `<span></span><span>#${driver.number}</span><span>${driver.name}<small>${model}</small></span><span></span>`;
   button.onclick = () => { follow = i; dirty = true; };
   tower.append(button);
@@ -149,9 +158,24 @@ function time(s: number) {
   return Math.floor(ms / 60000) + ':' + ((ms % 60000) / 1000).toFixed(3).padStart(6, '0');
 }
 
+const remote = document.querySelector('#parallel');
+const updates: import('../race/protocol.ts').RemoteTiming[] = [];
+let reports: import('../world/overlap.ts').Pair | undefined;
+
 function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSummary) {
   const state = result ? 'Results' : 'Lap ' + leaderLap(tl, clock.t) + ' / ' + setup.laps;
   status.textContent = state + ' · ' + time(clock.t);
+  if (remote && overlap) {
+    const { field, track } = overlap.remote;
+    // Never display a position from a buffered future frame.
+    while (updates.length > 1 && (result || updates[1].tick <= clock.t * TICK_RATE)) updates.shift();
+    const live = updates[0];
+    const visible = live && (result || live.tick <= clock.t * TICK_RATE);
+    const state = !visible ? 'Grid' : live.finished ? 'Finished' : 'Lap ' + live.lap + '/' + field.laps;
+    const positions = visible ? live.order.flatMap((i, pos) => field.entries[i].model === 'mazda' ? ['P' + (pos + 1)] : []) : [];
+    remote.textContent = 'Delegated · ' + layouts[track][0] + ' · ' + state +
+      (visible ? ' · ' + field.entries[live.order[0]].driver.code + ' leads · Mazda ' + positions.join(' ') : '');
+  }
   if (controls && started) {
     const telemetry: Telemetry[] = [];
     for (const [i, seat] of setup.entries.entries()) {
@@ -204,9 +228,10 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
 
 async function watch() {
   const canvas = document.querySelector('canvas')!;
-  const worker = new Worker(new URL('../race/worker.ts', import.meta.url), { type: 'module' });
+  const worker = overlap ? new Worker(new URL('../race/overlapWorker.ts', import.meta.url), { type: 'module' })
+    : new Worker(new URL('../race/worker.ts', import.meta.url), { type: 'module' });
   const post = (data: WorkerRequest) => worker.postMessage(data);
-  post({ type: 'init', strategy, ref: championship?.ref, trial: exhibition ? params.toString() : undefined });
+  post({ type: 'init', strategy, overlap: overlap?.ref, ref: championship?.ref, trial: exhibition ? params.toString() : undefined });
   start = () => {
     if (!controls) return;
     const plan = controls.start();
@@ -243,6 +268,8 @@ async function watch() {
           'Accepted at ' + time(data.receipts[0].tick / TICK_RATE));
         for (const f of data.frames) tl!.addFrame(f.tick, f.frame);
         tl!.addEvents(data.events);
+        if (data.updates) updates.push(...data.updates);
+        if (data.pair) reports = data.pair;
         if (data.result) {
           result = data.result;
           tl!.finish(result.classification);
@@ -337,11 +364,17 @@ async function watch() {
         play.disabled = speed.disabled = true;
         play.textContent = 'Finished';
         document.querySelector('#proof')!.textContent = 'Seed ' + final.seed + ' · ' + final.checksum;
-        if (championship) {
+        if (overlap || championship) {
+          if (overlap && !reports) throw Error('Missing second result');
           status.textContent = 'Verifying result…';
-          void championship.finish(final).then(message => {
+          void (overlap ? overlap.finish(reports!) : championship!.finish(final)).then(message => {
+            if (overlap) {
+              params.set('rev', String(overlap.ref.revision));
+              history.replaceState(null, '', '?' + params);
+              document.querySelector('#restart')!.textContent = 'Replay';
+            }
             status.textContent = message;
-            console.info('M3 result ' + final.checksum);
+            console.info((overlap ? 'Paired result ' : 'M3 result ') + final.checksum);
             document.querySelector('#proof')!.setAttribute('data-verified', 'true');
           }).catch(fail);
         } else if (exhibition) {
