@@ -1,8 +1,23 @@
 # Motorsport World
 
-[Test the M3 championship](https://zpanda20.github.io/Motorsport-World/) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+[Play M4 careers](https://zpanda20.github.io/Motorsport-World/) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
 
-## Spectator championship
+## M4 · The BMW weekend
+
+Select a role on the same 54-entry calendar. Each start uses the same drivers, seeds and circuits. One M4 save lives in this browser. **Change career** asks before replacing it. The M3 championship has its own slot.
+
+| Role | Try this before Hockenheim |
+| --- | --- |
+| Factory principal | Back #1 Keller for 80, run the split plans free, or request the works package for 40 |
+| Independent principal | Choose BMW for 360 with eligibility for BMW support, or Mazda for 180. Consider spending 100 on coaching |
+| Manufacturer director | Allocate one package to BMW Works or Gipfel for 120. The 300-unit reserve covers two weekends. Keep funds now to spend at Spa |
+| Spectator | Accept all AI decisions for the same career simulation |
+
+Inspect the preview and **Decision notes**, then **Confirm weekend**. Your plan locks before practice. **Simulate weekend** stops before the next commitment. To watch, simulate practice and qualifying separately and choose **Watch Heat A**. **Delegate rest of season** lets AI handle later weekends. An interrupted session restarts from the last save. The read-only report selector changes whose results you see without granting control.
+
+Compare [four reference runs](docs/evidence/m4-roles.json). In the seeded Hockenheim feature, Keller finishes fourth under AI, second with personal backing, and wins with BMW support for the works team. These are test outcomes, not guaranteed effects for other choices. Supplier contracts last all three rounds. Prices and bonuses are provisional. No off-season runs in M4.
+
+## M3 · Spectator championship
 
 Start with **New 24-car test** for one shortened Hockenheim weekend, or use the default **54-car season** for Hockenheim, Fuji and Spa. Replacing a season clears its results. Progress saves in this browser after each session. Reloading during a race returns to the last completed session.
 
@@ -44,6 +59,8 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 | --- | --- |
 | `npm run typecheck` | Check the app, scripts, configuration and tests |
 | `npm test` | Check the field, line, worker batches against headless, failure guards, P48/P49 and all 625 heat cases |
+| `npm run careers` | Play the Hockenheim cases and delegate the director's remaining season. Add `-- --full` for all four complete seasons |
+| `npm run capture:m4 -- http://127.0.0.1:5173/` | Exercise the four starts in Chrome, reject unauthorized requests in the worker, reload plans, compare results with Node and inspect the Mazda replay |
 | `npm run season -- --small` | Short 24-entry weekend with reloads and duplicate delivery checks |
 | `npm run season` | All 15 sessions with fresh lines. Outputs the save JSON and reports per-session timings on stderr |
 | `npm run capture:m3 -- http://127.0.0.1:5173/` | Run Chrome against the local server. Check the short weekend and its replay, compare the full season with the reference and capture all three starts. Add `--quick` to run only the short weekend |
@@ -59,6 +76,6 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 
 ## Pages deployment
 
-Pushes to `dev/m3-championship` run the [Pages workflow](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). The workflow retains its original filename. It checks a clean install, source hashes, types, tests and both simulations. It builds with `--base /Motorsport-World/`, runs M1, M2 and M3 in Chrome against that build and deploys only after success. Leave the M0, M1 and M2 branches idle so their historical workflows cannot replace this preview.
+Pushes to `dev/m4-careers` run the [Pages workflow](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). The workflow retains its original filename. It checks a clean install, source hashes, types, tests and both simulations. It builds with `--base /Motorsport-World/`, runs M1 through M4 in Chrome against that build and deploys only after success. Leave the M0 through M3 branches idle so their historical workflows cannot replace this preview.
 
 Read the [handoff](docs/HANDOFF.md), [contracts and credits](docs/CONTRACTS.md), [game design](docs/GAME_DESIGN.md), [roadmap](docs/ROADMAP.md) and [working agreement](AGENTS.md). Await owner review before M3.

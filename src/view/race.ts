@@ -28,7 +28,7 @@ document.body.innerHTML = `
     <strong>${trackName} · C1 · Dry</strong>
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
-      ' · <a href="./">Championship</a></div>' : ''}
+      ' · <a href="' + (championship.ref.slot === 'trial' ? '?m3' : './') + '">Championship</a></div>' : ''}
     <output>Loading ${setup.entries.length} cars and circuit…</output>
     <nav>
       <button id="play" disabled>Start race</button>
@@ -132,7 +132,7 @@ async function watch() {
   const canvas = document.querySelector('canvas')!;
   const worker = new Worker(new URL('../race/worker.ts', import.meta.url), { type: 'module' });
   const post = (data: WorkerRequest) => worker.postMessage(data);
-  post({ type: 'init', strategy, event: championship?.event });
+  post({ type: 'init', strategy, ref: championship?.ref });
   start = () => {
     if (!controls) return;
     const plan = controls.start();

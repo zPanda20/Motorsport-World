@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 let s = newSeason(process.argv.includes('--small') ? 24 : 54);
 while (s.next) {
   const w = s.weekends.at(-1)!;
-  const event = eventFor(s.size, w, s.next);
+  const event = eventFor(s, w, s.next);
   const start = performance.now();
   const report = await simulate(event);
   const updated = resolve(s, report);

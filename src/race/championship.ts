@@ -1,8 +1,8 @@
 import { createRace, type RaceContext, type RulesPlugin } from 'race-manager-3d-engine';
 import { c1Rules } from '../rules/c1/rules.ts';
 import { strategyRules } from '../rules/c1/management.ts';
-import { roster } from '../world/roster.ts';
-import { calendar, grid, stages, type TrackId, type Stage, type Season, type Weekend, type Report } from '../world/season.ts';
+import { decisions } from '../world/career.ts';
+import { calendar, entrants, grid, stages, type TrackId, type Stage, type Season, type Weekend, type Report } from '../world/season.ts';
 import { prepareContext } from './context.ts';
 import { startSession, type Field } from './session.ts';
 import { tracks } from './tracks.ts';
@@ -10,18 +10,29 @@ import type { RaceSummary } from './protocol.ts';
 
 // Trial distances, targeting nine and 36 simulated minutes at dry C1 pace.
 const laps = { hockenheim: [5, 22], fuji: [5, 22], spa: [4, 16] };
-export type Event = { track: TrackId; stage: Stage; id: string; field: Field };
-export function eventFor(size: Season['size'], w: Weekend, stage: Stage): Event {
-  const seats = new Map(roster(size).map(e => [e.entryId, e]));
+export type Event = { track: TrackId; stage: Stage; id: string; career: boolean; field: Field };
+export function eventFor(s: Season, w: Weekend, stage: Stage): Event {
+  const { size, career } = s;
+  const choice = career && decisions(career, s.standings.payments)[calendar.indexOf(w.track)];
+  if (career && !choice) throw Error('Missing weekend plan');
+  const seats = new Map(entrants(s).map(e => [e.entryId, e]));
   const feature = stage === 'feature';
   const entries = grid(size, w, stage).map(key => {
     const seat = seats.get(key)!;
-    return { ...seat, calls: { feature } };
+    const works = seat.organisationId === 'bmw-works-racing';
+    const customer = seat.organisationId === 'gipfel';
+    if (!choice || (!works && !customer)) return { ...seat, calls: { feature } };
+    const supported = choice.support === (works ? 'works' : 'gipfel');
+    const lead = works && seat.driver.number === 1 && choice.factory === 'back';
+    const coached = customer && choice.customer === 'coach';
+    const preparation = (supported ? 0.005 : 0) + (lead ? 0.004 : 0) + (coached ? 0.003 : 0);
+    const split = works && feature ? seat.driver.number - 1 : undefined;
+    return { ...seat, calls: { feature, preparation, split } };
   });
   if (!entries.length) throw Error('Cannot launch empty race');
   const seed = 27 + calendar.indexOf(w.track) * 100 + stages.indexOf(stage);
   const distance = size === 24 ? (feature ? 5 : 2) : laps[w.track][+feature];
-  return { track: w.track, stage, id: w.id, field: { entries, seed, laps: distance, weather: 'dry' } };
+  return { track: w.track, career: !!career, stage, id: w.id, field: { entries, seed, laps: distance, weather: 'dry' } };
 }
 
 const contexts = new Map<TrackId, Promise<RaceContext>>();
@@ -32,7 +43,7 @@ export async function raceContext(event: Event) {
   // Both rulesets share the same vehicle and line inputs.
   const rules: RulesPlugin = {
     ...(stage === 'feature' ? strategyRules : c1Rules),
-    version: 'm3.1-' + stage, maxLapSeconds: 260,
+    version: (event.career ? 'm4.1-' : 'm3.1-') + stage, maxLapSeconds: 260,
     failures(race) {
       // One repeatable mechanical retirement in heat A tests the exclusion path.
       if (stage === 'a' && race.tick === 60 * 75) {
@@ -50,6 +61,9 @@ export function classify(event: Event, result: RaceSummary): Report {
       entryId: c.entryId, status: c.status === 'finished' ? 'finished' : 'retired',
       timeMs: c.finishTime === null ? null : Math.round(1000 * c.finishTime),
       penaltyMs: Math.round(c.penalty * 1000),
+      ...(event.career && event.stage === 'feature' && c.extra ? { pit: {
+        queue: Number(c.extra.queue), service: Number(c.extra.service), stops: Number(c.extra.stops), mode: String(c.extra.mode),
+      } } : {}),
       ...(c.lapsDown ? { lapsDown: c.lapsDown } : {}),
     })) };
 }

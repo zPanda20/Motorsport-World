@@ -56,6 +56,8 @@ export const c1Rules: RulesPlugin<Draft> = {
   knobs: { ...knobs, slipstream: 0 },
   setupCar(ctx) {
     const car = smokeRules.setupCar(ctx);
+    // Apply funded preparation once, before strategy and slipstream.
+    car.pace.asphalt += ctx.entry.calls.preparation ?? 0;
     return {
       ...car,
       pace: { ...car.pace, grass: 1 },

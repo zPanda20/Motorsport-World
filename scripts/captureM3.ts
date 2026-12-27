@@ -51,7 +51,7 @@ async function finish() {
   await ready();
 }
 try {
-  await page.goto(url);
+  await page.goto(new URL('?m3', url).href);
   await ready();
   await page.click('#new-24');
   await count(0);
@@ -62,6 +62,10 @@ try {
   await page.reload();
   await count(2);
   await start('#watch', 12);
+  // Original M3 bookmarks had no explicit slot marker.
+  await page.goto(page.url().replace('?m3&watch=', '?watch='));
+  await page.waitForSelector('#play:enabled', { timeout: 120000 });
+  await page.selectOption('nav select', '30');
   await shot('small-start');
   await finish();
   const heat = await count(3);

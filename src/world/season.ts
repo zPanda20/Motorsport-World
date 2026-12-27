@@ -1,4 +1,5 @@
 import { selectFeature, type HeatResult } from './eligibility.ts';
+import { decisions, type Career, type Role, type Plan } from './career.ts';
 import { roster } from './roster.ts';
 import { score, type Finish, type Round } from './scoring.ts';
 
@@ -7,13 +8,13 @@ export type TrackId = typeof calendar[number];
 export const stages = ['practice', 'qualifying', 'a', 'b', 'feature'] as const;
 export type Stage = typeof stages[number];
 export type RaceStage = Exclude<Stage, 'practice' | 'qualifying'>;
-export type Row = Finish & { timeMs: number | null; penaltyMs?: number; lapsDown?: number };
+export type Row = Finish & { timeMs: number | null; penaltyMs?: number; lapsDown?: number; pit?: { queue: number; service: number; stops: number; mode: string } };
 export type Report = { id: string; stage: Stage; rows: Row[]; checksum?: string };
 export type Weekend = {
   id: string; track: TrackId; automatic?: string[]; transfers?: string[];
 } & Partial<Record<Stage, Row[]>>;
 export type Season = {
-  size: 24 | 54; weekends: Weekend[]; next: Stage | null;
+  career?: Career; size: 24 | 54; weekends: Weekend[]; next: Stage | null;
   standings: ReturnType<typeof score>; log: Report[];
 };
 
@@ -25,6 +26,37 @@ function weekend(size: number, i: number): Weekend {
 export function newSeason(size: Season['size'] = 54): Season {
   if (size !== 24 && size !== 54) throw Error('Invalid season size');
   return { size, weekends: [weekend(size, 0)], next: 'practice', standings: score(roster(size), []), log: [] };
+}
+
+export function startCareer(role: Role): Season {
+  const career = { role, plans: [] };
+  decisions(career, []);
+  return { ...newSeason(), career };
+}
+
+export function needsPlan(s: Season) {
+  return !!s.career && s.next === 'practice' && s.career.plans.length < s.weekends.length;
+}
+
+// Committed plans are a prefix of the calendar. Only the current employer
+// can act, and only before the first session of the weekend.
+export function lockPlan(s: Season, plan: Plan): Season {
+  if (!s.career || !needsPlan(s)) throw Error('Weekend plan locked');
+  const career = { role: s.career.role, plans: [...s.career.plans, plan] };
+  decisions(career, s.standings.payments);
+  return { ...s, career: structuredClone(career) };
+}
+
+export function entrants(s: Season) {
+  const entries = roster(s.size);
+  // Contracts start at Hockenheim and cover the entire season.
+  if (s.career?.plans[0]?.supplier === 'mazda') {
+    for (const seat of entries) if (seat.organisationId === 'gipfel') {
+      seat.model = 'mazda';
+      seat.make = 'Mazda';
+    }
+  }
+  return entries;
 }
 
 const id = (r: Row) => r.entryId;
@@ -79,6 +111,7 @@ export function resolve(s: Season, report: Report): Season {
     if (JSON.stringify(prior) !== JSON.stringify(report)) throw Error('Conflicting session report');
     return s;
   }
+  if (needsPlan(s)) throw Error('Confirm the weekend plan first');
   const w = { ...s.weekends.at(-1)! };
   if (!s.next || report.stage !== s.next || report.id !== w.id) throw Error('Out-of-order session');
   const stage = report.stage;
@@ -90,7 +123,7 @@ export function resolve(s: Season, report: Report): Season {
   }
   const result: Season = { ...s, log, weekends, next: stages[stages.indexOf(stage) + 1] ?? null };
   if (stage === 'feature') {
-    result.standings = score(roster(s.size), weekends.map(round));
+    result.standings = score(entrants(s), weekends.map(round));
     if (s.size === 54 && weekends.length < calendar.length) {
       weekends.push(weekend(s.size, weekends.length));
       result.next = 'practice';
@@ -102,9 +135,27 @@ export function resolve(s: Season, report: Report): Season {
   return result;
 }
 
-export type Save = { version: 1; size: Season['size']; log: Report[] };
-export function snapshot(s: Season): Save { return { version: 1, size: s.size, log: s.log }; }
+export type Save = { version: 1; size: Season['size']; log: Report[] }
+  | { version: 2; size: 54; career: Career; log: Report[] };
+export function snapshot(s: Season): Save {
+  return s.career ? { version: 2, size: 54, career: s.career, log: s.log }
+    : { version: 1, size: s.size, log: s.log };
+}
 export function restore(data: Save) {
-  if (data.version !== 1 || !Array.isArray(data.log) || data.log.length > 15) throw Error('Unsupported save');
-  return data.log.reduce(resolve, newSeason(data.size));
+  if (!Array.isArray(data.log) || data.log.length > 15) throw Error('Unsupported save');
+  if (data.version === 1) return data.log.reduce(resolve, newSeason(data.size));
+  if (data.version !== 2 || data.size !== 54 || !Array.isArray(data.career?.plans)) throw Error('Unsupported save');
+  let s = startCareer(data.career.role);
+  // Rebuild each budget using only prizes already earned at that cut.
+  const nextPlan = () => {
+    const index = s.career!.plans.length;
+    if (needsPlan(s) && index < data.career.plans.length) s = lockPlan(s, data.career.plans[index]);
+  };
+  for (const report of data.log) {
+    nextPlan();
+    s = resolve(s, report);
+  }
+  nextPlan();
+  if (s.career!.plans.length !== data.career.plans.length) throw Error('Unexpected future plan');
+  return s;
 }

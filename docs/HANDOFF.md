@@ -1,4 +1,19 @@
-# Motorsport World • M3 championship
+# Motorsport World • M4 careers
+
+M3 was approved. [PR #4](https://github.com/zPanda20/Motorsport-World/pull/4) merged into main at 06ade0881c20d4e98f7fb406bab73910061fbc46. Continue on dev/m4-careers. Stop for owner review before M5. Keep the M3 spectator slot independent of the career test.
+
+## M4 review build
+
+- [Pages](https://zpanda20.github.io/Motorsport-World/) serves the development branch after the workflow passes. The environment has a branch-specific rule. The [M3 link](https://zpanda20.github.io/Motorsport-World/?m3) continues the original IndexedDB slot, including unmarked watch links. M4 has a separate single slot with a confirmed reset. No dependency, asset or engine revision changes from M3.
+- From a clean checkout follow README.md. Use npm ci, npm run content, npm run typecheck, npm test, npm run careers and npm run build. Run npm run dev and point npm run capture:m4 -- http://127.0.0.1:5173/ at the server with Google Chrome installed. The same workflow retains all three earlier Chrome checks.
+- Start as BMW Works, Gipfel, BMW director or AI spectator. Confirm a plan before practice, then watch or simulate. Simulate weekend returns control at Fuji or Spa. Delegate rest of season commits empty plans for future rounds. The read-only report view changes no authority. See [contracts](CONTRACTS.md) for costs, supplier rules and save versions.
+- src/world/career.ts resolves each decision and balance deterministically. src/world/season.ts replays plans and official race reports together. src/race/savedEvent.ts reconstructs fields by slot and revision for the two workers. src/view/career.ts is a temporary diagnostic panel. Race playback reuses the shared engine. The first 54-entry seat list, calendar and seeds are unchanged.
+- Local evidence includes 43 tests, type checking, the production build, [headless comparisons](evidence/m4-roles.json) and Chrome captures in captures/m4-*. With the same seed, AI gave Gipfel support and Koch won. Backing Keller improved his qualifying lap from 98.483 to 98.200 seconds and his feature position from fourth to second. A director backing the works team put Keller first and Koch third. With Mazda and coaching, Koch qualified and finished second. The delegated director season ended at Spa with 60 units and feature checksum e533ead634067076.
+- Browser checks cover all four starts, worker rejection of rival orders, protecting the M3 slot, reloads, reports, full manufacturer season and Mazda replay. Inspect m4-motion-0 through 2 for the #54 test livery. The independent review found an unaffordable request could incur a fee and unmarked legacy links could select the wrong slot. Both fixes were reviewed and retested.
+- Limitations include one season, one local career at a time, trial budget values and fixed AI policy, temporary independent paint, dry single-seed race fixtures and inherited M3 retirement. Large bundle warning remains. Keep builds reproducible and owner-led UI replaceable.
+- After approval only, start M5 with a reproducible season rollover and the engine market. Verify seat identities, driver contracts, supplier renewals and finances across reloads before expanding to the ten-season proof.
+
+## Approved M3 archive
 
 M2 approved. [PR #3](https://github.com/zPanda20/Motorsport-World/pull/3) merged at f2d2abe061ab4e204b08e0a00e2f414bc7bb88b9. M3 uses dev/m3-championship. Keep it separate from main until the owner reviews the season. M4 is out of scope.
 
