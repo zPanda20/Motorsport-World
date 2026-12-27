@@ -5,8 +5,11 @@ import type { Plan } from '../world/career.ts';
 import { renderCareer } from './career.ts';
 import { renderSeason } from './championship.ts';
 
-const legacy = new URLSearchParams(location.search).has('m3');
-const slot = legacy ? 'trial' : 'career';
+import { renderYears } from './years.ts';
+const query = new URLSearchParams(location.search);
+const legacy = query.has('m3');
+const slot = legacy ? 'trial' : query.has('m4') ? 'career' : 'years';
+const years = document.createElement('div');
 const host = document.createElement('div');
 const panel = document.createElement('div');
 const status = document.createElement('output');
@@ -15,12 +18,12 @@ status.setAttribute('aria-live', 'polite');
 const stop = document.createElement('button');
 stop.textContent = 'Stop after session';
 stop.hidden = true;
-document.body.append(status, stop, panel, host);
+document.body.append(status, stop, years, panel, host);
 const worker = new Worker(new URL('../race/seasonWorker.ts', import.meta.url), { type: 'module' });
 const post = (request: Request) => worker.postMessage(request);
 
 function fail(error: unknown) {
-  host.inert = panel.inert = true;
+  host.inert = panel.inert = years.inert = true;
   stop.hidden = true;
   status.textContent = 'Unable to continue · ' + String(error) + ' ';
   const reload = document.createElement('a');
@@ -36,10 +39,10 @@ async function open() {
   let weekendOnly = false;
   let label = '';
   function watch(round: number, stage: RaceStage) {
-    location.assign('?' + (legacy ? 'm3&' : 'm4&') + 'watch=' + round + '-' + stage + '&rev=' + revision);
+    location.assign('?' + ({ trial: 'm3&', career: 'm4&', years: 'm5&' }[slot]) + 'watch=' + round + '-' + stage + '&rev=' + revision);
   }
   function block(message: string) {
-    panel.inert = host.inert = true;
+    years.inert = panel.inert = host.inert = true;
     status.textContent = message;
   }
   function updated() {
@@ -56,7 +59,7 @@ async function open() {
   }
   function plan(plan: Plan) {
     block('Confirming weekend…');
-    post({ type: 'plan', revision, plan });
+    post({ type: 'plan', slot: slot === 'years' ? 'years' : 'career', revision, plan });
   }
   function run() {
     if (!season.next) return;
@@ -71,9 +74,24 @@ async function open() {
   function display() {
     auto = false;
     stop.hidden = true;
-    panel.inert = host.inert = false;
+    years.inert = panel.inert = host.inert = false;
     status.textContent = revision ? 'Saved on this browser · ' + season.log.length + ' sessions complete' :
       'Autosaves on this browser after each session';
+    if (slot === 'years') {
+      renderYears(years, season, {
+        start(next) { void save(next).catch(fail); },
+        submit(action) {
+          block('Resolving off-season…');
+          post({ type: 'winter', revision, action });
+        },
+      });
+      if (!season.tour) return;
+      if (season.tour.winter) {
+        host.replaceChildren();
+        panel.replaceChildren();
+        return;
+      }
+    }
     if (!legacy) {
       renderCareer(panel, season, {
         start(role) { void save(startCareer(role)).catch(fail); },

@@ -7,7 +7,9 @@ export type Plan = {
   customer?: 'base' | 'coach';
   support?: 'works' | 'gipfel' | 'none';
 };
-export type Career = { role: Role; plans: Plan[] };
+export type Career = { role: Role; plans: Plan[]; terms?: {
+  year: number; supplier: 'bmw' | 'mazda'; funds: Funds;
+} };
 export type Funds = Record<Exclude<Role, 'spectator'>, number>;
 export type Decision = Required<Plan> & {
   before: Funds; cost: Funds; income: Funds; after: Funds; reasons: string[];
@@ -38,11 +40,11 @@ function checkPlan(role: Role, plan: Plan, round: number) {
 }
 
 // Scoring supplies the official payments. Group first so rounding happens once per team.
-function incomeFor(round: number, payments: Payment[]): Funds {
+function incomeFor(round: number, payments: Payment[], year?: number): Funds {
   const seen = new Set<string>();
   let works = 0, gipfel = 0;
   for (const p of payments) {
-    if (p.roundId !== 'c1-trial-54-' + tracks[round]) continue;
+    if (p.roundId !== 'c1-trial-54-' + tracks[round] + (year ? '-y' + year : '')) continue;
     if (seen.has(p.entryId)) throw Error('Duplicate prize payment');
     if (!Number.isSafeInteger(p.amount) || p.amount < 0) throw Error('Invalid prize payment');
     seen.add(p.entryId);
@@ -60,11 +62,13 @@ export function decisions(c: Career, payments: Payment[]): Decision[] {
   const history: Decision[] = [];
   for (const [round, plan] of c.plans.entries()) {
     checkPlan(c.role, plan, round);
-    const before = { ...(history.at(-1)?.after ?? opening) };
+    if (c.terms && plan.supplier) throw Error('Supplier changes are off-season only');
+    const before = { ...(history.at(-1)?.after ?? c.terms?.funds ?? opening) };
     const factory = plan.factory ?? 'split';
-    const supplier = history[0]?.supplier ?? plan.supplier ?? 'bmw';
-    const fee = round === 0 ? prices[supplier] : 0;
-    const canCoach = before.independent - fee >= (tracks.length - round) * prices.coach;
+    const supplier = c.terms?.supplier ?? history[0]?.supplier ?? plan.supplier ?? 'bmw';
+    const fee = !c.terms && round === 0 ? prices[supplier] : 0;
+    // The long career reserves an extra season's supplier and payroll costs.
+    const canCoach = before.independent - fee >= (tracks.length - round) * prices.coach + (c.terms ? 180 : 0);
     const customer = plan.customer ?? (canCoach ? 'coach' : 'base');
     if (factory === 'request' && before.manufacturer < prices.works)
       throw Error('BMW has no support package left. Choose a different works plan.');
@@ -72,7 +76,7 @@ export function decisions(c: Career, payments: Payment[]): Decision[] {
     const support = plan.support ?? (before.manufacturer >= prices[preferred] ? preferred : 'none');
     if (supplier !== 'bmw' && support === 'gipfel') throw Error('Gipfel needs a BMW contract for support');
     const cost = { factory: prices[factory], independent: fee + prices[customer], manufacturer: prices[support] };
-    const income = incomeFor(round, payments);
+    const income = incomeFor(round, payments, c.terms?.year);
     const after = { ...before };
     for (const account of ['factory', 'independent', 'manufacturer'] as const) {
       if (cost[account] > before[account]) throw Error('Insufficient ' + account + ' budget');
@@ -80,13 +84,13 @@ export function decisions(c: Career, payments: Payment[]): Decision[] {
     }
     const reasons = [
       plan.factory ? 'Player chose the works plan.' : 'Works AI splits the three strategies to spread risk.',
-      round ? 'Gipfel keeps its season supplier.' : plan.supplier ? 'Player signed the supplier deal.' :
+      round || c.terms ? 'Gipfel keeps its season supplier.' : plan.supplier ? 'Player signed the supplier deal.' :
         'Gipfel AI signs BMW for access to engineering support.',
       plan.customer ? 'Player set driver spending.' : canCoach ?
         'Gipfel AI can afford coaching through Spa.' : 'Gipfel AI keeps a reserve for later rounds.',
       plan.support ? 'Player set the BMW allocation.' : support === 'none' ?
         'BMW AI has insufficient funds for another allocation.' : support === 'gipfel' ?
-        'BMW AI backs Mia Koch on pace.' : factory === 'request' ?
+        (c.terms ? 'BMW AI backs its customer team.' : 'BMW AI backs Mia Koch on pace.') : factory === 'request' ?
         'BMW AI honours the works request.' : 'BMW AI supports its only eligible team.',
     ];
     history.push({ factory, supplier, customer, support, before, cost, income, after, reasons });

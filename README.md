@@ -1,6 +1,17 @@
 # Motorsport World
 
-[Play M4 careers](https://zpanda20.github.io/Motorsport-World/) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+[Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+
+## M5 · Year two
+
+Choose a job and finance preset, then **Start year one**. To try the market immediately, leave finance on medium and choose **Start at first off-season**. The shortcut loads the [15 delegated session reports](docs/evidence/m5-opening.json) from seed 27. Both starts use a new browser save, separate from M3 and M4.
+
+1. As Gipfel, choose a project and **Open off-season**. Compare BMW renewal with a switch to Mazda. Select a supplier and **Resolve this phase**. Try Arc oil, then reload the tab. Inspect **Contracts and budgets** and **Market news**.
+2. Advance to renewals to send a one-year offer, or **Delegate rest of off-season**. A selected instruction must be resolved or cleared first. Next year starts at Hockenheim with a new grid, fresh standings and last year's champions under **Staff, engineering and champions**.
+3. **Confirm weekend**, simulate practice and qualifying, then watch Heat A. To test a promotion or change of employer, start another off-season and choose a new job. As BMW director, step through suppliers and partners. Exclude #1 from factory placement to send Koch to #2 in the reference winter.
+4. The game saves after each completed session, commitment and market phase. **New career** asks before replacing the M5 slot. Earlier seasons retain standings and closing funds. Replays are available for the active season.
+
+The provisional three-round calendar, prices, roles and market rules are in [CONTRACTS.md](docs/CONTRACTS.md). Customer cars still use test paint.
 
 ## M4 · The BMW weekend
 
@@ -59,6 +70,8 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 | --- | --- |
 | `npm run typecheck` | Check the app, scripts, configuration and tests |
 | `npm test` | Check the field, line, worker batches against headless, failure guards, P48/P49 and all 625 heat cases |
+| `npm run decade` | Simulate ten seasons and compare each reloaded winter with uninterrupted play. Writes the opening reports and [decade summary](docs/evidence/m5-decade.json) under `captures/` |
+| `npm run capture:m5 -- http://127.0.0.1:5173/` | Check the browser save, appointments, supplier, partner, offer, year-two grid and watched heat. Writes frames and a browser log under `captures/` |
 | `npm run careers` | Play the Hockenheim cases and delegate the director's remaining season. Add `-- --full` for all four complete seasons |
 | `npm run capture:m4 -- http://127.0.0.1:5173/` | Exercise the four starts in Chrome, reject unauthorized requests in the worker, reload plans, compare results with Node and inspect the Mazda replay |
 | `npm run season -- --small` | Short 24-entry weekend with reloads and duplicate delivery checks |
@@ -76,6 +89,6 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173) in a WebGL 2 browser. In Pow
 
 ## Pages deployment
 
-Pushes to `dev/m4-careers` run the [Pages workflow](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). The workflow retains its original filename. It checks a clean install, source hashes, types, tests and both simulations. It builds with `--base /Motorsport-World/`, runs M1 through M4 in Chrome against that build and deploys only after success. Leave the M0 through M3 branches idle so their historical workflows cannot replace this preview.
+Pushes to `dev/m5-year-two` run the [Pages workflow](https://github.com/zPanda20/Motorsport-World/actions/workflows/m0-pages.yml). The workflow retains its original filename. It checks a clean install, source hashes, types, tests and both simulations. It builds with `--base /Motorsport-World/`, runs M1 through M5 in Chrome against that build and deploys only after success. Leave the M0 through M4 branches idle so their historical workflows cannot replace this preview.
 
 Read the [handoff](docs/HANDOFF.md), [contracts and credits](docs/CONTRACTS.md), [game design](docs/GAME_DESIGN.md), [roadmap](docs/ROADMAP.md) and [working agreement](AGENTS.md). Await owner review before M3.

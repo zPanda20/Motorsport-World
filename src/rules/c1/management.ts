@@ -82,7 +82,7 @@ export const strategyRules: RulesPlugin<Managed, PitState> = {
       const e = car.ext;
       const mode = tuning[e.mode];
       if (race.racing(car) && car.path === 'main' && car.lap > 0) {
-        e.wear = Math.min(1, e.wear + mode.wear * car.v * dt / race.lapLength *
+        e.wear = Math.min(1, e.wear + mode.wear * (car.entry.calls.wearFactor ?? 1) * car.v * dt / race.lapLength *
           (car.entry.calls.feature ? 5 / race.setup.laps : 1));
       }
       const loss = 0.025 * e.wear + 0.22 * e.wear ** 4;

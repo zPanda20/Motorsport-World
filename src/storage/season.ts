@@ -1,6 +1,6 @@
 import { newSeason, restore, snapshot, type Save, type Season } from '../world/season.ts';
 
-export type SlotName = 'trial' | 'career';
+export type SlotName = 'trial' | 'career' | 'years';
 type Slot = { revision: number; save: Save };
 const database = new Promise<IDBDatabase>((resolve, reject) => {
   const request = indexedDB.open('motorsport-world-c1', 1);
@@ -16,14 +16,14 @@ export async function load(key: SlotName) {
     read.onsuccess = () => resolve(read.result);
     read.onerror = () => reject(read.error);
   });
-  if (slot && slot.save.version !== (key === 'trial' ? 1 : 2)) throw Error('Wrong save version');
+  if (slot && slot.save.version !== ({ trial: 1, career: 2, years: 3 })[key]) throw Error('Wrong save version');
   return { revision: slot?.revision ?? 0, season: slot ? restore(slot.save) : newSeason() };
 }
 
 // Compare and write inside the same transaction. A stale racing tab may
 // never undo a result or overwrite a season started in another tab.
 export async function commit(season: Season, revision: number) {
-  const key: SlotName = season.career ? 'career' : 'trial';
+  const key: SlotName = season.tour ? 'years' : season.career ? 'career' : 'trial';
   const db = await database;
   return new Promise<number>((resolve, reject) => {
     const tx = db.transaction('seasons', 'readwrite');

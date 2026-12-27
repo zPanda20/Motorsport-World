@@ -58,6 +58,7 @@ export const c1Rules: RulesPlugin<Draft> = {
     const car = smokeRules.setupCar(ctx);
     // Apply funded preparation once, before strategy and slipstream.
     car.pace.asphalt += ctx.entry.calls.preparation ?? 0;
+    car.pace.asphalt *= (ctx.entry.calls.marketPace ?? 1) * (ctx.entry.calls.development ?? 1);
     return {
       ...car,
       pace: { ...car.pace, grass: 1 },
