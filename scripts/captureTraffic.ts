@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
-import { motion, pauseAt } from './frames.ts';
+import { motion, pauseAt, watchClassPass } from './frames.ts';
 
 const url = process.argv[2] ?? 'http://127.0.0.1:5173/';
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
@@ -35,22 +35,23 @@ try {
   await page.waitForSelector('#play:enabled');
   await page.waitForSelector('output:text("0:00.000")');
   assert.match(await page.innerText('#traffic'), /flagged 0/);
+  await watchClassPass(page, 'spa', 'lmp900', 13, 244.383, shot);
   await page.click('#jump');
   await page.waitForSelector('#blue:enabled', { timeout: 420000 });
   assert.equal(await page.inputValue('nav select'), '1');
   assert.equal(await page.innerText('#play'), 'Resume');
-  assert.match(await page.innerText('output'), /16:01.43/);
+  assert.match(await page.innerText('output'), /16:18.13/);
   assert.match(await page.innerText('#focus'), /Follow.*LMP900/);
   assert.match(await page.innerText('#traffic'), /flagged 1/);
   await shot('flag');
-  await pauseAt(page, 967);
+  await pauseAt(page, 984);
   await motion(page, 'spa-traffic');
   await shot('catch');
-  await pauseAt(page, 970);
+  await pauseAt(page, 987);
   await shot('pass');
-  await pauseAt(page, 974);
+  await pauseAt(page, 991);
   await shot('exit');
-  for (const t of [977, 980, 983, 986]) {
+  for (const t of [994, 997, 1000, 1003]) {
     await pauseAt(page, t);
     await shot('lap-' + t);
   }
@@ -60,7 +61,7 @@ try {
   const proof = await page.innerText('#proof');
   console.log(proof, await page.innerText('#traffic'));
   observations.push(proof);
-  assert.equal(proof, 'Seed 27 · 236d4af6e7511ac9');
+  assert.equal(proof, 'Seed 27 · ca757c7096a69f28');
   assert.match(await page.innerText('#traffic'), /flagged 10.*passes 100\s+Cross-class contacts 0.*Spins 0/);
   await shot('results');
   await page.click('#setup');

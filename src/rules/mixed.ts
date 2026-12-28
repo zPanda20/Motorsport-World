@@ -1,4 +1,4 @@
-import { leaveRoom } from './passing.ts';
+import { leaveRoom, raceSideBySide } from './passing.ts';
 import type { Car, RulesPlugin } from 'race-manager-3d-engine';
 import type { Seat } from '../world/roster.ts';
 import { prototypeRules } from './lmp900.ts';
@@ -11,7 +11,7 @@ const isGT = (car: Car) => (car.entry as Seat).classId === 'gt1';
 // Keep one collision world. The engine uses one body envelope, so take the
 // longer GT and wider prototype. Each car gets its own grip-based speed line.
 export const mixedRules: RulesPlugin<Traffic> = {
-  ...prototypeRules, id: 'mixed', version: '2',
+  ...prototypeRules, id: 'mixed', version: '3',
   vehicle: { ...prototypeRules.vehicle, length: gtSize.length, followGap: gtSize.length + 1 },
   channels: ['tow', 'off', 'blue', 'lastLap', 'bestLap'],
   channelValues: (_, car) => [car.ext.tow, car.off, car.ext.blue ?? 0,
@@ -38,6 +38,7 @@ export const mixedRules: RulesPlugin<Traffic> = {
   },
   drive(race, car, target) {
     prototypeRules.drive!(race, car, target);
+    raceSideBySide(race, car, target);
     leaveRoom(race, car, target);
   },
   // Once the winner takes the flag every remaining car finishes at its next

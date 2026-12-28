@@ -1,3 +1,4 @@
+import type { Seat } from '../../world/roster.ts';
 import { TICK, type Car, type DriveTarget, type Race } from 'race-manager-3d-engine';
 import { SLIPSTREAM } from '../../../content/generated/parc-ferme/config/overtaking.ts';
 
@@ -41,7 +42,12 @@ export function applyTow(race: Race<Draft>, dt: number) {
       if (overlap <= 0) continue;
       let share = overlap * towLeft((along - length) / Math.max(1, car.v));
       for (let n = 0; n < speedPower; n++) share *= Math.min(1, other.v / maxSpeed);
-      tow = Math.max(tow, share * strength);
+      // In mixed races a class rival on the same lap gives a slightly
+      // stronger tow after lap one. Keep the original fade and traffic tow.
+      const duel = race.rules.id === 'mixed' && car.lap > 1 &&
+        (car.entry as Seat).classId === (other.entry as Seat).classId &&
+        other.progress > car.progress && other.progress - car.progress < path.length / 2;
+      tow = Math.max(tow, share * (duel ? 0.13 : strength));
     }
     own.tow = tow;
     car.pace.asphalt = own.base * (1 + tow);

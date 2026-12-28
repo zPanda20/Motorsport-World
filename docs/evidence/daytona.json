@@ -23,28 +23,28 @@
         "size": 20,
         "laps": 12
       },
-      "ticks": 77733,
-      "seconds": 1295.55,
-      "checksum": "02aa8eaf19e513cf",
+      "ticks": 77195,
+      "seconds": 1286.5833333333333,
+      "checksum": "e62264d02d5594ff",
       "classes": [
         {
           "id": "lmp900",
-          "winner": "daytona-mixed-01-toyota-gazoo-racing-lmp900-seat-1",
-          "time": 1239.8833333325322,
+          "winner": "daytona-mixed-01-sugar-rush-racing-lmp900-seat-1",
+          "time": 1237.883333332534,
           "laps": 12,
           "lapped": 0,
-          "fastest": 102.13333333324044
+          "fastest": 101.75000000006769
         },
         {
           "id": "gt1",
-          "winner": "daytona-mixed-01-scuderia-ferrari-gt1-seat-1",
-          "time": 1264.18333333251,
+          "winner": "daytona-mixed-01-maserati-corse-gt1-seat-1",
+          "time": 1261.2333333325128,
           "laps": 11,
           "lapped": 10,
-          "fastest": 113.53333333323008
+          "fastest": 112.94999999989727
         }
       ],
-      "passes": 74
+      "passes": 155
     },
     {
       "settings": {
@@ -55,28 +55,28 @@
         "size": 40,
         "laps": 5
       },
-      "ticks": 36089,
-      "seconds": 601.4833333333333,
-      "checksum": "82e833c39dacc546",
+      "ticks": 36409,
+      "seconds": 606.8166666666667,
+      "checksum": "7b4e40c55c7c42a6",
       "classes": [
         {
           "id": "lmp900",
-          "winner": "daytona-mixed-01-nismo-lmp900-seat-1",
-          "time": 519.2999999998541,
+          "winner": "daytona-mixed-01-audi-sport-lmp900-seat-1",
+          "time": 519.3166666665207,
           "laps": 5,
           "lapped": 0,
-          "fastest": 101.81666666673415
+          "fastest": 101.43333333331105
         },
         {
           "id": "gt1",
-          "winner": "daytona-mixed-01-lamborghini-squadra-corse-gt1-seat-1",
-          "time": 579.3999999997994,
+          "winner": "daytona-mixed-01-ford-performance-gt1-seat-1",
+          "time": 579.8833333331323,
           "laps": 5,
           "lapped": 0,
-          "fastest": 113.31666666658913
+          "fastest": 113.249999999897
         }
       ],
-      "passes": 161
+      "passes": 192
     }
   ],
   "pace": [

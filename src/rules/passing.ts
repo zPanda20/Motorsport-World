@@ -12,6 +12,35 @@ function gapTo(a: Car, b: Car, length: number) {
   return ds > length / 2 ? ds - length : ds < -length / 2 ? ds + length : ds;
 }
 
+// Leave room for a class rival who has pulled out. Let the engine pick its
+// passing side and brake points. The lapping rule gets final priority.
+export function raceSideBySide(race: Race, car: Car, target: DriveTarget) {
+  if (car.lap < 2 || !eligible(car)) return;
+  let low = -Infinity, high = Infinity;
+  for (const other of race.cars) {
+    if (other === car || gt(other) !== gt(car) || !eligible(other)) continue;
+    // Unwrapped progress excludes same-class lapping and works over the line.
+    const gap = other.progress - car.progress;
+    if (gap < -10 || gap > 6) continue;
+    const offset = car.d - other.d;
+    if (Math.abs(offset) < 1 || Math.abs(offset) > 4) continue;
+    if (gap < -6 && (!other.passSide || other.passTarget !== car.idx)) continue;
+
+    // Stop covering the lane first. Only adjust the line when close.
+    car.defendTimer = 0;
+    car.defendCooldown = Math.max(car.defendCooldown, 0.5);
+    if (gap < -8) continue;
+    if (offset > 0) low = Math.max(low, other.d + 3.1);
+    else high = Math.min(high, other.d - 3.1);
+  }
+  if (target.d < low || target.d > high) {
+    const edge = race.pathOf(car).halfAt(car.s) - 1.25;
+    const lane = low > high ? car.d : Math.max(low, Math.min(high, target.d));
+    target.d = Math.max(-edge, Math.min(edge, lane));
+    target.follow = false;
+  }
+}
+
 export function leaveRoom(race: Race, car: Car, target: DriveTarget) {
   if (!eligible(car)) return;
   const slower = gt(car);

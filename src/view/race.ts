@@ -1,6 +1,7 @@
 import { TimelineBuffer, standingsAt, sampleChannel, sampleCar, leaderLap, TICK_RATE } from 'race-manager-3d-engine';
 import { LiveDirector, PlaybackClock, REACH, buildCameraSpots, trackWorld, type Shot } from 'race-manager-3d-engine/director';
 import { CameraRig, CarField, Effects } from 'race-manager-3d-engine/render';
+import { nextClassPass } from '../race/cleanPasses.ts';
 import { layouts } from '../race/catalogue.ts';
 import { gtModels, mixedLayout, type GT } from '../race/multiclass.ts';
 import { prototypeModels, type Prototype } from '../race/prototypes.ts';
@@ -75,6 +76,7 @@ document.body.innerHTML = `
     <div id="class-timing"></div>
     <button id="blue" hidden></button>
     ${setup.laps === 12 ? '<button id="jump" disabled>Jump to first blue flag</button>' : ''}
+    <button id="class-pass" disabled>Next class pass</button>
     <small id="traffic"></small>` : ''}
     <div id="rows" role="group" aria-label="Select a driver to follow"></div>
     <small id="proof" role="status"></small>
@@ -115,16 +117,33 @@ const jump = document.querySelector<HTMLButtonElement>('#jump');
 const stats = document.querySelector('#traffic');
 const trafficLog: TrafficUpdate[] = [];
 let firstFlag: TrafficUpdate | undefined;
-let seeking = false, noTraffic = false;
-if (jump) jump.onclick = () => {
-  seeking = !seeking;
+const classPass = document.querySelector<HTMLButtonElement>('#class-pass');
+let seeking: 'blue' | 'pass' | undefined;
+let noTraffic = false;
+let exhausted: string | undefined;
+function jumpControls() {
+  if (jump) {
+    jump.disabled = noTraffic || (play.disabled && seeking !== 'blue');
+    jump.textContent = seeking === 'blue' ? 'Cancel jump' : noTraffic ? 'No blue flag this race' : 'Jump to first blue flag';
+  }
+  if (classPass) {
+    const done = exhausted === filter?.value;
+    classPass.disabled = done || (play.disabled && seeking !== 'pass');
+    classPass.textContent = seeking === 'pass' ? 'Cancel jump' : done ? 'No more class passes' : 'Next class pass';
+  }
+}
+function toggleJump(kind: 'blue' | 'pass') {
+  seeking = seeking ? undefined : kind;
   clock.paused = true;
   started = true;
-  play.disabled = speed.disabled = seeking;
+  play.disabled = speed.disabled = !!seeking;
+  if (filter) filter.disabled = !!seeking;
   play.textContent = 'Resume';
-  jump.textContent = seeking ? 'Cancel jump' : 'Jump to first blue flag';
+  jumpControls();
   dirty = true;
-};
+}
+if (jump) jump.onclick = () => toggleJump('blue');
+if (classPass) classPass.onclick = () => toggleJump('pass');
 const filter = document.querySelector<HTMLSelectElement>('#classification');
 const blue = document.querySelector<HTMLButtonElement>('#blue');
 if (filter) filter.onchange = () => { dirty = true; };
@@ -249,8 +268,9 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
   if (mixed && blue && stats) {
     if (jump) {
       jump.hidden = !!result || !!firstFlag && clock.t >= firstFlag.tick / TICK_RATE;
-      jump.disabled = (play.disabled && !seeking) || noTraffic;
     }
+    if (classPass) classPass.hidden = !!result;
+    jumpControls();
     // Worker batches can extend well beyond the playhead after cancelling a jump.
     while (trafficLog.length > 1 && trafficLog[1].tick / TICK_RATE <= clock.t) trafficLog.shift();
     const log = result?.traffic ?? (trafficLog[0]?.tick / TICK_RATE <= clock.t ? trafficLog[0] : undefined);
@@ -328,6 +348,7 @@ async function watch() {
     worker.terminate();
     failed = true;
     if (jump) jump.disabled = true;
+    if (classPass) classPass.disabled = true;
     play.disabled = true;
     status.textContent = 'Race failed · ' + String(error);
     console.error(error);
@@ -389,30 +410,30 @@ async function watch() {
       last = now;
       if (!tl) return;
       if (seeking) {
-        if (!firstFlag && !result) {
-          if (!pending) {
-            post({ type: 'advance', tick: Math.ceil((tl.newest + 45) * TICK_RATE), orders: [] });
-            pending = true;
-          }
-          status.textContent = 'Simulating traffic · ' + time(tl.newest);
+        if (pending) return;
+        const destination = seeking === 'blue'
+          ? firstFlag && { time: firstFlag.tick / TICK_RATE, car: firstFlag.first! }
+          : practiceGrid && nextClassPass(tl.events, practiceGrid.entries,
+            (i, t) => sampleCar(tl!, t, i).lap > 1, filter?.value ?? '', clock.t, result ? Infinity : tl.newest);
+        if (!destination && !result) {
+          post({ type: 'advance', tick: Math.ceil((tl.newest + 45) * TICK_RATE), orders: [] });
+          pending = true;
+          status.textContent = (seeking === 'blue' ? 'Simulating traffic · ' : 'Finding a class pass · ') + time(tl.newest);
           return;
         }
-        // Seek only to an actual frame in this worker's timeline. If no
-        // flag occurred leave the race at its original position.
-        seeking = false;
-        play.disabled = speed.disabled = false;
-        jump!.hidden = true;
-        if (firstFlag) {
+        // Leave the playhead in place if there is no matching move.
+        if (destination) {
           clock.end = tl.newest;
-          clock.seek(firstFlag.tick / TICK_RATE);
+          clock.seek(destination.time);
           clock.speed = 1;
           speed.value = '1';
-          follow = firstFlag.first!;
+          follow = destination.car;
           effects.clear();
-        } else {
-          noTraffic = true;
-          jump!.textContent = 'No blue flag this race';
-        }
+        } else if (seeking === 'blue') noTraffic = true;
+        else exhausted = filter?.value ?? '';
+        seeking = undefined;
+        if (filter) filter.disabled = false;
+        play.disabled = speed.disabled = false;
         dirty = true;
       }
       // Keep the management window short. Orders go into the first unsimulated

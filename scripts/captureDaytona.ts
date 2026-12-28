@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { gtModels } from '../src/race/multiclass.ts';
 import { prototypeModels } from '../src/race/prototypes.ts';
-import { motion, pauseAt } from './frames.ts';
+import { motion, pauseAt, watchClassPass } from './frames.ts';
 
 const url = process.argv[2] ?? 'http://127.0.0.1:5173/';
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] });
@@ -72,10 +72,11 @@ try {
     await rows.nth(i).click();
     await shot(Object.keys(gtModels)[i - 10]);
   }
+  await watchClassPass(page, 'daytona', 'gt1', 43, 147.717, shot);
   await group('lmp900', 10);
   await page.click('#tv');
   await speed(30);
-  await pauseAt(page, 839);
+  await pauseAt(page, 831);
   await shot('tv');
   await group('', 20);
   await page.click('#play');
@@ -91,16 +92,16 @@ try {
     document.querySelector('#focus')?.textContent?.includes('LMP900'));
   await shot('traffic');
   await speed(1);
-  await pauseAt(page, 862);
+  await pauseAt(page, 851);
   await motion(page, 'daytona-traffic');
   await shot('catch');
-  await pauseAt(page, 865);
+  await pauseAt(page, 854);
   await shot('pass');
-  await pauseAt(page, 869);
+  await pauseAt(page, 857);
   await shot('chase');
-  await pauseAt(page, 874);
+  await pauseAt(page, 860);
   await shot('chicane');
-  await finish('02aa8eaf19e513cf');
+  await finish('e62264d02d5594ff');
   assert.equal(await rows.filter({ hasText: '+1 lap' }).count(), 10);
   await shot('results');
   await group('gt1', 10);
@@ -121,7 +122,7 @@ try {
   await pauseAt(page, 42);
   await rows.nth(20).click();
   await shot('nismo');
-  await finish('82e833c39dacc546');
+  await finish('7b4e40c55c7c42a6');
   assert.deepEqual(errors, []);
   console.log('Daytona traffic, timing and result checks passed');
 } catch (e) {
