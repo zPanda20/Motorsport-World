@@ -51,7 +51,7 @@ async function finish(expected: string, seed = 27) {
   assert.match(await page.innerText('#class-timing'), /LMP900 · #\d+ wins · Best 1:4\d\.\d+\s+GT1 · #\d+ wins · Best 1:5\d\.\d+/);
 }
 try {
-  await page.goto(new URL('?mixed', url).href);
+  await page.goto(new URL('?mixed&control=off', url).href);
   await page.waitForSelector('#load-mixed');
   assert.equal(await page.inputValue('#mixed-laps'), '12');
   assert.equal(await page.inputValue('#mixed-size'), '20');
@@ -122,9 +122,9 @@ try {
   await pauseAt(page, 42);
   await rows.nth(20).click();
   await shot('nismo');
-  await finish('aaf775c8139c5db2');
+  await finish('cba836a8e36de602');
   // Watch the opening-lap convergence which caused a spin in PR #13.
-  await page.goto(new URL('?mixed=race&track=daytona&seed=51&format=mixed&model=audi&gt=viper&size=20&laps=12', url).href);
+  await page.goto(new URL('?mixed=race&control=off&track=daytona&seed=51&format=mixed&model=audi&gt=viper&size=20&laps=12', url).href);
   await page.waitForSelector('#play:enabled');
   await rows.nth(6).click();
   await speed(1);
@@ -140,13 +140,15 @@ try {
   await shot('bend-exit');
   await finish('4659e163a0ca5183', 51);
   // Follow the first prototype pass after blue flags begin in this field.
-  await page.goto(new URL('?mixed=race&track=daytona&seed=51&format=mixed&model=audi&gt=viper&size=40&laps=12', url).href);
+  await page.goto(new URL('?mixed=race&control=off&track=daytona&seed=51&format=mixed&model=audi&gt=viper&size=40&laps=12', url).href);
   await page.waitForSelector('#play:enabled');
   assert.equal(await rows.count(), 40);
   await speed(30);
-  await pauseAt(page, 826);
-  await watchClassPass(page, 'daytona-pack', 'lmp900', 7, 836.017, name => shot(name.replace('class-', 'pack-')));
-  await finish('db0ede9cf6a7ddcd', 51);
+  await pauseAt(page, 840);
+  await watchClassPass(page, 'daytona-pack', 'lmp900', 5, 852.933, name => shot(name.replace('class-', 'pack-')));
+  await pauseAt(page, 874);
+  await shot('pack-held');
+  await finish('5265b52d5605a794', 51);
   assert.deepEqual(errors, []);
   console.log('Daytona traffic, timing and result checks passed');
 } catch (e) {

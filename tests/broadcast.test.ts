@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Standing, TimelineView } from 'race-manager-3d-engine';
 import { battlesAt } from 'race-manager-3d-engine/director';
-import { mixedOrder, classOrder, fight, interval } from '../src/view/broadcast.ts';
+import { paceDistance, mixedOrder, classOrder, fight, interval } from '../src/view/broadcast.ts';
+
+test('safety car interpolates between frames and never sweeps across the circuit when called or released', () => {
+  const tl = { frameCount: 4, frameDt: 1 / 30, stride: 1, carCount: 1, channels: ['paceCar'],
+    frames: Float32Array.of(0, 1250, 1251, 0) } as unknown as TimelineView;
+  for (const [frame, expected] of [[0.25, 0], [0.75, 1250], [1.5, 1250.5], [2.25, 1251], [2.75, 0]]) {
+    assert.equal(paceDistance(tl, frame * tl.frameDt), expected);
+  }
+});
 
 const running = (): Standing[] => [null, 0.4, 0.6, 2, 2.1].map((gap, i) => ({
   position: i + 1, car: 4 - i, gap, finished: false, retired: false,

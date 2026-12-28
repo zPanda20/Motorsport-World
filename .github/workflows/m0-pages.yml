@@ -1,8 +1,8 @@
-name: 40-car overtaking Pages preview
+name: Road circuits and race control Pages preview
 
 on:
   push:
-    branches: [dev/pack-passing]
+    branches: [dev/quick-repasses]
 
 permissions: {}
 
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 85
     permissions:
       contents: read
     env:
@@ -35,6 +35,10 @@ jobs:
       - run: npm run race
       - run: npm run overlap
       - run: npm run lmp900
+      - run: npm run le-mans
+      - run: npm run control
+      - run: npm run mixed:circuits -- hockenheim mount-panorama
+      - run: npm run c1-circuits -- hockenheim mount-panorama
       - run: npm run daytona
       - run: npm run traffic -- --dense
       - run: npm run build -- --base "$BASE_PATH"
@@ -55,6 +59,7 @@ jobs:
           npm run capture:lmp900 -- "$url"
           npm run capture:daytona -- "$url"
           npm run capture:traffic -- "$url"
+          npm run capture:control -- "$url"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
@@ -70,6 +75,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified overtaking changes
+      - name: Deploy verified race control changes
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

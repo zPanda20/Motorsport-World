@@ -161,6 +161,9 @@ for (const size of [20, 40]) {
 // PR #14 is the last build before the 40-car spacing change.
 type Pack = Previous & { quick: number; pairs: number; contacts: number; spins: number };
 const pack: Pack[] = JSON.parse(await readFile('docs/evidence/pack-baseline.json', 'utf8'));
+// PR #15 full grids, replayed with the same filter at both horizons.
+type Repasses = { checksum: string; track: string; seed: number; passes: number; quick: number; within20: number };
+const repasses: Repasses[] = JSON.parse(await readFile('docs/evidence/repass-baseline.json', 'utf8'));
 for (const { settings, checksum } of reports) {
   const old = pack.find(r => r.track === settings.track && r.size === settings.size && r.seed === settings.seed);
   assert.ok(old, 'Missing PR #14 start');
@@ -185,7 +188,23 @@ for (const track of ['daytona', 'spa']) {
   for (const key of ['sameContacts', 'sameSpins', 'contacts', 'spins'] as const)
     assert.ok(current.reduce((n, r) => n + r[key], 0) <= baseline.reduce((n, r) => n + r[key], 0),
       track + ' more incidents than PR #14 for ' + key);
-  console.log(track, '40 cars', moves, 'filtered passes,', moves - quick, 'without a quick reversal');
+  const priorStarts = current.map(({ settings }) => {
+    const start = repasses.find(r => r.track === track && r.seed === settings.seed);
+    assert.ok(start, 'Missing PR #15 start');
+    return start;
+  });
+  if (track === 'spa') {
+    assert.deepEqual(current.map(r => r.checksum), priorStarts.map(r => r.checksum));
+    continue;
+  }
+  const priorMoves = priorStarts.reduce((n, r) => n + r.passes, 0);
+  for (const key of ['quick', 'within20'] as const) {
+    const count = current.reduce((n, r) => n + r[key], 0);
+    const before = priorStarts.reduce((n, r) => n + r[key], 0);
+    assert.ok(count < before && count * priorMoves < before * moves, track + ' no reduction in ' + key);
+    assert.ok(moves - count >= (priorMoves - before) * 0.9, track + ' lost sustained passes at ' + key);
+    console.log(track, '40 cars', moves, 'filtered passes,', count, key, 'reversals');
+  }
 }
 console.log('Class passes', totalClean, 'quick reversals', reports.reduce((n, r) => n + r.quick, 0));
 await writeFile('captures/traffic.json', JSON.stringify(reports, null, 2) + '\n');

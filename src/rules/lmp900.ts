@@ -28,8 +28,8 @@ export const prototypeRules: RulesPlugin<Draft> = {
       // recompute corner and braking speeds. Pace also limits straight speed.
       car.grip.asphalt = gt ? 0.745 : 0.84;
       car.ext.base *= gt ? 0.875 : 0.92;
-    } else if (ctx.track.def.id === 'spa' && gt) {
-      // Provisional relative performance. Preserve the single-class Spa baseline.
+    } else if (gt) {
+      // Provisional GT1 pace on the other road courses. Leave the prototype baseline intact.
       car.grip.asphalt = 0.88;
       car.ext.base *= 0.945;
     }

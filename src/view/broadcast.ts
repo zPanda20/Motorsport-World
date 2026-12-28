@@ -1,5 +1,16 @@
-import type { Standing } from 'race-manager-3d-engine';
+import { sampleChannel, type Standing, type TimelineView } from 'race-manager-3d-engine';
 import type { Battle } from 'race-manager-3d-engine/director';
+
+// The engine samples custom channels at the nearest frame. Match the
+// competitors' smooth motion, without interpolating to or from the absent car.
+export function paceDistance(tl: TimelineView, time: number) {
+  const frame = time / tl.frameDt;
+  const i = Math.floor(frame);
+  const from = sampleChannel(tl, i * tl.frameDt, 0, 'paceCar');
+  const to = sampleChannel(tl, (i + 1) * tl.frameDt, 0, 'paceCar');
+  if (!from || !to) return sampleChannel(tl, time, 0, 'paceCar');
+  return from + (to - from) * (frame - i);
+}
 
 // Keep the original running order. Skipping a car in the pits must not create a
 // battle between non-neighbours. Pre-line estimates also aren't measured splits.

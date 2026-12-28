@@ -1,3 +1,4 @@
+import { circuits } from './catalogue.ts';
 import type { TrackDef } from 'race-manager-3d-engine';
 import { roster, type Seat } from '../world/roster.ts';
 import { prototypeField, prototypeModels, type Prototype } from './prototypes.ts';
@@ -9,7 +10,7 @@ export const gtModels = {
   lamborghini: 'Lamborghini Murciélago R-SV', koenigsegg: 'Koenigsegg CCGT', saleen: 'Saleen S7-R',
 } as const;
 export type GT = keyof typeof gtModels;
-export const mixedTracks = ['daytona', 'spa'] as const;
+export const mixedTracks = circuits;
 export type MixedTrack = typeof mixedTracks[number];
 export function isMixedTrack(id: string | null): id is MixedTrack {
   return mixedTracks.some(track => track === id);
