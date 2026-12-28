@@ -1,0 +1,132 @@
+{
+  "settings": {
+    "format": "mixed",
+    "track": "le-mans",
+    "seed": 27,
+    "model": "audi",
+    "gt": "viper",
+    "size": 40,
+    "laps": 5
+  },
+  "checksum": "5a9679cd50440bc5",
+  "seconds": 1191.7166666666667,
+  "observations": [
+    {
+      "seconds": 32,
+      "phase": 0,
+      "local": 1,
+      "leader": 1,
+      "speed": 33.333333333333336,
+      "max": 53.933818883304454,
+      "gap": 0,
+      "spread": 432.9404177501692
+    },
+    {
+      "seconds": 36,
+      "phase": 0,
+      "local": 11,
+      "leader": 1,
+      "speed": 33.33333333333333,
+      "max": 35.027490559310294,
+      "gap": 0,
+      "spread": 411.33384272816147
+    },
+    {
+      "seconds": 50,
+      "phase": 0,
+      "local": 0,
+      "leader": 1,
+      "speed": 60.956879786269134,
+      "max": 60.956879786269134,
+      "gap": 0,
+      "spread": 512.0371881361243
+    },
+    {
+      "seconds": 70,
+      "phase": 3,
+      "local": 0,
+      "leader": 1,
+      "speed": 22.22222222222222,
+      "max": 22.22222222222223,
+      "gap": 0,
+      "spread": 905.7323202510324
+    },
+    {
+      "seconds": 84,
+      "phase": 0,
+      "local": 0,
+      "leader": 1,
+      "speed": 55.31736364664116,
+      "max": 55.76873559602853,
+      "gap": 0,
+      "spread": 915.0203460394805
+    },
+    {
+      "seconds": 95,
+      "phase": 4,
+      "local": 0,
+      "leader": 1,
+      "speed": 30.052251469225624,
+      "max": 46.00000000000001,
+      "gap": 216.33997738963353,
+      "spread": 894.866620703724
+    },
+    {
+      "seconds": 110,
+      "phase": 4,
+      "local": 0,
+      "leader": 1,
+      "speed": 29.418769992592857,
+      "max": 46.00000000000001,
+      "gap": 33.29835617198751,
+      "spread": 844.7924195272935
+    },
+    {
+      "seconds": 125,
+      "phase": 4,
+      "local": 0,
+      "leader": 1,
+      "speed": 26.12097245938069,
+      "max": 46.00000000000001,
+      "gap": 18.090053259550587,
+      "spread": 783.6665119397476
+    },
+    {
+      "seconds": 140,
+      "phase": 4,
+      "local": 0,
+      "leader": 1,
+      "speed": 26.003745592457463,
+      "max": 32.68585188937911,
+      "gap": 17.58283630844653,
+      "spread": 545.0745706154594
+    },
+    {
+      "seconds": 148,
+      "phase": 5,
+      "local": 0,
+      "leader": 1,
+      "speed": 25.999999999999993,
+      "max": 26.000000000000007,
+      "gap": 74.88870822267927,
+      "spread": 522.206122057687
+    },
+    {
+      "seconds": 156,
+      "phase": 0,
+      "local": 0,
+      "leader": 1,
+      "speed": 40.93120480635389,
+      "max": 57.990263132714354,
+      "gap": 0,
+      "spread": 523.2383778227595
+    }
+  ],
+  "incidents": {
+    "contact-other": 13,
+    "overtake-other": 41,
+    "spin-other": 1,
+    "off-other": 1,
+    "barrier-other": 1
+  }
+}

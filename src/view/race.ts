@@ -8,18 +8,21 @@ import { prototypeModels, type Prototype } from '../race/prototypes.ts';
 import { loadLayout, parseExhibition, exhibitionField } from '../race/trial.ts';
 import { setup as trial, teams } from '../race/grid.ts';
 import type { TrafficUpdate, RaceSummary, WorkerReply, WorkerRequest } from '../race/protocol.ts';
+import { controlMode, flags } from '../rules/control.ts';
+import { createSafetyCar } from './safetyCar.ts';
 import { circuit } from './circuit.ts';
 import { loadField } from './factory.ts';
 import './race.css';
 import { modes, type Model, type Order, type Telemetry } from '../race/strategy.ts';
 import { strategyControls } from './strategy.ts';
 import { battlesAt } from 'race-manager-3d-engine/director';
-import { classOrder, mixedOrder, fight, interval } from './broadcast.ts';
+import { paceDistance, classOrder, mixedOrder, fight, interval } from './broadcast.ts';
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
 const exhibition = params.get('mixed') === 'race' || params.get('m6') === 'race' || params.get('lmp900') === 'race' ? parseExhibition(params) : undefined;
 const mixed = exhibition?.format === 'mixed';
+const control = mixed ? controlMode(params) : 'off';
 const prototypes = exhibition?.format === 'lmp900';
 async function loadRound() {
   const { openRound, parseRef } = await import('../storage/overlap.ts');
@@ -68,6 +71,7 @@ document.body.innerHTML = `
       Select a battle to follow the chasing car. Select the gap button to switch timing.
       With reduced motion the race starts at 1× following a single car.
     </details>
+    ${control !== 'off' ? '<div id="caution" role="status"></div><button id="follow-queue" hidden>Follow safety car queue</button>' : ''}
     <div id="focus"></div>
     <button id="battle" disabled>No close battle</button>
     ${mixed ? `<label>Timing <select id="classification">
@@ -113,6 +117,8 @@ battle.onclick = () => {
   if (chase !== null) { follow = chase; dirty = true; }
 };
 
+const caution = document.querySelector<HTMLElement>('#caution');
+const queue = document.querySelector<HTMLButtonElement>('#follow-queue');
 const jump = document.querySelector<HTMLButtonElement>('#jump');
 const stats = document.querySelector('#traffic');
 const trafficLog: TrafficUpdate[] = [];
@@ -216,6 +222,17 @@ let reports: import('../world/overlap.ts').Pair | undefined;
 function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSummary) {
   const state = result ? 'Results' : 'Lap ' + leaderLap(tl, clock.t) + ' / ' + setup.laps;
   status.textContent = state + ' · ' + time(clock.t);
+  if (caution && queue) {
+    const signal = result ? 0 : Math.round(sampleChannel(tl, clock.t, car, 'caution'));
+    caution.textContent = result ? 'Chequered flag' :
+      (control === 'demo' ? 'Drill · ' : '') + flags[signal];
+    caution.style.color = signal ? '#ffdc4c' : '';
+    queue.hidden = signal !== 4 && signal !== 5;
+    if (!queue.hidden) queue.onclick = () => {
+      follow = sampleChannel(tl, clock.t, 0, 'paceLeader');
+      dirty = true;
+    };
+  }
   if (remote && overlap) {
     const { field, track } = overlap.remote;
     // Never display a position from a buffered future frame.
@@ -277,6 +294,16 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     stats.textContent = 'Seed ' + setup.seed + ' · GT1 flagged ' + (log?.flagged ?? 0) +
       ' · Lapping passes ' + (log?.passes ?? 0) + '\nCross-class contacts ' + (log?.contacts ?? 0) +
       ' · Spins ' + (log?.spins ?? 0);
+    if (control !== 'off') {
+      // Both classes combined. Never include future incidents from a jump.
+      let contacts = 0, spins = 0;
+      for (const event of tl.events) {
+        if (event.tick / TICK_RATE > clock.t && !result) continue;
+        if (event.type === 'contact') contacts++;
+        if (event.type === 'spin') spins++;
+      }
+      stats.textContent += '\nAll contacts ' + contacts + ' · Spins ' + spins;
+    }
     const order = result?.classification ?? live;
     const lines = ['lmp900', 'gt1'].map(id => {
       const group = order.filter(r => setup.entries[r.car].classId === id);
@@ -392,6 +419,7 @@ async function watch() {
   const spots = buildCameraSpots(track, trackWorld(track, solids));
   const effects = new Effects();
   stage.scene.add(effects.object);
+  const paceCar = caution ? createSafetyCar(stage.scene, track) : undefined;
   const field = new CarField(stage.scene, effects, track);
   const rig = new CameraRig(stage, track, spots, effects, { chase: 8, rear: 7 });
   try { field.setCars(await loadField(setup.entries)); } catch (error) { return fail(error); }
@@ -480,6 +508,11 @@ async function watch() {
       const chasing = follow !== null || lostSpot || shot.cam === 'chase';
       if (elapsed === 0 || elapsed > 0.18 || (chasing && clock.speed > 1)) rig.snap();
       field.update(tl, clock.t, elapsed);
+      if (paceCar) {
+        const signal = Math.round(sampleChannel(tl, clock.t, car, 'caution'));
+        const distance = !final && (signal === 4 || signal === 5) ? paceDistance(tl, clock.t) : 0;
+        paceCar.update(distance > 0 ? distance : undefined, clock.t);
+      }
       // The result shot can remain on screen indefinitely. Do not freeze
       // transient smoke and sparks in front of the finishers.
       if (final) effects.clear();

@@ -14,12 +14,10 @@ function gapTo(a: Car, b: Car, length: number) {
 
 // Leave room for a class rival who has pulled out. Let the engine pick its
 // passing side and brake points. The lapping rule gets final priority.
-export function raceSideBySide(race: Race, car: Car, target: DriveTarget) {
+export function raceSideBySide(race: Race, car: Car, target: DriveTarget, early = race.cars.length === 40) {
   if (car.lap < 2 || !eligible(car)) return;
-  // On a full grid, use the same clearance as a lapping move. Start
-  // making room as soon as the committed attack ends the defence.
-  const fullGrid = race.cars.length === 40;
-  const clearance = fullGrid ? 3.35 : 3.1;
+  // With earlier commitment, start making room as soon as the attack ends the defence.
+  const clearance = early ? 3.35 : 3.1;
   let low = -Infinity, high = Infinity;
   for (const other of race.cars) {
     if (other === car || gt(other) !== gt(car) || !eligible(other)) continue;
@@ -33,7 +31,7 @@ export function raceSideBySide(race: Race, car: Car, target: DriveTarget) {
     // Stop covering the lane first. Only adjust the line when close.
     car.defendTimer = 0;
     car.defendCooldown = Math.max(car.defendCooldown, 0.5);
-    if (!fullGrid && gap < -8) continue;
+    if (!early && gap < -8) continue;
     if (offset > 0) low = Math.max(low, other.d + clearance);
     else high = Math.min(high, other.d - clearance);
   }
@@ -45,7 +43,7 @@ export function raceSideBySide(race: Race, car: Car, target: DriveTarget) {
   }
 }
 
-export function leaveRoom(race: Race, car: Car, target: DriveTarget) {
+export function leaveRoom(race: Race, car: Car, target: DriveTarget, closeRacing = false) {
   if (!eligible(car)) return;
   const slower = gt(car);
   // Metres from the centre. Allow room for the body and a small edge margin.
@@ -59,25 +57,26 @@ export function leaveRoom(race: Race, car: Car, target: DriveTarget) {
     // following the last prototype into turn one can still race normally.
     if (p.progress - g.progress < race.lapLength / 2) continue;
     const gap = gapTo(p, g, race.lapLength);
-    // Prepare 28 m out and stay separated until 10 m past.
-    if (gap < -10 || gap > 28) continue;
+    // With race control, allow the full grid to run closer while lapping.
+    const approach = closeRacing ? 14 : 28;
+    if (gap < -10 || gap > approach) continue;
     close = true;
     const diff = p.d - g.d;
     // Preserve the side already taken. In line, pick the more open side.
     const side = Math.abs(diff) > 0.7 ? Math.sign(diff) : g.d > 0 ? -1 : 1;
-    const clearance = 3.35;
+    const clearance = closeRacing ? 2.25 : 3.35;
     // The faster car sets up the move. The slower one leaves a lane
     // once the approaching car is committed.
-    if (!slower || gap < 13) {
+    if (!slower || gap < (closeRacing ? 5 : 13)) {
       const direction = slower ? -side : side;
       const limit = other.d + direction * clearance;
       if (direction > 0) low = Math.max(low, Math.min(half, limit));
       else high = Math.min(high, Math.max(-half, limit));
     }
     // When the paths still overlap, reduce the allowed closing speed
-    // towards zero at a 7 m gap. Once alongside, avoid a mid-pass brake.
-    if (!slower && gap > 4 && Math.abs(diff) < 2.8) {
-      const closing = Math.max(0, gap - 7) * 0.65;
+    // towards zero with about one to two metres between bumpers. Once alongside, avoid a mid-pass brake.
+    if (!slower && gap > 4 && Math.abs(diff) < (closeRacing ? 2.05 : 2.8)) {
+      const closing = Math.max(0, gap - (closeRacing ? 6 : 7)) * 0.65;
       target.v = Math.min(target.v, g.v + closing);
     }
   }

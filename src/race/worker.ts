@@ -1,5 +1,5 @@
 import { mixedLayout } from './multiclass.ts';
-import { mixedRules } from '../rules/mixed.ts';
+import { controlMode, raceControl } from '../rules/control.ts';
 import { prototypeRules } from '../rules/lmp900.ts';
 import { loadLayout, parseExhibition, trialContext, exhibitionField } from './trial.ts';
 import { raceContext } from './championship.ts';
@@ -22,7 +22,7 @@ async function run(strategy: boolean, ref?: SessionRef, trial?: string) {
   if (ref && strategy) throw Error('Career race authority is fixed');
   const event = ref && (await savedEvent(ref, true)).event;
   const ctx = exhibition?.format === 'mixed'
-    ? { ...await prepareContext(prototypeRules, mixedLayout(await loadLayout(exhibition.track), exhibition.size)), rules: mixedRules }
+    ? { ...await prepareContext(prototypeRules, mixedLayout(await loadLayout(exhibition.track), exhibition.size)), rules: raceControl(controlMode(new URLSearchParams(trial)), exhibition.track, exhibition.size) }
     : exhibition?.format === 'lmp900' ? await prepareContext(prototypeRules, await loadLayout(exhibition.track))
     : exhibition ? trialContext(await prepareContext(undefined, await loadLayout(exhibition.track)), exhibition)
     : event ? await raceContext(event) : await prepareContext(strategy ? strategyRules : undefined);

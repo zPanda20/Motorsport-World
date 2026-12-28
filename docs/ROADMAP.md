@@ -57,9 +57,21 @@ Use the existing dry five-lap C1 race on both circuits. Run Hockenheim and Fuji 
 - Save a confirmed decision before either race. Score both together. Reload both tables and reconcile both incomes and costs exactly once. Reject stale tabs and incomplete pairs. Replays cannot spend or score.
 - Keep this trial separate from existing saves. Another class, team entry and failure, manufacturer withdrawal and return, and editing remain separate future steps.
 
+### After M6 · C1 and mixed races on all road layouts
+
+Use all 33 road circuits with the existing C1, prototype and GT1 models. Check clearance, race distance, class pace, passing after lap one and contact outcomes. Preserve the owner's exclusions for ovals and ePrix tracks. Keep these events separate from saved careers.
+
+### After M6 · Le Mans and race control
+
+Use the existing Le Mans circuit, verify 20-car and 40-car grids and class pace, then check traffic over 12 laps. In mixed races respond to local hazards, full-course yellow and safety-car calls. Demonstrate the queue and release in Chrome. Allow natural racing contact and aim for roughly one or two spins per full-grid race with variation. Review the preview before expanding to career events.
+
+### After M6 · Quick repasses in 40-car races
+
+Review on `dev/quick-repasses`. Reduce the count and proportion of quick reversals at Daytona compared with PR #15. Check both 15 and 20 seconds. Preserve at least 90% of the passes without reversals, the safety checks and the smaller grids. Preserve Spa after trials increased contact. Verify a replay beyond the reversal window and keep the five-lap Nissan check.
+
 ### After M6 · 40-car overtaking
 
-Review on `dev/pack-passing`. At each circuit increase filtered passes for each class and the number of moves without a quick reversal across the three 40-car starts. Check the range of pairs racing each other, contact, spins and lapping. Preserve all six 20-car checksums. Watch a prototype battle as lapping begins at Daytona.
+Approved in PR #15. At each circuit increase filtered passes for each class and the number of moves without a quick reversal across the three 40-car starts. Check the range of pairs racing each other, contact, spins and lapping. Preserve all six 20-car checksums. Watch a prototype battle as lapping begins at Daytona.
 
 ### After M6 · Daytona infield traffic
 

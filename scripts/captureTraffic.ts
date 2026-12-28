@@ -19,7 +19,7 @@ async function shot(name: string) {
     await page.innerText('#focus'), await page.innerText('#traffic')].join(' · '));
 }
 try {
-  await page.goto(new URL('?mixed=setup&track=spa', url).href);
+  await page.goto(new URL('?mixed=setup&control=off&track=spa', url).href);
   await page.waitForSelector('#load-mixed');
   assert.equal(await page.inputValue('#mixed-track'), 'spa');
   assert.equal(await page.inputValue('#mixed-seed'), '27');

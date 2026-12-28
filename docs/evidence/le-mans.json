@@ -1,0 +1,81 @@
+[
+  {
+    "settings": {
+      "format": "mixed",
+      "track": "le-mans",
+      "seed": 27,
+      "model": "audi",
+      "gt": "viper",
+      "size": 20,
+      "laps": 5
+    },
+    "checksum": "dcfa17a3b9b2dd61",
+    "seconds": 1130.05,
+    "margin": 2.4981062959720632,
+    "traffic": {
+      "passes": 0,
+      "flagged": 0,
+      "contacts": 0,
+      "spins": 0
+    },
+    "contacts": 29,
+    "spins": 0,
+    "barriers": 0,
+    "classes": [
+      {
+        "id": "lmp900",
+        "winner": "le-mans-mixed-01-nismo-lmp900-seat-1",
+        "laps": 5,
+        "fastest": 200.04999999981806,
+        "lapped": 0
+      },
+      {
+        "id": "gt1",
+        "winner": "le-mans-mixed-01-kingswood-motorsport-gt1-seat-1",
+        "laps": 5,
+        "fastest": 220.66666666646597,
+        "lapped": 0
+      }
+    ]
+  },
+  {
+    "settings": {
+      "format": "mixed",
+      "track": "le-mans",
+      "seed": 27,
+      "model": "audi",
+      "gt": "viper",
+      "size": 40,
+      "laps": 12
+    },
+    "checksum": "1b0cc90b326bc3a9",
+    "seconds": 2497.266666666667,
+    "margin": 2.333950491559077,
+    "firstFlag": 1883.4333333333334,
+    "traffic": {
+      "passes": 322,
+      "flagged": 20,
+      "contacts": 1,
+      "spins": 0
+    },
+    "contacts": 89,
+    "spins": 2,
+    "barriers": 0,
+    "classes": [
+      {
+        "id": "lmp900",
+        "winner": "le-mans-mixed-01-sugar-rush-racing-lmp900-seat-1",
+        "laps": 12,
+        "fastest": 199.49999999981856,
+        "lapped": 0
+      },
+      {
+        "id": "gt1",
+        "winner": "le-mans-mixed-01-porsche-motorsport-gt1-seat-1",
+        "laps": 11,
+        "fastest": 220.53333333568207,
+        "lapped": 20
+      }
+    ]
+  }
+]

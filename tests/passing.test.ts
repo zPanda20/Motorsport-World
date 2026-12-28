@@ -10,12 +10,23 @@ function car(classId: 'lmp900' | 'gt1', s: number, d: number) {
   } as unknown as Car;
 }
 
-function aim(subject: Car, others: Car[], v = 65) {
+function aim(subject: Car, others: Car[], v = 65, close = false) {
   const race = { cars: [subject, ...others], lapLength: 1000, pathOf: () => ({ halfAt: () => 5 }) };
   const target = { d: 0, v, follow: true };
-  leaveRoom(race as unknown as Race, subject, target);
+  leaveRoom(race as unknown as Race, subject, target, close);
   return target;
 }
+
+test('full-grid lapping leaves the GT on line until the prototype commits and keeps the braking limit', () => {
+  const proto = car('lmp900', 100, 0), gt = car('gt1', 112, 0);
+  assert.equal(aim(proto, [gt], 25, true).v, 25);
+  assert.equal(aim(proto, [gt], 65, true).d, 2.25);
+  assert.equal(aim(gt, [proto], 40, true).d, 0);
+  const near = car('lmp900', 108, 0);
+  assert.equal(aim(gt, [near], 40, true).d, -2.25);
+  assert.equal(aim(near, [gt], 65, true).d, 2.25);
+  assert.equal(aim(proto, [car('gt1', 115, 0)], 65, true).follow, true);
+});
 
 test('the approaching prototype picks open asphalt and leaves braking intact', () => {
   for (const sign of [1, -1]) {

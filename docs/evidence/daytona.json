@@ -55,28 +55,28 @@
         "size": 40,
         "laps": 5
       },
-      "ticks": 36765,
-      "seconds": 612.75,
-      "checksum": "aaf775c8139c5db2",
+      "ticks": 36771,
+      "seconds": 612.85,
+      "checksum": "cba836a8e36de602",
       "classes": [
         {
           "id": "lmp900",
-          "winner": "daytona-mixed-01-nismo-lmp900-seat-1",
-          "time": 517.9999999998553,
+          "winner": "daytona-mixed-01-sugar-rush-racing-lmp900-seat-1",
+          "time": 519.6833333331871,
           "laps": 5,
           "lapped": 0,
-          "fastest": 101.73333333324081
+          "fastest": 101.24999999997434
         },
         {
           "id": "gt1",
-          "winner": "daytona-mixed-01-lamborghini-squadra-corse-gt1-seat-1",
-          "time": 580.0666666664655,
+          "winner": "daytona-mixed-01-ford-performance-gt1-seat-1",
+          "time": 579.0666666664664,
           "laps": 5,
           "lapped": 0,
-          "fastest": 112.86666666658766
+          "fastest": 113.249999999897
         }
       ],
-      "passes": 271
+      "passes": 277
     }
   ],
   "pace": [

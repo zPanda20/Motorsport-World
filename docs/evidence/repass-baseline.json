@@ -1,0 +1,56 @@
+[
+  {
+    "track": "spa",
+    "seed": 27,
+    "checksum": "153f7e3aa190faba",
+    "passes": 198,
+    "quick": 11,
+    "within20": 19,
+    "pairs": 98
+  },
+  {
+    "track": "spa",
+    "seed": 51,
+    "checksum": "8435dbecdbc4ab9b",
+    "passes": 257,
+    "quick": 29,
+    "within20": 36,
+    "pairs": 114
+  },
+  {
+    "track": "spa",
+    "seed": 83,
+    "checksum": "fe0687d0e5256cb5",
+    "passes": 155,
+    "quick": 11,
+    "within20": 15,
+    "pairs": 76
+  },
+  {
+    "track": "daytona",
+    "seed": 27,
+    "checksum": "223020dd6b6629d2",
+    "passes": 435,
+    "quick": 60,
+    "within20": 85,
+    "pairs": 161
+  },
+  {
+    "track": "daytona",
+    "seed": 51,
+    "checksum": "db0ede9cf6a7ddcd",
+    "passes": 444,
+    "quick": 71,
+    "within20": 101,
+    "pairs": 147
+  },
+  {
+    "track": "daytona",
+    "seed": 83,
+    "checksum": "752a58e4a0065a83",
+    "passes": 371,
+    "quick": 49,
+    "within20": 76,
+    "pairs": 149
+  }
+]

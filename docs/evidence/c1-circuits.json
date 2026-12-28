@@ -1,0 +1,178 @@
+{
+  "trial": {
+    "format": "works",
+    "model": "lexus",
+    "seed": 27,
+    "laps": 5,
+    "cars": 24
+  },
+  "before": "m6.1-works",
+  "after": "m6.2-works",
+  "results": [
+    {
+      "track": "hockenheim",
+      "before": {"finished": 24, "checksum": "f1242a7a9f5fa452", "clean": 2, "quick": 0, "within20": 0, "pairs": 2, "contacts": 23, "spins": 3, "off": 3, "barriers": 2},
+      "after": {"finished": 24, "checksum": "68a7e44c8318aa37", "clean": 8, "quick": 0, "within20": 0, "pairs": 8, "contacts": 23, "spins": 3, "off": 3, "barriers": 2}
+    },
+    {
+      "track": "fuji",
+      "before": {"finished": 24, "checksum": "53f1377537562e84", "clean": 4, "quick": 0, "within20": 0, "pairs": 4, "contacts": 24, "spins": 5, "off": 5, "barriers": 4},
+      "after": {"finished": 24, "checksum": "cdd2a7cb759decd5", "clean": 25, "quick": 0, "within20": 3, "pairs": 20, "contacts": 11, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "spa",
+      "before": {"finished": 24, "checksum": "5810b2dec5aeea38", "clean": 11, "quick": 1, "within20": 1, "pairs": 8, "contacts": 22, "spins": 0, "off": 1, "barriers": 1},
+      "after": {"finished": 24, "checksum": "40630937dfd0dc1d", "clean": 41, "quick": 0, "within20": 1, "pairs": 32, "contacts": 18, "spins": 0, "off": 1, "barriers": 1}
+    },
+    {
+      "track": "barcelona",
+      "before": {"finished": 24, "checksum": "806d5cddf0bda6ac", "clean": 8, "quick": 4, "within20": 4, "pairs": 7, "contacts": 27, "spins": 4, "off": 4, "barriers": 2},
+      "after": {"finished": 24, "checksum": "f483a11fed1e1e83", "clean": 23, "quick": 6, "within20": 6, "pairs": 14, "contacts": 16, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "monza",
+      "before": {"finished": 24, "checksum": "e07d3fe2e00fe6b7", "clean": 7, "quick": 0, "within20": 0, "pairs": 7, "contacts": 24, "spins": 2, "off": 2, "barriers": 2},
+      "after": {"finished": 24, "checksum": "2cfd22797f8cfa74", "clean": 26, "quick": 1, "within20": 2, "pairs": 21, "contacts": 16, "spins": 1, "off": 1, "barriers": 1}
+    },
+    {
+      "track": "watkins-glen-long",
+      "before": {"finished": 24, "checksum": "48e4233cae9b2aca", "clean": 7, "quick": 0, "within20": 0, "pairs": 6, "contacts": 21, "spins": 2, "off": 3, "barriers": 2},
+      "after": {"finished": 24, "checksum": "bcac08f1187098d6", "clean": 36, "quick": 5, "within20": 5, "pairs": 27, "contacts": 18, "spins": 1, "off": 2, "barriers": 1}
+    },
+    {
+      "track": "watkins-glen-short",
+      "before": {"finished": 24, "checksum": "6b16dd359698927e", "clean": 4, "quick": 0, "within20": 0, "pairs": 4, "contacts": 35, "spins": 2, "off": 2, "barriers": 0},
+      "after": {"finished": 24, "checksum": "9260aed551bfecf8", "clean": 29, "quick": 2, "within20": 2, "pairs": 24, "contacts": 23, "spins": 3, "off": 4, "barriers": 3}
+    },
+    {
+      "track": "kyalami",
+      "before": {"finished": 24, "checksum": "bed9d49d92632081", "clean": 1, "quick": 0, "within20": 0, "pairs": 1, "contacts": 16, "spins": 2, "off": 2, "barriers": 0},
+      "after": {"finished": 24, "checksum": "3b50b1361523e6b0", "clean": 24, "quick": 2, "within20": 5, "pairs": 14, "contacts": 14, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "le-mans",
+      "before": {"finished": 24, "checksum": "2bcef62a42964b84", "clean": 60, "quick": 3, "within20": 4, "pairs": 47, "contacts": 96, "spins": 11, "off": 9, "barriers": 12},
+      "after": {"finished": 24, "checksum": "2448f656546768e8", "clean": 135, "quick": 14, "within20": 17, "pairs": 76, "contacts": 65, "spins": 4, "off": 8, "barriers": 8}
+    },
+    {
+      "track": "valencia",
+      "before": {"finished": 24, "checksum": "6b9cd63dc5e47e9e", "clean": 12, "quick": 2, "within20": 2, "pairs": 9, "contacts": 32, "spins": 2, "off": 1, "barriers": 3},
+      "after": {"finished": 24, "checksum": "231bf4bfa3d280f9", "clean": 27, "quick": 2, "within20": 4, "pairs": 18, "contacts": 26, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "silverstone",
+      "before": {"finished": 24, "checksum": "dea5f5388b291af5", "clean": 7, "quick": 0, "within20": 1, "pairs": 6, "contacts": 23, "spins": 2, "off": 2, "barriers": 0},
+      "after": {"finished": 24, "checksum": "ba93a4a5529c79d6", "clean": 10, "quick": 0, "within20": 0, "pairs": 9, "contacts": 21, "spins": 1, "off": 2, "barriers": 1}
+    },
+    {
+      "track": "portimao",
+      "before": {"finished": 24, "checksum": "641d05d7eb96408f", "clean": 8, "quick": 0, "within20": 1, "pairs": 7, "contacts": 22, "spins": 0, "off": 0, "barriers": 0},
+      "after": {"finished": 24, "checksum": "567e17bba809b196", "clean": 20, "quick": 1, "within20": 2, "pairs": 17, "contacts": 21, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "nurburgring",
+      "before": {"finished": 24, "checksum": "a34f59ee91ed54ea", "clean": 8, "quick": 0, "within20": 1, "pairs": 7, "contacts": 30, "spins": 0, "off": 0, "barriers": 0},
+      "after": {"finished": 24, "checksum": "ade63502d58a0c03", "clean": 30, "quick": 3, "within20": 3, "pairs": 25, "contacts": 24, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "mugello",
+      "before": {"finished": 24, "checksum": "fd6c88c816ea015f", "clean": 8, "quick": 1, "within20": 1, "pairs": 7, "contacts": 27, "spins": 2, "off": 2, "barriers": 1},
+      "after": {"finished": 24, "checksum": "c27e92a44338574e", "clean": 15, "quick": 1, "within20": 2, "pairs": 12, "contacts": 18, "spins": 2, "off": 2, "barriers": 2}
+    },
+    {
+      "track": "red-bull-ring",
+      "before": {"finished": 24, "checksum": "6784961aaaed84a2", "clean": 13, "quick": 0, "within20": 2, "pairs": 11, "contacts": 12, "spins": 3, "off": 2, "barriers": 1},
+      "after": {"finished": 24, "checksum": "e204fbba9f35a088", "clean": 43, "quick": 1, "within20": 6, "pairs": 30, "contacts": 11, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "sachsenring",
+      "before": {"finished": 24, "checksum": "01433e3824d98786", "clean": 10, "quick": 0, "within20": 0, "pairs": 9, "contacts": 20, "spins": 2, "off": 2, "barriers": 1},
+      "after": {"finished": 24, "checksum": "fdf54a3ebfcc00fb", "clean": 22, "quick": 3, "within20": 3, "pairs": 16, "contacts": 17, "spins": 2, "off": 2, "barriers": 1}
+    },
+    {
+      "track": "norisring",
+      "before": {"finished": 24, "checksum": "6bd62543970267a1", "clean": 6, "quick": 0, "within20": 0, "pairs": 5, "contacts": 24, "spins": 7, "off": 0, "barriers": 10},
+      "after": {"finished": 24, "checksum": "8990e1dcc8a4e3c6", "clean": 50, "quick": 3, "within20": 3, "pairs": 34, "contacts": 14, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "montreal",
+      "before": {"finished": 24, "checksum": "4316a0b980fd994d", "clean": 2, "quick": 0, "within20": 0, "pairs": 2, "contacts": 19, "spins": 3, "off": 3, "barriers": 3},
+      "after": {"finished": 24, "checksum": "97f6e464111b08d7", "clean": 6, "quick": 0, "within20": 0, "pairs": 6, "contacts": 20, "spins": 1, "off": 2, "barriers": 2}
+    },
+    {
+      "track": "mosport",
+      "before": {"finished": 24, "checksum": "a48bf2a324c85a64", "clean": 22, "quick": 1, "within20": 1, "pairs": 18, "contacts": 25, "spins": 0, "off": 0, "barriers": 0},
+      "after": {"finished": 24, "checksum": "8d56b190be63ee3a", "clean": 42, "quick": 0, "within20": 0, "pairs": 28, "contacts": 11, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "laguna-seca",
+      "before": {"finished": 24, "checksum": "9bf5e4c315e26715", "clean": 5, "quick": 0, "within20": 0, "pairs": 5, "contacts": 16, "spins": 2, "off": 2, "barriers": 1},
+      "after": {"finished": 24, "checksum": "2764a6b647f476f3", "clean": 22, "quick": 3, "within20": 4, "pairs": 15, "contacts": 11, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "daytona",
+      "before": {"finished": 24, "checksum": "550fcceb81e4f31c", "clean": 25, "quick": 3, "within20": 4, "pairs": 15, "contacts": 32, "spins": 3, "off": 3, "barriers": 3},
+      "after": {"finished": 24, "checksum": "15971a986bc4593a", "clean": 92, "quick": 6, "within20": 10, "pairs": 59, "contacts": 26, "spins": 2, "off": 2, "barriers": 2}
+    },
+    {
+      "track": "indianapolis",
+      "before": {"finished": 24, "checksum": "9afa326fc14711b5", "clean": 9, "quick": 0, "within20": 0, "pairs": 8, "contacts": 17, "spins": 3, "off": 4, "barriers": 4},
+      "after": {"finished": 24, "checksum": "0a5c3801fdf7a084", "clean": 37, "quick": 1, "within20": 2, "pairs": 27, "contacts": 18, "spins": 1, "off": 1, "barriers": 0}
+    },
+    {
+      "track": "interlagos",
+      "before": {"finished": 24, "checksum": "1bbec1f8a914401a", "clean": 6, "quick": 1, "within20": 1, "pairs": 4, "contacts": 16, "spins": 2, "off": 2, "barriers": 3},
+      "after": {"finished": 24, "checksum": "564ad18cca9bfd36", "clean": 8, "quick": 0, "within20": 1, "pairs": 7, "contacts": 9, "spins": 2, "off": 2, "barriers": 2}
+    },
+    {
+      "track": "surfers-paradise",
+      "before": {"finished": 24, "checksum": "39c11d6122df94c0", "clean": 1, "quick": 0, "within20": 0, "pairs": 1, "contacts": 32, "spins": 6, "off": 0, "barriers": 14},
+      "after": {"finished": 24, "checksum": "8549036543d5b4ea", "clean": 4, "quick": 0, "within20": 0, "pairs": 3, "contacts": 38, "spins": 3, "off": 0, "barriers": 11}
+    },
+    {
+      "track": "suzuka",
+      "before": {"finished": 24, "checksum": "01dc55aa02ef7e87", "clean": 2, "quick": 0, "within20": 0, "pairs": 2, "contacts": 16, "spins": 3, "off": 3, "barriers": 2},
+      "after": {"finished": 24, "checksum": "1bdb93f22c99ab5a", "clean": 21, "quick": 0, "within20": 0, "pairs": 18, "contacts": 18, "spins": 1, "off": 1, "barriers": 1}
+    },
+    {
+      "track": "mount-panorama",
+      "before": {"finished": 24, "checksum": "6a80f76e0c3a6739", "clean": 11, "quick": 1, "within20": 1, "pairs": 9, "contacts": 27, "spins": 2, "off": 2, "barriers": 2},
+      "after": {"finished": 24, "checksum": "73514fccaef67d1f", "clean": 34, "quick": 2, "within20": 2, "pairs": 26, "contacts": 17, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "imola",
+      "before": {"finished": 24, "checksum": "f97b3c91fa1fbc73", "clean": 4, "quick": 0, "within20": 0, "pairs": 3, "contacts": 27, "spins": 1, "off": 1, "barriers": 0},
+      "after": {"finished": 24, "checksum": "d5643c3f5753ad75", "clean": 27, "quick": 0, "within20": 1, "pairs": 19, "contacts": 29, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "chang",
+      "before": {"finished": 24, "checksum": "7c0ac363224803ab", "clean": 16, "quick": 0, "within20": 1, "pairs": 15, "contacts": 24, "spins": 1, "off": 1, "barriers": 1},
+      "after": {"finished": 24, "checksum": "3113ab4bf4b5a663", "clean": 29, "quick": 0, "within20": 2, "pairs": 19, "contacts": 12, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "long-beach",
+      "before": {"finished": 24, "checksum": "53fa6fc4f882d66f", "clean": 0, "quick": 0, "within20": 0, "pairs": 0, "contacts": 18, "spins": 5, "off": 0, "barriers": 4},
+      "after": {"finished": 24, "checksum": "045440f4e730573d", "clean": 9, "quick": 0, "within20": 0, "pairs": 8, "contacts": 19, "spins": 0, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "cleveland",
+      "before": {"finished": 24, "checksum": "dac683561e64f417", "clean": 19, "quick": 0, "within20": 0, "pairs": 19, "contacts": 25, "spins": 5, "off": 1, "barriers": 1},
+      "after": {"finished": 24, "checksum": "88cb035b565b222b", "clean": 19, "quick": 1, "within20": 2, "pairs": 14, "contacts": 23, "spins": 1, "off": 0, "barriers": 0}
+    },
+    {
+      "track": "dijon",
+      "before": {"finished": 24, "checksum": "d68a82535407a142", "clean": 15, "quick": 1, "within20": 1, "pairs": 11, "contacts": 18, "spins": 2, "off": 2, "barriers": 2},
+      "after": {"finished": 24, "checksum": "3b0361b5df34e20c", "clean": 31, "quick": 7, "within20": 7, "pairs": 18, "contacts": 12, "spins": 1, "off": 1, "barriers": 1}
+    },
+    {
+      "track": "enna-pergusa",
+      "before": {"finished": 24, "checksum": "ccc40216b6c9f033", "clean": 2, "quick": 0, "within20": 0, "pairs": 2, "contacts": 37, "spins": 3, "off": 1, "barriers": 2},
+      "after": {"finished": 24, "checksum": "9487f0b1852d4f08", "clean": 12, "quick": 0, "within20": 0, "pairs": 12, "contacts": 32, "spins": 2, "off": 1, "barriers": 2}
+    },
+    {
+      "track": "brno",
+      "before": {"finished": 24, "checksum": "1858f3713e9e30df", "clean": 1, "quick": 1, "within20": 1, "pairs": 1, "contacts": 16, "spins": 3, "off": 3, "barriers": 3},
+      "after": {"finished": 24, "checksum": "399166033c0bfa7f", "clean": 11, "quick": 2, "within20": 4, "pairs": 6, "contacts": 16, "spins": 2, "off": 2, "barriers": 2}
+    }
+  ]
+}

@@ -1,0 +1,1573 @@
+{
+  "model": "audi",
+  "gt": "viper",
+  "control": "auto",
+  "results": [
+    {
+      "id": "barcelona",
+      "size": 40,
+      "laps": 12,
+      "checksum": "2fe18b95798856e9",
+      "lmp": {
+        "best": 84.23333333325684,
+        "passes": 166
+      },
+      "gt": {
+        "best": 95.71666666657961,
+        "passes": 28
+      },
+      "quick": 25,
+      "finished": 40,
+      "contacts": 29,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 400,
+      "crossContacts": 3,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "brno",
+      "size": 40,
+      "laps": 12,
+      "checksum": "4b84983419fa668d",
+      "lmp": {
+        "best": 103.01666666657297,
+        "passes": 101
+      },
+      "gt": {
+        "best": 116.39999999989425,
+        "passes": 4
+      },
+      "quick": 12,
+      "finished": 40,
+      "contacts": 25,
+      "spins": 4,
+      "barriers": 3,
+      "lapping": 394,
+      "crossContacts": 8,
+      "crossSpins": 2,
+      "seed": 27
+    },
+    {
+      "id": "chang",
+      "size": 40,
+      "laps": 12,
+      "checksum": "7d01f17a59b3d38a",
+      "lmp": {
+        "best": 82.09999999992533,
+        "passes": 189
+      },
+      "gt": {
+        "best": 92.19999999991614,
+        "passes": 29
+      },
+      "quick": 24,
+      "finished": 40,
+      "contacts": 20,
+      "spins": 1,
+      "barriers": 0,
+      "lapping": 353,
+      "crossContacts": 4,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "cleveland",
+      "size": 40,
+      "laps": 12,
+      "checksum": "99e11ba0361346b3",
+      "lmp": {
+        "best": 67.38333333327205,
+        "passes": 101
+      },
+      "gt": {
+        "best": 75.25000000002645,
+        "passes": 19
+      },
+      "quick": 7,
+      "finished": 40,
+      "contacts": 40,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 307,
+      "crossContacts": 5,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "daytona",
+      "size": 40,
+      "laps": 12,
+      "checksum": "fa080a2772b127ea",
+      "lmp": {
+        "best": 101.51666666657434,
+        "passes": 260
+      },
+      "gt": {
+        "best": 112.98333333323069,
+        "passes": 140
+      },
+      "quick": 26,
+      "finished": 40,
+      "contacts": 39,
+      "spins": 2,
+      "barriers": 1,
+      "lapping": 359,
+      "crossContacts": 2,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "dijon",
+      "size": 40,
+      "laps": 12,
+      "checksum": "5cd273d38e83b6a3",
+      "lmp": {
+        "best": 58.566666666620876,
+        "passes": 165
+      },
+      "gt": {
+        "best": 67.66666666660512,
+        "passes": 6
+      },
+      "quick": 19,
+      "finished": 40,
+      "contacts": 20,
+      "spins": 2,
+      "barriers": 2,
+      "lapping": 385,
+      "crossContacts": 8,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "enna-pergusa",
+      "size": 40,
+      "laps": 12,
+      "checksum": "6eb22fedfa3e94cf",
+      "lmp": {
+        "best": 89.4666666665853,
+        "passes": 74
+      },
+      "gt": {
+        "best": 99.39999999996732,
+        "passes": 7
+      },
+      "quick": 4,
+      "finished": 40,
+      "contacts": 46,
+      "spins": 2,
+      "barriers": 2,
+      "lapping": 274,
+      "crossContacts": 7,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "fuji",
+      "size": 40,
+      "laps": 12,
+      "checksum": "900344b487713981",
+      "lmp": {
+        "best": 86.06666666658839,
+        "passes": 160
+      },
+      "gt": {
+        "best": 96.91666666665984,
+        "passes": 50
+      },
+      "quick": 26,
+      "finished": 40,
+      "contacts": 23,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 375,
+      "crossContacts": 1,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "hockenheim",
+      "size": 40,
+      "laps": 12,
+      "checksum": "316fe26d2e48791b",
+      "lmp": {
+        "best": 88.9499999999191,
+        "passes": 186
+      },
+      "gt": {
+        "best": 99.79999999990923,
+        "passes": 10
+      },
+      "quick": 22,
+      "finished": 40,
+      "contacts": 26,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 335,
+      "crossContacts": 6,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "imola",
+      "size": 40,
+      "laps": 12,
+      "checksum": "bd8a0eeb754ce3c2",
+      "lmp": {
+        "best": 91.59999999991669,
+        "passes": 148
+      },
+      "gt": {
+        "best": 101.81666666657406,
+        "passes": 11
+      },
+      "quick": 12,
+      "finished": 40,
+      "contacts": 31,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 360,
+      "crossContacts": 4,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "indianapolis",
+      "size": 40,
+      "laps": 12,
+      "checksum": "23dae14dd2a95de8",
+      "lmp": {
+        "best": 72.8666666666004,
+        "passes": 116
+      },
+      "gt": {
+        "best": 81.74999999992565,
+        "passes": 7
+      },
+      "quick": 11,
+      "finished": 40,
+      "contacts": 39,
+      "spins": 2,
+      "barriers": 0,
+      "lapping": 354,
+      "crossContacts": 2,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "interlagos",
+      "size": 40,
+      "laps": 12,
+      "checksum": "e05ec43b35582c1b",
+      "lmp": {
+        "best": 79.76666666659412,
+        "passes": 66
+      },
+      "gt": {
+        "best": 90.29999999991799,
+        "passes": 33
+      },
+      "quick": 13,
+      "finished": 40,
+      "contacts": 17,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 400,
+      "crossContacts": 3,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "kyalami",
+      "size": 40,
+      "laps": 12,
+      "checksum": "c7eada124cf906f3",
+      "lmp": {
+        "best": 86.70000000003824,
+        "passes": 154
+      },
+      "gt": {
+        "best": 97.59999999991123,
+        "passes": 23
+      },
+      "quick": 16,
+      "finished": 40,
+      "contacts": 40,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 373,
+      "crossContacts": 2,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "laguna-seca",
+      "size": 40,
+      "laps": 12,
+      "checksum": "5a913ced80e5d964",
+      "lmp": {
+        "best": 73.7666666667244,
+        "passes": 138
+      },
+      "gt": {
+        "best": 82.98333333325786,
+        "passes": 0
+      },
+      "quick": 8,
+      "finished": 40,
+      "contacts": 38,
+      "spins": 2,
+      "barriers": 2,
+      "lapping": 325,
+      "crossContacts": 2,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "le-mans",
+      "size": 40,
+      "laps": 12,
+      "checksum": "1b0cc90b326bc3a9",
+      "lmp": {
+        "best": 199.49999999981856,
+        "passes": 339
+      },
+      "gt": {
+        "best": 220.53333333568207,
+        "passes": 237
+      },
+      "quick": 62,
+      "finished": 40,
+      "contacts": 89,
+      "spins": 2,
+      "barriers": 0,
+      "lapping": 322,
+      "crossContacts": 1,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "long-beach",
+      "size": 40,
+      "laps": 12,
+      "checksum": "e85ffca5f49d7c22",
+      "lmp": {
+        "best": 69.58333333327005,
+        "passes": 118
+      },
+      "gt": {
+        "best": 77.06666666659657,
+        "passes": 6
+      },
+      "quick": 15,
+      "finished": 40,
+      "contacts": 31,
+      "spins": 2,
+      "barriers": 5,
+      "lapping": 248,
+      "crossContacts": 1,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "montreal",
+      "size": 40,
+      "laps": 12,
+      "checksum": "b7643d8f555dcb27",
+      "lmp": {
+        "best": 84.14999999992347,
+        "passes": 120
+      },
+      "gt": {
+        "best": 93.3499999999151,
+        "passes": 7
+      },
+      "quick": 16,
+      "finished": 40,
+      "contacts": 10,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 232,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "monza",
+      "size": 40,
+      "laps": 12,
+      "checksum": "967c23d1c8e8b8f1",
+      "lmp": {
+        "best": 91.86666666658311,
+        "passes": 139
+      },
+      "gt": {
+        "best": 101.6333333332409,
+        "passes": 48
+      },
+      "quick": 9,
+      "finished": 40,
+      "contacts": 34,
+      "spins": 1,
+      "barriers": 0,
+      "lapping": 283,
+      "crossContacts": 5,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "mosport",
+      "size": 40,
+      "laps": 12,
+      "checksum": "18529ff93d059352",
+      "lmp": {
+        "best": 60.650000000048266,
+        "passes": 198
+      },
+      "gt": {
+        "best": 69.19999999999612,
+        "passes": 39
+      },
+      "quick": 19,
+      "finished": 40,
+      "contacts": 18,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 385,
+      "crossContacts": 2,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "mount-panorama",
+      "size": 40,
+      "laps": 12,
+      "checksum": "74833fcf9cfb8064",
+      "lmp": {
+        "best": 102.71666666657325,
+        "passes": 179
+      },
+      "gt": {
+        "best": 115.46666666656176,
+        "passes": 30
+      },
+      "quick": 15,
+      "finished": 40,
+      "contacts": 34,
+      "spins": 2,
+      "barriers": 0,
+      "lapping": 385,
+      "crossContacts": 5,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "mugello",
+      "size": 40,
+      "laps": 12,
+      "checksum": "cbfe27e6ae6b8aaf",
+      "lmp": {
+        "best": 90.44999999991785,
+        "passes": 171
+      },
+      "gt": {
+        "best": 103.8999999999055,
+        "passes": 13
+      },
+      "quick": 24,
+      "finished": 40,
+      "contacts": 19,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 386,
+      "crossContacts": 3,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "norisring",
+      "size": 40,
+      "laps": 12,
+      "checksum": "a70ab64d730f300c",
+      "lmp": {
+        "best": 45.03333333336917,
+        "passes": 97
+      },
+      "gt": {
+        "best": 49.88333333337303,
+        "passes": 24
+      },
+      "quick": 8,
+      "finished": 40,
+      "contacts": 24,
+      "spins": 2,
+      "barriers": 7,
+      "lapping": 188,
+      "crossContacts": 1,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "nurburgring",
+      "size": 40,
+      "laps": 12,
+      "checksum": "028a95df6d9e350c",
+      "lmp": {
+        "best": 101.58333333324094,
+        "passes": 78
+      },
+      "gt": {
+        "best": 114.61666666656242,
+        "passes": 8
+      },
+      "quick": 6,
+      "finished": 40,
+      "contacts": 25,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 398,
+      "crossContacts": 5,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "portimao",
+      "size": 40,
+      "laps": 12,
+      "checksum": "9c985e433c603d83",
+      "lmp": {
+        "best": 93.03333333324872,
+        "passes": 184
+      },
+      "gt": {
+        "best": 104.56666666657156,
+        "passes": 10
+      },
+      "quick": 21,
+      "finished": 40,
+      "contacts": 31,
+      "spins": 2,
+      "barriers": 0,
+      "lapping": 395,
+      "crossContacts": 12,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "red-bull-ring",
+      "size": 40,
+      "laps": 12,
+      "checksum": "d07da0b640f91c53",
+      "lmp": {
+        "best": 75.93333333329466,
+        "passes": 157
+      },
+      "gt": {
+        "best": 84.28333333325668,
+        "passes": 3
+      },
+      "quick": 18,
+      "finished": 40,
+      "contacts": 17,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 335,
+      "crossContacts": 7,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "sachsenring",
+      "size": 40,
+      "laps": 12,
+      "checksum": "0fbf4ac6af72f518",
+      "lmp": {
+        "best": 70.78333333326896,
+        "passes": 109
+      },
+      "gt": {
+        "best": 80.84999999992647,
+        "passes": 35
+      },
+      "quick": 13,
+      "finished": 40,
+      "contacts": 25,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 400,
+      "crossContacts": 7,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "silverstone",
+      "size": 40,
+      "laps": 12,
+      "checksum": "7d3bce41c1d5e7fd",
+      "lmp": {
+        "best": 105.86666666657038,
+        "passes": 131
+      },
+      "gt": {
+        "best": 119.69999999989113,
+        "passes": 33
+      },
+      "quick": 19,
+      "finished": 40,
+      "contacts": 29,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 400,
+      "crossContacts": 4,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "spa",
+      "size": 40,
+      "laps": 12,
+      "checksum": "c70158428ff0c77c",
+      "lmp": {
+        "best": 114.73333333325897,
+        "passes": 145
+      },
+      "gt": {
+        "best": 129.64999999988208,
+        "passes": 88
+      },
+      "quick": 14,
+      "finished": 40,
+      "contacts": 41,
+      "spins": 2,
+      "barriers": 2,
+      "lapping": 383,
+      "crossContacts": 8,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "surfers-paradise",
+      "size": 40,
+      "laps": 12,
+      "checksum": "d93c6f9987ef71e9",
+      "lmp": {
+        "best": 99.54999999990946,
+        "passes": 75
+      },
+      "gt": {
+        "best": 109.69999999990023,
+        "passes": 0
+      },
+      "quick": 6,
+      "finished": 40,
+      "contacts": 56,
+      "spins": 3,
+      "barriers": 2,
+      "lapping": 207,
+      "crossContacts": 7,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "suzuka",
+      "size": 40,
+      "laps": 12,
+      "checksum": "179a9d00a2d7006e",
+      "lmp": {
+        "best": 98.9166666665767,
+        "passes": 115
+      },
+      "gt": {
+        "best": 112.7666666665641,
+        "passes": 17
+      },
+      "quick": 8,
+      "finished": 40,
+      "contacts": 28,
+      "spins": 1,
+      "barriers": 2,
+      "lapping": 399,
+      "crossContacts": 4,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "valencia",
+      "size": 40,
+      "laps": 12,
+      "checksum": "f1435afb1e2532ab",
+      "lmp": {
+        "best": 84.24999999992349,
+        "passes": 157
+      },
+      "gt": {
+        "best": 94.80000000005644,
+        "passes": 24
+      },
+      "quick": 24,
+      "finished": 40,
+      "contacts": 41,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 395,
+      "crossContacts": 4,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "watkins-glen-long",
+      "size": 40,
+      "laps": 12,
+      "checksum": "a319182bff01dd9b",
+      "lmp": {
+        "best": 89.4666666665853,
+        "passes": 150
+      },
+      "gt": {
+        "best": 101.39999999990778,
+        "passes": 22
+      },
+      "quick": 16,
+      "finished": 40,
+      "contacts": 35,
+      "spins": 3,
+      "barriers": 3,
+      "lapping": 400,
+      "crossContacts": 3,
+      "crossSpins": 2,
+      "seed": 27
+    },
+    {
+      "id": "watkins-glen-short",
+      "size": 40,
+      "laps": 12,
+      "checksum": "07ab5159d177805f",
+      "lmp": {
+        "best": 56.766666666710904,
+        "passes": 218
+      },
+      "gt": {
+        "best": 64.73333333327446,
+        "passes": 58
+      },
+      "quick": 17,
+      "finished": 40,
+      "contacts": 44,
+      "spins": 3,
+      "barriers": 1,
+      "lapping": 372,
+      "crossContacts": 4,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "barcelona",
+      "size": 20,
+      "laps": 5,
+      "checksum": "cbcda478e0ec4728",
+      "lmp": {
+        "best": 84.10000000003852,
+        "passes": 1
+      },
+      "gt": {
+        "best": 95.750000000061,
+        "passes": 6
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 5,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 0,
+      "crossContacts": 1,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "brno",
+      "size": 20,
+      "laps": 5,
+      "checksum": "0f91436a21b63ea2",
+      "lmp": {
+        "best": 103.38333333327691,
+        "passes": 0
+      },
+      "gt": {
+        "best": 116.71666666656051,
+        "passes": 0
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 5,
+      "spins": 1,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "chang",
+      "size": 20,
+      "laps": 5,
+      "checksum": "78bf1be47246e6e3",
+      "lmp": {
+        "best": 82.26666666672679,
+        "passes": 5
+      },
+      "gt": {
+        "best": 92.2166666665828,
+        "passes": 2
+      },
+      "quick": 1,
+      "finished": 20,
+      "contacts": 7,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "cleveland",
+      "size": 20,
+      "laps": 5,
+      "checksum": "0f7c7f920824d467",
+      "lmp": {
+        "best": 67.46666666672036,
+        "passes": 2
+      },
+      "gt": {
+        "best": 75.28333333335924,
+        "passes": 0
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 7,
+      "spins": 1,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "daytona",
+      "size": 20,
+      "laps": 5,
+      "checksum": "f64009f417432d08",
+      "lmp": {
+        "best": 101.64999999997707,
+        "passes": 11
+      },
+      "gt": {
+        "best": 113.73333333324936,
+        "passes": 32
+      },
+      "quick": 4,
+      "finished": 20,
+      "contacts": 6,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "dijon",
+      "size": 20,
+      "laps": 5,
+      "checksum": "61bdf357b598f800",
+      "lmp": {
+        "best": 58.68333333329767,
+        "passes": 8
+      },
+      "gt": {
+        "best": 67.60000000000545,
+        "passes": 4
+      },
+      "quick": 1,
+      "finished": 20,
+      "contacts": 3,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "enna-pergusa",
+      "size": 20,
+      "laps": 5,
+      "checksum": "fa21cc673497b49a",
+      "lmp": {
+        "best": 89.75000000003337,
+        "passes": 0
+      },
+      "gt": {
+        "best": 99.25000000006708,
+        "passes": 1
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 11,
+      "spins": 2,
+      "barriers": 2,
+      "lapping": 0,
+      "crossContacts": 1,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "fuji",
+      "size": 20,
+      "laps": 5,
+      "checksum": "fafd04b09b239a23",
+      "lmp": {
+        "best": 86.41666666658807,
+        "passes": 1
+      },
+      "gt": {
+        "best": 97.21666666665143,
+        "passes": 8
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 7,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "hockenheim",
+      "size": 20,
+      "laps": 5,
+      "checksum": "1172a79e41467c0e",
+      "lmp": {
+        "best": 89.28333333325213,
+        "passes": 0
+      },
+      "gt": {
+        "best": 99.9499999999091,
+        "passes": 0
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 9,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "imola",
+      "size": 20,
+      "laps": 5,
+      "checksum": "a59d36caa6757f0f",
+      "lmp": {
+        "best": 91.36666666658357,
+        "passes": 2
+      },
+      "gt": {
+        "best": 101.98333333324058,
+        "passes": 2
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 6,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "indianapolis",
+      "size": 20,
+      "laps": 5,
+      "checksum": "c6873ed8fd05d9c8",
+      "lmp": {
+        "best": 72.98333333326696,
+        "passes": 18
+      },
+      "gt": {
+        "best": 81.84999999992556,
+        "passes": 0
+      },
+      "quick": 4,
+      "finished": 20,
+      "contacts": 8,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "interlagos",
+      "size": 20,
+      "laps": 5,
+      "checksum": "49fda623a77622fa",
+      "lmp": {
+        "best": 79.76666666660756,
+        "passes": 1
+      },
+      "gt": {
+        "best": 90.85000000004872,
+        "passes": 1
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 2,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "kyalami",
+      "size": 20,
+      "laps": 5,
+      "checksum": "a4212a491b6825a8",
+      "lmp": {
+        "best": 86.86666666670936,
+        "passes": 3
+      },
+      "gt": {
+        "best": 97.56666666665399,
+        "passes": 1
+      },
+      "quick": 1,
+      "finished": 20,
+      "contacts": 5,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "laguna-seca",
+      "size": 20,
+      "laps": 5,
+      "seed": 27,
+      "checksum": "9931ea58dea377f7",
+      "lmp": {
+        "best": 73.96666666660127,
+        "passes": 1
+      },
+      "gt": {
+        "best": 83.11666666668114,
+        "passes": 2
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 14,
+      "spins": 3,
+      "barriers": 2,
+      "lapping": 0,
+      "crossContacts": 2,
+      "crossSpins": 0
+    },
+    {
+      "id": "le-mans",
+      "size": 20,
+      "laps": 5,
+      "checksum": "dcfa17a3b9b2dd61",
+      "lmp": {
+        "best": 200.04999999981806,
+        "passes": 82
+      },
+      "gt": {
+        "best": 220.66666666646597,
+        "passes": 56
+      },
+      "quick": 21,
+      "finished": 20,
+      "contacts": 29,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "long-beach",
+      "size": 20,
+      "laps": 5,
+      "checksum": "9bac7d825bf6236b",
+      "lmp": {
+        "best": 69.76666666665355,
+        "passes": 0
+      },
+      "gt": {
+        "best": 77.2999999999297,
+        "passes": 7
+      },
+      "quick": 2,
+      "finished": 20,
+      "contacts": 5,
+      "spins": 3,
+      "barriers": 5,
+      "lapping": 0,
+      "crossContacts": 2,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "montreal",
+      "size": 20,
+      "laps": 5,
+      "checksum": "eeca5558ac17b010",
+      "lmp": {
+        "best": 84.63333333337226,
+        "passes": 0
+      },
+      "gt": {
+        "best": 93.3166666665818,
+        "passes": 0
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 3,
+      "spins": 1,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "monza",
+      "size": 20,
+      "laps": 5,
+      "checksum": "5c637e2c12c6c4b0",
+      "lmp": {
+        "best": 92.06666666658293,
+        "passes": 14
+      },
+      "gt": {
+        "best": 101.78333333330019,
+        "passes": 1
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 2,
+      "spins": 1,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "mosport",
+      "size": 20,
+      "laps": 5,
+      "checksum": "966f60adfcaf8da3",
+      "lmp": {
+        "best": 60.466666666615566,
+        "passes": 8
+      },
+      "gt": {
+        "best": 69.44999999999473,
+        "passes": 10
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 8,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "mount-panorama",
+      "size": 20,
+      "laps": 5,
+      "checksum": "478be86d04788f0d",
+      "lmp": {
+        "best": 103.14999999990619,
+        "passes": 16
+      },
+      "gt": {
+        "best": 115.69999999989477,
+        "passes": 6
+      },
+      "quick": 2,
+      "finished": 20,
+      "contacts": 9,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "mugello",
+      "size": 20,
+      "laps": 5,
+      "checksum": "e1243ad7321dc28a",
+      "lmp": {
+        "best": 90.76666666658411,
+        "passes": 6
+      },
+      "gt": {
+        "best": 103.88333333330189,
+        "passes": 4
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 7,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "norisring",
+      "size": 20,
+      "laps": 5,
+      "checksum": "f0d491a93781ea02",
+      "lmp": {
+        "best": 45.03333333336917,
+        "passes": 11
+      },
+      "gt": {
+        "best": 49.86666666665903,
+        "passes": 0
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 6,
+      "spins": 3,
+      "barriers": 1,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "nurburgring",
+      "size": 20,
+      "laps": 5,
+      "checksum": "84a6ce206e57858e",
+      "lmp": {
+        "best": 101.33333333324117,
+        "passes": 1
+      },
+      "gt": {
+        "best": 114.53333333322917,
+        "passes": 0
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 1,
+      "spins": 1,
+      "barriers": 2,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "portimao",
+      "size": 20,
+      "laps": 5,
+      "checksum": "b8782b7e5c6e3249",
+      "lmp": {
+        "best": 93.03333333324872,
+        "passes": 16
+      },
+      "gt": {
+        "best": 104.76666666657138,
+        "passes": 5
+      },
+      "quick": 2,
+      "finished": 20,
+      "contacts": 3,
+      "spins": 2,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 1,
+      "crossSpins": 1,
+      "seed": 27
+    },
+    {
+      "id": "red-bull-ring",
+      "size": 20,
+      "laps": 5,
+      "checksum": "7b6086bc04a37c8f",
+      "lmp": {
+        "best": 75.83333333335722,
+        "passes": 11
+      },
+      "gt": {
+        "best": 84.6666666667202,
+        "passes": 8
+      },
+      "quick": 1,
+      "finished": 20,
+      "contacts": 2,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "sachsenring",
+      "size": 20,
+      "laps": 5,
+      "checksum": "affc6eca2ccbee89",
+      "lmp": {
+        "best": 71.18333333326859,
+        "passes": 0
+      },
+      "gt": {
+        "best": 81.03333333325963,
+        "passes": 0
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 5,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "silverstone",
+      "size": 20,
+      "laps": 5,
+      "checksum": "3a5b0369e86f8a3b",
+      "lmp": {
+        "best": 105.93333333323699,
+        "passes": 4
+      },
+      "gt": {
+        "best": 119.93333333322425,
+        "passes": 5
+      },
+      "quick": 2,
+      "finished": 20,
+      "contacts": 5,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "spa",
+      "size": 20,
+      "laps": 5,
+      "checksum": "e8b3c2273270cbb6",
+      "lmp": {
+        "best": 114.81666666656224,
+        "passes": 13
+      },
+      "gt": {
+        "best": 129.49999999988222,
+        "passes": 0
+      },
+      "quick": 1,
+      "finished": 20,
+      "contacts": 3,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "surfers-paradise",
+      "size": 20,
+      "laps": 5,
+      "seed": 27,
+      "checksum": "067a6cdf9fbf926b",
+      "lmp": {
+        "best": 99.53333333324281,
+        "passes": 0
+      },
+      "gt": {
+        "best": 109.96666666656665,
+        "passes": 0
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 8,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0
+    },
+    {
+      "id": "suzuka",
+      "size": 20,
+      "laps": 5,
+      "checksum": "e9cd6cbcc0e814b3",
+      "lmp": {
+        "best": 99.19999999990978,
+        "passes": 12
+      },
+      "gt": {
+        "best": 112.96666666656392,
+        "passes": 0
+      },
+      "quick": 1,
+      "finished": 20,
+      "contacts": 9,
+      "spins": 1,
+      "barriers": 1,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "valencia",
+      "size": 20,
+      "laps": 5,
+      "checksum": "89cc18fca94d8288",
+      "lmp": {
+        "best": 84.48333333337159,
+        "passes": 0
+      },
+      "gt": {
+        "best": 94.86666666672663,
+        "passes": 3
+      },
+      "quick": 2,
+      "finished": 20,
+      "contacts": 8,
+      "spins": 2,
+      "barriers": 3,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "watkins-glen-long",
+      "size": 20,
+      "laps": 5,
+      "checksum": "d9e4902861583280",
+      "lmp": {
+        "best": 89.58333333325186,
+        "passes": 3
+      },
+      "gt": {
+        "best": 101.61666666664763,
+        "passes": 4
+      },
+      "quick": 1,
+      "finished": 20,
+      "contacts": 5,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    },
+    {
+      "id": "watkins-glen-short",
+      "size": 20,
+      "laps": 5,
+      "checksum": "68445b0bf648cef8",
+      "lmp": {
+        "best": 56.94999999999676,
+        "passes": 23
+      },
+      "gt": {
+        "best": 64.91666666660763,
+        "passes": 21
+      },
+      "quick": 3,
+      "finished": 20,
+      "contacts": 12,
+      "spins": 0,
+      "barriers": 0,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0,
+      "seed": 27
+    }
+  ],
+  "additionalStarts": [
+    {
+      "id": "laguna-seca",
+      "size": 40,
+      "laps": 12,
+      "seed": 51,
+      "checksum": "41bb0ecfbe42a198",
+      "lmp": {
+        "best": 73.73333333326627,
+        "passes": 137
+      },
+      "gt": {
+        "best": 83.13333333325772,
+        "passes": 5
+      },
+      "quick": 14,
+      "finished": 40,
+      "contacts": 16,
+      "spins": 2,
+      "barriers": 2,
+      "lapping": 367,
+      "crossContacts": 3,
+      "crossSpins": 0
+    },
+    {
+      "id": "surfers-paradise",
+      "size": 40,
+      "laps": 12,
+      "seed": 51,
+      "checksum": "7c900fff11d836d5",
+      "lmp": {
+        "best": 99.54999999996008,
+        "passes": 116
+      },
+      "gt": {
+        "best": 109.78333333323349,
+        "passes": 1
+      },
+      "quick": 13,
+      "finished": 40,
+      "contacts": 58,
+      "spins": 1,
+      "barriers": 3,
+      "lapping": 241,
+      "crossContacts": 10,
+      "crossSpins": 1
+    }
+  ]
+}

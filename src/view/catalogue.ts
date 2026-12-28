@@ -43,7 +43,7 @@ export function renderCatalogue(host: HTMLElement) {
   prototypes.append(controls, element('p', '20 prototypes · Two cars per team · Five dry laps without stops · Separate from the saved career.'));
   const mixed = element('details', '', 'mixed-trial');
   mixed.open = params.has('mixed');
-  mixed.append(element('summary', 'LMP900 + GT1 · Daytona and Spa'));
+  mixed.append(element('summary', 'LMP900 + GT1 · ' + mixedTracks.length + ' circuits'));
   const options = tools();
   const layout = select(options, 'mixed-track', 'Circuit', Object.fromEntries(mixedTracks.map(id => [id, layouts[id][0]])));
   const seed = select(options, 'mixed-seed', 'Seed', Object.fromEntries(mixedSeeds.map(n => [n, String(n)])));
@@ -51,18 +51,21 @@ export function renderCatalogue(host: HTMLElement) {
   const gt = select(options, 'mixed-gt', 'GT1 pole', gtModels);
   const size = select(options, 'mixed-size', 'Grid', { 20: '10 + 10 cars', 40: '20 + 20 cars' });
   const laps = select(options, 'mixed-laps', 'Distance', { 12: '12 laps', 5: '5 laps' });
+  const control = select(options, 'mixed-control', 'Race control', {
+    auto: 'Automatic', demo: 'Flag demonstration', off: 'Green running only',
+  });
   for (const [input, key, fallback] of [[layout, 'track', 'daytona'], [seed, 'seed', '27'],
     [prototype, 'model', 'audi'], [gt, 'gt', 'viper'],
-    [size, 'size', '20'], [laps, 'laps', '12']] as const) {
+    [size, 'size', '20'], [laps, 'laps', '12'], [control, 'control', 'auto']] as const) {
     input.value = mixed.open ? params.get(key) ?? fallback : fallback;
     if (!input.value) input.value = fallback;
   }
   const start = element('button', 'Load mixed race', 'load-mixed');
   start.onclick = () => {
     location.search = new URLSearchParams({ mixed: 'race', track: layout.value, seed: seed.value, format: 'mixed',
-      model: prototype.value, gt: gt.value, size: size.value, laps: laps.value }).toString();
+      model: prototype.value, gt: gt.value, size: size.value, laps: laps.value, control: control.value }).toString();
   };
   options.append(start);
-  mixed.append(options, element('p', 'Choose 12 laps to jump to the first blue flag. Change the seed to vary the starts and traffic. Dry race, no stops or career changes.'));
+  mixed.append(options, element('p', 'Choose 12 laps for lapping traffic. Flag demonstration calls local yellow at 0:30, full-course yellow at 1:00 and the safety car at 1:30. Dry race, no stops or career changes.'));
   host.append(mixed, prototypes, overlap, box);
 }

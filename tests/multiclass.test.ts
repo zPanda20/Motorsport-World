@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { gtModels, mixedField, parseMixed, validateMixed, type GT } from '../src/race/multiclass.ts';
+import { mixedTracks, gtModels, mixedField, parseMixed, validateMixed, type GT } from '../src/race/multiclass.ts';
 import { prototypeField, prototypeModels, type Prototype } from '../src/race/prototypes.ts';
 import { roster } from '../src/world/roster.ts';
 
@@ -21,15 +21,17 @@ test('mixed links require an approved road course, one pole per class and an all
     params.delete(key);
     assert.throws(() => parseMixed(params));
   }
-  for (const change of [{ track: 'daytona-oval' }, { track: 'le-mans' }, { seed: '0' }, { seed: '027' }, { format: 'works' }, { model: 'viper' },
+  for (const change of [{ track: 'daytona-oval' }, { track: 'monaco-eprix' }, { seed: '0' }, { seed: '027' }, { format: 'works' }, { model: 'viper' },
     { gt: 'bentley' }, { gt: 'constructor' }, { model: '__proto__' }, { laps: '5.0' }, { size: '020' }])
     assert.throws(() => parseMixed(new URLSearchParams({ ...input, ...change } as Record<string, string>)));
 });
 
-test('Spa shares seats with Daytona but has a separate event and reproducible seed', () => {
-  const params = new URLSearchParams('format=mixed&track=spa&gt=viper&model=audi&size=40&laps=12&seed=51');
+for (const track of mixedTracks.filter(id => id !== 'daytona')) test(track + ' shares seats with Daytona but has a separate event and reproducible seed', () => {
+  const params = new URLSearchParams('format=mixed&gt=viper&model=audi&size=40&laps=12&seed=51');
+  params.set('track', track);
   const race = mixedField(parseMixed(params));
   assert.equal(race.seed, 51);
+  validateMixed(race, track);
   const daytona = mixedField(trial);
   assert.equal(daytona.seed, 27);
   assert.deepEqual(race.entries.map(e => e.seatId), daytona.entries.map(e => e.seatId));
