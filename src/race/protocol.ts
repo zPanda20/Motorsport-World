@@ -6,12 +6,16 @@ import type { CarResult, RaceEvent, TimelineInfo } from 'race-manager-3d-engine'
 
 export type RemoteTiming = { tick: number; lap: number; order: number[]; finished: boolean };
 
+export type TrafficStats = ReturnType<import('./traffic.ts').TrafficCounter['stats']>;
+export type TrafficUpdate = TrafficStats & { tick: number; first?: number };
+
 export type RaceSummary = {
   seed: number;
   ticks: number;
   team?: Model | null;
   orders?: (Order & { tick: number })[];
   checksum: string;
+  traffic?: TrafficStats;
   classification: (CarResult & { entryId: string; driverId: string })[];
 };
 
@@ -23,5 +27,5 @@ export type WorkerRequest =
 export type WorkerReply =
   | { type: 'ready'; info: TimelineInfo; frame: Float32Array }
   | { type: 'frames'; frames: { tick: number; frame: Float32Array }[]; events: RaceEvent[];
-      receipts: { order: Order; tick: number; rejection?: string }[]; result?: RaceSummary; pair?: Pair; updates?: RemoteTiming[] }
+      receipts: { order: Order; tick: number; rejection?: string }[]; result?: RaceSummary; traffic?: TrafficUpdate[]; pair?: Pair; updates?: RemoteTiming[] }
   | { type: 'error'; message: string };

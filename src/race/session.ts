@@ -4,9 +4,10 @@ import {
 } from 'race-manager-3d-engine';
 import type { Order, Model } from './strategy.ts';
 import type { Seat } from '../world/roster.ts';
-import { validateMixed } from './multiclass.ts';
+import { isMixedTrack, validateMixed } from './multiclass.ts';
 import { setup, teams } from './grid.ts';
-import type { RaceSummary, WorkerReply } from './protocol.ts';
+import { TrafficCounter } from './traffic.ts';
+import type { RaceSummary, WorkerReply, TrafficUpdate } from './protocol.ts';
 
 const limit = 180 * setup.laps * TICK_RATE;
 export type Field = { seed: number; laps: number; weather: string; entries: Seat[] };
@@ -43,9 +44,9 @@ export function startSession(ctx: RaceContext, watched: boolean, team?: Model | 
   const grid = team === undefined ? setup : { ...setup, entries: setup.entries.map(entry => ({
     ...entry, calls: { managed: entry.model === team },
   })) };
-  if (ctx.rules.id === 'daytona-mixed') {
-    if (!field || team !== undefined || ctx.track.def.id !== 'daytona') throw Error('Expected Daytona mixed grid');
-    validateMixed(field);
+  if (ctx.rules.id === 'mixed') {
+    if (!field || team !== undefined || !isMixedTrack(ctx.track.def.id)) throw Error('Expected mixed grid');
+    validateMixed(field, ctx.track.def.id);
   } else {
     const expectedClass = ctx.rules.id === 'lmp900' ? 'lmp900' : 'c1';
     if ((field ?? grid).entries.some(e => e.classId !== expectedClass))
@@ -53,6 +54,8 @@ export function startSession(ctx: RaceContext, watched: boolean, team?: Model | 
   }
   const race = createRace(ctx, field ?? grid, { frames: watched ? 'latest' : 'none' });
   const info = race.info();
+  const traffic = ctx.rules.id === 'mixed' && field ? new TrafficCounter(field.entries, race.lapLength) : null;
+  let previous = traffic?.stats();
   return {
     info,
     initial: () => writeFrame(race),
@@ -70,6 +73,7 @@ export function startSession(ctx: RaceContext, watched: boolean, team?: Model | 
       }));
       const receipts: Extract<WorkerReply, { type: 'frames' }>['receipts'] = [];
       const frames = [];
+      const changes: TrafficUpdate[] = [];
       const events: RaceEvent[] = [];
       while (race.tick < target && !race.finished) {
         const before = race.tick;
@@ -92,6 +96,24 @@ export function startSession(ctx: RaceContext, watched: boolean, team?: Model | 
           if (field ? !Number.isFinite(car.x + car.z + car.v + car.s + car.d + car.progress + car.yaw)
             : Object.values(car).some(invalid)) throw Error('Non-finite car state at tick ' + race.tick);
         }
+        if (traffic) {
+          for (const event of next.events) traffic.event(event);
+          if (race.tick % info.frameTicks === 0) {
+            // Observe identical simulation ticks with or without a renderer.
+            const cars = race.cars.map(car => ({
+              progress: car.progress, active: race.racing(car), blue: (car.ext as { blue?: number }).blue ?? 0,
+            }));
+            traffic.sample(cars);
+            const stats = traffic.stats();
+            if (stats.passes !== previous!.passes || stats.contacts !== previous!.contacts ||
+                stats.spins !== previous!.spins || stats.flagged !== previous!.flagged) {
+              const first = !previous!.flagged && stats.flagged
+                ? cars.find(c => c.active && c.blue && cars[c.blue - 1].active)!.blue - 1 : undefined;
+              changes.push({ ...stats, tick: race.tick, first });
+              previous = stats;
+            }
+          }
+        }
         if (watched && race.tick % info.frameTicks === 0) {
           const frame = writeFrame(race);
           if (!frame.every(Number.isFinite)) throw Error('Invalid render frame');
@@ -99,7 +121,9 @@ export function startSession(ctx: RaceContext, watched: boolean, team?: Model | 
         }
       }
       if (!race.finished && race.tick >= limit) throw Error('Race exceeded tick limit');
-      return { type: 'frames', frames, events, receipts, result: race.finished ? summary(race, team) : undefined };
+      const result: RaceSummary | undefined = race.finished ? summary(race, team) : undefined;
+      if (result && traffic) result.traffic = traffic.stats();
+      return { type: 'frames', frames, events, receipts, result, traffic: changes.length ? changes : undefined };
     },
   };
 }

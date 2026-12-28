@@ -1,8 +1,8 @@
-name: Daytona multi-class Pages preview
+name: Mixed traffic Pages preview
 
 on:
   push:
-    branches: [dev/daytona-multiclass]
+    branches: [dev/mixed-traffic]
 
 permissions: {}
 
@@ -36,6 +36,7 @@ jobs:
       - run: npm run overlap
       - run: npm run lmp900
       - run: npm run daytona
+      - run: npm run traffic
       - run: npm run build -- --base "$BASE_PATH"
       - name: Check the Pages build in Chrome
         run: |
@@ -53,6 +54,7 @@ jobs:
           npm run capture:overlap -- "$url"
           npm run capture:lmp900 -- "$url"
           npm run capture:daytona -- "$url"
+          npm run capture:traffic -- "$url"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
@@ -68,6 +70,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified Daytona build
+      - name: Deploy verified mixed traffic build
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

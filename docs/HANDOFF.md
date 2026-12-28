@@ -1,4 +1,15 @@
-# Motorsport World • Daytona multi-class
+# Motorsport World • Mixed traffic at Spa and Daytona
+
+The owner approved both trials. Merged [#9](https://github.com/zPanda20/Motorsport-World/pull/9) at c1792bf992314cb970e22e78c669618d9400fce5 and retargeted [#10](https://github.com/zPanda20/Motorsport-World/pull/10) to main, merged at f1eb67de7bce4ba5201d6a03d1e5dfd9ccaca027. Verified the merged tree equals the tested Daytona head. Next preview branch dev/mixed-traffic, held for review.
+
+- [Spa trial](https://zpanda20.github.io/Motorsport-World/?mixed=setup&track=spa) follows the previous handoff. Compare contact and lapping across Spa and Daytona with three deterministic starts. No new assets or dependency versions. The existing Garage and engine pins below apply. Circuit choice, Spa GT1 multipliers and seeds are test assumptions. No new career or scoring decisions.
+- Run npm ci, npm run content, npm run typecheck, npm test, npm run daytona, npm run traffic and npm run build -- --base /Motorsport-World/. Use npm run dev and npm run capture:traffic -- http://127.0.0.1:5173/ in a second terminal with Chrome. See CONTRACTS for event definitions and limits.
+- All six 20-car, 12-lap runs flagged all ten GT1 drivers. Each GT1 car finished one lap down. Spa seeds 27, 51 and 83 had 100 lapping moves each, 6/8/8 mixed contacts and 1/2/0 mixed spin events. Daytona had 88/100/98 lapping moves, 3/6/7 contacts and 1/1/3 spins. Spa seed 27 matched in watched and headless modes at 2982f56dab9f2b4a. Daytona 27 retained c2e17ba4a1da8044. See docs/evidence/traffic.json.
+- Local checks passed 82/82 tests, typecheck and production build. Chrome matched the 20-car Spa seed 27 headless result after cancelling then repeating the jump. At 16:01.433 the viewer paused on Audi #1. Verified the 40-car Spa grid and start on seed 83. No console, page or request errors. Reviewed three consecutive frames each at the start and in traffic, plus the first pass. No obvious paint, alignment, wheel contact or flicker issues in these samples. See docs/evidence/spa-browser.json.
+- The original capture read two blank frames between WebGL draws while waiting for physics. Sample the render timestamp for mixed races. Independent review caught a cancellation assertion that could run before the original time was displayed. Wait for the clock. The second review and repeat capture passed. The Pages rule allows dev/mixed-traffic explicitly. Check Actions for CI and deployment results.
+- Next recommendation after approval is to examine the mixed contacts on Spa seed 51 and Daytona seed 83. Compare passing decisions during braking and recovery with the measured baseline before tuning. Both classes still share mass and conservative contact dimensions. Individual body dimensions would require a shared engine change outside this repo.
+
+## Daytona multi-class archive
 
 [Daytona trial](https://zpanda20.github.io/Motorsport-World/?mixed) on dev/daytona-multiclass. Based on [PR #9](https://github.com/zPanda20/Motorsport-World/pull/9) at 1257359cba1f0a5c1d0e1f7f37a2da28a6bc5b34. Keep both changes open for owner review. The exact branch has its own github-pages environment rule. The branch workflow runs all preview regressions and publishes after success. Check Actions for the current deployment SHA.
 

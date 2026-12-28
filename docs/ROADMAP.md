@@ -57,6 +57,12 @@ Use the existing dry five-lap C1 race on both circuits. Run Hockenheim and Fuji 
 - Save a confirmed decision before either race. Score both together. Reload both tables and reconcile both incomes and costs exactly once. Reject stale tabs and incomplete pairs. Replays cannot spend or score.
 - Keep this trial separate from existing saves. Another class, team entry and failure, manufacturer withdrawal and return, and editing remain separate future steps.
 
+### After M6 · Mixed traffic at Spa and Daytona
+
+- Run both layouts with seeds 27, 51 and 83. Keep existing Daytona links and seed 27 results intact. Validate the extended grid, including the last row at Spa.
+- Record distinct GT1 drivers shown blue flags, completed lapping moves, cross-class contacts and spin events. Verify counters are independent of playback and exclude repeat passes for the same lap.
+- Jump to the first actual blue flag in a 12-lap run. Pause on the chasing prototype. Check cancellation, changes to the seed and field, consecutive frames, and identical final Spa results in Chrome and Node. No calendar, scoring or save changes.
+
 ### After M6 · Daytona multi-class review
 
 - On the Daytona road course, race both classes together. Check every driver over three solo flying laps against the owner’s bands. Keep the prototype-only option.

@@ -6,7 +6,7 @@ import { gtModels, mixedLayout, type GT } from '../race/multiclass.ts';
 import { prototypeModels, type Prototype } from '../race/prototypes.ts';
 import { loadLayout, parseExhibition, exhibitionField } from '../race/trial.ts';
 import { setup as trial, teams } from '../race/grid.ts';
-import type { RaceSummary, WorkerReply, WorkerRequest } from '../race/protocol.ts';
+import type { TrafficUpdate, RaceSummary, WorkerReply, WorkerRequest } from '../race/protocol.ts';
 import { circuit } from './circuit.ts';
 import { loadField } from './factory.ts';
 import './race.css';
@@ -73,7 +73,9 @@ document.body.innerHTML = `
       <option value="">Overall</option><option value="lmp900">LMP900</option><option value="gt1">GT1</option>
     </select></label>
     <div id="class-timing"></div>
-    <button id="blue" hidden></button>` : ''}
+    <button id="blue" hidden></button>
+    ${setup.laps === 12 ? '<button id="jump" disabled>Jump to first blue flag</button>' : ''}
+    <small id="traffic"></small>` : ''}
     <div id="rows" role="group" aria-label="Select a driver to follow"></div>
     <small id="proof" role="status"></small>
   </aside>
@@ -109,6 +111,20 @@ battle.onclick = () => {
   if (chase !== null) { follow = chase; dirty = true; }
 };
 
+const jump = document.querySelector<HTMLButtonElement>('#jump');
+const stats = document.querySelector('#traffic');
+const trafficLog: TrafficUpdate[] = [];
+let firstFlag: TrafficUpdate | undefined;
+let seeking = false, noTraffic = false;
+if (jump) jump.onclick = () => {
+  seeking = !seeking;
+  clock.paused = true;
+  started = true;
+  play.disabled = speed.disabled = seeking;
+  play.textContent = 'Resume';
+  jump.textContent = seeking ? 'Cancel jump' : 'Jump to first blue flag';
+  dirty = true;
+};
 const filter = document.querySelector<HTMLSelectElement>('#classification');
 const blue = document.querySelector<HTMLButtonElement>('#blue');
 if (filter) filter.onchange = () => { dirty = true; };
@@ -230,7 +246,17 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
       ' · ' + pair.gap.toFixed(2) + ' s'
     : 'No battle within 1 s';
   const finish = result?.classification.filter(r => included(r.car));
-  if (mixed && blue) {
+  if (mixed && blue && stats) {
+    if (jump) {
+      jump.hidden = !!result || !!firstFlag && clock.t >= firstFlag.tick / TICK_RATE;
+      jump.disabled = (play.disabled && !seeking) || noTraffic;
+    }
+    // Worker batches can extend well beyond the playhead after cancelling a jump.
+    while (trafficLog.length > 1 && trafficLog[1].tick / TICK_RATE <= clock.t) trafficLog.shift();
+    const log = result?.traffic ?? (trafficLog[0]?.tick / TICK_RATE <= clock.t ? trafficLog[0] : undefined);
+    stats.textContent = 'Seed ' + setup.seed + ' · GT1 flagged ' + (log?.flagged ?? 0) +
+      ' · Lapping passes ' + (log?.passes ?? 0) + '\nCross-class contacts ' + (log?.contacts ?? 0) +
+      ' · Spins ' + (log?.spins ?? 0);
     const order = result?.classification ?? live;
     const lines = ['lmp900', 'gt1'].map(id => {
       const group = order.filter(r => setup.entries[r.car].classId === id);
@@ -301,6 +327,7 @@ async function watch() {
   function fail(error: unknown) {
     worker.terminate();
     failed = true;
+    if (jump) jump.disabled = true;
     play.disabled = true;
     status.textContent = 'Race failed · ' + String(error);
     console.error(error);
@@ -323,6 +350,10 @@ async function watch() {
           'Accepted at ' + time(data.receipts[0].tick / TICK_RATE));
         for (const f of data.frames) tl!.addFrame(f.tick, f.frame);
         tl!.addEvents(data.events);
+        if (data.traffic) {
+          trafficLog.push(...data.traffic);
+          firstFlag ??= data.traffic.find(update => update.first !== undefined);
+        }
         if (data.updates) updates.push(...data.updates);
         if (data.pair) reports = data.pair;
         if (data.result) {
@@ -357,6 +388,33 @@ async function watch() {
       const dt = Math.max(0, Math.min(0.5, (now - last) / 1000));
       last = now;
       if (!tl) return;
+      if (seeking) {
+        if (!firstFlag && !result) {
+          if (!pending) {
+            post({ type: 'advance', tick: Math.ceil((tl.newest + 45) * TICK_RATE), orders: [] });
+            pending = true;
+          }
+          status.textContent = 'Simulating traffic · ' + time(tl.newest);
+          return;
+        }
+        // Seek only to an actual frame in this worker's timeline. If no
+        // flag occurred leave the race at its original position.
+        seeking = false;
+        play.disabled = speed.disabled = false;
+        jump!.hidden = true;
+        if (firstFlag) {
+          clock.end = tl.newest;
+          clock.seek(firstFlag.tick / TICK_RATE);
+          clock.speed = 1;
+          speed.value = '1';
+          follow = firstFlag.first!;
+          effects.clear();
+        } else {
+          noTraffic = true;
+          jump!.textContent = 'No blue flag this race';
+        }
+        dirty = true;
+      }
       // Keep the management window short. Orders go into the first unsimulated
       // tick. At high playback rates the worker may be up to 3 s ahead.
       const ahead = team ? Math.max(0.4, clock.speed / 10) : 4 + clock.speed;
@@ -413,6 +471,8 @@ async function watch() {
       horizon.position.x = stage.camera.position.x;
       horizon.position.z = stage.camera.position.z;
       stage.renderer.render(stage.scene, stage.camera);
+      // A worker can be buffering for several animation callbacks between draws.
+      if (mixed) canvas.dataset.raceTime = String(clock.t);
       if (dirty || now - lastTiming >= 100 || final) {
         timing(tl, car, follow === null ? 'TV · ' + (lostSpot ? 'chase' : shot.cam) : 'Follow', final);
         lastTiming = now;
@@ -437,7 +497,7 @@ async function watch() {
             document.querySelector('#proof')!.setAttribute('data-verified', 'true');
           }).catch(fail);
         } else if (exhibition) {
-          console.info((mixed ? 'Daytona result ' : prototypes ? 'LMP900 result ' : 'M6 result ') + JSON.stringify(final));
+          console.info((mixed ? trackName + ' result ' : prototypes ? 'LMP900 result ' : 'M6 result ') + JSON.stringify(final));
           document.querySelector('#proof')!.setAttribute('data-verified', 'true');
         } else console.info((strategy ? 'M2 result ' : 'M1 result ') + JSON.stringify(final));
       }

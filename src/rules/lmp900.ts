@@ -21,15 +21,19 @@ export const prototypeRules: RulesPlugin<Draft> = {
   },
   setupCar(ctx) {
     const car = c1Rules.setupCar(ctx);
+    const gt = (ctx.entry as Seat).classId === 'gt1';
+    if (gt) car.style = 'clean';
     if (ctx.track.def.id === 'daytona') {
       // Daytona road course, dry solo flying laps. Grip makes the engine
       // recompute corner and braking speeds. Pace also limits straight speed.
-      const gt = (ctx.entry as Seat).classId === 'gt1';
       car.grip.asphalt = gt ? 0.745 : 0.84;
       car.ext.base *= gt ? 0.875 : 0.92;
-      car.pace.asphalt = car.ext.base;
-      if (gt) car.style = 'clean';
+    } else if (ctx.track.def.id === 'spa' && gt) {
+      // Provisional relative performance. Preserve the single-class Spa baseline.
+      car.grip.asphalt = 0.88;
+      car.ext.base *= 0.945;
     }
+    car.pace.asphalt = car.ext.base;
     return car;
   },
   beforeTick(race, dt) { c1Rules.beforeTick!(race, dt); dragSpins(race, dt); },

@@ -8,7 +8,7 @@ const trial = { format: 'mixed', track: 'daytona', model: 'audi', gt: 'viper', l
 const prototypes = Object.keys(prototypeModels) as Prototype[];
 const gt = Object.keys(gtModels) as GT[];
 
-test('mixed links require Daytona road course, one pole per class and an allowed distance and grid', () => {
+test('mixed links require an approved road course, one pole per class and an allowed distance and grid', () => {
   const input = { ...trial, size: '40', laps: '12' };
   for (const model of prototypes) for (const make of gt) for (const size of ['20', '40']) for (const laps of ['5', '12']) {
     const params = new URLSearchParams({ ...input, model, gt: make, size, laps });
@@ -21,9 +21,21 @@ test('mixed links require Daytona road course, one pole per class and an allowed
     params.delete(key);
     assert.throws(() => parseMixed(params));
   }
-  for (const change of [{ track: 'daytona-oval' }, { track: 'spa' }, { format: 'works' }, { model: 'viper' },
+  for (const change of [{ track: 'daytona-oval' }, { track: 'le-mans' }, { seed: '0' }, { seed: '027' }, { format: 'works' }, { model: 'viper' },
     { gt: 'bentley' }, { gt: 'constructor' }, { model: '__proto__' }, { laps: '5.0' }, { size: '020' }])
-    assert.throws(() => parseMixed(new URLSearchParams({ ...input, ...change })));
+    assert.throws(() => parseMixed(new URLSearchParams({ ...input, ...change } as Record<string, string>)));
+});
+
+test('Spa shares seats with Daytona but has a separate event and reproducible seed', () => {
+  const params = new URLSearchParams('format=mixed&track=spa&gt=viper&model=audi&size=40&laps=12&seed=51');
+  const race = mixedField(parseMixed(params));
+  assert.equal(race.seed, 51);
+  const daytona = mixedField(trial);
+  assert.equal(daytona.seed, 27);
+  assert.deepEqual(race.entries.map(e => e.seatId), daytona.entries.map(e => e.seatId));
+  assert.throws(() => validateMixed(race, 'daytona'));
+  params.append('seed', '83');
+  assert.throws(() => parseMixed(params));
 });
 
 test('shared teams have separate programmes, people and cars in the same competition', () => {
@@ -74,10 +86,10 @@ test('reject malformed entries, duplicate assignments, mixed starting groups and
     { programmeId: entries[2].programmeId }, { organisationId: 'nismo' }, { seasonId: 'other' }]) {
     const field = structuredClone(baseline);
     Object.assign(field.entries[20], change);
-    assert.throws(() => validateMixed(field));
+    assert.throws(() => validateMixed(field, trial.track));
   }
   const crossed = [...entries];
   [crossed[19], crossed[20]] = [crossed[20], crossed[19]];
   for (const change of [{ entries: crossed }, { entries: entries.slice(0, 20) }, { entries: entries.slice(1) },
-    { laps: 7 }, { seed: 99 }, { weather: 'wet' }]) assert.throws(() => validateMixed({ ...baseline, ...change }));
+    { laps: 7 }, { seed: 99 }, { weather: 'wet' }]) assert.throws(() => validateMixed({ ...baseline, ...change }, trial.track));
 });

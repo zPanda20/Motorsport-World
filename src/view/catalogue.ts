@@ -1,6 +1,6 @@
 import { circuits, layouts, makes, models } from '../race/catalogue.ts';
 import { prototypeModels } from '../race/prototypes.ts';
-import { gtModels } from '../race/multiclass.ts';
+import { gtModels, mixedSeeds, mixedTracks } from '../race/multiclass.ts';
 import { formats } from '../race/trial.ts';
 import { element, select, tools } from './career.ts';
 
@@ -43,23 +43,26 @@ export function renderCatalogue(host: HTMLElement) {
   prototypes.append(controls, element('p', '20 prototypes · Two cars per team · Five dry laps without stops · Separate from the saved career.'));
   const mixed = element('details', '', 'mixed-trial');
   mixed.open = params.has('mixed');
-  mixed.append(element('summary', 'Daytona road course · LMP900 + GT1'));
+  mixed.append(element('summary', 'LMP900 + GT1 · Daytona and Spa'));
   const options = tools();
+  const layout = select(options, 'mixed-track', 'Circuit', Object.fromEntries(mixedTracks.map(id => [id, layouts[id][0]])));
+  const seed = select(options, 'mixed-seed', 'Seed', Object.fromEntries(mixedSeeds.map(n => [n, String(n)])));
   const prototype = select(options, 'mixed-model', 'LMP900 pole', prototypeModels);
   const gt = select(options, 'mixed-gt', 'GT1 pole', gtModels);
   const size = select(options, 'mixed-size', 'Grid', { 20: '10 + 10 cars', 40: '20 + 20 cars' });
   const laps = select(options, 'mixed-laps', 'Distance', { 12: '12 laps', 5: '5 laps' });
-  for (const [input, key, fallback] of [[prototype, 'model', 'audi'], [gt, 'gt', 'viper'],
+  for (const [input, key, fallback] of [[layout, 'track', 'daytona'], [seed, 'seed', '27'],
+    [prototype, 'model', 'audi'], [gt, 'gt', 'viper'],
     [size, 'size', '20'], [laps, 'laps', '12']] as const) {
     input.value = mixed.open ? params.get(key) ?? fallback : fallback;
     if (!input.value) input.value = fallback;
   }
-  const start = element('button', 'Load Daytona race', 'load-mixed');
+  const start = element('button', 'Load mixed race', 'load-mixed');
   start.onclick = () => {
-    location.search = new URLSearchParams({ mixed: 'race', track: 'daytona', format: 'mixed',
+    location.search = new URLSearchParams({ mixed: 'race', track: layout.value, seed: seed.value, format: 'mixed',
       model: prototype.value, gt: gt.value, size: size.value, laps: laps.value }).toString();
   };
   options.append(start);
-  mixed.append(options, element('p', 'Try 12 laps to see the prototypes catch GT1 traffic. Dry flying lap targets are 1:40–1:45 for LMP900 and 1:50–1:58 for GT1. No stops or career changes.'));
+  mixed.append(options, element('p', 'Choose 12 laps to jump to the first blue flag. Change the seed to vary the starts and traffic. Dry race, no stops or career changes.'));
   host.append(mixed, prototypes, overlap, box);
 }
