@@ -24,10 +24,25 @@ async function check(track: MixedTrack) {
     const field = mixedField(settings);
     const session = startSession(ctx, watched, undefined, field);
     let firstFlag: number | undefined;
+    let sameContacts = 0, sameSpins = 0, off = 0, barriers = 0, overtakes = 0, peakMixedClosing = 0;
     const step = watched ? 461 : 1800;
     try {
       for (let tick = step; ; tick += step) {
         const packet = session.advance(tick);
+        for (const e of packet.events) {
+          if (e.type === 'overtake') overtakes++;
+          if (e.type === 'off') off++;
+          if (e.type === 'barrier') barriers++;
+          if ((e.type !== 'contact' && e.type !== 'spin') || e.cars.length < 2) continue;
+          const [a, b] = e.cars;
+          if (field.entries[a].classId === field.entries[b].classId) {
+            if (e.type === 'contact') sameContacts++;
+            else sameSpins++;
+          } else if (e.type === 'contact') {
+            assert.equal(typeof e.value, 'number');
+            peakMixedClosing = Math.max(peakMixedClosing, e.value!);
+          }
+        }
         for (const update of packet.traffic ?? []) {
           if (update.first === undefined) continue;
           assert.equal(firstFlag, undefined);
@@ -46,22 +61,50 @@ async function check(track: MixedTrack) {
             lapped: group.filter(c => c.lapsDown > 0).length, fastest: Math.min(...group.flatMap(c => c.lapTimes)) };
         });
         assert.ok(classes[0].fastest < classes[1].fastest);
-        return { result, report: { settings, checksum: result.checksum, firstFlag, ...result.traffic, classes } };
+        return { result, report: { settings, checksum: result.checksum, firstFlag, ...result.traffic,
+          sameContacts, sameSpins, off, barriers, overtakes, peakMixedClosing, duration: result.ticks / TICK_RATE, classes } };
       }
     } finally { session.dispose(); }
   }
   const reports = [];
-  for (const seed of mixedSeeds) {
-    const settings: MixedTrial = { format: 'mixed', track, model: 'audi', gt: 'viper', seed, size: 20, laps: 12 };
+  const scenarios: Pick<MixedTrial, 'size' | 'seed'>[] = mixedSeeds.map(seed => ({ size: 20, seed }));
+  if (process.argv.includes('--dense')) scenarios.push({ size: 40, seed: 27 });
+  for (const { seed, size } of scenarios) {
+    const settings: MixedTrial = { format: 'mixed', track, model: 'audi', gt: 'viper', seed, size, laps: 12 };
     const run1 = run(settings, false);
     const r = run1.report;
-    console.log(track, seed, r.checksum, r.firstFlag, r.passes, r.flagged, r.contacts, r.spins, r.classes.map(c => [c.fastest, c.lapped]));
-    if (seed === 27 && track === 'spa') assert.deepEqual(run(settings, true), run1);
-    if (seed === 27 && track === 'daytona') assert.equal(r.checksum, 'c2e17ba4a1da8044');
+    console.log(track, size, seed, r.checksum, r.firstFlag, r.passes, r.flagged, r.contacts, r.spins, r.classes.map(c => [c.fastest, c.lapped]));
+    if (size === 20 && seed === 27) {
+      assert.equal(r.checksum, track === 'spa' ? '236d4af6e7511ac9' : '02aa8eaf19e513cf');
+      if (track === 'spa') assert.deepEqual(run(settings, true), run1);
+    }
+    assert.equal(r.flagged, size / 2);
+    assert.ok(r.classes[1].lapped > 0);
     reports.push(r);
   }
   return reports;
 }
 await mkdir('captures', { recursive: true });
 const reports = [...await check('spa'), ...await check('daytona')];
+// Compare identical starts against the approved PR #11 measurements.
+const before: { track: string; seed: number; size: number; mixedContacts: number; mixedSpins: number;
+  sameContacts: number; off: number; passes: number; peakMixedClosing: number }[] =
+  JSON.parse(await readFile('docs/evidence/contact-baseline.json', 'utf8'));
+for (const size of [20, 40]) {
+  const group = reports.filter(r => r.settings.size === size);
+  if (!group.length) continue;
+  const baseline = before.filter(r => r.size === size);
+  assert.equal(group.length, baseline.length);
+  for (const r of group) {
+    const old = baseline.find(b => b.seed === r.settings.seed && b.track === r.settings.track)!;
+    assert.ok(r.passes >= old.passes * 0.9, 'Lapping traffic stalled');
+  }
+  const sum = <T>(rows: T[], field: keyof T) => rows.reduce((n, row) => n + Number(row[field]), 0);
+  assert.ok(Math.max(...group.map(r => r.peakMixedClosing)) <= Math.max(...baseline.map(r => r.peakMixedClosing)),
+    'Higher peak mixed closing speed');
+  assert.ok(sum(group, 'contacts') < sum(baseline, 'mixedContacts'), 'No reduction in mixed contact');
+  assert.ok(sum(group, 'spins') < sum(baseline, 'mixedSpins'), 'No reduction in mixed spins');
+  assert.ok(sum(group, 'sameContacts') <= sum(baseline, 'sameContacts'), 'Extra same-class contact');
+  assert.ok(sum(group, 'off') <= sum(baseline, 'off'), 'Extra excursions');
+}
 await writeFile('captures/traffic.json', JSON.stringify(reports, null, 2) + '\n');

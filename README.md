@@ -8,7 +8,9 @@
 
 Use **Change trial** to try seeds 27, 51 and 83 or the 40-car grid. A seed repeats the same race with the same field and poles. The counts show distinct GT1 drivers flagged, completed lapping moves, and contacts and spins involving both classes. The jump is available on 12-lap runs. Spa performance is provisional.
 
-Use `npm run traffic` to compare the six 20-car runs and `npm run capture:traffic -- http://127.0.0.1:5173/` with the dev server running for Chrome verification.
+The prototype now sets up a passing lane before it reaches a GT1. Watch the gap through braking and the return to the racing line. For a busier example try [40 cars at Daytona](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=daytona&seed=27&format=mixed&model=audi&gt=viper&size=40&laps=12).
+
+Use `npm run traffic -- --dense` to compare six 20-car races and two 40-car races against the approved PR #11 results. Use `npm run traffic` to compare just the six 20-car runs and `npm run capture:traffic -- http://127.0.0.1:5173/` with the dev server running for Chrome verification.
 
 ## Daytona road course · Multi-class trial
 

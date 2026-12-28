@@ -1,8 +1,8 @@
-name: Mixed traffic Pages preview
+name: Mixed contact Pages preview
 
 on:
   push:
-    branches: [dev/mixed-traffic]
+    branches: [dev/mixed-contact]
 
 permissions: {}
 
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 60
     permissions:
       contents: read
     env:
@@ -36,7 +36,7 @@ jobs:
       - run: npm run overlap
       - run: npm run lmp900
       - run: npm run daytona
-      - run: npm run traffic
+      - run: npm run traffic -- --dense
       - run: npm run build -- --base "$BASE_PATH"
       - name: Check the Pages build in Chrome
         run: |
@@ -70,6 +70,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified mixed traffic build
+      - name: Deploy verified contact changes build
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
