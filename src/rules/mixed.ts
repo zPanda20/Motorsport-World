@@ -1,4 +1,4 @@
-import { leaveRoom, raceSideBySide } from './passing.ts';
+import { approachCrossover, leaveRoom, raceSideBySide } from './passing.ts';
 import type { Car, RulesPlugin } from 'race-manager-3d-engine';
 import type { Seat } from '../world/roster.ts';
 import { prototypeRules } from './lmp900.ts';
@@ -11,7 +11,7 @@ const isGT = (car: Car) => (car.entry as Seat).classId === 'gt1';
 // Keep one collision world. The engine uses one body envelope, so take the
 // longer GT and wider prototype. Each car gets its own grip-based speed line.
 export const mixedRules: RulesPlugin<Traffic> = {
-  ...prototypeRules, id: 'mixed', version: '3',
+  ...prototypeRules, id: 'mixed', version: '4',
   vehicle: { ...prototypeRules.vehicle, length: gtSize.length, followGap: gtSize.length + 1 },
   channels: ['tow', 'off', 'blue', 'lastLap', 'bestLap'],
   channelValues: (_, car) => [car.ext.tow, car.off, car.ext.blue ?? 0,
@@ -40,6 +40,8 @@ export const mixedRules: RulesPlugin<Traffic> = {
     prototypeRules.drive!(race, car, target);
     raceSideBySide(race, car, target);
     leaveRoom(race, car, target);
+    // The wider Spa trial had more cross-class contact with this rule.
+    if (race.track.def.id === 'daytona') approachCrossover(race, car, target);
   },
   // Once the winner takes the flag every remaining car finishes at its next
   // crossing. The engine records actual lap times, distance and laps down.

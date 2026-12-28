@@ -57,6 +57,10 @@ Use the existing dry five-lap C1 race on both circuits. Run Hockenheim and Fuji 
 - Save a confirmed decision before either race. Score both together. Reload both tables and reconcile both incomes and costs exactly once. Reject stale tabs and incomplete pairs. Replays cannot spend or score.
 - Keep this trial separate from existing saves. Another class, team entry and failure, manufacturer withdrawal and return, and editing remain separate future steps.
 
+### After M6 · Daytona infield traffic
+
+Review on `dev/traffic-braking`. Reduce same-class spins in the 20-car Daytona seed 51 start and total contacts and spins in the expanded 12-race comparison. Track quick repasses and retain at least 80% of filtered class passes for each Daytona field size and 90% of each race’s lapping moves. Preserve Spa checksums and verify the opening-lap encounter in Chrome.
+
 ### After M6 · Same-class overtaking
 
 Review on `dev/class-passing`. Increase sustained LMP900 and GT1 passes after lap one without increasing total contact or spin events in the eight standard mixed starts. Keep the previous lapping and pace checks. Allow the owner to inspect individual passes using the existing timing filter.

@@ -92,6 +92,12 @@ The engine package declares UNLICENSED. No general redistribution grant was foun
 - Adapted only tow and speed carry from [overtaking.ts](https://github.com/zPanda20/parc-ferme/blob/6886484f97e4db18afda2ad10cc44af74930173b/rules/openwheel/overtaking.ts). Import the verified config/overtaking.ts curve. Use a provisional C1 peak of 12%, a 2 s reach, 3 m lateral falloff and 2.5 s full-strength fade. The lateral multiplier is max(0, 1 − (offset / 3 m)²). A car halfway out of the wake keeps 75% of the available tow. Strength scales with the square of the leader's speed fraction. Only the strongest tow applies. Clear it for braking, bends, spins and off-track driving. The engine's flat 2% boost is disabled for M1. Engine following and traffic checks run after the speed hook.
 - The timeline channels `tow` and `off` report the fractional pace increase and metres beyond the kerb. The focus line shows Tow at 1% or above, or Grass off track. Revisit this label when adding circuits with other surfaces.
 
+## Daytona changes of direction
+
+- Mixed rules v4 checks the racing line 40 m ahead at Daytona, including the opening lap. If the line crosses the centre by changing lateral position at least 6.5 m, check for another on-track, driving, unfinished class rival 2–9 m ahead on unwrapped progress. Only the trailing car on the departing side, offset by at most 5.5 m from the other car, adjusts its target speed.
+- Limit the target to the other car’s speed plus 1.3 times the signed distance from a seven-metre gap in SI units. Clamp at zero and keep any stricter speed limit. Steering and lapping decisions still apply. Cars with less than two metres of longitudinal separation can race side by side.
+- In the traffic report, `quick` counts filtered passes followed by a confirmed reverse pass by the same pair within 15 seconds, inclusive. Use the order-change times, independent of confirmation order. The return move can involve an incident. Count each unordered pair with a filtered pass once per race in `pairs`. These measurements do not influence the simulation.
+
 ## Same-class overtaking
 
 - Mixed rules v3 adds lane spacing after lap one. Use unwrapped progress to ignore same-class lapping. Stop defending when a nearby rival is offset by 1–4 m. More than 6 m behind, the challenger must already be attacking this driver, with a cutoff at 10 m. From 8 m behind to 6 m ahead, aim for 3.1 m centre separation, constrained by 1.25 m at each edge. Hold position between conflicting neighbours. Apply cross-class spacing last.
