@@ -64,7 +64,7 @@ Two teammates are due to stop on the same lap. The lead engineer has worked with
 
 ### Prototype and GT racing
 
-The owner selected LMP900 as the second class. The intended series will race LMP900 and GT1 together. Keep class, manufacturer and team distinct on each entry. A mixed race needs one shared track, clock, traffic and overall finish order, with results and points by class. The first trial runs LMP900 alone. Performance and race format remain provisional.
+The owner selected LMP900 as the second class. The intended series will race LMP900 and GT1 together. Keep class, manufacturer and team distinct on each entry. A mixed race needs one shared track, clock, traffic and overall finish order, with results and points by class. The owner specified dry, flat-out laps on the Daytona road course of about 1:40–1:45 for LMP900 and 1:50–1:58 for GT1. Measure solo flying laps. A start, traffic, a draft or a mistake can change individual race laps. The Daytona trial uses a common chequered flag, then finishes each car at its next crossing. Field size, blue flag distance and race format are provisional. Points remain open.
 
 ### Codex delivery order and checks
 

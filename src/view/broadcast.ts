@@ -15,6 +15,21 @@ export function interval(order: Standing[], row: Standing, crossed: ReadonlySet<
   return a === null || b === null || b < a ? null : b - a;
 }
 
+// The engine's live tower puts all finishers first. At a shared chequered
+// flag a lapped finisher can still be behind cars completing a longer distance.
+export function mixedOrder(rows: Standing[]) {
+  if (!rows.some(r => r.finished)) return rows;
+  return [...rows].sort((a, b) => Number(a.retired) - Number(b.retired) ||
+    b.lap - a.lap || a.position - b.position).map((r, i) => ({ ...r, position: i + 1 }));
+}
+
+export function classOrder(rows: Standing[], included: (car: number) => boolean) {
+  const group = rows.filter(r => included(r.car));
+  const offset = group[0]?.position === 1 ? 0 : group[0]?.gap;
+  return group.map((r, i) => ({ ...r, position: i + 1,
+    gap: i && !group[0].finished && offset != null && r.gap !== null && r.gap >= offset ? r.gap - offset : null }));
+}
+
 // As in Parc Fermé's gaps.ts prefer the closer neighbour of the car in shot.
 // When it is running alone, offer the closest contest elsewhere in the field.
 export function fight(battles: Battle[], order: Standing[], crossed: ReadonlySet<number>, camera: number) {

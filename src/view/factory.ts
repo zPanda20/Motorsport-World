@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { configureLiveryTexture, loadCar, RaceCar } from 'race-manager-3d-engine/render';
+import { GT1, GT1_COLOURS } from '../../content/generated/livery-garage/src/gt1.ts';
 import { LMP900, LMP900_COLOURS } from '../../content/generated/livery-garage/src/lmp900.ts';
 import { bodies, factorySpec } from './factorySpec.ts';
 import { customerPaint, drawCustomerPaint } from './paint.ts';
@@ -15,6 +16,12 @@ const loader = new THREE.TextureLoader();
 
 // Model keys and paint names can repeat across classes, even on one grid.
 function vehicle({ classId, model }: Entry) {
+  if (classId === 'gt1') {
+    const car = GT1.find(c => c.id === model);
+    if (!car) throw Error('Unknown GT1 model');
+    return { folder: 'gt1', spec: car.spec, colours: GT1_COLOURS[car.id],
+      badges: car.badge.map(({ center, normal, width, height }) => [...center, ...normal, width, height]) };
+  }
   if (classId === 'lmp900') {
     const car = LMP900.find(c => c.id === model);
     if (!car) throw Error('Unknown LMP900 model');

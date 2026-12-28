@@ -2,6 +2,7 @@ import { TimelineBuffer, standingsAt, sampleChannel, sampleCar, leaderLap, TICK_
 import { LiveDirector, PlaybackClock, REACH, buildCameraSpots, trackWorld, type Shot } from 'race-manager-3d-engine/director';
 import { CameraRig, CarField, Effects } from 'race-manager-3d-engine/render';
 import { layouts } from '../race/catalogue.ts';
+import { gtModels, mixedLayout, type GT } from '../race/multiclass.ts';
 import { prototypeModels, type Prototype } from '../race/prototypes.ts';
 import { loadLayout, parseExhibition, exhibitionField } from '../race/trial.ts';
 import { setup as trial, teams } from '../race/grid.ts';
@@ -12,11 +13,12 @@ import './race.css';
 import { modes, type Model, type Order, type Telemetry } from '../race/strategy.ts';
 import { strategyControls } from './strategy.ts';
 import { battlesAt } from 'race-manager-3d-engine/director';
-import { fight, interval } from './broadcast.ts';
+import { classOrder, mixedOrder, fight, interval } from './broadcast.ts';
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
-const exhibition = params.get('m6') === 'race' || params.get('lmp900') === 'race' ? parseExhibition(params) : undefined;
+const exhibition = params.get('mixed') === 'race' || params.get('m6') === 'race' || params.get('lmp900') === 'race' ? parseExhibition(params) : undefined;
+const mixed = exhibition?.format === 'mixed';
 const prototypes = exhibition?.format === 'lmp900';
 async function loadRound() {
   const { openRound, parseRef } = await import('../storage/overlap.ts');
@@ -37,12 +39,12 @@ const credit = exhibition ? layouts[trackId][1] : {
 
 const trackName = layouts[trackId][0];
 const back = new URLSearchParams(params);
-back.set(prototypes ? 'lmp900' : 'm6', 'setup');
+back.set(mixed ? 'mixed' : prototypes ? 'lmp900' : 'm6', 'setup');
 document.body.innerHTML = `
 <main>
   <canvas aria-label="${trackName} race"></canvas>
   <aside aria-label="Race controls and timing">
-    <strong>${trackName} · ${prototypes ? 'LMP900' : 'C1'} · Dry</strong>
+    <strong>${trackName} · ${mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · Dry</strong>
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
       ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
@@ -67,6 +69,11 @@ document.body.innerHTML = `
     </details>
     <div id="focus"></div>
     <button id="battle" disabled>No close battle</button>
+    ${mixed ? `<label>Timing <select id="classification">
+      <option value="">Overall</option><option value="lmp900">LMP900</option><option value="gt1">GT1</option>
+    </select></label>
+    <div id="class-timing"></div>
+    <button id="blue" hidden></button>` : ''}
     <div id="rows" role="group" aria-label="Select a driver to follow"></div>
     <small id="proof" role="status"></small>
   </aside>
@@ -102,11 +109,17 @@ battle.onclick = () => {
   if (chase !== null) { follow = chase; dirty = true; }
 };
 
-const modelLabel = (id: string) => prototypes ? prototypeModels[id as Prototype] : id;
+const filter = document.querySelector<HTMLSelectElement>('#classification');
+const blue = document.querySelector<HTMLButtonElement>('#blue');
+if (filter) filter.onchange = () => { dirty = true; };
+const modelLabel = (i: number) => {
+  const { classId, model } = setup.entries[i];
+  return classId === 'gt1' ? gtModels[model as GT] : classId === 'lmp900' ? prototypeModels[model as Prototype] : model;
+};
 const rows = setup.entries.map(({ driver, model }, i) => {
   const button = document.createElement('button');
   button.title = practiceGrid?.entries[i].teamName ?? event?.field.entries[i].teamName ?? teams[model as Model].name;
-  button.innerHTML = `<span></span><span>#${driver.number}</span><span>${driver.name}<small>${modelLabel(model)}</small></span><span></span>`;
+  button.innerHTML = `<span></span><span>#${driver.number}</span><span>${driver.name}<small>${modelLabel(i)}</small></span><span></span>`;
   button.onclick = () => { follow = i; dirty = true; };
   tower.append(button);
   return button;
@@ -115,14 +128,14 @@ tower.classList.toggle('compact', rows.length > 12);
 // Style order follows the race. DOM order remains stable for driver identity.
 tower.onkeydown = e => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-  const order = rows.slice().sort((a, b) => Number(a.style.order) - Number(b.style.order));
+  const order = rows.filter(r => !r.hidden).sort((a, b) => Number(a.style.order) - Number(b.style.order));
   const i = order.indexOf(e.target as HTMLButtonElement);
   if (i < 0) return;
   const next = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 :
-    e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : null;
+    e.key === 'Home' ? 0 : e.key === 'End' ? order.length - 1 : null;
   if (next === null) return;
   e.preventDefault();
-  order[Math.max(0, Math.min(rows.length - 1, next))].focus();
+  order[Math.max(0, Math.min(order.length - 1, next))].focus();
 };
 document.querySelector<HTMLButtonElement>('#restart')!.onclick = () => location.reload();
 tv.onclick = () => { follow = null; dirty = true; };
@@ -202,9 +215,12 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     const read = (channel: string) => sampleChannel(tl, clock.t, car, channel);
     focus.textContent += ' · Stops ' + Math.round(read('stops')) + ' · Queue ' + read('queue').toFixed(1) + ' s';
   }
-  const live = result ? [] : standingsAt(tl, clock.t);
+  const order = result ? [] : standingsAt(tl, clock.t);
+  const live = mixed ? mixedOrder(order) : order;
   const crossed = new Set(live.filter(r => sampleCar(tl, clock.t, r.car).progress >= 0).map(r => r.car));
-  const pair = result ? null : fight(battlesAt(tl, clock.t, 1, live), live, crossed, car);
+  const included = (i: number) => !filter?.value || setup.entries[i].classId === filter.value;
+  const visible = filter?.value ? classOrder(live, included) : live;
+  const pair = result ? null : fight(battlesAt(tl, clock.t, 1, visible), visible, crossed, car);
   tv.setAttribute('aria-pressed', String(follow === null));
   chase = pair?.cars[1] ?? null;
   battle.disabled = !pair;
@@ -213,19 +229,55 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     ? 'Battle P' + pair.position + ' · ' + pair.cars.map(i => '#' + setup.entries[i].driver.number).join(' vs ') +
       ' · ' + pair.gap.toFixed(2) + ' s'
     : 'No battle within 1 s';
-  for (const r of result?.classification ?? live) {
+  const finish = result?.classification.filter(r => included(r.car));
+  if (mixed && blue) {
+    const order = result?.classification ?? live;
+    const lines = ['lmp900', 'gt1'].map(id => {
+      const group = order.filter(r => setup.entries[r.car].classId === id);
+      const best = Math.min(...group.map(r => ('status' in r ? r.bestLap :
+        sampleChannel(tl, clock.t, r.car, 'bestLap')) || Infinity));
+      const leader = group[0].car;
+      return id.toUpperCase() + ' · #' + setup.entries[leader].driver.number +
+        (result ? ' wins' : ' leads') + ' · Best ' + (isFinite(best) ? time(best) : '—');
+    });
+    document.querySelector('#class-timing')!.textContent = lines.join('\n');
+    const last = result ? result.classification.find(r => r.car === car)?.lapTimes.at(-1)
+      : sampleChannel(tl, clock.t, car, 'lastLap');
+    const cls = setup.entries[car].classId;
+    const position = order.filter(r => setup.entries[r.car].classId === cls).findIndex(r => r.car === car) + 1;
+    focus.textContent += ' · ' + cls.toUpperCase() + ' P' + position + ' · ' + modelLabel(car) +
+      (last ? ' · Last ' + time(last) : '');
+    rows.forEach((row, i) => {
+      row.hidden = !included(i);
+      row.toggleAttribute('data-blue', !result && !!sampleChannel(tl, clock.t, i, 'blue'));
+    });
+    const traffic = rows.findIndex(row => row.hasAttribute('data-blue'));
+    blue.hidden = !!result;
+    blue.disabled = traffic < 0;
+    blue.textContent = 'No blue flags';
+    if (traffic >= 0) {
+      const prototype = sampleChannel(tl, clock.t, traffic, 'blue') - 1;
+      blue.textContent = 'Blue flag · Follow #' + setup.entries[prototype].driver.number +
+        ' lapping #' + setup.entries[traffic].driver.number;
+      blue.onclick = () => { follow = prototype; dirty = true; };
+    }
+  }
+  for (const [index, r] of (finish ?? visible).entries()) {
+    const position = index + 1;
+    const down = 'status' in r ? r.lapsDown - (finish?.[0].lapsDown ?? 0) : 0;
     const row = rows[r.car];
-    row.style.order = String(r.position);
+    row.style.order = String(position);
     row.setAttribute('aria-pressed', String(r.car === car));
-    row.children[0].textContent = String(r.position);
-    const delta = 'status' in r ? null : intervals ? interval(live, r, crossed) : r.gap;
+    row.children[0].textContent = String(position);
+    const delta = 'status' in r ? null : intervals ? interval(visible, r, crossed) : r.gap;
     const value = 'status' in r
-      ? r.status !== 'finished' ? 'DNF' : r.lapsDown ? '+' + r.lapsDown + ' lap(s)' : time(r.totalTime!)
+      ? r.status !== 'finished' ? 'DNF' : down ? '+' + down + (down === 1 ? ' lap' : ' laps') : time(r.totalTime!)
       : r.retired ? 'DNF' : r.finished ? 'Finished' : r.onBranch ? 'Pits' : r.position === 1 ? 'Leader'
-      : delta === null || !crossed.has(r.car) ? '—' : '+' + delta.toFixed(2);
+      : delta === null || !crossed.has(r.car) ? '—' : (filter?.value ? '≈+' : '+') + delta.toFixed(2);
     row.children[3].textContent = value;
-    const { driver, model } = setup.entries[r.car];
-    row.setAttribute('aria-label', ['P' + r.position, '#' + driver.number, driver.name, row.title, modelLabel(model), value].join(', '));
+    const { driver, classId } = setup.entries[r.car];
+    if (mixed) row.querySelector('small')!.textContent = (filter?.value ? '' : classId.toUpperCase() + ' · ') + modelLabel(r.car);
+    row.setAttribute('aria-label', ['P' + position, '#' + driver.number, driver.name, row.title, classId, modelLabel(r.car), value].join(', '));
   }
 }
 
@@ -282,7 +334,8 @@ async function watch() {
       pending = false;
     } catch (error) { fail(error); }
   };
-  const { track, stage, solids, horizon } = circuit(canvas, trackId, exhibition ? await loadLayout(trackId) : undefined);
+  const layout = exhibition ? await loadLayout(trackId) : undefined;
+  const { track, stage, solids, horizon } = circuit(canvas, trackId, mixed ? mixedLayout(layout!, exhibition.size) : layout);
   stage.renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   const spots = buildCameraSpots(track, trackWorld(track, solids));
   const effects = new Effects();
@@ -384,7 +437,7 @@ async function watch() {
             document.querySelector('#proof')!.setAttribute('data-verified', 'true');
           }).catch(fail);
         } else if (exhibition) {
-          console.info((prototypes ? 'LMP900 result ' : 'M6 result ') + JSON.stringify(final));
+          console.info((mixed ? 'Daytona result ' : prototypes ? 'LMP900 result ' : 'M6 result ') + JSON.stringify(final));
           document.querySelector('#proof')!.setAttribute('data-verified', 'true');
         } else console.info((strategy ? 'M2 result ' : 'M1 result ') + JSON.stringify(final));
       }

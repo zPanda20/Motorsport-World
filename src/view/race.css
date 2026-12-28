@@ -14,6 +14,12 @@ output, #focus { display: block; margin-top: 4px }
 #battle:disabled { background: transparent; color: #ccc; border-color: transparent }
 #rows { display: flex; flex-direction: column; margin: 6px 0 12px }
 #rows button { display: grid; width: 100%; grid-template-columns: 22px 36px 1fr auto; text-align: left; color: inherit; background: none; border: 0; border-bottom: 1px solid #444; align-items: center }
+#rows button[hidden] { display: none }
+#classification { margin-top: 5px }
+#class-timing { white-space: pre-line; margin: 4px 0; font-size: 13px }
+#blue { width: 100% }
+#blue:disabled { color: #ccc; border-color: transparent; background: transparent }
+#rows button[data-blue] { box-shadow: inset 3px 0 #72c8ff }
 #rows button[aria-pressed=true], #rows button:hover { background: #41464b }
 #rows button[aria-pressed=true] { box-shadow: inset 3px 0 white }
 #rows button span:nth-child(2) { font-weight: bold }

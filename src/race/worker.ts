@@ -1,3 +1,5 @@
+import { mixedLayout } from './multiclass.ts';
+import { mixedRules } from '../rules/daytona.ts';
 import { prototypeRules } from '../rules/lmp900.ts';
 import { loadLayout, parseExhibition, trialContext, exhibitionField } from './trial.ts';
 import { raceContext } from './championship.ts';
@@ -19,7 +21,9 @@ async function run(strategy: boolean, ref?: SessionRef, trial?: string) {
   const exhibition = trial ? parseExhibition(new URLSearchParams(trial)) : undefined;
   if (ref && strategy) throw Error('Career race authority is fixed');
   const event = ref && (await savedEvent(ref, true)).event;
-  const ctx = exhibition?.format === 'lmp900' ? await prepareContext(prototypeRules, await loadLayout(exhibition.track))
+  const ctx = exhibition?.format === 'mixed'
+    ? { ...await prepareContext(prototypeRules, mixedLayout(await loadLayout(exhibition.track), exhibition.size)), rules: mixedRules }
+    : exhibition?.format === 'lmp900' ? await prepareContext(prototypeRules, await loadLayout(exhibition.track))
     : exhibition ? trialContext(await prepareContext(undefined, await loadLayout(exhibition.track)), exhibition)
     : event ? await raceContext(event) : await prepareContext(strategy ? strategyRules : undefined);
   // Preview only tick zero. The first Start binds authority before any tick,
