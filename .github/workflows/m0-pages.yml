@@ -1,8 +1,8 @@
-name: Same-class passing Pages preview
+name: Traffic braking Pages preview
 
 on:
   push:
-    branches: [dev/class-passing]
+    branches: [dev/traffic-braking]
 
 permissions: {}
 
@@ -70,6 +70,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy verified passing changes
+      - name: Deploy verified traffic changes
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

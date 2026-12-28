@@ -93,3 +93,21 @@ export function leaveRoom(race: Race, car: Car, target: DriveTarget) {
   }
   target.follow = false;
 }
+
+// A rapid change of direction can send two cars across the same patch of
+// asphalt. The car just behind on the departing side can tuck in before
+// the lines converge. Give cars already level room to race through the bend.
+export function approachCrossover(race: Race, car: Car, target: DriveTarget) {
+  if (!eligible(car)) return;
+  const line = race.line(car);
+  const now = line.d[car.i], ahead = line.d[line.path.indexAt(car.s + 40)];
+  if (Math.abs(ahead - now) < 6.5 || now * ahead >= 0) return;
+  for (const other of race.cars) {
+    if (other === car || gt(other) !== gt(car) || !eligible(other)) continue;
+    const gap = other.progress - car.progress;
+    const offset = car.d - other.d;
+    if (gap < 2 || gap > 9 || offset * now <= 0 || Math.abs(offset) > 5.5) continue;
+    // Target seven metres between centres. Preserve stricter braking targets.
+    target.v = Math.min(target.v, Math.max(0, other.v + (gap - 7) * 1.3));
+  }
+}

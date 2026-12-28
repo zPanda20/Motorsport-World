@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { passStats } from './passStats.ts';
 import { cleanPasses } from '../src/race/cleanPasses.ts';
 import { TICK_RATE, type RaceEvent } from 'race-manager-3d-engine';
 import { mixedField, mixedLayout, mixedSeeds, type MixedTrack, type MixedTrial } from '../src/race/multiclass.ts';
@@ -68,21 +69,23 @@ async function check(track: MixedTrack) {
             lapped: group.filter(c => c.lapsDown > 0).length, fastest: Math.min(...group.flatMap(c => c.lapTimes)) };
         });
         assert.ok(classes[0].fastest < classes[1].fastest);
-        return { result, report: { settings, checksum: result.checksum, firstFlag, ...result.traffic,
+        return { result, report: { settings, checksum: result.checksum, firstFlag, ...result.traffic, ...passStats(events, clean),
           sameContacts, sameSpins, off, barriers, overtakes, peakMixedClosing, duration: result.ticks / TICK_RATE, classes } };
       }
     } finally { session.dispose(); }
   }
   const reports = [];
   const scenarios: Pick<MixedTrial, 'size' | 'seed'>[] = mixedSeeds.map(seed => ({ size: 20, seed }));
-  if (process.argv.includes('--dense')) scenarios.push({ size: 40, seed: 27 });
+  if (process.argv.includes('--dense')) {
+    for (const seed of mixedSeeds) scenarios.push({ size: 40, seed });
+  }
   for (const { seed, size } of scenarios) {
     const settings: MixedTrial = { format: 'mixed', track, model: 'audi', gt: 'viper', seed, size, laps: 12 };
     const run1 = run(settings, false);
     const r = run1.report;
     console.log(track, size, seed, r.checksum, r.firstFlag, r.passes, r.flagged, r.contacts, r.spins, r.classes.map(c => [c.id, c.cleanPasses, c.lapped]));
     if (size === 20 && seed === 27) {
-      assert.equal(r.checksum, track === 'spa' ? 'ca757c7096a69f28' : 'e62264d02d5594ff');
+      assert.equal(r.checksum, track === 'spa' ? 'ca757c7096a69f28' : 'b4449beb3e58dcef');
       if (track === 'spa') assert.deepEqual(run(settings, true), run1);
     }
     assert.equal(r.flagged, size / 2);
@@ -93,12 +96,13 @@ async function check(track: MixedTrack) {
 }
 await mkdir('captures', { recursive: true });
 const reports = [...await check('spa'), ...await check('daytona')];
-// Compare identical starts against the approved PR #11 measurements.
+// Preserve the eight PR #11 and #12 comparison starts.
+const original = reports.filter(r => r.settings.size === 20 || r.settings.seed === 27);
 const before: { track: string; seed: number; size: number; mixedContacts: number; mixedSpins: number;
   sameContacts: number; off: number; passes: number; peakMixedClosing: number }[] =
   JSON.parse(await readFile('docs/evidence/contact-baseline.json', 'utf8'));
 for (const size of [20, 40]) {
-  const group = reports.filter(r => r.settings.size === size);
+  const group = original.filter(r => r.settings.size === size);
   if (!group.length) continue;
   const baseline = before.filter(r => r.size === size);
   assert.equal(group.length, baseline.length);
@@ -118,14 +122,41 @@ for (const size of [20, 40]) {
 // PR #12 provides the same starts and the same incident filter, before the lane change.
 const prior: { size: number; lmp900: number; gt1: number; sameContacts: number; sameSpins: number;
   contacts: number; spins: number }[] = JSON.parse(await readFile('docs/evidence/passing-baseline.json', 'utf8'));
-const sample = prior.filter(r => reports.some(now => now.settings.size === r.size));
-assert.equal(sample.length, reports.length);
+const sample = prior.filter(r => original.some(now => now.settings.size === r.size));
+assert.equal(sample.length, original.length);
 for (const id of ['lmp900', 'gt1'] as const) {
-  const total = reports.reduce((n, r) => n + r.classes.find(c => c.id === id)!.cleanPasses, 0);
+  const total = original.reduce((n, r) => n + r.classes.find(c => c.id === id)!.cleanPasses, 0);
   assert.ok(total > sample.reduce((n, r) => n + r[id], 0), 'No improvement in clean passes for ' + id);
 }
 for (const key of ['sameContacts', 'sameSpins', 'contacts', 'spins'] as const) {
-  assert.ok(reports.reduce((n, r) => n + r[key], 0) <= sample.reduce((n, r) => n + r[key], 0),
+  assert.ok(original.reduce((n, r) => n + r[key], 0) <= sample.reduce((n, r) => n + r[key], 0),
     'More incidents than PR #12 for ' + key);
 }
+
+// PR #13 adds both extra 40-car starts per circuit. Compare like-for-like
+// and keep the incident reduction from being bought by suppressing racing.
+type Previous = { checksum: string; track: string; size: number; seed: number; lmp900: number; gt1: number;
+  sameContacts: number; sameSpins: number; passes: number };
+const previous: Previous[] = JSON.parse(await readFile('docs/evidence/traffic-baseline.json', 'utf8'));
+const matched = reports.map(({ settings: s, passes, checksum }) => {
+  const old = previous.find(b => b.track === s.track && b.seed === s.seed && b.size === s.size);
+  assert.ok(old && passes >= old.passes * 0.9, 'Missing baseline or stalled lapping');
+  if (s.track === 'spa') assert.equal(checksum, old.checksum, 'Unexpected change outside Daytona');
+  return old;
+});
+for (const key of ['sameContacts', 'sameSpins'] as const)
+  assert.ok(reports.reduce((n, r) => n + r[key], 0) < matched.reduce((n, r) => n + r[key], 0),
+    'No overall reduction in ' + key);
+const focus = reports.find(r => r.settings.track === 'daytona' && r.settings.size === 20 && r.settings.seed === 51)!;
+assert.equal(focus.sameSpins, 0, 'Daytona seed 51 spin regression');
+assert.equal(focus.checksum, '4659e163a0ca5183');
+const totalClean = reports.reduce((n, r) => n + r.classes.reduce((s, c) => s + c.cleanPasses, 0), 0);
+for (const size of [20, 40]) {
+  const current = reports.filter(r => r.settings.track === 'daytona' && r.settings.size === size);
+  if (!current.length) continue;
+  const baseline = matched.filter(r => r.track === 'daytona' && r.size === size);
+  const moves = current.flatMap(r => r.classes).reduce((n, c) => n + c.cleanPasses, 0);
+  assert.ok(moves >= baseline.reduce((n, r) => n + r.lmp900 + r.gt1, 0) * 0.8, 'Fewer class battles at Daytona');
+}
+console.log('Class passes', totalClean, 'quick reversals', reports.reduce((n, r) => n + r.quick, 0));
 await writeFile('captures/traffic.json', JSON.stringify(reports, null, 2) + '\n');

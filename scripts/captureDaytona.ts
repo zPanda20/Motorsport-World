@@ -40,14 +40,14 @@ async function load(size: number) {
     assert.equal(await rows.filter({ hasText: name }).count(), size / 20, name);
   assert.match(await page.innerText('aside strong'), /LMP900 \+ GT1/);
 }
-async function finish(expected: string) {
+async function finish(expected: string, seed = 27) {
   await speed(30);
   await page.click('#play');
   await page.waitForSelector('#proof[data-verified]', { timeout: 420000 });
   const proof = await page.innerText('#proof');
   observations.push(proof, await page.innerText('#class-timing'));
   console.log(proof);
-  assert.equal(proof, 'Seed 27 · ' + expected);
+  assert.equal(proof, 'Seed ' + seed + ' · ' + expected);
   assert.match(await page.innerText('#class-timing'), /LMP900 · #\d+ wins · Best 1:4\d\.\d+\s+GT1 · #\d+ wins · Best 1:5\d\.\d+/);
 }
 try {
@@ -72,11 +72,11 @@ try {
     await rows.nth(i).click();
     await shot(Object.keys(gtModels)[i - 10]);
   }
-  await watchClassPass(page, 'daytona', 'gt1', 43, 147.717, shot);
+  await watchClassPass(page, 'daytona', 'gt1', 35, 146.200, shot);
   await group('lmp900', 10);
   await page.click('#tv');
   await speed(30);
-  await pauseAt(page, 831);
+  await pauseAt(page, 904);
   await shot('tv');
   await group('', 20);
   await page.click('#play');
@@ -92,16 +92,16 @@ try {
     document.querySelector('#focus')?.textContent?.includes('LMP900'));
   await shot('traffic');
   await speed(1);
-  await pauseAt(page, 851);
+  await pauseAt(page, 925);
   await motion(page, 'daytona-traffic');
   await shot('catch');
-  await pauseAt(page, 854);
+  await pauseAt(page, 928);
   await shot('pass');
-  await pauseAt(page, 857);
+  await pauseAt(page, 931);
   await shot('chase');
-  await pauseAt(page, 860);
+  await pauseAt(page, 934);
   await shot('chicane');
-  await finish('e62264d02d5594ff');
+  await finish('b4449beb3e58dcef');
   assert.equal(await rows.filter({ hasText: '+1 lap' }).count(), 10);
   await shot('results');
   await group('gt1', 10);
@@ -122,7 +122,23 @@ try {
   await pauseAt(page, 42);
   await rows.nth(20).click();
   await shot('nismo');
-  await finish('7b4e40c55c7c42a6');
+  await finish('8725398ae8f66e7a');
+  // Watch the opening-lap convergence which caused a spin in PR #13.
+  await page.goto(new URL('?mixed=race&track=daytona&seed=51&format=mixed&model=audi&gt=viper&size=20&laps=12', url).href);
+  await page.waitForSelector('#play:enabled');
+  await rows.nth(6).click();
+  await speed(1);
+  await pauseAt(page, 19.5);
+  assert.match(await page.innerText('#focus'), /Follow · #13 /);
+  await shot('bend-entry');
+  await pauseAt(page, 20.7);
+  await motion(page, 'daytona-bend');
+  await shot('bend-turn');
+  await pauseAt(page, 22.1);
+  await shot('bend-change');
+  await pauseAt(page, 25);
+  await shot('bend-exit');
+  await finish('4659e163a0ca5183', 51);
   assert.deepEqual(errors, []);
   console.log('Daytona traffic, timing and result checks passed');
 } catch (e) {
