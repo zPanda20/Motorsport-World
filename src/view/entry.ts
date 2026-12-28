@@ -1,5 +1,5 @@
 const params = new URLSearchParams(location.search);
-if (params.has('mixed')) document.title = 'Motorsport World · Daytona multi-class';
+if (params.has('mixed')) document.title = 'Motorsport World · LMP900 + GT1';
 else if (params.has('lmp900')) document.title = 'Motorsport World · LMP900 race trial';
 if (params.has('m0')) void import('./main.ts');
 else if (params.has('overlap') && !params.has('view')) void import('./overlap.ts');

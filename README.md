@@ -1,6 +1,14 @@
 # Motorsport World
 
-[Race LMP900 and GT1 at Daytona](https://zpanda20.github.io/Motorsport-World/?mixed) · [Test LMP900](https://zpanda20.github.io/Motorsport-World/?lmp900) · [Try the two C1 competitions](https://zpanda20.github.io/Motorsport-World/?overlap) · [Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+[Try mixed traffic at Spa](https://zpanda20.github.io/Motorsport-World/?mixed=setup&track=spa) · [Race LMP900 and GT1 at Daytona](https://zpanda20.github.io/Motorsport-World/?mixed) · [Test LMP900](https://zpanda20.github.io/Motorsport-World/?lmp900) · [Try the two C1 competitions](https://zpanda20.github.io/Motorsport-World/?overlap) · [Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+
+## Spa and Daytona · Lapping traffic
+
+[Open Spa on the grid](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=spa&seed=27&format=mixed&model=audi&gt=viper&size=20&laps=12). Press **Jump to first blue flag**, then **Resume** to follow the approaching prototype at 1×. The simulation runs every tick up to the catch, so the jump takes a little time. You can cancel it and resume at the original position.
+
+Use **Change trial** to try seeds 27, 51 and 83 or the 40-car grid. A seed repeats the same race with the same field and poles. The counts show distinct GT1 drivers flagged, completed lapping moves, and contacts and spins involving both classes. The jump is available on 12-lap runs. Spa performance is provisional.
+
+Use `npm run traffic` to compare the six 20-car runs and `npm run capture:traffic -- http://127.0.0.1:5173/` with the dev server running for Chrome verification.
 
 ## Daytona road course · Multi-class trial
 

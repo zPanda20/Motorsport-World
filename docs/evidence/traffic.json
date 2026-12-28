@@ -1,0 +1,200 @@
+[
+  {
+    "settings": {
+      "format": "mixed",
+      "track": "spa",
+      "model": "audi",
+      "gt": "viper",
+      "seed": 27,
+      "size": 20,
+      "laps": 12
+    },
+    "checksum": "2982f56dab9f2b4a",
+    "firstFlag": 961.4333333333333,
+    "passes": 100,
+    "flagged": 10,
+    "contacts": 6,
+    "spins": 1,
+    "classes": [
+      {
+        "id": "lmp900",
+        "winner": "spa-mixed-01-sugar-rush-racing-lmp900-seat-1",
+        "laps": 12,
+        "lapped": 0,
+        "fastest": 114.33333333322935
+      },
+      {
+        "id": "gt1",
+        "winner": "spa-mixed-01-porsche-motorsport-gt1-seat-1",
+        "laps": 11,
+        "lapped": 10,
+        "fastest": 129.31666666654905
+      }
+    ]
+  },
+  {
+    "settings": {
+      "format": "mixed",
+      "track": "spa",
+      "model": "audi",
+      "gt": "viper",
+      "seed": 51,
+      "size": 20,
+      "laps": 12
+    },
+    "checksum": "f28225ed0b448174",
+    "firstFlag": 986.8,
+    "passes": 100,
+    "flagged": 10,
+    "contacts": 8,
+    "spins": 2,
+    "classes": [
+      {
+        "id": "lmp900",
+        "winner": "spa-mixed-01-toyota-gazoo-racing-lmp900-seat-1",
+        "laps": 12,
+        "lapped": 0,
+        "fastest": 115.09999999989532
+      },
+      {
+        "id": "gt1",
+        "winner": "spa-mixed-01-maserati-corse-gt1-seat-1",
+        "laps": 11,
+        "lapped": 10,
+        "fastest": 129.31666666654905
+      }
+    ]
+  },
+  {
+    "settings": {
+      "format": "mixed",
+      "track": "spa",
+      "model": "audi",
+      "gt": "viper",
+      "seed": 83,
+      "size": 20,
+      "laps": 12
+    },
+    "checksum": "a0d9d6595dc3054b",
+    "firstFlag": 919.6333333333333,
+    "passes": 100,
+    "flagged": 10,
+    "contacts": 8,
+    "spins": 0,
+    "classes": [
+      {
+        "id": "lmp900",
+        "winner": "spa-mixed-01-audi-sport-lmp900-seat-1",
+        "laps": 12,
+        "lapped": 0,
+        "fastest": 114.8333333332289
+      },
+      {
+        "id": "gt1",
+        "winner": "spa-mixed-01-dodge-motorsports-gt1-seat-1",
+        "laps": 11,
+        "lapped": 10,
+        "fastest": 129.51666666654887
+      }
+    ]
+  },
+  {
+    "settings": {
+      "format": "mixed",
+      "track": "daytona",
+      "model": "audi",
+      "gt": "viper",
+      "seed": 27,
+      "size": 20,
+      "laps": 12
+    },
+    "checksum": "c2e17ba4a1da8044",
+    "firstFlag": 847.5333333333333,
+    "passes": 88,
+    "flagged": 10,
+    "contacts": 3,
+    "spins": 1,
+    "classes": [
+      {
+        "id": "lmp900",
+        "winner": "daytona-mixed-01-toyota-gazoo-racing-lmp900-seat-1",
+        "laps": 12,
+        "lapped": 0,
+        "fastest": 102.13333333324044
+      },
+      {
+        "id": "gt1",
+        "winner": "daytona-mixed-01-kingswood-motorsport-gt1-seat-1",
+        "laps": 11,
+        "lapped": 10,
+        "fastest": 113.41666666656351
+      }
+    ]
+  },
+  {
+    "settings": {
+      "format": "mixed",
+      "track": "daytona",
+      "model": "audi",
+      "gt": "viper",
+      "seed": 51,
+      "size": 20,
+      "laps": 12
+    },
+    "checksum": "7500251344bc6cf2",
+    "firstFlag": 950.2333333333333,
+    "passes": 100,
+    "flagged": 10,
+    "contacts": 6,
+    "spins": 1,
+    "classes": [
+      {
+        "id": "lmp900",
+        "winner": "daytona-mixed-01-audi-sport-lmp900-seat-1",
+        "laps": 12,
+        "lapped": 0,
+        "fastest": 101.29999999990787
+      },
+      {
+        "id": "gt1",
+        "winner": "daytona-mixed-01-maserati-corse-gt1-seat-1",
+        "laps": 11,
+        "lapped": 10,
+        "fastest": 113.46666666656347
+      }
+    ]
+  },
+  {
+    "settings": {
+      "format": "mixed",
+      "track": "daytona",
+      "model": "audi",
+      "gt": "viper",
+      "seed": 83,
+      "size": 20,
+      "laps": 12
+    },
+    "checksum": "4c77a4c8de695f0e",
+    "firstFlag": 903.5333333333333,
+    "passes": 98,
+    "flagged": 10,
+    "contacts": 7,
+    "spins": 3,
+    "classes": [
+      {
+        "id": "lmp900",
+        "winner": "daytona-mixed-01-audi-sport-lmp900-seat-1",
+        "laps": 12,
+        "lapped": 0,
+        "fastest": 102.10000000006777
+      },
+      {
+        "id": "gt1",
+        "winner": "daytona-mixed-01-nismo-gt1-seat-1",
+        "laps": 11,
+        "lapped": 10,
+        "fastest": 112.99999999989723
+      }
+    ]
+  }
+]

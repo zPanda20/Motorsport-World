@@ -1,5 +1,5 @@
 import { mixedLayout } from './multiclass.ts';
-import { mixedRules } from '../rules/daytona.ts';
+import { mixedRules } from '../rules/mixed.ts';
 import { prototypeRules } from '../rules/lmp900.ts';
 import { loadLayout, parseExhibition, trialContext, exhibitionField } from './trial.ts';
 import { raceContext } from './championship.ts';

@@ -117,7 +117,7 @@ for (const entry of grid.entries) {
   assert.equal(paint.name, entry.teamName, 'Wrong team paint on ' + car.id);
   if (paint.race) assert.equal(Number(paint.race), entry.driver.number);
 }
-const { gtSize } = await import('../src/rules/daytona.ts');
+const { gtSize } = await import('../src/rules/mixed.ts');
 const cars = [
   ...GT1.map(({ id, spec }) => ({ id, folder: 'gt1', spec, expected: gtSize })),
   ...Object.keys(bodies).map(id => ({ id, folder: 'class-1', spec: factorySpec(id), expected: dimensions })),

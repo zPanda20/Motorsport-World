@@ -16,6 +16,8 @@
     "season": "tsx scripts/season.ts",
     "catalogue": "tsx scripts/catalogue.ts",
     "matrix": "tsx scripts/matrix.ts",
+    "traffic": "tsx scripts/traffic.ts",
+    "capture:traffic": "tsx scripts/captureTraffic.ts",
     "daytona": "tsx scripts/daytona.ts",
     "capture:daytona": "tsx scripts/captureDaytona.ts",
     "lmp900": "tsx scripts/lmp900.ts",

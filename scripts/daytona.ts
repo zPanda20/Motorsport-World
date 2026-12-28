@@ -4,7 +4,7 @@ import { createRace, TICK_RATE, TimelineBuffer, sampleChannel } from 'race-manag
 import { mixedLayout, mixedField, type MixedTrial } from '../src/race/multiclass.ts';
 import { prepareContext } from '../src/race/context.ts';
 import { startSession } from '../src/race/session.ts';
-import { mixedRules } from '../src/rules/daytona.ts';
+import { mixedRules } from '../src/rules/mixed.ts';
 import { prototypeRules } from '../src/rules/lmp900.ts';
 
 const track = JSON.parse(await readFile('content/generated/parc-ferme/tracks/daytona.json', 'utf8'));

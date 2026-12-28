@@ -32,11 +32,18 @@ export async function motion(page: Page, label: string) {
     play.click();
     const canvas = document.querySelector('canvas')!;
     const sequence: string[] = [];
-    // While waiting for physics the game can skip drawing. A cleared
-    // WebGL buffer between renders is transparent at its centre.
+    // Opaque WebGL canvases can read back as solid black between draws.
+    // Mixed races expose the last rendered clock. Older views use alpha.
+    let last = canvas.dataset.raceTime;
     const sample = document.createElement('canvas').getContext('2d')!;
     for (let j = 0; j < 120 && sequence.length < 3; j++) {
       await new Promise<number>(resolve => requestAnimationFrame(resolve));
+      if (last !== undefined) {
+        if (last === canvas.dataset.raceTime) continue;
+        last = canvas.dataset.raceTime;
+        sequence.push(canvas.toDataURL('image/png').split(',')[1]);
+        continue;
+      }
       sample.drawImage(canvas, canvas.width / 2, canvas.height / 2, 1, 1, 0, 0, 1, 1);
       if (sample.getImageData(0, 0, 1, 1).data[3])
         sequence.push(canvas.toDataURL('image/png').split(',')[1]);

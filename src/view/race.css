@@ -17,7 +17,8 @@ output, #focus { display: block; margin-top: 4px }
 #rows button[hidden] { display: none }
 #classification { margin-top: 5px }
 #class-timing { white-space: pre-line; margin: 4px 0; font-size: 13px }
-#blue { width: 100% }
+#blue, #jump { width: 100% }
+#traffic { display: block; white-space: pre-line; margin-top: 4px }
 #blue:disabled { color: #ccc; border-color: transparent; background: transparent }
 #rows button[data-blue] { box-shadow: inset 3px 0 #72c8ff }
 #rows button[aria-pressed=true], #rows button:hover { background: #41464b }
