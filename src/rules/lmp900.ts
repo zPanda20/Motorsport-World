@@ -1,3 +1,4 @@
+import type { Seat } from '../world/roster.ts';
 import type { RulesPlugin } from 'race-manager-3d-engine';
 import { dragSpins, driveInGravel } from '../../content/generated/parc-ferme/rules/openwheel/gravel.ts';
 import { c1Rules } from './c1/rules.ts';
@@ -17,6 +18,19 @@ export const prototypeRules: RulesPlugin<Draft> = {
   surfaces: {
     ...c1Rules.surfaces,
     asphalt: { ...c1Rules.surfaces.asphalt, grip: 1.39, brake: 15.5 },
+  },
+  setupCar(ctx) {
+    const car = c1Rules.setupCar(ctx);
+    if (ctx.track.def.id === 'daytona') {
+      // Daytona road course, dry solo flying laps. Grip makes the engine
+      // recompute corner and braking speeds. Pace also limits straight speed.
+      const gt = (ctx.entry as Seat).classId === 'gt1';
+      car.grip.asphalt = gt ? 0.745 : 0.84;
+      car.ext.base *= gt ? 0.875 : 0.92;
+      car.pace.asphalt = car.ext.base;
+      if (gt) car.style = 'clean';
+    }
+    return car;
   },
   beforeTick(race, dt) { c1Rules.beforeTick!(race, dt); dragSpins(race, dt); },
   drive(race, car, target) { c1Rules.drive!(race, car, target); driveInGravel(race, car, target); },

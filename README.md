@@ -1,12 +1,18 @@
 # Motorsport World
 
-[Test LMP900](https://zpanda20.github.io/Motorsport-World/?lmp900) · [Try the two C1 competitions](https://zpanda20.github.io/Motorsport-World/?overlap) · [Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+[Race LMP900 and GT1 at Daytona](https://zpanda20.github.io/Motorsport-World/?mixed) · [Test LMP900](https://zpanda20.github.io/Motorsport-World/?lmp900) · [Try the two C1 competitions](https://zpanda20.github.io/Motorsport-World/?overlap) · [Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
+
+## Daytona road course · Multi-class trial
+
+[Open the 12-lap grid](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=daytona&format=mixed&model=audi&gt=viper&size=20&laps=12) and press **Start race**. At 30×, slow down as the leader starts lap 9. Select **Blue flag** when it lights up to follow the approaching prototype. **Timing** switches between overall, LMP900 and GT1. Each class shows its leader and fastest lap. Select any driver for the last lap. Class gaps marked ≈ are estimates. **Change trial** lets you pick both pole cars, 20 or 40 starters and five or twelve laps. A short race can finish before the classes meet.
+
+Use Node 24.16.0, `npm ci`, `npm run content`, then `npm run dev`. Open `http://127.0.0.1:5173/?mixed`. Run `npm run daytona` to measure 120 solo flying laps and check both race sizes. With the server running, use `npm run capture:daytona -- http://127.0.0.1:5173/` for Chrome verification. Dry exhibition only. No career progress or points.
 
 ## LMP900 · Five-lap prototype trial
 
 [Start at Le Mans](https://zpanda20.github.io/Motorsport-World/?lmp900=race&track=le-mans&model=audi&format=lmp900) and press **Start race**, or open **LMP900 race trial** to choose the circuit and pole car. All ten models race with two cars per team. Click any driver to follow, use Escape for Auto TV and Shift+Space to pause. **Change trial** returns to the selected grid. The race uses dry settings and no scheduled stops, with no effect on career saves.
 
-Run `npm run content` after updating, then `npm run dev` and open `http://127.0.0.1:5173/?lmp900`. Use `npm run lmp900` to compare watched and headless results. Run `npm run capture:lmp900 -- http://127.0.0.1:5173/` for Chrome checks. This first LMP900 trial is single-class. GT1 will share the track in a later step.
+Run `npm run content` after updating, then `npm run dev` and open `http://127.0.0.1:5173/?lmp900`. Use `npm run lmp900` to compare watched and headless results. Run `npm run capture:lmp900 -- http://127.0.0.1:5173/` for Chrome checks. The standalone trial uses the same Daytona pace settings as the mixed field.
 
 ## After M6 · Overlapping C1 races
 

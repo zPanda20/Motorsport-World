@@ -2,12 +2,24 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Standing, TimelineView } from 'race-manager-3d-engine';
 import { battlesAt } from 'race-manager-3d-engine/director';
-import { fight, interval } from '../src/view/broadcast.ts';
+import { mixedOrder, classOrder, fight, interval } from '../src/view/broadcast.ts';
 
 const running = (): Standing[] => [null, 0.4, 0.6, 2, 2.1].map((gap, i) => ({
   position: i + 1, car: 4 - i, gap, finished: false, retired: false,
   lap: 2, onBranch: false, branchDone: false,
 }));
+test('class positions, gaps and intervals skip other classes without changing the overall order', () => {
+  const live = running();
+  const gt = classOrder(live, i => i === 3 || i === 1);
+  assert.deepEqual(gt.map(r => [r.position, r.car, r.gap]), [[1, 3, null], [2, 1, 1.6]]);
+  assert.equal(interval(gt, gt[1], new Set([1, 3])), 1.6);
+  assert.deepEqual(live, running());
+  live[0].finished = live[1].finished = true;
+  assert.equal(classOrder(live, i => i === 3 || i === 1)[1].gap, null);
+  live[1].lap = 1;
+  assert.deepEqual(mixedOrder(live).map(r => r.car), [4, 2, 1, 0, 3]);
+});
+
 const all = new Set([0, 1, 2, 3, 4]);
 // battlesAt uses the provided running order instead of reading a second timeline.
 const pairs = (order: Standing[]) => battlesAt({} as TimelineView, 0, 1, order);

@@ -57,6 +57,13 @@ Use the existing dry five-lap C1 race on both circuits. Run Hockenheim and Fuji 
 - Save a confirmed decision before either race. Score both together. Reload both tables and reconcile both incomes and costs exactly once. Reject stale tabs and incomplete pairs. Replays cannot spend or score.
 - Keep this trial separate from existing saves. Another class, team entry and failure, manufacturer withdrawal and return, and editing remain separate future steps.
 
+### After M6 · Daytona multi-class review
+
+- On the Daytona road course, race both classes together. Check every driver over three solo flying laps against the owner’s bands. Keep the prototype-only option.
+- Verify 20 and 40 cars, separate class poles and correct paint for cars sharing a make. Validate extended slots against the asphalt.
+- Show lapping traffic, overall and per-class leaders, positions and lap times. Check the first blue flag and the final lap counts against the common finish.
+- Compare the seeded 12-lap race in Chrome, watched simulation and headless simulation. Verify the short grid test with Nissan in both classes. No championship or save changes.
+
 ### After M6 · LMP900
 
 - Offer the ten Garage LMP900 models with two team liveries each. Rotate the pole car while preserving the seat, paint and driver. Use the 33 approved road layouts.

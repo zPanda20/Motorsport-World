@@ -1,4 +1,15 @@
-# Motorsport World • LMP900
+# Motorsport World • Daytona multi-class
+
+[Daytona trial](https://zpanda20.github.io/Motorsport-World/?mixed) on dev/daytona-multiclass. Based on [PR #9](https://github.com/zPanda20/Motorsport-World/pull/9) at 1257359cba1f0a5c1d0e1f7f37a2da28a6bc5b34. Keep both changes open for owner review. The exact branch has its own github-pages environment rule. The branch workflow runs all preview regressions and publishes after success. Check Actions for the current deployment SHA.
+
+- The owner requested shared LMP900 and GT1 racing and Daytona road course flying laps of 100–105 s and 110–118 s. Defaults are 10 cars per class, Audi and Viper on pole, 12 dry laps, seed 27. Also test 20 per class and five laps. GT1 imports ten Garage bodies and 20 factory liveries at the pin below. Content validation now covers 365 inputs and wheel contact on 57 models. No dependency changes, ovals, ePrix, saves, points, orders or career integration.
+- Use Node 24.16.0 and the commands in README. Run npm run typecheck, npm test, npm run daytona and npm run build -- --base /Motorsport-World/. Run npm run capture:daytona against the server in Chrome. The mixed session shares one collision envelope, race clock and finish. See CONTRACTS for tuning, live split estimates and the extended 40-slot grid.
+- Solo flying laps across both seats of every model ranged from 101.950 to 102.967 s and 113.500 to 114.600 s. The default 12-lap race produced c2e17ba4a1da8044, 83 overtake events, 10 blue-flagged GT1 drivers and 10 one-lap finish deficits. The first blue flag came at 847.53 s on leader lap 9. The 40-car five-lap Nissan grid produced 82e833c39dacc546. Compare docs/evidence/daytona.json and daytona-browser.json.
+- Independent review found an invalid gap when a lapped class winner finished before the rest of its class. Hide the live class gaps after that crossing and keep only comparable splits. Regression in tests/broadcast.test.ts.
+- Final local checks passed typecheck, 77/77 tests and a production Pages build. Chrome matched both Node checksums without console, page or request errors. The camera channel now identifies the approaching car, which changes the state checksum. The two runs retained their lap times, duration, pass counts and winners. Reviewed the grid, all ten GT models, two three-frame sequences and the Toyota passing the Viper on lap 9. No obvious new alignment, orientation, paint or flicker issues in these samples. Some damaged cars trail dark smoke. Coverage is limited to selected cameras and dry conditions. Round two of review found no further blockers.
+- Next bounded task after approval is to evaluate contact and blue flag behaviour across more seeds and a second road course. Decide whether to support individual collision dimensions in the shared engine before committing to championship scoring.
+
+## LMP900 archive
 
 [PR #8](https://github.com/zPanda20/Motorsport-World/pull/8) approved and merged at ed7dc3f157e5e386b557b2ca88b7f7fa5db43db8. Work continues on dev/second-class with its own exact github-pages deployment rule. Hold for owner review.
 

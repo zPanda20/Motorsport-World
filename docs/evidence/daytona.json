@@ -1,0 +1,444 @@
+{
+  "targets": [
+    {
+      "id": "lmp900",
+      "laps": 60,
+      "min": 101.9499999999814,
+      "max": 102.96666666673404
+    },
+    {
+      "id": "gt1",
+      "laps": 60,
+      "min": 113.50000000008514,
+      "max": 114.59999999989577
+    }
+  ],
+  "races": [
+    {
+      "settings": {
+        "format": "mixed",
+        "track": "daytona",
+        "model": "audi",
+        "gt": "viper",
+        "size": 20,
+        "laps": 12
+      },
+      "ticks": 77742,
+      "seconds": 1295.7,
+      "checksum": "c2e17ba4a1da8044",
+      "classes": [
+        {
+          "id": "lmp900",
+          "winner": "daytona-mixed-01-toyota-gazoo-racing-lmp900-seat-1",
+          "time": 1240.749999999198,
+          "laps": 12,
+          "lapped": 0,
+          "fastest": 102.13333333324044
+        },
+        {
+          "id": "gt1",
+          "winner": "daytona-mixed-01-kingswood-motorsport-gt1-seat-1",
+          "time": 1264.6833333325096,
+          "laps": 11,
+          "lapped": 10,
+          "fastest": 113.41666666656351
+        }
+      ],
+      "passes": 83
+    },
+    {
+      "settings": {
+        "format": "mixed",
+        "track": "daytona",
+        "model": "nissan",
+        "gt": "nissan",
+        "size": 40,
+        "laps": 5
+      },
+      "ticks": 36089,
+      "seconds": 601.4833333333333,
+      "checksum": "82e833c39dacc546",
+      "classes": [
+        {
+          "id": "lmp900",
+          "winner": "daytona-mixed-01-nismo-lmp900-seat-1",
+          "time": 519.2999999998541,
+          "laps": 5,
+          "lapped": 0,
+          "fastest": 101.81666666673415
+        },
+        {
+          "id": "gt1",
+          "winner": "daytona-mixed-01-lamborghini-squadra-corse-gt1-seat-1",
+          "time": 579.3999999997994,
+          "laps": 5,
+          "lapped": 0,
+          "fastest": 113.31666666658913
+        }
+      ],
+      "passes": 161
+    }
+  ],
+  "pace": [
+    {
+      "id": "daytona-mixed-01-audi-sport-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.78333333340042,
+        102.51666666664579,
+        102.53333333324008
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-sugar-rush-racing-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.36666666673311,
+        102.06666666664754,
+        102.249999999907
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-phantom-talon-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.96666666673404,
+        102.71666666664501,
+        102.7666666665732
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-cadillac-racing-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.51666666673333,
+        102.28333333331355,
+        102.29999999990696
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-toyota-gazoo-racing-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.33333333339966,
+        102.01666666664781,
+        102.16666666657375
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-strakka-racing-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.80000000006709,
+        102.59999999997905,
+        102.63333333323999
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-silver-bullet-racing-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.36666666673308,
+        102.06666666664759,
+        102.249999999907
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-nismo-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.58333333340008,
+        102.34999999997999,
+        102.34999999990691
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-porsche-motorsport-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.61666666673352,
+        102.41666666664636,
+        102.43333333324017
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-bmw-works-racing-lmp900-seat-1",
+      "classId": "lmp900",
+      "laps": [
+        102.71666666673362,
+        102.48333333331277,
+        102.48333333324013
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-audi-sport-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.58333333340008,
+        102.34999999997999,
+        102.34999999990691
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-sugar-rush-racing-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.7166666667336,
+        102.4833333333128,
+        102.48333333324013
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-phantom-talon-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.2666666667329,
+        101.9499999999814,
+        102.11666666657379
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-cadillac-racing-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.90000000006727,
+        102.66666666664528,
+        102.6999999999066
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-toyota-gazoo-racing-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.6166666667335,
+        102.41666666664642,
+        102.43333333324017
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-strakka-racing-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.45000000006651,
+        102.11666666664735,
+        102.28333333324031
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-silver-bullet-racing-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.90000000006725,
+        102.66666666664531,
+        102.6999999999066
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-nismo-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.5166666667333,
+        102.2833333333136,
+        102.29999999990696
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-porsche-motorsport-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.78333333340039,
+        102.51666666664585,
+        102.53333333324008
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-bmw-works-racing-lmp900-seat-2",
+      "classId": "lmp900",
+      "laps": [
+        102.33333333339966,
+        102.01666666664781,
+        102.16666666657375
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-dodge-motorsports-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        114.03333333341938,
+        114.24999999992926,
+        114.3833333332293
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-maserati-corse-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        113.70000000008547,
+        113.96666666659738,
+        113.93333333322971
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-porsche-motorsport-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        113.56666666675194,
+        113.79999999993126,
+        113.78333333322985
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-scuderia-ferrari-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        114.20000000008628,
+        114.41666666659529,
+        114.46666666656256
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-kingswood-motorsport-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        113.83333333341903,
+        114.04999999993015,
+        114.16666666656283
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-nismo-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        113.76666666675224,
+        114.03333333326376,
+        114.06666666656292
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-ford-performance-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        113.61666666675202,
+        113.8666666665977,
+        113.8666666665631
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-lamborghini-squadra-corse-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        113.88333333341912,
+        114.09999999992993,
+        114.23333333322944
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-phantom-talon-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        113.6000000000853,
+        113.7333333332646,
+        113.8333333332298
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-hornet-sports-gt1-seat-1",
+      "classId": "gt1",
+      "laps": [
+        114.03333333341939,
+        114.24999999992923,
+        114.3833333332293
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-dodge-motorsports-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        113.98333333341927,
+        114.18333333326288,
+        114.3166666665627
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-maserati-corse-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        113.76666666675224,
+        114.03333333326376,
+        114.06666666656292
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-porsche-motorsport-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        113.78333333341895,
+        114.04999999993032,
+        114.01666666656297
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-scuderia-ferrari-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        113.50000000008514,
+        113.74999999993159,
+        113.7333333332299
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-kingswood-motorsport-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        114.1166666667528,
+        114.31666666659567,
+        114.44999999989591
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-nismo-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        114.35000000008655,
+        114.56666666659459,
+        114.59999999989577
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-ford-performance-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        114.01666666675267,
+        114.24999999992934,
+        114.23333333322944
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-lamborghini-squadra-corse-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        114.2000000000863,
+        114.41666666659523,
+        114.46666666656256
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-phantom-talon-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        114.28333333341976,
+        114.49999999992824,
+        114.49999999989586
+      ]
+    },
+    {
+      "id": "daytona-mixed-01-hornet-sports-gt1-seat-2",
+      "classId": "gt1",
+      "laps": [
+        113.83333333341903,
+        114.04999999993015,
+        114.16666666656283
+      ]
+    }
+  ]
+}

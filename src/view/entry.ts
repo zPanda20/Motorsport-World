@@ -1,13 +1,14 @@
 const params = new URLSearchParams(location.search);
-if (params.has('lmp900')) document.title = 'Motorsport World · LMP900 race trial';
+if (params.has('mixed')) document.title = 'Motorsport World · Daytona multi-class';
+else if (params.has('lmp900')) document.title = 'Motorsport World · LMP900 race trial';
 if (params.has('m0')) void import('./main.ts');
 else if (params.has('overlap') && !params.has('view')) void import('./overlap.ts');
-else if (params.has('overlap') || params.get('lmp900') === 'race' || params.get('m6') === 'race' || params.has('watch') || params.has('m1') || params.has('m2')) {
+else if (params.has('overlap') || params.get('mixed') === 'race' || params.get('lmp900') === 'race' || params.get('m6') === 'race' || params.has('watch') || params.has('m1') || params.has('m2')) {
   void import('./race.ts').catch(err => {
     document.body.textContent = String(err) + ' ';
     const link = document.createElement('a');
     link.textContent = 'Return to championship';
-    link.href = params.has('lmp900') ? '?lmp900' : params.has('overlap') ? '?overlap' : params.has('m4') ? '?m4' :
+    link.href = params.has('mixed') ? '?mixed' : params.has('lmp900') ? '?lmp900' : params.has('overlap') ? '?overlap' : params.has('m4') ? '?m4' :
       params.has('watch') && !params.has('m5') ? '?m3' : location.pathname;
     document.body.append(link);
     console.error(err);

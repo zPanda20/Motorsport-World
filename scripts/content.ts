@@ -106,16 +106,20 @@ for (let i = 0; i < files.length; i += 6) await Promise.all(files.slice(i, i + 6
 console.log('Verified', files.length, 'source inputs');
 const { prototypeSize, prototypeRules } = await import('../src/rules/lmp900.ts');
 const { LMP900 } = await import('../content/generated/livery-garage/src/lmp900.ts');
-const { prototypeField } = await import('../src/race/prototypes.ts');
-const grid = prototypeField({ model: 'audi', track: 'le-mans', format: 'lmp900' });
+const { GT1 } = await import('../content/generated/livery-garage/src/gt1.ts');
+const { mixedField } = await import('../src/race/multiclass.ts');
+const grid = mixedField({ model: 'audi', gt: 'viper', track: 'daytona', format: 'mixed', size: 40, laps: 12 });
+assert.equal(GT1.length, 10);
 assert.equal(LMP900.length, 10);
 for (const entry of grid.entries) {
-  const car = LMP900.find(car => car.id === entry.model)!;
+  const car = (entry.classId === 'gt1' ? GT1 : LMP900).find(car => car.id === entry.model)!;
   const paint = car.liveries.find(p => p.id === entry.livery)!;
   assert.equal(paint.name, entry.teamName, 'Wrong team paint on ' + car.id);
   if (paint.race) assert.equal(Number(paint.race), entry.driver.number);
 }
+const { gtSize } = await import('../src/rules/daytona.ts');
 const cars = [
+  ...GT1.map(({ id, spec }) => ({ id, folder: 'gt1', spec, expected: gtSize })),
   ...Object.keys(bodies).map(id => ({ id, folder: 'class-1', spec: factorySpec(id), expected: dimensions })),
   ...LMP900.map(({ id, spec }) => ({ id, folder: 'lmp900', spec, expected: prototypeSize })),
 ];
@@ -131,11 +135,14 @@ for (const { id, folder, spec, expected } of cars) {
   const wheelbase = wheel('FL').position.z - wheel('RL').position.z;
   const measured = { length: size.z, width: size.x, height: size.y, wheelbase };
   for (const key of Object.keys(expected) as (keyof typeof expected)[]) {
-    const tolerance = id === 'mazda' || key === 'wheelbase' ? 0.001 : folder === 'lmp900' ? 0.025 : 0.10;
+    const tolerance = id === 'mazda' || key === 'wheelbase' ? 0.001 : folder === 'class-1' ? 0.10 : 0.025;
     assert(Math.abs(measured[key] - expected[key]) < tolerance, 'Unexpected ' + id + ' ' + key);
   }
   console.log(folder, id, size.toArray(), wheelbase);
 }
+
+// A local model-only refresh can reuse existing lines when vehicle limits are unchanged.
+if (process.argv.includes('--models-only') && !process.env.GITHUB_ACTIONS) process.exit(0);
 
 const { Track, buildLines } = await import('race-manager-3d-engine');
 const { c1Rules } = await import('../src/rules/c1/rules.ts');
