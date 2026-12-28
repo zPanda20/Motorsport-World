@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { TICK_RATE } from 'race-manager-3d-engine';
+import { cleanPasses } from '../src/race/cleanPasses.ts';
+import { TICK_RATE, type RaceEvent } from 'race-manager-3d-engine';
 import { mixedField, mixedLayout, mixedSeeds, type MixedTrack, type MixedTrial } from '../src/race/multiclass.ts';
 import { prepareContext } from '../src/race/context.ts';
 import { startSession } from '../src/race/session.ts';
@@ -23,12 +24,14 @@ async function check(track: MixedTrack) {
   function run(settings: MixedTrial, watched: boolean) {
     const field = mixedField(settings);
     const session = startSession(ctx, watched, undefined, field);
+    const events: RaceEvent[] = [];
     let firstFlag: number | undefined;
     let sameContacts = 0, sameSpins = 0, off = 0, barriers = 0, overtakes = 0, peakMixedClosing = 0;
     const step = watched ? 461 : 1800;
     try {
       for (let tick = step; ; tick += step) {
         const packet = session.advance(tick);
+        events.push(...packet.events);
         for (const e of packet.events) {
           if (e.type === 'overtake') overtakes++;
           if (e.type === 'off') off++;
@@ -55,9 +58,13 @@ async function check(track: MixedTrack) {
         assert.equal(rows.length, settings.size);
         assert.ok(rows.every(r => r.status === 'finished' && r.lapTimes.length + r.lapsDown === settings.laps));
         assert.ok(result.traffic && result.traffic.passes > 0 && result.traffic.flagged > 0 && firstFlag);
+        const lapOne: number[] = [];
+        for (const row of rows) lapOne[row.car] = mixedRules.knobs.startHold + row.lapTimes[0];
+        const clean = cleanPasses(events, field.entries, (i, t) => Math.round(t * TICK_RATE) >= Math.round(lapOne[i] * TICK_RATE));
         const classes = ['lmp900', 'gt1'].map(id => {
           const group = rows.filter(c => field.entries[c.car].classId === id);
-          return { id, winner: group[0].entryId, laps: group[0].lapTimes.length,
+          const passes = clean.filter(e => field.entries[e.cars[0]].classId === id);
+          return { id, cleanPasses: passes.length, winner: group[0].entryId, laps: group[0].lapTimes.length,
             lapped: group.filter(c => c.lapsDown > 0).length, fastest: Math.min(...group.flatMap(c => c.lapTimes)) };
         });
         assert.ok(classes[0].fastest < classes[1].fastest);
@@ -73,9 +80,9 @@ async function check(track: MixedTrack) {
     const settings: MixedTrial = { format: 'mixed', track, model: 'audi', gt: 'viper', seed, size, laps: 12 };
     const run1 = run(settings, false);
     const r = run1.report;
-    console.log(track, size, seed, r.checksum, r.firstFlag, r.passes, r.flagged, r.contacts, r.spins, r.classes.map(c => [c.fastest, c.lapped]));
+    console.log(track, size, seed, r.checksum, r.firstFlag, r.passes, r.flagged, r.contacts, r.spins, r.classes.map(c => [c.id, c.cleanPasses, c.lapped]));
     if (size === 20 && seed === 27) {
-      assert.equal(r.checksum, track === 'spa' ? '236d4af6e7511ac9' : '02aa8eaf19e513cf');
+      assert.equal(r.checksum, track === 'spa' ? 'ca757c7096a69f28' : 'e62264d02d5594ff');
       if (track === 'spa') assert.deepEqual(run(settings, true), run1);
     }
     assert.equal(r.flagged, size / 2);
@@ -106,5 +113,19 @@ for (const size of [20, 40]) {
   assert.ok(sum(group, 'spins') < sum(baseline, 'mixedSpins'), 'No reduction in mixed spins');
   assert.ok(sum(group, 'sameContacts') <= sum(baseline, 'sameContacts'), 'Extra same-class contact');
   assert.ok(sum(group, 'off') <= sum(baseline, 'off'), 'Extra excursions');
+}
+
+// PR #12 provides the same starts and the same incident filter, before the lane change.
+const prior: { size: number; lmp900: number; gt1: number; sameContacts: number; sameSpins: number;
+  contacts: number; spins: number }[] = JSON.parse(await readFile('docs/evidence/passing-baseline.json', 'utf8'));
+const sample = prior.filter(r => reports.some(now => now.settings.size === r.size));
+assert.equal(sample.length, reports.length);
+for (const id of ['lmp900', 'gt1'] as const) {
+  const total = reports.reduce((n, r) => n + r.classes.find(c => c.id === id)!.cleanPasses, 0);
+  assert.ok(total > sample.reduce((n, r) => n + r[id], 0), 'No improvement in clean passes for ' + id);
+}
+for (const key of ['sameContacts', 'sameSpins', 'contacts', 'spins'] as const) {
+  assert.ok(reports.reduce((n, r) => n + r[key], 0) <= sample.reduce((n, r) => n + r[key], 0),
+    'More incidents than PR #12 for ' + key);
 }
 await writeFile('captures/traffic.json', JSON.stringify(reports, null, 2) + '\n');

@@ -2,6 +2,10 @@
 
 [Try mixed traffic at Spa](https://zpanda20.github.io/Motorsport-World/?mixed=setup&track=spa) · [Race LMP900 and GT1 at Daytona](https://zpanda20.github.io/Motorsport-World/?mixed) · [Test LMP900](https://zpanda20.github.io/Motorsport-World/?lmp900) · [Try the two C1 competitions](https://zpanda20.github.io/Motorsport-World/?overlap) · [Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
 
+## Spa and Daytona · Same-class passes
+
+[Start Spa](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=spa&seed=27&format=mixed&model=audi&gt=viper&size=20&laps=12) and select **LMP900** in Timing, or [start Daytona](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=daytona&seed=27&format=mixed&model=audi&gt=viper&size=20&laps=12) and select **GT1**. Choose **Next class pass**, then **Resume** to follow the attacker from six seconds before the pass. **Overall** finds passes from either class. The control skips the opening lap and passes near recorded incidents. It simulates ahead and may take a few moments.
+
 ## Spa and Daytona · Lapping traffic
 
 [Open Spa on the grid](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=spa&seed=27&format=mixed&model=audi&gt=viper&size=20&laps=12). Press **Jump to first blue flag**, then **Resume** to follow the approaching prototype at 1×. The simulation runs every tick up to the catch, so the jump takes a little time. You can cancel it and resume at the original position.
@@ -10,7 +14,7 @@ Use **Change trial** to try seeds 27, 51 and 83 or the 40-car grid. A seed repea
 
 The prototype now sets up a passing lane before it reaches a GT1. Watch the gap through braking and the return to the racing line. For a busier example try [40 cars at Daytona](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=daytona&seed=27&format=mixed&model=audi&gt=viper&size=40&laps=12).
 
-Use `npm run traffic -- --dense` to compare six 20-car races and two 40-car races against the approved PR #11 results. Use `npm run traffic` to compare just the six 20-car runs and `npm run capture:traffic -- http://127.0.0.1:5173/` with the dev server running for Chrome verification.
+Use `npm run traffic -- --dense` to compare six 20-car races and two 40-car races against the PR #11 contact and PR #12 overtaking baselines. Use `npm run traffic` to compare just the six 20-car runs and `npm run capture:traffic -- http://127.0.0.1:5173/` with the dev server running for Chrome verification.
 
 ## Daytona road course · Multi-class trial
 

@@ -59,3 +59,26 @@ export async function motion(page: Page, label: string) {
 
   assert.equal(new Set(renders).size, 3);
 }
+
+// Follow the overtaking car from six seconds before the change of order.
+export async function watchClassPass(page: Page, circuit: string, group: 'lmp900' | 'gt1',
+  number: number, change: number, shot: (name: string) => Promise<void>) {
+  await page.selectOption('#classification', group);
+  const clock = async () => Number(await page.locator('canvas[data-race-time]').getAttribute('data-race-time'));
+  const original = await clock();
+  await page.click('#class-pass');
+  await page.waitForSelector('#play:enabled', { timeout: 420000 });
+  assert.equal(await page.innerText('#play'), 'Resume');
+  assert.equal(await page.inputValue('nav select'), '1');
+  assert.ok((await page.innerText('#focus')).includes('Follow · #' + number + ' '));
+  assert.ok((await page.innerText('#focus')).includes(group.toUpperCase()));
+  const before = await clock();
+  assert.ok(before > original && Math.abs(before + 6 - change) < 0.05, 'Unexpected approach at ' + before);
+  await shot('class-approach');
+  await pauseAt(page, before + 5);
+  await motion(page, circuit + '-class');
+  await shot('class-alongside');
+  await pauseAt(page, before + 10);
+  await shot('class-clear');
+  await page.selectOption('#classification', '');
+}
