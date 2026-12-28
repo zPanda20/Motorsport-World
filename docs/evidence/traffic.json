@@ -141,37 +141,37 @@
       "size": 40,
       "laps": 12
     },
-    "checksum": "a9a4d1f9d0e85f97",
-    "firstFlag": 846.3,
+    "checksum": "153f7e3aa190faba",
+    "firstFlag": 871.2333333333333,
     "passes": 400,
     "flagged": 20,
     "contacts": 1,
     "spins": 0,
-    "quick": 4,
-    "pairs": 84,
-    "sameContacts": 17,
+    "quick": 11,
+    "pairs": 98,
+    "sameContacts": 15,
     "sameSpins": 2,
     "off": 2,
     "barriers": 1,
-    "overtakes": 230,
+    "overtakes": 294,
     "peakMixedClosing": 2.0377039454391035,
-    "duration": 1475.25,
+    "duration": 1475.55,
     "classes": [
       {
         "id": "lmp900",
-        "cleanPasses": 74,
-        "winner": "spa-mixed-01-toyota-gazoo-racing-lmp900-seat-1",
+        "cleanPasses": 140,
+        "winner": "spa-mixed-01-sugar-rush-racing-lmp900-seat-1",
         "laps": 12,
         "lapped": 0,
-        "fastest": 114.16666666656283
+        "fastest": 114.48333333322921
       },
       {
         "id": "gt1",
-        "cleanPasses": 52,
+        "cleanPasses": 58,
         "winner": "spa-mixed-01-porsche-motorsport-gt1-seat-1",
         "laps": 11,
         "lapped": 20,
-        "fastest": 129.1333333332159
+        "fastest": 129.61666666674407
       }
     ]
   },
@@ -185,37 +185,37 @@
       "size": 40,
       "laps": 12
     },
-    "checksum": "1b6101c292e3e2fa",
-    "firstFlag": 737.6666666666666,
+    "checksum": "8435dbecdbc4ab9b",
+    "firstFlag": 821.8,
     "passes": 400,
     "flagged": 20,
     "contacts": 1,
     "spins": 0,
-    "quick": 8,
-    "pairs": 93,
-    "sameContacts": 18,
+    "quick": 29,
+    "pairs": 114,
+    "sameContacts": 21,
     "sameSpins": 1,
     "off": 1,
     "barriers": 2,
-    "overtakes": 269,
+    "overtakes": 335,
     "peakMixedClosing": 1.477771601794208,
-    "duration": 1499.0666666666666,
+    "duration": 1484.0666666666666,
     "classes": [
       {
         "id": "lmp900",
-        "cleanPasses": 135,
-        "winner": "spa-mixed-01-sugar-rush-racing-lmp900-seat-1",
+        "cleanPasses": 151,
+        "winner": "spa-mixed-01-toyota-gazoo-racing-lmp900-seat-1",
         "laps": 12,
         "lapped": 0,
-        "fastest": 114.48333333322921
+        "fastest": 114.71666666656233
       },
       {
         "id": "gt1",
-        "cleanPasses": 53,
-        "winner": "spa-mixed-01-maserati-corse-gt1-seat-1",
+        "cleanPasses": 106,
+        "winner": "spa-mixed-01-nismo-gt1-seat-1",
         "laps": 11,
         "lapped": 20,
-        "fastest": 129.1999999998825
+        "fastest": 129.7166666665487
       }
     ]
   },
@@ -229,37 +229,37 @@
       "size": 40,
       "laps": 12
     },
-    "checksum": "a6d0d49832705949",
-    "firstFlag": 796.6,
-    "passes": 389,
+    "checksum": "fe0687d0e5256cb5",
+    "firstFlag": 816.9,
+    "passes": 393,
     "flagged": 20,
-    "contacts": 3,
+    "contacts": 1,
     "spins": 0,
-    "quick": 12,
-    "pairs": 72,
-    "sameContacts": 25,
+    "quick": 11,
+    "pairs": 76,
+    "sameContacts": 20,
     "sameSpins": 1,
     "off": 1,
     "barriers": 1,
-    "overtakes": 238,
-    "peakMixedClosing": 9.140831891665865,
-    "duration": 1475.3666666666666,
+    "overtakes": 263,
+    "peakMixedClosing": 2.8169441352736015,
+    "duration": 1483.3833333333334,
     "classes": [
       {
         "id": "lmp900",
-        "cleanPasses": 84,
-        "winner": "spa-mixed-01-sugar-rush-racing-lmp900-seat-1",
+        "cleanPasses": 91,
+        "winner": "spa-mixed-01-strakka-racing-lmp900-seat-1",
         "laps": 12,
         "lapped": 0,
-        "fastest": 114.04999999989627
+        "fastest": 114.21666666656279
       },
       {
         "id": "gt1",
-        "cleanPasses": 47,
+        "cleanPasses": 64,
         "winner": "spa-mixed-01-ford-performance-gt1-seat-1",
         "laps": 11,
         "lapped": 20,
-        "fastest": 129.51666666654887
+        "fastest": 129.43333333321561
       }
     ]
   },
@@ -405,37 +405,37 @@
       "size": 40,
       "laps": 12
     },
-    "checksum": "5d94075a02e40c66",
-    "firstFlag": 876.3,
-    "passes": 397,
+    "checksum": "223020dd6b6629d2",
+    "firstFlag": 833.8666666666667,
+    "passes": 400,
     "flagged": 20,
     "contacts": 0,
     "spins": 0,
-    "quick": 24,
-    "pairs": 103,
-    "sameContacts": 45,
-    "sameSpins": 2,
-    "off": 2,
+    "quick": 60,
+    "pairs": 161,
+    "sameContacts": 41,
+    "sameSpins": 1,
+    "off": 1,
     "barriers": 1,
-    "overtakes": 347,
+    "overtakes": 562,
     "peakMixedClosing": 0,
-    "duration": 1285.8166666666666,
+    "duration": 1295.0833333333333,
     "classes": [
       {
         "id": "lmp900",
-        "cleanPasses": 130,
+        "cleanPasses": 234,
         "winner": "daytona-mixed-01-toyota-gazoo-racing-lmp900-seat-1",
         "laps": 12,
         "lapped": 0,
-        "fastest": 101.28333333324122
+        "fastest": 101.29999999990787
       },
       {
         "id": "gt1",
-        "cleanPasses": 102,
+        "cleanPasses": 201,
         "winner": "daytona-mixed-01-maserati-corse-gt1-seat-1",
         "laps": 11,
         "lapped": 20,
-        "fastest": 112.96666666656392
+        "fastest": 113.2166666665637
       }
     ]
   },
@@ -449,37 +449,37 @@
       "size": 40,
       "laps": 12
     },
-    "checksum": "7d3efca80e43bdc8",
-    "firstFlag": 760.4,
-    "passes": 392,
+    "checksum": "db0ede9cf6a7ddcd",
+    "firstFlag": 834.1,
+    "passes": 397,
     "flagged": 20,
-    "contacts": 1,
-    "spins": 1,
-    "quick": 31,
-    "pairs": 116,
-    "sameContacts": 46,
-    "sameSpins": 4,
-    "off": 4,
-    "barriers": 7,
-    "overtakes": 361,
-    "peakMixedClosing": 6.3135972355419625,
-    "duration": 1299.25,
+    "contacts": 0,
+    "spins": 0,
+    "quick": 71,
+    "pairs": 147,
+    "sameContacts": 36,
+    "sameSpins": 2,
+    "off": 2,
+    "barriers": 3,
+    "overtakes": 537,
+    "peakMixedClosing": 0,
+    "duration": 1293.15,
     "classes": [
       {
         "id": "lmp900",
-        "cleanPasses": 137,
+        "cleanPasses": 282,
         "winner": "daytona-mixed-01-sugar-rush-racing-lmp900-seat-1",
         "laps": 12,
         "lapped": 0,
-        "fastest": 101.23333333324126
+        "fastest": 101.38333333324113
       },
       {
         "id": "gt1",
-        "cleanPasses": 101,
-        "winner": "daytona-mixed-01-porsche-motorsport-gt1-seat-1",
+        "cleanPasses": 162,
+        "winner": "daytona-mixed-01-maserati-corse-gt1-seat-1",
         "laps": 11,
         "lapped": 20,
-        "fastest": 112.88333333323067
+        "fastest": 113.11666666656379
       }
     ]
   },
@@ -493,37 +493,37 @@
       "size": 40,
       "laps": 12
     },
-    "checksum": "0d0af09b6b66db2b",
-    "firstFlag": 833.8666666666667,
-    "passes": 376,
+    "checksum": "752a58e4a0065a83",
+    "firstFlag": 836.3,
+    "passes": 386,
     "flagged": 20,
-    "contacts": 3,
+    "contacts": 1,
     "spins": 0,
-    "quick": 32,
-    "pairs": 124,
-    "sameContacts": 38,
-    "sameSpins": 4,
-    "off": 5,
-    "barriers": 3,
-    "overtakes": 459,
-    "peakMixedClosing": 3.863835842991257,
-    "duration": 1291.1833333333334,
+    "quick": 49,
+    "pairs": 149,
+    "sameContacts": 33,
+    "sameSpins": 3,
+    "off": 4,
+    "barriers": 2,
+    "overtakes": 556,
+    "peakMixedClosing": 1.6757273497123633,
+    "duration": 1291,
     "classes": [
       {
         "id": "lmp900",
-        "cleanPasses": 172,
-        "winner": "daytona-mixed-01-phantom-talon-lmp900-seat-2",
+        "cleanPasses": 200,
+        "winner": "daytona-mixed-01-cadillac-racing-lmp900-seat-1",
         "laps": 12,
         "lapped": 0,
-        "fastest": 101.6666666665742
+        "fastest": 101.44999999990773
       },
       {
         "id": "gt1",
-        "cleanPasses": 90,
-        "winner": "daytona-mixed-01-nismo-gt1-seat-1",
+        "cleanPasses": 171,
+        "winner": "daytona-mixed-01-ford-performance-gt1-seat-1",
         "laps": 11,
         "lapped": 20,
-        "fastest": 113.01666666656388
+        "fastest": 113.03333333323053
       }
     ]
   }

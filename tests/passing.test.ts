@@ -154,3 +154,23 @@ test('the most restrictive target wins in traffic regardless of grid order', () 
   assert.equal(approach(p, others.reverse()).v, 21.3);
   assert.equal(approach(p, [{ ...others[1], v: 1 }]).v, 0);
 });
+
+test('40-car grids leave a wider lane from ten metres for a committed attack only', () => {
+  for (const id of ['gt1', 'lmp900'] as const) {
+    for (const sign of [1, -1]) {
+      const leader = { ...car(id, 110, 0), lap: 2, idx: 2 };
+      const challenger = { ...car(id, 100, 2 * sign), lap: 2 };
+      const rest = Array.from({ length: 38 }, (_, i) => car(id, 200 + i * 10, 0));
+      const plan = (other: Car) => rival(leader, [other, ...rest]);
+      assert.equal(plan({ ...challenger, passTarget: 1 }).follow, true);
+      assert.equal(plan({ ...challenger, progress: challenger.progress - 0.1 }).follow, true);
+      assert.equal(plan({ ...challenger, passSide: 0 }).follow, true);
+      assert.equal(leader.defendTimer, 1);
+      assert.equal(rival(leader, [challenger, ...rest.slice(0, 18)]).follow, true);
+      assert.deepEqual(plan(challenger), { d: -1.35 * sign, follow: false, v: 25 });
+      assert.equal(plan({ ...challenger, progress: challenger.progress + 9, d: sign }).d, -2.35 * sign);
+      leader.lap = 1;
+      assert.equal(plan(challenger).follow, true);
+    }
+  }
+});

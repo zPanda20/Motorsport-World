@@ -122,7 +122,7 @@ try {
   await pauseAt(page, 42);
   await rows.nth(20).click();
   await shot('nismo');
-  await finish('8725398ae8f66e7a');
+  await finish('aaf775c8139c5db2');
   // Watch the opening-lap convergence which caused a spin in PR #13.
   await page.goto(new URL('?mixed=race&track=daytona&seed=51&format=mixed&model=audi&gt=viper&size=20&laps=12', url).href);
   await page.waitForSelector('#play:enabled');
@@ -139,6 +139,14 @@ try {
   await pauseAt(page, 25);
   await shot('bend-exit');
   await finish('4659e163a0ca5183', 51);
+  // Follow the first prototype pass after blue flags begin in this field.
+  await page.goto(new URL('?mixed=race&track=daytona&seed=51&format=mixed&model=audi&gt=viper&size=40&laps=12', url).href);
+  await page.waitForSelector('#play:enabled');
+  assert.equal(await rows.count(), 40);
+  await speed(30);
+  await pauseAt(page, 826);
+  await watchClassPass(page, 'daytona-pack', 'lmp900', 7, 836.017, name => shot(name.replace('class-', 'pack-')));
+  await finish('db0ede9cf6a7ddcd', 51);
   assert.deepEqual(errors, []);
   console.log('Daytona traffic, timing and result checks passed');
 } catch (e) {

@@ -11,7 +11,7 @@ const isGT = (car: Car) => (car.entry as Seat).classId === 'gt1';
 // Keep one collision world. The engine uses one body envelope, so take the
 // longer GT and wider prototype. Each car gets its own grip-based speed line.
 export const mixedRules: RulesPlugin<Traffic> = {
-  ...prototypeRules, id: 'mixed', version: '4',
+  ...prototypeRules, id: 'mixed', version: '5',
   vehicle: { ...prototypeRules.vehicle, length: gtSize.length, followGap: gtSize.length + 1 },
   channels: ['tow', 'off', 'blue', 'lastLap', 'bestLap'],
   channelValues: (_, car) => [car.ext.tow, car.off, car.ext.blue ?? 0,
