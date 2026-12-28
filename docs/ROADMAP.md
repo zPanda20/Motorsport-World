@@ -57,6 +57,13 @@ Use the existing dry five-lap C1 race on both circuits. Run Hockenheim and Fuji 
 - Save a confirmed decision before either race. Score both together. Reload both tables and reconcile both incomes and costs exactly once. Reject stale tabs and incomplete pairs. Replays cannot spend or score.
 - Keep this trial separate from existing saves. Another class, team entry and failure, manufacturer withdrawal and return, and editing remain separate future steps.
 
+### After M6 · LMP900
+
+- Offer the ten Garage LMP900 models with two team liveries each. Rotate the pole car while preserving the seat, paint and driver. Use the 33 approved road layouts.
+- Use measured dimensions, an independent dry prototype performance profile and class-specific racing lines. Check the number plates, badges, wheel contact and consecutive frames on open and closed cars.
+- Reject invalid entries and C1 setups. Compare accelerated, watched and browser results at Le Mans and Hockenheim. Preserve C1 replays and careers.
+- Prepare for a later shared LMP900 and GT1 series by keeping class identity on entries. GT1 content, mixed-class traffic and career integration are separate review steps.
+
 ## How to run the work in Codex
 
 Agree on the important game choices first. Give Codex a single milestone, a fixed scenario and an observable finish condition at a time.

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { TimelineBuffer } from 'race-manager-3d-engine';
 import { setup, teams } from '../src/race/grid.ts';
 import { prepareContext } from '../src/race/context.ts';
+import { prototypeField } from '../src/race/prototypes.ts';
 import { headless, startSession } from '../src/race/session.ts';
 import expected from '../docs/evidence/m1race.json' with { type: 'json' };
 import sources from '../content/sources.json' with { type: 'json' };
@@ -24,6 +25,10 @@ test('M1 grid assigns twelve distinct numbered factory seats', () => {
 
 test('M1 headless and irregular playback requests produce the same five-lap result', async () => {
   const ctx = await prepareContext();
+  const wrongClass = prototypeField({ track: 'hockenheim', model: 'audi', format: 'lmp900' });
+  assert.throws(() => startSession(ctx, false, undefined, wrongClass), /vehicle class/);
+  for (const entry of wrongClass.entries) entry.classId = 'gt1';
+  assert.throws(() => startSession(ctx, false, undefined, wrongClass), /vehicle class/);
   const reference = headless(ctx);
   assert.deepEqual(reference, expected);
   assert.equal(reference.classification.length, 12);
