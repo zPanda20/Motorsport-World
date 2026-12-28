@@ -16,6 +16,10 @@ function gapTo(a: Car, b: Car, length: number) {
 // passing side and brake points. The lapping rule gets final priority.
 export function raceSideBySide(race: Race, car: Car, target: DriveTarget) {
   if (car.lap < 2 || !eligible(car)) return;
+  // On a full grid, use the same clearance as a lapping move. Start
+  // making room as soon as the committed attack ends the defence.
+  const fullGrid = race.cars.length === 40;
+  const clearance = fullGrid ? 3.35 : 3.1;
   let low = -Infinity, high = Infinity;
   for (const other of race.cars) {
     if (other === car || gt(other) !== gt(car) || !eligible(other)) continue;
@@ -29,9 +33,9 @@ export function raceSideBySide(race: Race, car: Car, target: DriveTarget) {
     // Stop covering the lane first. Only adjust the line when close.
     car.defendTimer = 0;
     car.defendCooldown = Math.max(car.defendCooldown, 0.5);
-    if (gap < -8) continue;
-    if (offset > 0) low = Math.max(low, other.d + 3.1);
-    else high = Math.min(high, other.d - 3.1);
+    if (!fullGrid && gap < -8) continue;
+    if (offset > 0) low = Math.max(low, other.d + clearance);
+    else high = Math.min(high, other.d - clearance);
   }
   if (target.d < low || target.d > high) {
     const edge = race.pathOf(car).halfAt(car.s) - 1.25;

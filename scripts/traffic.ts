@@ -141,7 +141,7 @@ const previous: Previous[] = JSON.parse(await readFile('docs/evidence/traffic-ba
 const matched = reports.map(({ settings: s, passes, checksum }) => {
   const old = previous.find(b => b.track === s.track && b.seed === s.seed && b.size === s.size);
   assert.ok(old && passes >= old.passes * 0.9, 'Missing baseline or stalled lapping');
-  if (s.track === 'spa') assert.equal(checksum, old.checksum, 'Unexpected change outside Daytona');
+  if (s.track === 'spa' && s.size === 20) assert.equal(checksum, old.checksum);
   return old;
 });
 for (const key of ['sameContacts', 'sameSpins'] as const)
@@ -157,6 +157,35 @@ for (const size of [20, 40]) {
   const baseline = matched.filter(r => r.track === 'daytona' && r.size === size);
   const moves = current.flatMap(r => r.classes).reduce((n, c) => n + c.cleanPasses, 0);
   assert.ok(moves >= baseline.reduce((n, r) => n + r.lmp900 + r.gt1, 0) * 0.8, 'Fewer class battles at Daytona');
+}
+// PR #14 is the last build before the 40-car spacing change.
+type Pack = Previous & { quick: number; pairs: number; contacts: number; spins: number };
+const pack: Pack[] = JSON.parse(await readFile('docs/evidence/pack-baseline.json', 'utf8'));
+for (const { settings, checksum } of reports) {
+  const old = pack.find(r => r.track === settings.track && r.size === settings.size && r.seed === settings.seed);
+  assert.ok(old, 'Missing PR #14 start');
+  if (settings.size === 20) assert.equal(checksum, old.checksum, '20-car result changed');
+}
+for (const track of ['daytona', 'spa']) {
+  const current = reports.filter(r => r.settings.track === track && r.settings.size === 40);
+  if (!current.length) continue;
+  const baseline = pack.filter(r => r.track === track && r.size === 40);
+  assert.equal(current.length, baseline.length);
+  const quick = current.reduce((n, r) => n + r.quick, 0);
+  const moves = current.flatMap(r => r.classes).reduce((n, c) => n + c.cleanPasses, 0);
+  assert.ok(moves - quick > baseline.reduce((n, r) => n + r.lmp900 + r.gt1 - r.quick, 0),
+    track + ' lost passes without a quick reversal');
+  assert.ok(quick <= moves * 0.15, track + ' rapid repasses exceed 15%');
+  for (const id of ['lmp900', 'gt1'] as const) {
+    const count = current.flatMap(r => r.classes).reduce((n, c) => n + (c.id === id ? c.cleanPasses : 0), 0);
+    assert.ok(count > baseline.reduce((n, r) => n + r[id], 0), track + ' lost ' + id + ' passes');
+  }
+  assert.ok(current.reduce((n, r) => n + r.pairs, 0) > baseline.reduce((n, r) => n + r.pairs, 0),
+    track + ' needs more different pairs battling');
+  for (const key of ['sameContacts', 'sameSpins', 'contacts', 'spins'] as const)
+    assert.ok(current.reduce((n, r) => n + r[key], 0) <= baseline.reduce((n, r) => n + r[key], 0),
+      track + ' more incidents than PR #14 for ' + key);
+  console.log(track, '40 cars', moves, 'filtered passes,', moves - quick, 'without a quick reversal');
 }
 console.log('Class passes', totalClean, 'quick reversals', reports.reduce((n, r) => n + r.quick, 0));
 await writeFile('captures/traffic.json', JSON.stringify(reports, null, 2) + '\n');
