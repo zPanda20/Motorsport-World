@@ -57,6 +57,10 @@ Use the existing dry five-lap C1 race on both circuits. Run Hockenheim and Fuji 
 - Save a confirmed decision before either race. Score both together. Reload both tables and reconcile both incomes and costs exactly once. Reject stale tabs and incomplete pairs. Replays cannot spend or score.
 - Keep this trial separate from existing saves. Another class, team entry and failure, manufacturer withdrawal and return, and editing remain separate future steps.
 
+### After M6 · Cross-class contact
+
+Review on `dev/mixed-contact`. Compare the same six 20-car races plus two 40-car starts at Spa and Daytona against PR #11. Reduce contact and spin events while preserving lapping, solo pace and deterministic playback. Watch concurrent battles and report changes to overtaking. Keep contact resolution in the shared engine.
+
 ### After M6 · Mixed traffic at Spa and Daytona
 
 - Run both layouts with seeds 27, 51 and 83. Keep existing Daytona links and seed 27 results intact. Validate the extended grid, including the last row at Spa.

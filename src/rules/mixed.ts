@@ -1,3 +1,4 @@
+import { leaveRoom } from './passing.ts';
 import type { Car, RulesPlugin } from 'race-manager-3d-engine';
 import type { Seat } from '../world/roster.ts';
 import { prototypeRules } from './lmp900.ts';
@@ -10,7 +11,7 @@ const isGT = (car: Car) => (car.entry as Seat).classId === 'gt1';
 // Keep one collision world. The engine uses one body envelope, so take the
 // longer GT and wider prototype. Each car gets its own grip-based speed line.
 export const mixedRules: RulesPlugin<Traffic> = {
-  ...prototypeRules, id: 'mixed', version: '1',
+  ...prototypeRules, id: 'mixed', version: '2',
   vehicle: { ...prototypeRules.vehicle, length: gtSize.length, followGap: gtSize.length + 1 },
   channels: ['tow', 'off', 'blue', 'lastLap', 'bestLap'],
   channelValues: (_, car) => [car.ext.tow, car.off, car.ext.blue ?? 0,
@@ -26,14 +27,18 @@ export const mixedRules: RulesPlugin<Traffic> = {
         if (isGT(p) || !race.racing(p) || p.path !== 'main' || p.progress <= gt.progress) continue;
         const gap = (gt.s - p.s + race.lapLength) % race.lapLength;
         if (gap > nearest) continue;
-        // Hold the normal line. Don't block a lapping prototype or force
-        // either car off the road. Normal braking and passing still apply.
+        // At 55 m, stop defending. The drive hook plans the passing
+        // lane at closer range and preserves normal braking.
         nearest = gap;
         gt.ext.blue = p.idx + 1; // zero means clear
         gt.defendTimer = 0;
         gt.defendCooldown = Math.max(gt.defendCooldown, 0.5);
       }
     }
+  },
+  drive(race, car, target) {
+    prototypeRules.drive!(race, car, target);
+    leaveRoom(race, car, target);
   },
   // Once the winner takes the flag every remaining car finishes at its next
   // crossing. The engine records actual lap times, distance and laps down.

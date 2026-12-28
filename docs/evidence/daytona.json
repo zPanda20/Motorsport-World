@@ -23,28 +23,28 @@
         "size": 20,
         "laps": 12
       },
-      "ticks": 77742,
-      "seconds": 1295.7,
-      "checksum": "c2e17ba4a1da8044",
+      "ticks": 77733,
+      "seconds": 1295.55,
+      "checksum": "02aa8eaf19e513cf",
       "classes": [
         {
           "id": "lmp900",
           "winner": "daytona-mixed-01-toyota-gazoo-racing-lmp900-seat-1",
-          "time": 1240.749999999198,
+          "time": 1239.8833333325322,
           "laps": 12,
           "lapped": 0,
           "fastest": 102.13333333324044
         },
         {
           "id": "gt1",
-          "winner": "daytona-mixed-01-kingswood-motorsport-gt1-seat-1",
-          "time": 1264.6833333325096,
+          "winner": "daytona-mixed-01-scuderia-ferrari-gt1-seat-1",
+          "time": 1264.18333333251,
           "laps": 11,
           "lapped": 10,
-          "fastest": 113.41666666656351
+          "fastest": 113.53333333323008
         }
       ],
-      "passes": 83
+      "passes": 74
     },
     {
       "settings": {

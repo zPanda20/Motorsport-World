@@ -60,8 +60,8 @@ try {
   const proof = await page.innerText('#proof');
   console.log(proof, await page.innerText('#traffic'));
   observations.push(proof);
-  assert.equal(proof, 'Seed 27 · 2982f56dab9f2b4a');
-  assert.match(await page.innerText('#traffic'), /flagged 10.*passes 100\s+Cross-class contacts 6.*Spins 1/);
+  assert.equal(proof, 'Seed 27 · 236d4af6e7511ac9');
+  assert.match(await page.innerText('#traffic'), /flagged 10.*passes 100\s+Cross-class contacts 0.*Spins 0/);
   await shot('results');
   await page.click('#setup');
   assert.equal(await page.inputValue('#mixed-track'), 'spa');

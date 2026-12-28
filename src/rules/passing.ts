@@ -1,0 +1,66 @@
+import type { Car, DriveTarget, Race } from 'race-manager-3d-engine';
+import type { Seat } from '../world/roster.ts';
+
+// Adapted from Parc Fermé's driveRoundLimping. Here the passing side is
+// relative to the other car and both classes retain their own braking lines.
+const gt = (c: Car) => (c.entry as Seat).classId === 'gt1';
+const eligible = (c: Car) => c.path === 'main' && c.state === 'drive' && !c.finished && c.off === 0;
+
+// Signed separation, including across the timing line.
+function gapTo(a: Car, b: Car, length: number) {
+  const ds = b.s - a.s;
+  return ds > length / 2 ? ds - length : ds < -length / 2 ? ds + length : ds;
+}
+
+export function leaveRoom(race: Race, car: Car, target: DriveTarget) {
+  if (!eligible(car)) return;
+  const slower = gt(car);
+  // Metres from the centre. Allow room for the body and a small edge margin.
+  const half = race.pathOf(car).halfAt(car.s) - 1.25;
+  let low = -half, high = half;
+  let close = false;
+  for (const other of race.cars) {
+    if (slower === gt(other) || !eligible(other)) continue;
+    const p = slower ? other : car, g = slower ? car : other;
+    // Require both a physical encounter and a lap advantage, so a GT1
+    // following the last prototype into turn one can still race normally.
+    if (p.progress - g.progress < race.lapLength / 2) continue;
+    const gap = gapTo(p, g, race.lapLength);
+    // Prepare 28 m out and stay separated until 10 m past.
+    if (gap < -10 || gap > 28) continue;
+    close = true;
+    const diff = p.d - g.d;
+    // Preserve the side already taken. In line, pick the more open side.
+    const side = Math.abs(diff) > 0.7 ? Math.sign(diff) : g.d > 0 ? -1 : 1;
+    const clearance = 3.35;
+    // The faster car sets up the move. The slower one leaves a lane
+    // once the approaching car is committed.
+    if (!slower || gap < 13) {
+      const direction = slower ? -side : side;
+      const limit = other.d + direction * clearance;
+      if (direction > 0) low = Math.max(low, Math.min(half, limit));
+      else high = Math.min(high, Math.max(-half, limit));
+    }
+    // When the paths still overlap, reduce the allowed closing speed
+    // towards zero at a 7 m gap. Once alongside, avoid a mid-pass brake.
+    if (!slower && gap > 4 && Math.abs(diff) < 2.8) {
+      const closing = Math.max(0, gap - 7) * 0.65;
+      target.v = Math.min(target.v, g.v + closing);
+    }
+  }
+  if (!close) return;
+  // A concurrent attack or block could override this steering request.
+  // Only adjust intent. Acceleration, grip and collisions stay in the engine.
+  car.passSide = 0;
+  car.passTarget = -1;
+  car.defendTimer = 0;
+  car.defendCooldown = Math.max(car.defendCooldown, 0.5);
+  if (low > high) {
+    // No shared lane through this group. Hold position instead of
+    // alternating sides as different neighbours come into range.
+    target.d = car.d;
+  } else {
+    target.d = Math.max(low, Math.min(high, target.d));
+  }
+  target.follow = false;
+}
