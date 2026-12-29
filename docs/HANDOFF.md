@@ -11,6 +11,8 @@ The owner approved #16, merged on main. PR #17 on `dev/tight-circuits` at 0d8139
 - Local QA covered typecheck, 151 tests, production build, 14 oval scenery checks and Chrome race captures. Inspect captures/stock-* and captures/stock-browser.json. Independent review prompted checks for actual speed gain, correct tank scaling, cancelled pushes, valid damage retirements and separate incident seeking. A Daytona spin showed the tail clipping the banking, addressed by deriving the display pitch and roll from the road normal and body yaw. Verify with stock-crash-0 through -2.
 - Next review the frequency of strong lane surges and crash size over longer races, the two Bristol retirements at 25 laps seed 27, and the presentation of cautions before extending the trial into the world. Daytona and Indianapolis use approximate grandstands. Check permissions before wider distribution.
 
+The 12-lap sweep also covers all three seeds at Daytona, Talladega and Bristol. The first Pages run stopped on CRLF-converted hashes from six shared TypeScript files. Verified all 169 inputs directly with git cat-file and pinned original blob bytes. When updating references, hash upstream blobs rather than Windows working copies.
+
 ## Previous tight circuits handoff
 
 The owner approved [PR #16](https://github.com/zPanda20/Motorsport-World/pull/16). Merged into main at 34e5c81dc047e9fd961e68aa6bd18e58ef0fa519 with the verified tree 90213e870033100c0ba30ff64af5a1d750ed48e5. Work on `dev/tight-circuits`. Use the existing preview ref `dev/quick-repasses` to deploy this same commit through the approved Pages environment. Hold the new PR for review.
