@@ -3,12 +3,12 @@ import type { Battle } from 'race-manager-3d-engine/director';
 
 // The engine samples custom channels at the nearest frame. Match the
 // competitors' smooth motion, without interpolating to or from the absent car.
-export function paceDistance(tl: TimelineView, time: number) {
+export function paceDistance(tl: TimelineView, time: number, channel = 'paceCar') {
   const frame = time / tl.frameDt;
   const i = Math.floor(frame);
-  const from = sampleChannel(tl, i * tl.frameDt, 0, 'paceCar');
-  const to = sampleChannel(tl, (i + 1) * tl.frameDt, 0, 'paceCar');
-  if (!from || !to) return sampleChannel(tl, time, 0, 'paceCar');
+  const from = sampleChannel(tl, i * tl.frameDt, 0, channel);
+  const to = sampleChannel(tl, (i + 1) * tl.frameDt, 0, channel);
+  if (!from || !to) return sampleChannel(tl, time, 0, channel);
   return from + (to - from) * (frame - i);
 }
 

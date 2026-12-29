@@ -9,7 +9,7 @@ import { stockTracks, type StockTrack } from '../src/race/stockTracks.ts';
 import type { StockTrial } from '../src/race/stock.ts';
 
 // npm run cautions -- [track…] [--laps=12] [--seeds=27,51] [--twin]
-// --twin also runs each race without cautions and compares everything before the first yellow.
+// --twin also runs each race without cautions and compares everything before the first yellow or stop.
 const args = process.argv.slice(2);
 const option = (name: string, fallback: string) => args.find(a => a.startsWith('--' + name + '='))?.split('=')[1] ?? fallback;
 const laps = Number(option('laps', '12')) as StockTrial['laps'];
@@ -79,9 +79,13 @@ for (const track of tracks) {
         const twin = createRace<StockCar>(await stockContext(plain, def), stockField({ ...plain, seed }), { frames: 'none' });
         const events: RaceEvent[] = [];
         try { while (!twin.finished && twin.tick < firstYellow) events.push(...step(twin).events); } finally { twin.dispose(); }
-        const until = Math.min(firstYellow, twin.tick) - 1;
-        const early = (e: RaceEvent) => e.tick <= until;
-        assert.deepEqual(race.events.filter(early).map(key), events.filter(early).map(key), 'Caution changed a green-flag race');
+        // With cautions on, each car has a pit box of its own and stops take longer, so a stop ends the comparison too.
+        const stop = race.events.find(e => e.type === 'pit-in')?.tick ?? Infinity;
+        const until = Math.min(firstYellow, stop, twin.tick) - 1;
+        const early = (list: RaceEvent[]) => list.filter(e => e.tick <= until).map(key).join('\n');
+        const mine = early(race.events).split('\n'), plainRace = early(events).split('\n');
+        const first = mine.findIndex((line, i) => line !== plainRace[i]);
+        assert.ok(first < 0 && mine.length === plainRace.length, 'Cautions changed the race before the first yellow: ' + mine[first] + ' / ' + plainRace[first < 0 ? mine.length : first]);
       }
       console.log(JSON.stringify({ track, seed, laps, seconds: Math.round(race.t), checksum: result.checksum, dnf: result.classification.filter(c => c.status === 'dnf').length,
         lapped: result.classification.filter(c => c.lapsDown).length, longestStop: +longestStop.toFixed(1), cautions }));

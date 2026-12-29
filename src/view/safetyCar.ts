@@ -4,9 +4,9 @@ import { castShadows, placeOnGround } from 'race-manager-3d-engine/render';
 
 // A race-control vehicle has no grid slot or classification. Draw it from
 // the simulated distance and clock so pausing and jumping are repeatable.
-export function createSafetyCar(scene: THREE.Scene, track: Track) {
+export function createSafetyCar(scene: THREE.Scene, track: Track, name = 'Safety car') {
   const car = new THREE.Group();
-  car.name = 'Safety car';
+  car.name = name;
   car.visible = false;
   const orange = 0xff7206, white = 0xf2f5ea, black = 0x151823;
   function mesh(geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) {
@@ -89,7 +89,7 @@ export function createSafetyCar(scene: THREE.Scene, track: Track) {
   ink.fillStyle = '#fff8d8';
   ink.font = 'bold 72px sans-serif';
   ink.textAlign = 'center';
-  ink.fillText('SAFETY CAR', 256, 74, 480);
+  ink.fillText(name.toUpperCase(), 256, 74, 480);
   const map = new THREE.CanvasTexture(sign);
   map.colorSpace = THREE.SRGBColorSpace;
   mesh(new THREE.PlaneGeometry(1.4, 0.26), new THREE.MeshBasicMaterial({ map }),
@@ -98,22 +98,23 @@ export function createSafetyCar(scene: THREE.Scene, track: Track) {
   castShadows(car);
   scene.add(car);
 
-  const path = track.paths.main;
-  const point = path.sample(0);
+  const point = track.paths.main.sample(0);
   const foot = new THREE.Vector3();
   return {
-    update(distance: number | undefined, timeSeconds: number) {
+    /** `on` is the road it drives on, with the distance along it. */
+    update(distance: number | undefined, timeSeconds: number, on: 'main' | 'pit' = 'main') {
       car.visible = distance !== undefined;
       if (distance === undefined) return;
+      const path = track.paths[on];
       const s = path.wrap(distance);
       const { x, z, tx, tz, k } = path.sample(s, point);
-      placeOnGround(car, track, x, z, tx, tz, roadLift('main'), { path: 'main', s });
+      placeOnGround(car, track, x, z, tx, tz, roadLift(on), { path: on, s });
       car.updateMatrix();
       for (const wheel of wheels) {
         // Match the tyre to the road on each side of a banking transition.
         foot.set(wheel.position.x, 0, wheel.position.z).applyMatrix4(car.matrix);
-        const road = track.heightOn('main', path.wrap(s + wheel.position.z), foot.x, foot.z);
-        wheel.position.y = 0.35 + road + roadLift('main') - foot.y;
+        const road = track.heightOn(on, path.wrap(s + wheel.position.z), foot.x, foot.z);
+        wheel.position.y = 0.35 + road + roadLift(on) - foot.y;
         wheel.rotation.set(distance / 0.35, wheel.position.z > 0 ? -Math.atan(2.76 * k) : 0, 0, 'YXZ');
       }
       const lit = Math.floor(timeSeconds * 4) % 2;

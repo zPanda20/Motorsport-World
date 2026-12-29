@@ -12,6 +12,7 @@ import { loadLayout, parseExhibition, exhibitionField } from '../race/trial.ts';
 import { setup as trial, teams } from '../race/grid.ts';
 import type { TrafficUpdate, RaceSummary, WorkerReply, WorkerRequest } from '../race/protocol.ts';
 import { controlMode, flags } from '../rules/control.ts';
+import { cautionFlags } from '../rules/caution.ts';
 import { createSafetyCar } from './safetyCar.ts';
 import { circuit } from './circuit.ts';
 import { loadField } from './factory.ts';
@@ -27,6 +28,7 @@ const exhibition = params.get('stock') === 'race' || params.get('mixed') === 'ra
 const stock = exhibition?.format === 'stock';
 const mixed = exhibition?.format === 'mixed';
 const control = mixed ? controlMode(params) : 'off';
+const yellows = exhibition?.format === 'stock' && !!exhibition.cautions;
 const prototypes = exhibition?.format === 'lmp900';
 async function loadRound() {
   const { openRound, parseRef } = await import('../storage/overlap.ts');
@@ -80,7 +82,9 @@ document.body.innerHTML = `
       Select a battle to follow the chasing car. Select the gap button to switch timing.
       With reduced motion the race starts at 1× following a single car.
     </details>
-    ${control !== 'off' ? '<div id="caution" role="status"></div><button id="follow-queue" hidden>Follow safety car queue</button>' : ''}
+    ${control !== 'off' || yellows ? '<div id="caution" role="status"></div><button id="follow-queue" hidden>Follow ' +
+      (yellows ? 'the leader' : 'safety car queue') + '</button>' : ''}
+    ${yellows ? '<button id="to-restart" hidden>Skip to the restart</button><button id="next-caution" disabled>Next caution</button>' : ''}
     <div id="focus"></div>
     <button id="battle" disabled>No close battle</button>
     ${bumpEvent ? '<button id="bump" disabled>Next ' + bumpName + '</button>' : ''}
@@ -137,11 +141,23 @@ let firstFlag: TrafficUpdate | undefined;
 const classPass = document.querySelector<HTMLButtonElement>('#class-pass');
 const badBump = document.querySelector<HTMLButtonElement>('#bad-bump');
 const bump = document.querySelector<HTMLButtonElement>('#bump');
-let seeking: 'blue' | 'pass' | 'bump' | 'crash' | undefined;
+const nextCaution = document.querySelector<HTMLButtonElement>('#next-caution');
+const toRestart = document.querySelector<HTMLButtonElement>('#to-restart');
+type Seek = 'blue' | 'pass' | 'bump' | 'crash' | 'caution' | 'restart';
+let seeking: Seek | undefined;
+let noCaution = false, noRestart = false;
 let noTraffic = false;
 let noBump = false, noCrash = false;
 let exhausted: string | undefined;
 function jumpControls() {
+  if (nextCaution) {
+    nextCaution.disabled = noCaution || (play.disabled && seeking !== 'caution');
+    nextCaution.textContent = seeking === 'caution' ? 'Cancel jump' : noCaution ? 'No more cautions' : 'Next caution';
+  }
+  if (toRestart) {
+    toRestart.disabled = noRestart || (play.disabled && seeking !== 'restart');
+    toRestart.textContent = seeking === 'restart' ? 'Cancel jump' : noRestart ? 'Race ends under caution' : 'Skip to the restart';
+  }
   if (badBump) {
     badBump.disabled = noCrash || (play.disabled && seeking !== 'crash');
     badBump.textContent = seeking === 'crash' ? 'Cancel jump' : noCrash ? 'No more bad bumps' : 'Next bad bump';
@@ -160,7 +176,7 @@ function jumpControls() {
     classPass.textContent = seeking === 'pass' ? 'Cancel jump' : done ? 'No more class passes' : 'Next class pass';
   }
 }
-function toggleJump(kind: 'blue' | 'pass' | 'bump' | 'crash') {
+function toggleJump(kind: Seek) {
   seeking = seeking ? undefined : kind;
   clock.paused = true;
   started = true;
@@ -174,6 +190,8 @@ if (jump) jump.onclick = () => toggleJump('blue');
 if (classPass) classPass.onclick = () => toggleJump('pass');
 if (badBump) badBump.onclick = () => toggleJump('crash');
 if (bump) bump.onclick = () => toggleJump('bump');
+if (nextCaution) nextCaution.onclick = () => toggleJump('caution');
+if (toRestart) toRestart.onclick = () => toggleJump('restart');
 const filter = document.querySelector<HTMLSelectElement>('#classification');
 const blue = document.querySelector<HTMLButtonElement>('#blue');
 if (filter) filter.onchange = () => { dirty = true; };
@@ -250,9 +268,15 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
   if (caution && queue) {
     const signal = result ? 0 : Math.round(sampleChannel(tl, clock.t, car, 'caution'));
     caution.textContent = result ? 'Chequered flag' :
-      (control === 'demo' ? 'Drill · ' : '') + flags[signal];
+      (control === 'demo' ? 'Drill · ' : '') + (yellows ? cautionFlags : flags)[signal];
+    if (yellows && signal) {
+      // Never announce a free pass from a buffered future frame.
+      const pass = tl.events.filter(e => e.t <= clock.t && (e.type === 'free-pass' || e.type === 'caution')).at(-1);
+      if (pass?.type === 'free-pass') caution.textContent += ' · Free pass #' + setup.entries[pass.cars[0]].driver.number;
+    }
+    if (toRestart) toRestart.hidden = !signal || signal === 5;
     caution.style.color = signal ? '#ffdc4c' : '';
-    queue.hidden = signal !== 4 && signal !== 5;
+    queue.hidden = yellows ? signal < 2 : signal !== 4 && signal !== 5;
     if (!queue.hidden) queue.onclick = () => {
       follow = sampleChannel(tl, clock.t, 0, 'paceLeader');
       dirty = true;
@@ -289,7 +313,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     : sampleChannel(tl, clock.t, car, 'tow') >= 0.01 ? ' · Tow' : '';
   focus.textContent = `${mode} · #${driver.number} ${driver.code} · ${kph} km/h${condition}`;
   if (stock) {
-    if (result) noBump = noCrash = true;
+    if (result) noBump = noCrash = noCaution = true;
     jumpControls();
     const draft = sampleChannel(tl, clock.t, car, 'draft');
     const pair = sampleChannel(tl, clock.t, car, 'pushPair');
@@ -418,6 +442,8 @@ async function watch() {
     if (jump) jump.disabled = true;
     if (classPass) classPass.disabled = true;
     if (bump) bump.disabled = true;
+    if (nextCaution) nextCaution.disabled = true;
+    if (toRestart) toRestart.disabled = true;
     if (badBump) badBump.disabled = true;
     play.disabled = true;
     status.textContent = 'Race failed · ' + String(error);
@@ -464,7 +490,7 @@ async function watch() {
   const spots = buildCameraSpots(track, trackWorld(track, solids));
   const effects = new Effects();
   stage.scene.add(effects.object);
-  const paceCar = caution ? createSafetyCar(stage.scene, track) : undefined;
+  const paceCar = caution ? createSafetyCar(stage.scene, track, yellows ? 'Pace car' : undefined) : undefined;
   const field = new CarField(stage.scene, effects, track);
   const rig = new CameraRig(stage, track, spots, effects, { chase: 8, rear: 7 });
   try { field.setCars(await loadField(setup.entries)); } catch (error) { return fail(error); }
@@ -489,7 +515,16 @@ async function watch() {
         const bumper = seeking === 'bump' || seeking === 'crash';
         const impact = bumper && tl.events.find(e =>
           e.t - 3 > clock.t + 0.001 && e.type === (seeking === 'crash' ? 'bad-bump' : bumpEvent));
-        const destination = seeking === 'blue'
+        const yellow = seeking === 'caution' && tl.events.flatMap(e => {
+          if (e.type !== 'caution') return [];
+          // Back to where it started, so the whole crash is on screen.
+          const spin = tl!.events.find(s => s.type === 'spin' && s.t <= e.t && e.t - s.t < 20 && s.cars[0] === e.cars[0]);
+          return [{ time: Math.max(0, (spin ?? e).t - 4), car: e.cars[0] }];
+        }).find(e => e.time > clock.t + 0.001);
+        const restart = seeking === 'restart' && tl.events.find(e => e.type === 'restart' && e.t > clock.t);
+        const destination = seeking === 'caution' ? yellow
+          : seeking === 'restart' ? restart && { time: Math.max(clock.t, restart.t - 10), car: null }
+          : seeking === 'blue'
           ? firstFlag && { time: firstFlag.tick / TICK_RATE, car: firstFlag.first! }
           : bumper ? impact && { time: impact.t - 3, car: impact.cars[0] }
           : practiceGrid && nextClassPass(tl.events, practiceGrid.entries,
@@ -497,7 +532,7 @@ async function watch() {
         if (!destination && !result) {
           post({ type: 'advance', tick: Math.ceil((tl.newest + 45) * TICK_RATE), orders: [] });
           pending = true;
-          status.textContent = (seeking === 'blue' ? 'Simulating traffic' :
+          status.textContent = (seeking === 'caution' ? 'Looking for a caution' : seeking === 'restart' ? 'Running to the restart' : seeking === 'blue' ? 'Simulating traffic' :
             seeking === 'crash' ? 'Looking for a bad bump' : seeking === 'bump' ? 'Finding a ' + bumpName : 'Finding a class pass') + ' · ' + time(tl.newest);
           return;
         }
@@ -510,6 +545,8 @@ async function watch() {
           follow = destination.car;
           effects.clear();
         } else if (seeking === 'blue') noTraffic = true;
+        else if (seeking === 'caution') noCaution = true;
+        else if (seeking === 'restart') noRestart = true;
         else if (seeking === 'crash') noCrash = true;
         else if (seeking === 'bump') noBump = true;
         else exhausted = filter?.value ?? '';
@@ -565,8 +602,14 @@ async function watch() {
       if (stock && trackId.endsWith('-oval')) bankField(field, track, tl, clock.t);
       if (paceCar) {
         const signal = Math.round(sampleChannel(tl, clock.t, car, 'caution'));
-        const distance = !final && (signal === 4 || signal === 5) ? paceDistance(tl, clock.t) : 0;
-        paceCar.update(distance > 0 ? distance : undefined, clock.t);
+        if (yellows && !final && (signal === 1 || signal === 5)) {
+          // It waits at the end of pit road for the leader, and leaves the track by the pit entry.
+          const pit = signal === 1 ? track.paths.pit.length - 15 : paceDistance(tl, clock.t, 'pacePit');
+          paceCar.update(pit, clock.t, 'pit');
+        } else {
+          const distance = !final && (yellows ? signal > 1 : signal === 4 || signal === 5) ? paceDistance(tl, clock.t) : 0;
+          paceCar.update(distance > 0 ? distance : undefined, clock.t);
+        }
       }
       // The result shot can remain on screen indefinitely. Do not freeze
       // transient smoke and sparks in front of the finishers.

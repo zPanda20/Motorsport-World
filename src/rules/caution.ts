@@ -6,8 +6,8 @@ import { driveInPits } from '../../content/generated/parc-ferme-gen4/rules/openw
 import type { StockTrack } from '../race/stockTracks.ts';
 import { stockRules } from './stock.ts';
 
-// Full-course cautions for the stock cars. Until the first yellow a race is
-// identical to one without them: nothing here touches a green-flag lap.
+// Full-course cautions for the stock cars. Until the first yellow or tyre
+// stop a race is identical to one without them.
 export const cautionFlags = ['Green', 'Caution · Field slows down', 'Caution · Pace car leads',
   'Caution · Pit road open', 'One to go · Line up two by two', 'Pace car in · Get ready'] as const;
 const green = 0, yellow = 1, pacing = 2, pitting = 3, doubleFile = 4, ready = 5;
