@@ -55,7 +55,7 @@ const troubled = (car: Driver) => car.state === 'spin' || car.state === 'recover
 /** Slow enough that a car can stop and still be on the lead lap when it comes out. */
 export function paceSpeed(lap: number, pitLane: number, limited: number) {
   const stop = limited / 22.2 + (pitLane - limited) / 38 + SERVICE.least + SERVICE.spread;
-  return Math.max(13, Math.min(40, lap / (stop + 18)));
+  return Math.max(13, Math.min(42, lap / (stop + 18)));
 }
 
 /** Double file: the leader low, second beside it. */
@@ -65,7 +65,7 @@ export const slot = (place: number, double: boolean) => double
 
 /** How keen a crew is on new tyres, 0 to 1. Near the front late in the race track position counts for more. */
 export function keenness(wear: number, place: number, laps: number) {
-  return Math.max(0, Math.min(0.95, 2.5 * wear + 0.3 * place + 0.02 * Math.min(15, laps) - 0.35));
+  return Math.max(0, Math.min(0.95, 2.5 * wear + 0.3 * place + 0.02 * Math.min(15, laps) - 0.2));
 }
 
 function setPhase(race: Sprint, phase: number, event?: string, cars: number[] = [], value?: number) {
@@ -76,7 +76,7 @@ function setPhase(race: Sprint, phase: number, event?: string, cars: number[] = 
 }
 
 /** Has a crash happened, and has it played out? */
-function watch(race: Sprint) {
+function watch(race: Sprint, road: boolean) {
   const { caution } = race.state;
   const spinning = race.cars.filter(c => race.racing(c) && c.path === 'main' && troubled(c));
   if (caution.trouble < 0) {
@@ -93,11 +93,17 @@ function watch(race: Sprint) {
     const { type, cars } = race.events[i];
     if ((type === 'contact' || type === 'barrier') && cars.some(c => caution.involved.includes(c))) caution.lastHit = race.t;
   }
-  if (race.t - caution.lastHit < SETTLED && race.t - caution.trouble < LONGEST) return;
+  const waited = race.t - caution.trouble;
+  if (race.t - caution.lastHit < SETTLED && waited < LONGEST) return;
+  // On a road course a car that spins alone gets the time to carry on.
+  const alone = road && caution.involved.length < 2;
+  if (alone && spinning.length && waited < LONGEST) return;
   caution.trouble = -1;
   // On the last lap they race on to the flag.
   const leader = race.cars[race.order[0]];
   if (leader.finished || leader.lap >= race.setup.laps) return;
+  const first = race.cars[caution.involved[0]];
+  if (alone && race.racing(first) && first.state === 'drive' && first.ext.limp === 1) return;
   throwYellow(race);
 }
 
@@ -108,7 +114,7 @@ function throwYellow(race: Sprint) {
   const behind = (c: Driver) => wrap(lead.progress - c.progress, race.lapLength);
   Object.assign(caution, {
     count: caution.count + 1, since: race.t, distance: lead.progress + LEAD, speed: lead.v, pit: 0,
-    quick: race.setup.laps - lead.lap <= 4, asked: [], freePass: -1, rows: {},
+    quick: race.setup.laps - lead.lap <= 5, asked: [], freePass: -1, rows: {},
     queue: race.cars.filter(c => race.racing(c) && c.path === 'main' && c.state === 'drive')
       .sort((a, b) => behind(a) - behind(b) || a.idx - b.idx).map(c => c.idx),
   });
@@ -130,11 +136,12 @@ function lineUp(race: Sprint) {
   for (const i of race.order) if (waiting(race.cars[i]) && !caution.queue.includes(i)) caution.queue.push(i);
 }
 
-const settled = (race: Sprint) => {
+/** In place, give or take `room` metres. Limping cars get there when they can. */
+const settled = (race: Sprint, room: number, crashed: boolean) => {
   const { caution } = race.state;
   return caution.queue.every((i, place) => {
     const car = race.cars[i];
-    return car.ext.limp < 1 || Math.abs(behindHead(race, car) - slot(place, caution.phase >= doubleFile).back) < 7;
+    return car.ext.limp < 1 || (!crashed && caution.involved.includes(i)) || Math.abs(behindHead(race, car) - slot(place, caution.phase >= doubleFile).back) < room;
   });
 };
 
@@ -149,9 +156,9 @@ function giveFreePass(race: Sprint) {
   race.event('free-pass', [lucky.idx], lucky.lap);
 }
 
-function control(race: Sprint, dt: number, pace: number) {
+function control(race: Sprint, dt: number, pace: number, road: boolean) {
   const { caution, pits } = race.state;
-  if (caution.phase === green) return watch(race);
+  if (caution.phase === green) return watch(race, road);
   lineUp(race);
   const { queue } = caution;
   const lap = race.lapLength;
@@ -174,10 +181,9 @@ function control(race: Sprint, dt: number, pace: number) {
   caution.speed += Math.max(-2 * dt, Math.min(2 * dt, pace - caution.speed));
   caution.distance += caution.speed * dt;
   const last = lead.lap >= race.setup.laps;
-  const steady = settled(race);
   const waited = (race.t - caution.phaseAt) * pace / lap;
   if (caution.freePass >= 0 && behindHead(race, race.cars[caution.freePass]) > lap / 2) caution.freePass = -1;
-  if (caution.phase === pacing && (steady || waited > 2)) {
+  if (caution.phase === pacing && (waited > 2 || settled(race, 60, false))) {
     const toPits = pits ? wrap(pits.split - lead.s, lap) : Infinity;
     if (caution.quick || !pits) {
       if (last || lead.lap >= race.setup.laps) return;
@@ -192,13 +198,13 @@ function control(race: Sprint, dt: number, pace: number) {
     }
   } else if (caution.phase === pitting) {
     const busy = race.cars.some(c => race.racing(c) && (c.path === 'pit' || (c.branch === 'pit' && c.branchLap === c.lap)));
-    if (waited > 0.3 && !busy && caution.freePass < 0 && (steady || waited > 3)) formUp(race);
+    if (waited > 0.3 && !busy && caution.freePass < 0 && (waited > 3 || settled(race, lap * 0.6, true))) formUp(race);
   } else if (caution.phase === doubleFile) {
     if (last) return;
     const off = pits ? pits.split : lap - 400;
     const clear = !race.cars.some(c => race.racing(c) && c.path === 'main' && troubled(c));
     // The pace car leaves by the pit entry once every row is in place.
-    if (clear && (steady || waited > 2) && caution.freePass < 0 && wrap(head - off, lap) < 3) {
+    if (clear && (waited > 1.2 || settled(race, 7, true)) && caution.freePass < 0 && wrap(head - off, lap) < 3) {
       caution.pit = 0.1;
       setPhase(race, ready, 'pace-car-in', [lead.idx]);
     }
@@ -233,7 +239,7 @@ function follow(race: Sprint, car: Driver, aim: DriveTarget, inside: number, pac
   if (place >= 0) {
     const { back, column } = slot(place, caution.phase >= doubleFile);
     const error = behindHead(race, car) - back;
-    const quickest = Math.min(free * 0.82, 64);
+    const quickest = Math.min(free * 0.92, 75);
     if (car.idx === caution.freePass) {
       // Past everyone, down low, and round to the back of the line.
       v = quickest;
@@ -271,6 +277,7 @@ function follow(race: Sprint, car: Driver, aim: DriveTarget, inside: number, pac
 
 export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRace> {
   const base = stockRules(track) as unknown as RulesPlugin<StockCar, CautionRace> & { tuning: unknown };
+  const road = !track.endsWith('-oval');
   let known: { inside: number; pace: number } | undefined;
   // Only depends on the track, so it can be shared between races.
   const layout = (race: Sprint) => {
@@ -280,7 +287,8 @@ export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRa
     for (const k of race.track.paths.main.ks) turn += k;
     const lane = race.track.paths.pit;
     return known = { inside: pits?.entrySide ?? (Math.sign(turn) || 1),
-      pace: pits && lane ? paceSpeed(race.lapLength, lane.length, pits.to - pits.from) : 28 };
+      // The whole line has to keep up through the tightest corner of a road course.
+      pace: road ? 23 : pits && lane ? paceSpeed(race.lapLength, lane.length, pits.to - pits.from) : 28 };
   };
   return {
     ...base, version: base.version + '-caution-1',
@@ -314,7 +322,7 @@ export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRa
         const stop = race.events.slice(before).find(e => e.type === 'pit-stop' && e.cars[0] === car.idx);
         if (stop) stop.value = pit.work;
       }
-      control(race, dt, layout(race).pace);
+      control(race, dt, layout(race).pace, road);
       if (caution.phase === green) return;
       for (const car of race.cars) {
         // Cruising takes about half the fuel.
