@@ -1,0 +1,21 @@
+import type { TrackDef } from 'stock-engine';
+import { stockTracks, type StockTrack } from './stockTracks.ts';
+
+export type StockTrial = { format: 'stock'; track: StockTrack; seed: 27 | 51 | 83; laps: 5 | 12 | 25 };
+
+export function parseStock(params: URLSearchParams): StockTrial {
+  const track = params.get('track'), laps = params.get('laps'), seed = params.get('seed');
+  if (params.get('stock') !== 'race' || params.get('format') !== 'stock' || !track || !Object.hasOwn(stockTracks, track)
+    || !laps || !['5', '12', '25'].includes(laps) || !seed || !['27', '51', '83'].includes(seed))
+    throw Error('Unavailable Gen 4 race');
+  return { format: 'stock', track, laps: Number(laps), seed: Number(seed) } as StockTrial;
+}
+
+export async function loadStockLayout(id: StockTrack): Promise<TrackDef> {
+  const files = import.meta.glob<TrackDef>('../../content/generated/parc-ferme-gen4/tracks/*-oval.json', { import: 'default' });
+  const data = id === 'watkins-glen-short' ?
+    (await import('../../content/generated/parc-ferme/tracks/watkins-glen-short.json')).default :
+    await files['../../content/generated/parc-ferme-gen4/tracks/' + id + '.json']();
+  if (data.id !== id) throw Error('Inconsistent Gen 4 layout');
+  return data as TrackDef;
+}

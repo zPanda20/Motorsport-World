@@ -27,7 +27,14 @@ export function circuit(canvas: HTMLCanvasElement, id: Layout = 'hockenheim', ov
   const horizon = buildHorizon(look);
   horizon.position.y = scenery.group.getObjectByName('Land')!.position.y;
   stage.scene.add(buildGround(track, palette.grass, scenery.ground), roads, scenery.group, horizon);
-  stage.scene.traverse(o => {
+  lightCircuit(stage.scene);
+  const road = roads.getObjectByName('Road_main_asphalt');
+  if (!road) throw new Error(id + ' asphalt missing');
+  return { stage, track, road, horizon, solids: scenery.solids };
+}
+
+export function lightCircuit(scene: THREE.Scene) {
+  scene.traverse(o => {
     if (o instanceof THREE.HemisphereLight) o.intensity = 2.35;
     if (o instanceof THREE.DirectionalLight) {
       // The default depth bias is too large for the low C1 bodywork.
@@ -35,7 +42,4 @@ export function circuit(canvas: HTMLCanvasElement, id: Layout = 'hockenheim', ov
       o.shadow.normalBias = 0.008;
     }
   });
-  const road = roads.getObjectByName('Road_main_asphalt');
-  if (!road) throw new Error(id + ' asphalt missing');
-  return { stage, track, road, horizon, solids: scenery.solids };
 }

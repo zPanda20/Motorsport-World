@@ -1,5 +1,13 @@
 # M6 contracts and source register
 
+## Gen 4 stock sprint
+
+[Parc Fermé b707c86](https://github.com/zPanda20/parc-ferme/tree/b707c86f2da46ab0dcde2236ad2deaa6a55d49f3) provides the ten Gen 4 bodies, numbers, two levels of detail, 24 regular paints, 14 ovals and cameras, stock rules, scenery and helpers. 169 additional SHA-256 inputs are pinned. The parc-ferme-gen4 directory is a local namespace for the new sources to coexist with older road rules. See scripts/content.ts and scripts/ovalScenery.ts for import rewrites, calendar isolation and the stock-only 30-lap tank with 1.5 laps of spare fuel. The stock plugin uses one set of medium tyres with reduced sprint wear. Wear, fuel use, damage, recovery, grip, wheel-to-wheel battles and slipstream come from Parc Fermé. Bristol uses higher corner grip and the short Watkins Glen road package uses stronger brakes. No extra draft power applies to a solo car.
+
+The stock worker imports [engine 0.7.0](https://github.com/zPanda20/race-manager-3d-engine/tree/367fe7215ccaf679c005f22a18d82ef52c2cbfa2) under the stock-engine alias. It shares the 60 Hz tick and 30 Hz frame protocol with v0.5.0, which continues to simulate C1, LMP900 and GT1. Stock events bump-draft, bump-run and bad-bump store pusher then recipient. Spins list the spinning car first. The active pair channel is 1 for pushes, −1 for Bristol and 0 otherwise. Draft is the fractional tow. Pair state belongs to the car. No contact outcome is scheduled. Secondary spins require actual contact with a spinning car.
+
+See [source track credits](https://github.com/zPanda20/parc-ferme/blob/b707c86f2da46ab0dcde2236ad2deaa6a55d49f3/docs/tracks.md). Layouts © OpenStreetMap contributors via Protomaps, ODbL. Heights via USGS and Mapterhorn. Homestead-Miami also uses Miami-Dade County 2021 via NOAA Digital Coast and USDA NAIP 2025 via Microsoft Planetary Computer. Fonts and licences are in public/gen4-fonts.txt. Engine and project assets carry no general redistribution grant. Preserve project permission and review external marks before wider use.
+
 ## Content
 
 - [Manifest](../content/sources.json) pins 283 upstream files by SHA-256. [Livery Garage](https://github.com/zPanda20/livery-garage/tree/bd87f63e029e96bb71d38f1f79c881d8589b2c17) provides 37 C1 meshes, 37 badges, the first three factory liveries per model and the mounting dimensions adapted from src/class1.ts. Extra team variants are outside this trial. Projected independent colours, graphics and number plates use the engine’s livery layout and follow the team across models.
