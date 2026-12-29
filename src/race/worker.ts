@@ -19,6 +19,23 @@ function fail(error: unknown) {
 async function run(strategy: boolean, ref?: SessionRef, trial?: string) {
   if (trial && (ref || strategy)) throw Error('Conflicting race modes');
   const exhibition = trial ? parseExhibition(new URLSearchParams(trial)) : undefined;
+  if (exhibition?.format === 'stock') {
+    const { startStockSession } = await import('./stockSession.ts');
+    const session = await startStockSession(exhibition);
+    self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
+      try {
+        if (data.type !== 'advance' || data.orders.length) throw Error('Unexpected stock race request');
+        const packet = session.advance(data.tick);
+        send(packet, packet.frames.map(f => f.frame.buffer));
+        if (packet.result) session.dispose();
+      } catch (error) {
+        session.dispose();
+        fail(error);
+      }
+    };
+    send({ type: 'ready', info: session.info, frame: session.initial() });
+    return;
+  }
   if (ref && strategy) throw Error('Career race authority is fixed');
   const event = ref && (await savedEvent(ref, true)).event;
   const ctx = exhibition?.format === 'mixed'

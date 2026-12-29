@@ -3,7 +3,9 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "content": "tsx scripts/content.ts",
     "dev": "vite",
@@ -18,7 +20,9 @@
     "matrix": "tsx scripts/matrix.ts",
     "surfers": "tsx scripts/c1Circuits.ts --surfers",
     "capture:tight": "tsx scripts/captureTight.ts",
-    "check:racing": "npm run typecheck && npm test && npm run race && npm run surfers && npm run tight && npm run build",
+    "check:racing": "npm run typecheck && npm test && npm run race && npm run surfers && npm run tight && npm run stock && npm run build",
+    "stock": "tsx scripts/stock.ts",
+    "capture:stock": "tsx scripts/captureStock.ts",
     "tight": "tsx scripts/mixedCircuits.ts --tight",
     "c1-circuits": "tsx scripts/c1Circuits.ts",
     "capture:circuits": "tsx scripts/captureCircuits.ts",
@@ -47,6 +51,7 @@
   },
   "dependencies": {
     "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/28a273c41fa633c249c469722c37f4d1092e8f5c",
+    "stock-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/367fe7215ccaf679c005f22a18d82ef52c2cbfa2",
     "three": "0.188.0"
   },
   "devDependencies": {

@@ -54,7 +54,24 @@ async function templateFor(entry: Entry) {
   return { template, folder, colours };
 }
 
+async function loadStockField(entries: readonly Entry[]) {
+  const [{ loadStockCar, buildStockCar }, { STOCK_CARS }] = await Promise.all([
+    import('../../content/generated/parc-ferme/client/src/race/stockCars.ts'),
+    import('../../content/generated/parc-ferme/liveries/stock-car/cars.ts'),
+  ]);
+  const models = new Map<string, ReturnType<typeof loadStockCar>>();
+  return Promise.all(entries.map(async ({ classId, model, livery, driver }) => {
+    const car = STOCK_CARS.find(c => c.id === model);
+    const paint = car?.liveries.find(p => p.id === livery);
+    if (classId !== 'stock' || !car || !paint || Number(paint.race) !== driver.number)
+      throw Error('Gen 4 body, paint and race number must match');
+    if (!models.has(model)) models.set(model, loadStockCar(car));
+    return buildStockCar(await models.get(model)!, paint);
+  }));
+}
+
 export async function loadField(entries: readonly Entry[] = setup.entries) {
+  if (entries[0]?.classId === 'stock') return loadStockField(entries);
   const customerTextures = new Map<string, THREE.Texture>();
   const templates = new Map<string, ReturnType<typeof templateFor>>();
   return Promise.all(entries.map(async entry => {

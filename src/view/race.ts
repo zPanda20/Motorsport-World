@@ -3,6 +3,9 @@ import { LiveDirector, PlaybackClock, REACH, buildCameraSpots, trackWorld, type 
 import { CameraRig, CarField, Effects } from 'race-manager-3d-engine/render';
 import { nextClassPass } from '../race/cleanPasses.ts';
 import { layouts } from '../race/catalogue.ts';
+import { bankField } from './banking.ts';
+import { stockTracks } from '../race/stockTracks.ts';
+import { loadStockLayout } from '../race/stock.ts';
 import { gtModels, mixedLayout, type GT } from '../race/multiclass.ts';
 import { prototypeModels, type Prototype } from '../race/prototypes.ts';
 import { loadLayout, parseExhibition, exhibitionField } from '../race/trial.ts';
@@ -20,7 +23,8 @@ import { paceDistance, classOrder, mixedOrder, fight, interval } from './broadca
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
-const exhibition = params.get('mixed') === 'race' || params.get('m6') === 'race' || params.get('lmp900') === 'race' ? parseExhibition(params) : undefined;
+const exhibition = params.get('stock') === 'race' || params.get('mixed') === 'race' || params.get('m6') === 'race' || params.get('lmp900') === 'race' ? parseExhibition(params) : undefined;
+const stock = exhibition?.format === 'stock';
 const mixed = exhibition?.format === 'mixed';
 const control = mixed ? controlMode(params) : 'off';
 const prototypes = exhibition?.format === 'lmp900';
@@ -35,20 +39,25 @@ const practiceGrid = exhibition && exhibitionField(exhibition);
 const setup = event?.field ?? practiceGrid ?? trial;
 const strategy = !event && !exhibition && !params.has('m1');
 const trackId = exhibition?.track ?? event?.track ?? 'hockenheim';
-const credit = exhibition ? layouts[trackId][1] : {
+const bumpEvent = trackId === 'bristol-oval' ? 'bump-run'
+  : trackId === 'daytona-oval' || trackId === 'talladega-oval' ? 'bump-draft' : null;
+const bumpName = bumpEvent === 'bump-run' ? 'bump and run' : 'bump draft';
+const credit = stock ? (trackId === 'homestead-oval'
+  ? 'Miami-Dade County via NOAA Digital Coast · USDA NAIP via Microsoft Planetary Computer · USGS' : 'USGS')
+  : exhibition ? layouts[exhibition.track][1] : {
   hockenheim: '<a href="https://www.lgl-bw.de/">LGL</a> (<a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>)',
   fuji: '<a href="https://www.gsi.go.jp/ENGLISH/">Geospatial Information Authority of Japan</a>',
   spa: 'Service public de Wallonie (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)',
 }[event?.track ?? 'hockenheim'];
 
-const trackName = layouts[trackId][0];
+const trackName = stock ? stockTracks[exhibition.track] : layouts[exhibition?.track ?? event?.track ?? 'hockenheim'][0];
 const back = new URLSearchParams(params);
-back.set(mixed ? 'mixed' : prototypes ? 'lmp900' : 'm6', 'setup');
+back.set(stock ? 'stock' : mixed ? 'mixed' : prototypes ? 'lmp900' : 'm6', 'setup');
 document.body.innerHTML = `
 <main>
   <canvas aria-label="${trackName} race"></canvas>
   <aside aria-label="Race controls and timing">
-    <strong>${trackName} · ${mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · Dry</strong>
+    <strong>${trackName} · ${stock ? 'Gen 4' : mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · Dry</strong>
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
       ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
@@ -74,6 +83,8 @@ document.body.innerHTML = `
     ${control !== 'off' ? '<div id="caution" role="status"></div><button id="follow-queue" hidden>Follow safety car queue</button>' : ''}
     <div id="focus"></div>
     <button id="battle" disabled>No close battle</button>
+    ${bumpEvent ? '<button id="bump" disabled>Next ' + bumpName + '</button>' : ''}
+    ${bumpEvent === 'bump-draft' ? '<button id="bad-bump" disabled>Next bad bump</button>' : ''}
     ${mixed ? `<label>Timing <select id="classification">
       <option value="">Overall</option><option value="lmp900">LMP900</option><option value="gt1">GT1</option>
     </select></label>
@@ -124,10 +135,21 @@ const stats = document.querySelector('#traffic');
 const trafficLog: TrafficUpdate[] = [];
 let firstFlag: TrafficUpdate | undefined;
 const classPass = document.querySelector<HTMLButtonElement>('#class-pass');
-let seeking: 'blue' | 'pass' | undefined;
+const badBump = document.querySelector<HTMLButtonElement>('#bad-bump');
+const bump = document.querySelector<HTMLButtonElement>('#bump');
+let seeking: 'blue' | 'pass' | 'bump' | 'crash' | undefined;
 let noTraffic = false;
+let noBump = false, noCrash = false;
 let exhausted: string | undefined;
 function jumpControls() {
+  if (badBump) {
+    badBump.disabled = noCrash || (play.disabled && seeking !== 'crash');
+    badBump.textContent = seeking === 'crash' ? 'Cancel jump' : noCrash ? 'No more bad bumps' : 'Next bad bump';
+  }
+  if (bump) {
+    bump.disabled = noBump || (play.disabled && seeking !== 'bump');
+    bump.textContent = seeking === 'bump' ? 'Cancel jump' : noBump ? 'No more ' + bumpName + 's' : 'Next ' + bumpName;
+  }
   if (jump) {
     jump.disabled = noTraffic || (play.disabled && seeking !== 'blue');
     jump.textContent = seeking === 'blue' ? 'Cancel jump' : noTraffic ? 'No blue flag this race' : 'Jump to first blue flag';
@@ -138,7 +160,7 @@ function jumpControls() {
     classPass.textContent = seeking === 'pass' ? 'Cancel jump' : done ? 'No more class passes' : 'Next class pass';
   }
 }
-function toggleJump(kind: 'blue' | 'pass') {
+function toggleJump(kind: 'blue' | 'pass' | 'bump' | 'crash') {
   seeking = seeking ? undefined : kind;
   clock.paused = true;
   started = true;
@@ -150,11 +172,14 @@ function toggleJump(kind: 'blue' | 'pass') {
 }
 if (jump) jump.onclick = () => toggleJump('blue');
 if (classPass) classPass.onclick = () => toggleJump('pass');
+if (badBump) badBump.onclick = () => toggleJump('crash');
+if (bump) bump.onclick = () => toggleJump('bump');
 const filter = document.querySelector<HTMLSelectElement>('#classification');
 const blue = document.querySelector<HTMLButtonElement>('#blue');
 if (filter) filter.onchange = () => { dirty = true; };
 const modelLabel = (i: number) => {
   const { classId, model } = setup.entries[i];
+  if (stock) return practiceGrid!.entries[i].make;
   return classId === 'gt1' ? gtModels[model as GT] : classId === 'lmp900' ? prototypeModels[model as Prototype] : model;
 };
 const rows = setup.entries.map(({ driver, model }, i) => {
@@ -260,15 +285,31 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
   }
   const driver = setup.entries[car].driver;
   const kph = Math.round(sampleCar(tl, clock.t, car).speed * 3.6);
-  const condition = sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Off track'
+  const condition = stock ? '' : sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Off track'
     : sampleChannel(tl, clock.t, car, 'tow') >= 0.01 ? ' · Tow' : '';
   focus.textContent = `${mode} · #${driver.number} ${driver.code} · ${kph} km/h${condition}`;
+  if (stock) {
+    if (result) noBump = noCrash = true;
+    jumpControls();
+    const draft = sampleChannel(tl, clock.t, car, 'draft');
+    const pair = sampleChannel(tl, clock.t, car, 'pushPair');
+    const best = result?.classification.find(r => r.car === car)?.bestLap;
+    if (best) focus.textContent += ' · Best ' + time(best);
+    else if (!result) {
+      focus.textContent += ' · Draft ' + (100 * draft).toFixed(1) + '%';
+      if (pair) focus.textContent += pair > 0 ? ' · Bump draft' : ' · Bump and run';
+      else if (bumpEvent === 'bump-draft' && tl.events.some(e =>
+        e.type === 'bad-bump' && e.t <= clock.t && clock.t - e.t < 2 && e.cars.includes(car))) {
+        focus.textContent += ' · Misjudged bump';
+      }
+    }
+  }
   if (exhibition?.format === 'pit' || exhibition?.format === 'feature') {
     const read = (channel: string) => sampleChannel(tl, clock.t, car, channel);
     focus.textContent += ' · Stops ' + Math.round(read('stops')) + ' · Queue ' + read('queue').toFixed(1) + ' s';
   }
   const order = result ? [] : standingsAt(tl, clock.t);
-  const live = mixed ? mixedOrder(order) : order;
+  const live = mixed || stock ? mixedOrder(order) : order;
   const crossed = new Set(live.filter(r => sampleCar(tl, clock.t, r.car).progress >= 0).map(r => r.car));
   const included = (i: number) => !filter?.value || setup.entries[i].classId === filter.value;
   const visible = filter?.value ? classOrder(live, included) : live;
@@ -376,6 +417,8 @@ async function watch() {
     failed = true;
     if (jump) jump.disabled = true;
     if (classPass) classPass.disabled = true;
+    if (bump) bump.disabled = true;
+    if (badBump) badBump.disabled = true;
     play.disabled = true;
     status.textContent = 'Race failed · ' + String(error);
     console.error(error);
@@ -413,8 +456,10 @@ async function watch() {
       pending = false;
     } catch (error) { fail(error); }
   };
-  const layout = exhibition ? await loadLayout(trackId) : undefined;
-  const { track, stage, solids, horizon } = circuit(canvas, trackId, mixed ? mixedLayout(layout!, exhibition.size) : layout);
+  const layout = stock ? await loadStockLayout(exhibition.track) : exhibition ? await loadLayout(exhibition.track) : undefined;
+  const { track, stage, solids, horizon } = stock && exhibition.track !== 'watkins-glen-short'
+    ? (await import('./oval.ts')).ovalCircuit(canvas, exhibition.track, layout!)
+    : circuit(canvas, stock ? 'watkins-glen-short' : exhibition?.track ?? event?.track, mixed ? mixedLayout(layout!, exhibition.size) : layout);
   stage.renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   const spots = buildCameraSpots(track, trackWorld(track, solids));
   const effects = new Effects();
@@ -439,14 +484,21 @@ async function watch() {
       if (!tl) return;
       if (seeking) {
         if (pending) return;
+        // Stop three seconds before contact behind the car making the move.
+        // A second click while paused must skip this same impact.
+        const bumper = seeking === 'bump' || seeking === 'crash';
+        const impact = bumper && tl.events.find(e =>
+          e.t - 3 > clock.t + 0.001 && e.type === (seeking === 'crash' ? 'bad-bump' : bumpEvent));
         const destination = seeking === 'blue'
           ? firstFlag && { time: firstFlag.tick / TICK_RATE, car: firstFlag.first! }
+          : bumper ? impact && { time: impact.t - 3, car: impact.cars[0] }
           : practiceGrid && nextClassPass(tl.events, practiceGrid.entries,
             (i, t) => sampleCar(tl!, t, i).lap > 1, filter?.value ?? '', clock.t, result ? Infinity : tl.newest);
         if (!destination && !result) {
           post({ type: 'advance', tick: Math.ceil((tl.newest + 45) * TICK_RATE), orders: [] });
           pending = true;
-          status.textContent = (seeking === 'blue' ? 'Simulating traffic · ' : 'Finding a class pass · ') + time(tl.newest);
+          status.textContent = (seeking === 'blue' ? 'Simulating traffic' :
+            seeking === 'crash' ? 'Looking for a bad bump' : seeking === 'bump' ? 'Finding a ' + bumpName : 'Finding a class pass') + ' · ' + time(tl.newest);
           return;
         }
         // Leave the playhead in place if there is no matching move.
@@ -458,6 +510,8 @@ async function watch() {
           follow = destination.car;
           effects.clear();
         } else if (seeking === 'blue') noTraffic = true;
+        else if (seeking === 'crash') noCrash = true;
+        else if (seeking === 'bump') noBump = true;
         else exhausted = filter?.value ?? '';
         seeking = undefined;
         if (filter) filter.disabled = false;
@@ -508,6 +562,7 @@ async function watch() {
       const chasing = follow !== null || lostSpot || shot.cam === 'chase';
       if (elapsed === 0 || elapsed > 0.18 || (chasing && clock.speed > 1)) rig.snap();
       field.update(tl, clock.t, elapsed);
+      if (stock && trackId.endsWith('-oval')) bankField(field, track, tl, clock.t);
       if (paceCar) {
         const signal = Math.round(sampleChannel(tl, clock.t, car, 'caution'));
         const distance = !final && (signal === 4 || signal === 5) ? paceDistance(tl, clock.t) : 0;
@@ -526,7 +581,7 @@ async function watch() {
       horizon.position.z = stage.camera.position.z;
       stage.renderer.render(stage.scene, stage.camera);
       // A worker can be buffering for several animation callbacks between draws.
-      if (mixed) canvas.dataset.raceTime = String(clock.t);
+      if (mixed || stock) canvas.dataset.raceTime = String(clock.t);
       if (dirty || now - lastTiming >= 100 || final) {
         timing(tl, car, follow === null ? 'TV · ' + (lostSpot ? 'chase' : shot.cam) : 'Follow', final);
         lastTiming = now;
@@ -551,7 +606,7 @@ async function watch() {
             document.querySelector('#proof')!.setAttribute('data-verified', 'true');
           }).catch(fail);
         } else if (exhibition) {
-          console.info((mixed ? trackName + ' result ' : prototypes ? 'LMP900 result ' : 'M6 result ') + JSON.stringify(final));
+          console.info((stock ? 'Gen 4 result ' : mixed ? trackName + ' result ' : prototypes ? 'LMP900 result ' : 'M6 result ') + JSON.stringify(final));
           document.querySelector('#proof')!.setAttribute('data-verified', 'true');
         } else console.info((strategy ? 'M2 result ' : 'M1 result ') + JSON.stringify(final));
       }

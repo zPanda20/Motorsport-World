@@ -1,6 +1,7 @@
 import { circuits, layouts, makes, models } from '../race/catalogue.ts';
 import { prototypeModels } from '../race/prototypes.ts';
 import { gtModels, mixedSeeds, mixedTracks } from '../race/multiclass.ts';
+import { stockTracks } from '../race/stockTracks.ts';
 import { formats } from '../race/trial.ts';
 import { element, select, tools } from './career.ts';
 
@@ -67,5 +68,24 @@ export function renderCatalogue(host: HTMLElement) {
   };
   options.append(start);
   mixed.append(options, element('p', 'Choose 12 laps for lapping traffic. Flag demonstration calls local yellow at 0:30, full-course yellow at 1:00 and the safety car at 1:30. Dry race, no stops or career changes.'));
-  host.append(mixed, prototypes, overlap, box);
+  const stock = element('details', '', 'stock-trial');
+  stock.open = params.has('stock');
+  stock.append(element('summary', 'Gen 4 stock cars · 14 ovals and Watkins Glen short'));
+  const stockOptions = tools();
+  const stockTrack = select(stockOptions, 'stock-track', 'Circuit', stockTracks);
+  const stockLaps = select(stockOptions, 'stock-laps', 'Distance', { 5: '5 laps', 12: '12 laps', 25: '25 laps' });
+  const stockSeed = select(stockOptions, 'stock-seed', 'Seed', { 27: '27', 51: '51', 83: '83' });
+  for (const [input, key, fallback] of [[stockTrack, 'track', 'daytona-oval'], [stockLaps, 'laps', '12'],
+    [stockSeed, 'seed', '27']] as const) {
+    input.value = stock.open ? params.get(key) ?? fallback : fallback;
+    if (!input.value) input.value = fallback;
+  }
+  const launch = element('button', 'Load Gen 4 race', 'load-stock');
+  launch.onclick = () => {
+    location.search = new URLSearchParams({ stock: 'race', format: 'stock', track: stockTrack.value,
+      seed: stockSeed.value, laps: stockLaps.value }).toString();
+  };
+  stockOptions.append(launch);
+  stock.append(stockOptions, element('p', '24 cars · Dry race · Separate from the saved career.'));
+  host.append(stock, mixed, prototypes, overlap, box);
 }

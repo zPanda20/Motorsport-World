@@ -8,7 +8,7 @@ import { entrants, lockPlan, needsPlan, resolve, restore, snapshot, type Report 
 import { newTour, transition } from '../src/world/years.ts';
 import opening from '../docs/evidence/m5-opening.json' with { type: 'json' };
 
-test('only verified road layouts are imported, with a camera file for each', () => {
+test('the C1 catalogue only uses verified road layouts, with a camera file for each', () => {
   const keys = Object.keys(sources.sha256);
   const paths = keys.filter(k => /^parc-ferme\/tracks\/[^/]+\.json$/.test(k));
   assert.equal(paths.length, circuits.length);
@@ -18,10 +18,10 @@ test('only verified road layouts are imported, with a camera file for each', () 
   for (const id of ['bern', 'berlin', 'berlin-clockwise', 'new-york', 'rome', 'hong-kong', 'paris', 'seoul',
     'london', 'santiago', 'sao-paulo', 'marrakesh', 'montreal-street', 'punta-del-este', 'test-circuit',
     'daytona-oval', 'indianapolis-oval', 'charlotte-roval', 'monaco', 'constructor', '__proto__']) {
-    assert.ok(!keys.some(key => key.endsWith('/' + id + '.json')));
+    assert.ok(!keys.some(key => key.startsWith('parc-ferme/') && key.endsWith('/' + id + '.json')));
     assert.throws(() => parseTrial(new URLSearchParams({ track: id, model: 'mazda', format: 'works' })));
   }
-  assert.ok(!keys.some(key => key.endsWith('-oval.json')));
+  assert.ok(!keys.some(key => key.startsWith('parc-ferme/') && key.endsWith('-oval.json')));
 });
 
 test('works and independent grids preserve each model, seat, person and livery assignment', () => {

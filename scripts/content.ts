@@ -1,3 +1,4 @@
+import { prepareOvalScenery } from './ovalScenery.ts';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { availableParallelism } from 'node:os';
@@ -17,10 +18,27 @@ import { bodies, factorySpec } from '../src/view/factorySpec.ts';
 const root = 'content/generated/';
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
+const upstream = (repo: string) => repo === 'parc-ferme-gen4' ? 'parc-ferme' : repo;
+
 // Retain Imola and Surfers Paradise maps. Monaco is outside this catalogue.
 function adapt(key: string, bytes: Buffer) {
   if (!key.endsWith('.ts')) return bytes;
+  // Gen 4 uses the matching v0.7 engine in isolation. Keep strategy types
+  // and constants, omitting the validator that eagerly imports the full PF calendar.
+  if (key.startsWith('parc-ferme-gen4/')) {
+    let source = bytes.toString().replaceAll("'race-manager-3d-engine", "'stock-engine");
+    // These are 5–25 lap sprints. Use one consistent stock tank for starting
+    // fuel, cornering load, range checks and repairs, including a push lap.
+    if (key.endsWith('/config/ovals.ts')) {
+      assert.ok(source.includes('tank: 12,') && source.includes('spare: 0.5,'));
+      source = source.replace('tank: 12,', 'tank: 30,').replace('spare: 0.5,', 'spare: 1.5,');
+    }
+    if (key.endsWith('/shared/strategy.ts')) source = source.split('export function strategyProblem')[0]
+      .replace("import { hasPitLane, trackDef } from './track';", '');
+    return Buffer.from(source);
+  }
   return Buffer.from(bytes.toString()
+    .replace("from '../../../liveries/liveries';", "from '../../../../../../src/view/stockCars.ts';")
     .replace("import type { SeriesCar } from './series';", "import type { SeriesCar } from '../../../../src/view/series.ts';")
     .replace(/^import monaco from '.*\/tracks\/.*\.json';\n/gm, '')
     .replace(/^(const (?:FILES|TOWNS): Record<string, \w+> = )\{ monaco \};/gm, '$1{};'));
@@ -30,7 +48,7 @@ async function prepare([key, digest]: [string, string]) {
   const repo = key.split('/')[0] as keyof typeof sources.revisions;
   const path = key.slice(repo.length + 1);
   const revision = (sources.overrides as Record<string, string>)[key] ?? sources.revisions[repo];
-  const url = 'https://raw.githubusercontent.com/zPanda20/' + repo + '/' + revision + '/' + path;
+  const url = 'https://raw.githubusercontent.com/zPanda20/' + upstream(repo) + '/' + revision + '/' + path;
   const file = path === 'tracks/hockenheim.json' ? 'content/hockenheim.json' : root + key;
   const cache = root + 'cache/' + digest;
   let bytes = await readFile(cache).catch(() => null);
@@ -73,7 +91,7 @@ async function primeCache() {
     const paths = keys.map(key => key.slice(repo.length + 1));
     try {
       await git('init', '--quiet');
-      await git('remote', 'add', 'origin', 'https://github.com/zPanda20/' + repo + '.git');
+      await git('remote', 'add', 'origin', 'https://github.com/zPanda20/' + upstream(repo) + '.git');
       await git('fetch', '--quiet', '--depth=1', '--no-tags', '--filter=blob:none', 'origin', revision);
       // Some Git versions lazily fetch one missing blob per restore path.
       // Request the exact object IDs in one round trip before materialising.
@@ -103,6 +121,7 @@ await mkdir(root + 'cache', { recursive: true });
 if (process.env.GITHUB_ACTIONS === 'true' || process.argv.includes('--git')) await primeCache();
 const files = Object.entries(sources.sha256);
 for (let i = 0; i < files.length; i += 6) await Promise.all(files.slice(i, i + 6).map(prepare));
+await prepareOvalScenery();
 console.log('Verified', files.length, 'source inputs');
 const { prototypeSize, prototypeRules } = await import('../src/rules/lmp900.ts');
 const { LMP900 } = await import('../content/generated/livery-garage/src/lmp900.ts');
