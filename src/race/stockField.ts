@@ -9,7 +9,7 @@ const regulars = new Map(cars.flatMap(car => car.liveries
   .filter(paint => !('oneOff' in paint))
   .map(paint => [Number(paint.race), { car, paint }] as const)));
 
-export function stockField({ seed, laps }: { seed: number; laps: number }): Field {
+export function stockField({ seed, laps, cautions }: { seed: number; laps: number; cautions?: boolean }): Field {
   const drivers = roster(24);
   const entries = grid.map((number, i) => {
     const registration = regulars.get(number);
@@ -22,7 +22,8 @@ export function stockField({ seed, laps }: { seed: number; laps: number }): Fiel
       entryId: 'stock-trial-01-' + seatId, seatId, organisationId, programmeId,
       competitionId: 'stock-trial', seasonId: 'stock-trial-01', classId: 'stock',
       teamName: paint.name, independent: false, model: car.id, make: car.name.split(' ')[0], livery: paint.id,
-      driver: { ...drivers[i].driver, team: organisationId, number }, calls: {},
+      // Under caution every car has its own pit box, which the rules look up by team.
+      driver: { ...drivers[i].driver, team: cautions ? seatId : organisationId, number }, calls: {},
     };
   });
   return { seed, laps, weather: 'dry', entries };
