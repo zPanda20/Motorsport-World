@@ -1,0 +1,447 @@
+{
+  "model": "audi",
+  "gt": "viper",
+  "control": "auto",
+  "results": [
+    {
+      "id": "laguna-seca",
+      "size": 40,
+      "laps": 12,
+      "seed": 27,
+      "checksum": "b6c113e54d17c339",
+      "lmp": {
+        "best": 73.78333333326623,
+        "passes": 133
+      },
+      "gt": {
+        "best": 82.94999999992456,
+        "passes": 8
+      },
+      "gtBattles": {
+        "quick": 0,
+        "within20": 1,
+        "pairs": 6
+      },
+      "firstGT": {
+        "seconds": 449.2166666665868,
+        "number": 50
+      },
+      "opening": {
+        "contacts": 25,
+        "spins": 2,
+        "barriers": 2
+      },
+      "quick": 9,
+      "finished": 40,
+      "contacts": 46,
+      "spins": 4,
+      "barriers": 4,
+      "lapping": 300,
+      "crossContacts": 5,
+      "crossSpins": 0
+    },
+    {
+      "id": "laguna-seca",
+      "size": 40,
+      "laps": 12,
+      "seed": 51,
+      "checksum": "6de4cb04c041497f",
+      "lmp": {
+        "best": 73.90000000005881,
+        "passes": 116
+      },
+      "gt": {
+        "best": 82.99999999992451,
+        "passes": 6
+      },
+      "gtBattles": {
+        "quick": 0,
+        "within20": 0,
+        "pairs": 6
+      },
+      "firstGT": {
+        "seconds": 111.74999999999494,
+        "number": 34
+      },
+      "opening": {
+        "contacts": 5,
+        "spins": 1,
+        "barriers": 1
+      },
+      "quick": 15,
+      "finished": 40,
+      "contacts": 16,
+      "spins": 3,
+      "barriers": 3,
+      "lapping": 378,
+      "crossContacts": 5,
+      "crossSpins": 1
+    },
+    {
+      "id": "laguna-seca",
+      "size": 40,
+      "laps": 12,
+      "seed": 83,
+      "checksum": "d564351126fdef84",
+      "lmp": {
+        "best": 73.74999999993292,
+        "passes": 125
+      },
+      "gt": {
+        "best": 83.06666666659112,
+        "passes": 19
+      },
+      "gtBattles": {
+        "quick": 1,
+        "within20": 2,
+        "pairs": 15
+      },
+      "firstGT": {
+        "seconds": 187.25000000004115,
+        "number": 39
+      },
+      "opening": {
+        "contacts": 12,
+        "spins": 1,
+        "barriers": 0
+      },
+      "quick": 14,
+      "finished": 40,
+      "contacts": 15,
+      "spins": 1,
+      "barriers": 0,
+      "lapping": 391,
+      "crossContacts": 1,
+      "crossSpins": 0
+    },
+    {
+      "id": "surfers-paradise",
+      "size": 40,
+      "laps": 12,
+      "seed": 27,
+      "checksum": "723c7a4cd90702f5",
+      "lmp": {
+        "best": 99.43333333340041,
+        "passes": 111
+      },
+      "gt": {
+        "best": 110.0166666665666,
+        "passes": 8
+      },
+      "gtBattles": {
+        "quick": 1,
+        "within20": 1,
+        "pairs": 6
+      },
+      "firstGT": {
+        "seconds": 1011.0999999994091,
+        "number": 42
+      },
+      "opening": {
+        "contacts": 21,
+        "spins": 1,
+        "barriers": 1
+      },
+      "quick": 27,
+      "finished": 40,
+      "contacts": 39,
+      "spins": 2,
+      "barriers": 3,
+      "lapping": 234,
+      "crossContacts": 10,
+      "crossSpins": 1
+    },
+    {
+      "id": "surfers-paradise",
+      "size": 40,
+      "laps": 12,
+      "seed": 51,
+      "checksum": "d19a8dd66a1c5216",
+      "lmp": {
+        "best": 99.55000000006599,
+        "passes": 103
+      },
+      "gt": {
+        "best": 109.61666666656697,
+        "passes": 1
+      },
+      "gtBattles": {
+        "quick": 0,
+        "within20": 0,
+        "pairs": 1
+      },
+      "firstGT": {
+        "seconds": 1016.0666666660712,
+        "number": 48
+      },
+      "opening": {
+        "contacts": 21,
+        "spins": 0,
+        "barriers": 0
+      },
+      "quick": 10,
+      "finished": 40,
+      "contacts": 40,
+      "spins": 1,
+      "barriers": 2,
+      "lapping": 265,
+      "crossContacts": 10,
+      "crossSpins": 1
+    },
+    {
+      "id": "surfers-paradise",
+      "size": 40,
+      "laps": 12,
+      "seed": 83,
+      "checksum": "1e9c0ecb70a64cf2",
+      "lmp": {
+        "best": 99.53333333324281,
+        "passes": 93
+      },
+      "gt": {
+        "best": 109.98333333342086,
+        "passes": 4
+      },
+      "gtBattles": {
+        "quick": 1,
+        "within20": 1,
+        "pairs": 3
+      },
+      "firstGT": {
+        "seconds": 836.6333333329011,
+        "number": 38
+      },
+      "opening": {
+        "contacts": 19,
+        "spins": 0,
+        "barriers": 3
+      },
+      "quick": 11,
+      "finished": 40,
+      "contacts": 40,
+      "spins": 2,
+      "barriers": 4,
+      "lapping": 249,
+      "crossContacts": 7,
+      "crossSpins": 1
+    },
+    {
+      "id": "long-beach",
+      "size": 40,
+      "laps": 12,
+      "seed": 27,
+      "checksum": "e2ea725981c73b29",
+      "lmp": {
+        "best": 69.5999999999367,
+        "passes": 123
+      },
+      "gt": {
+        "best": 77.08333333326323,
+        "passes": 14
+      },
+      "gtBattles": {
+        "quick": 2,
+        "within20": 2,
+        "pairs": 10
+      },
+      "firstGT": {
+        "seconds": 140.56666666667067,
+        "number": 41
+      },
+      "opening": {
+        "contacts": 13,
+        "spins": 2,
+        "barriers": 5
+      },
+      "quick": 12,
+      "finished": 40,
+      "contacts": 24,
+      "spins": 2,
+      "barriers": 5,
+      "lapping": 262,
+      "crossContacts": 1,
+      "crossSpins": 0
+    },
+    {
+      "id": "long-beach",
+      "size": 40,
+      "laps": 12,
+      "seed": 51,
+      "checksum": "a65a5ecc19843a7c",
+      "lmp": {
+        "best": 69.55000000002872,
+        "passes": 69
+      },
+      "gt": {
+        "best": 76.96666666671284,
+        "passes": 4
+      },
+      "gtBattles": {
+        "quick": 0,
+        "within20": 0,
+        "pairs": 4
+      },
+      "firstGT": {
+        "seconds": 158.83333333335187,
+        "number": 44
+      },
+      "opening": {
+        "contacts": 10,
+        "spins": 3,
+        "barriers": 5
+      },
+      "quick": 10,
+      "finished": 40,
+      "contacts": 24,
+      "spins": 4,
+      "barriers": 6,
+      "lapping": 222,
+      "crossContacts": 2,
+      "crossSpins": 1
+    },
+    {
+      "id": "long-beach",
+      "size": 40,
+      "laps": 12,
+      "seed": 83,
+      "checksum": "fc7b2b4070082848",
+      "lmp": {
+        "best": 69.64999999993665,
+        "passes": 136
+      },
+      "gt": {
+        "best": 77.066666666728,
+        "passes": 11
+      },
+      "gtBattles": {
+        "quick": 2,
+        "within20": 2,
+        "pairs": 9
+      },
+      "firstGT": {
+        "seconds": 127.78333333332736,
+        "number": 32
+      },
+      "opening": {
+        "contacts": 17,
+        "spins": 1,
+        "barriers": 1
+      },
+      "quick": 14,
+      "finished": 40,
+      "contacts": 34,
+      "spins": 2,
+      "barriers": 1,
+      "lapping": 235,
+      "crossContacts": 1,
+      "crossSpins": 0
+    },
+    {
+      "id": "laguna-seca",
+      "size": 20,
+      "laps": 5,
+      "seed": 27,
+      "checksum": "8fcb6259ef0aaae1",
+      "lmp": {
+        "best": 73.89999999993438,
+        "passes": 1
+      },
+      "gt": {
+        "best": 83.00000000002152,
+        "passes": 5
+      },
+      "gtBattles": {
+        "quick": 0,
+        "within20": 0,
+        "pairs": 4
+      },
+      "firstGT": {
+        "seconds": 122.316666666661,
+        "number": 49
+      },
+      "opening": {
+        "contacts": 14,
+        "spins": 3,
+        "barriers": 2
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 19,
+      "spins": 3,
+      "barriers": 2,
+      "lapping": 0,
+      "crossContacts": 7,
+      "crossSpins": 0
+    },
+    {
+      "id": "surfers-paradise",
+      "size": 20,
+      "laps": 5,
+      "seed": 27,
+      "checksum": "6259b9dd6920b189",
+      "lmp": {
+        "best": 99.61666666657607,
+        "passes": 0
+      },
+      "gt": {
+        "best": 110.03333333341915,
+        "passes": 0
+      },
+      "gtBattles": {
+        "quick": 0,
+        "within20": 0,
+        "pairs": 0
+      },
+      "opening": {
+        "contacts": 5,
+        "spins": 0,
+        "barriers": 1
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 5,
+      "spins": 0,
+      "barriers": 1,
+      "lapping": 0,
+      "crossContacts": 0,
+      "crossSpins": 0
+    },
+    {
+      "id": "long-beach",
+      "size": 20,
+      "laps": 5,
+      "seed": 27,
+      "checksum": "c919f08a089818fa",
+      "lmp": {
+        "best": 69.66666666665824,
+        "passes": 0
+      },
+      "gt": {
+        "best": 77.3000000000318,
+        "passes": 3
+      },
+      "gtBattles": {
+        "quick": 0,
+        "within20": 0,
+        "pairs": 1
+      },
+      "firstGT": {
+        "seconds": 239.9500000000831,
+        "number": 35
+      },
+      "opening": {
+        "contacts": 5,
+        "spins": 3,
+        "barriers": 5
+      },
+      "quick": 0,
+      "finished": 20,
+      "contacts": 7,
+      "spins": 3,
+      "barriers": 5,
+      "lapping": 0,
+      "crossContacts": 2,
+      "crossSpins": 0
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "surfers-paradise",
+    "format": "works",
+    "opening": {
+      "contacts": 9,
+      "barriers": 1,
+      "spins": 1
+    },
+    "finished": 24,
+    "checksum": "5b9533883e2395fb",
+    "clean": 9,
+    "quick": 0,
+    "within20": 0,
+    "pairs": 9,
+    "contacts": 10,
+    "spins": 1,
+    "off": 0,
+    "barriers": 1
+  },
+  {
+    "id": "surfers-paradise",
+    "format": "customer",
+    "opening": {
+      "contacts": 6,
+      "barriers": 0,
+      "spins": 0
+    },
+    "finished": 24,
+    "checksum": "c40e8a6ba9e2685d",
+    "clean": 2,
+    "quick": 1,
+    "within20": 1,
+    "pairs": 1,
+    "contacts": 6,
+    "spins": 0,
+    "off": 0,
+    "barriers": 0
+  }
+]

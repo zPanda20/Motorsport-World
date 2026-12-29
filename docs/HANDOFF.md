@@ -1,11 +1,28 @@
-# Motorsport World • Road circuits and race control
+# Motorsport World • Tight circuits
+
+The owner approved [PR #16](https://github.com/zPanda20/Motorsport-World/pull/16). Merged into main at 34e5c81dc047e9fd961e68aa6bd18e58ef0fa519 with the verified tree 90213e870033100c0ba30ff64af5a1d750ed48e5. Work on `dev/tight-circuits`. Use the existing preview ref `dev/quick-repasses` to deploy this same commit through the approved Pages environment. Hold the new PR for review.
+
+- Compare GT1 class passes that stay ahead, incidents, blue flags and lap pace at Laguna Seca, Surfers Paradise and Long Beach. Record C1 opening-lap contacts and barrier impacts at Surfers Paradise. Preserve class pace, automatic race control and the prior circuit evidence.
+
+## Racing and world simulation
+
+- After a fresh checkout, run `npm ci`, `npm run content`, `npm run check:racing` under Node 24.16.0 with Git and network access. The read-only Headless racing checks workflow also runs this sequence on pull requests touching source, scripts or tests. Use the Pages workflow only for an authorised preview. No dependency updates or save migrations in this change.
+- The shared simulator stays pinned. For career work, start at `src/race/championship.ts` (`eventFor`, `raceContext`) and `src/race/session.ts` (`startSession`). Pass a field with stable entry and driver IDs, seed, laps and weather. Use the same event in a worker and headlessly. Save the resulting classification and checksum, reconcile results by stable IDs and settle an event once. C1 exhibition, prototype and mixed trial grids remain separate from career entries. The mixed trials have an explicit seed and roster allowlist. Do not feed career entries directly into the exhibition validator.
+- The preview changes are confined to three mixed layouts and Surfers Paradise C1 works and independent heats. The career calendar, economy, save files, standalone prototype races, other circuits and green-only comparison races retain the previous logic. The owner has not approved rolling the trial rules into careers.
+- `npm run tight` runs three 40-car seeds (27, 51, 83) and one 20-car start at each of Laguna Seca, Surfers Paradise and Long Beach. Audi and Viper lead their classes. Compare `docs/evidence/tight-baseline.json` with `tight.json`. After lap one, clean GT1 passes went from 38 to 75, moves without a reversal inside 20 seconds from 31 to 66, and distinct pairs summed across races from 27 to 60. Prototype moves went from 992 to 1,009. Full-field contacts fell from 319 to 278, cross-class contacts from 45 to 42, spins from 22 to 21. Barrier impacts rose from 27 to 28. Laguna Seca and Long Beach had two more spins apiece across their three starts. The five-lap 20-car Surfers start had no clean pass after lap one.
+- In the three full Surfers races the opening lap went from 100 to 61 contact events, ten to four barrier impacts and seven to one spin. For C1, run `npm run surfers` to compare both five-lap heats against `docs/evidence/surfers-baseline.json`. Opening contacts went from 67 to 15, barriers from 13 to one and spins from five to one. Works and independent heats had nine and two clean passes after lap one, up from four and zero.
+- After both commands, run `npm run capture:tight -- http://127.0.0.1:5173/` against the dev server. The browser follows #43 in C1, checks the race checksum and uses Next class pass in each GT1 field. The first GT1 moves in seed 27 are #50 at Laguna Seca (7:29.217), #42 at Surfers Paradise (16:51.100) and #41 at Long Beach (2:20.567).
+
+- Local release checks passed with typecheck, 147 tests, headless baseline race, both C1 heats, the twelve mixed starts and a Pages-base build. Chrome 158 completed the C1 race with the headless checksum 5b9533883e2395fb. GT1 positions went from 17 to 16, 15 to 14 and 7 to 6 at the three locations respectively. No errors in the recorded browser run. Independent review prompted explicit assertions for those gains and the reduction in first-lap spins. GitHub Actions runs the strengthened checks. Next, review the preview with the owner before any merge. Watch for wall contact at Long Beach and the quiet short Surfers race.
+
+## Previous review • Road circuits and race control
 
 The owner approved [PR #15](https://github.com/zPanda20/Motorsport-World/pull/15). Merged into main at 76951040ca9775f79da76923ec91a2e93f23e817 with the tested tree. Preview branch `dev/quick-repasses` has a dedicated Pages rule. Hold for owner review.
 
 - PR #15 recorded 231 reversals within 15 seconds across 1,860 filtered passes after lap one. At Daytona 129 of 180 came between 10 and 15 seconds. Track returns through 20 seconds as well to catch delayed reversals. The six original 40-car replays matched the recorded race checksums, filtered moves and pair totals. See docs/evidence/repass-baseline.json.
 - Run `npm run traffic -- --dense` and compare each circuit separately. Keep all six 20-car checksums, prior contact and lapping checks and at least 90% of the PR #15 moves without reversals at each time horizon. Tests use all three seeds on both tracks, 12 laps and Audi/Viper poles.
 
-## Current preview • C1 heats, mixed road circuits and race control
+### C1 heats, mixed road circuits and race control
 
 The owner expanded this review to include the entire road catalogue, with natural contact between classes and roughly one or two spins per full-grid race. Keep the trial independent of career results. All 33 road layouts are available to both C1 and mixed races. Ovals and ePrix circuits remain excluded. No new dependencies. Node 24.16.0, Three 0.188.0, Playwright 1.56.1, shared engine 28a273c41fa633c249c469722c37f4d1092e8f5c.
 

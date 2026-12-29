@@ -3,7 +3,7 @@ import { dragSpins, driveInGravel } from '../../content/generated/parc-ferme/rul
 import { roster, type Seat } from '../world/roster.ts';
 import { strategyRules } from '../rules/c1/management.ts';
 import { c1Rules } from '../rules/c1/rules.ts';
-import { raceSideBySide } from '../rules/passing.ts';
+import { approachStreetCorner, raceSideBySide } from '../rules/passing.ts';
 import { layouts, makes, models, type Layout, type Make } from './catalogue.ts';
 import { parseMixed, mixedField, type MixedTrial } from './multiclass.ts';
 import { parsePrototype, prototypeField, type PrototypeTrial } from './prototypes.ts';
@@ -78,9 +78,10 @@ export function trialField({ model, format }: Trial): Field {
 
 export function trialContext(ctx: RaceContext, trial: Trial): RaceContext {
   const heat = trial.format === 'works' || trial.format === 'customer';
+  const street = heat && trial.track === 'surfers-paradise';
   const base: RulesPlugin = heat ? c1Rules : strategyRules;
   return { ...ctx, rules: {
-    ...base, version: (heat ? 'm6.2-' : 'm6.1-') + trial.format, maxLapSeconds: trial.track === 'le-mans' ? 450 : 260,
+    ...base, version: (street ? 'm6.3-' : heat ? 'm6.2-' : 'm6.1-') + trial.format, maxLapSeconds: trial.track === 'le-mans' ? 450 : 260,
     // C1 heats have 24 starters. Keep contact severity and angle in the engine,
     // but reduce the chance a knock turns a car around in close traffic.
     knobs: heat ? { ...base.knobs, spinChance: 0.2 } : base.knobs,
@@ -88,7 +89,8 @@ export function trialContext(ctx: RaceContext, trial: Trial): RaceContext {
     drive(race, car, target) {
       base.drive!(race, car, target);
       driveInGravel(race, car, target);
-      if (heat) raceSideBySide(race, car, target);
+      if (street) approachStreetCorner(race, car, target, false);
+      if (heat) raceSideBySide(race, car, target, street);
     },
   } };
 }
