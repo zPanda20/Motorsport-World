@@ -497,6 +497,7 @@ async function watch() {
   let director: LiveDirector | undefined;
   let previous: Shot | undefined;
   let lostSpot = false;
+  let release: { car: number; at: number } | undefined;
   let last = performance.now();
   let lastTiming = -Infinity;
   let lastFollow: number | null = null;
@@ -519,7 +520,7 @@ async function watch() {
           if (e.type !== 'caution') return [];
           // Back to where it started, so the whole crash is on screen.
           const spin = tl!.events.find(s => s.type === 'spin' && s.t <= e.t && e.t - s.t < 20 && s.cars[0] === e.cars[0]);
-          return [{ time: Math.max(0, (spin ?? e).t - 4), car: e.cars[0] }];
+          return [{ time: Math.max(0, (spin ?? e).t - 4), car: e.cars[0], until: e.t + 2 }];
         }).find(e => e.time > clock.t + 0.001);
         const restart = seeking === 'restart' && tl.events.find(e => e.type === 'restart' && e.t > clock.t);
         const destination = seeking === 'caution' ? yellow
@@ -543,6 +544,7 @@ async function watch() {
           clock.speed = 1;
           speed.value = '1';
           follow = destination.car;
+          release = yellow ? { car: yellow.car, at: yellow.until } : undefined;
           effects.clear();
         } else if (seeking === 'blue') noTraffic = true;
         else if (seeking === 'caution') noCaution = true;
@@ -574,6 +576,11 @@ async function watch() {
       const final = result && clock.finished ? result : undefined;
       if (!dirty && !elapsed && !(final && !play.disabled)) return;
       stage.resize();
+      // Once the yellow is out there is more to see than the wreck.
+      if (release && clock.t > release.at) {
+        if (follow === release.car) follow = null;
+        release = undefined;
+      }
       const shot = director.update(clock.t, elapsed ? dt : 0);
       const car = follow ?? shot.car;
       if (follow !== null) {
@@ -604,8 +611,7 @@ async function watch() {
         const signal = Math.round(sampleChannel(tl, clock.t, car, 'caution'));
         if (yellows && !final && (signal === 1 || signal === 5)) {
           // It waits at the end of pit road for the leader, and leaves the track by the pit entry.
-          const pit = signal === 1 ? track.paths.pit.length - 15 : paceDistance(tl, clock.t, 'pacePit');
-          paceCar.update(pit, clock.t, 'pit');
+          paceCar.update(paceDistance(tl, clock.t, 'pacePit') || undefined, clock.t, 'pit');
         } else {
           const distance = !final && (yellows ? signal > 1 : signal === 4 || signal === 5) ? paceDistance(tl, clock.t) : 0;
           paceCar.update(distance > 0 ? distance : undefined, clock.t);

@@ -33,7 +33,7 @@ export type Caution = {
   /** The point the line forms behind: the pace car, or at first the leader. Counts like a car's progress. */
   distance: number;
   speed: number;
-  /** The pace car on pit road (m along it), after it has pulled off. 0: not there. */
+  /** The pace car on pit road (m along it): waiting for the leader, or after it has pulled off. 0: not there. */
   pit: number;
   /** Close to the finish there is no time for stops. */
   quick: boolean;
@@ -156,7 +156,7 @@ function giveFreePass(race: Sprint) {
   race.event('free-pass', [lucky.idx], lucky.lap);
 }
 
-function control(race: Sprint, dt: number, pace: number, road: boolean) {
+function control(race: Sprint, dt: number, pace: number, road: boolean, wait: number) {
   const { caution, pits } = race.state;
   if (caution.phase === green) return watch(race, road);
   lineUp(race);
@@ -171,9 +171,15 @@ function control(race: Sprint, dt: number, pace: number, road: boolean) {
     // The pace car waits at the end of pit road and picks up the leader there.
     const out = pits ? pits.merge : 0;
     const gap = wrap(out - lead.s, lap);
+    const lane = race.track.paths.pit;
+    if (lane && !caution.pit) caution.pit = wait;
+    // It rolls out so that it reaches the track as the leader comes by.
+    const eta = (gap - 165) / Math.max(5, lead.v);
+    if (lane && eta > 0 && eta < 8 && race.t - caution.since + eta > 5.5) caution.pit += Math.min(25 * dt, (lane.length - caution.pit) * Math.min(1, dt / Math.max(dt, eta)));
     if (race.t - caution.since > 5 && gap > 110 && gap < 170) {
       caution.distance = lead.progress + gap;
       caution.speed = pace * 0.6;
+      caution.pit = 0;
       setPhase(race, pacing, 'pace-car', [lead.idx]);
     }
     return;
@@ -278,7 +284,7 @@ function follow(race: Sprint, car: Driver, aim: DriveTarget, inside: number, pac
 export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRace> {
   const base = stockRules(track) as unknown as RulesPlugin<StockCar, CautionRace> & { tuning: unknown };
   const road = !track.endsWith('-oval');
-  let known: { inside: number; pace: number } | undefined;
+  let known: { inside: number; pace: number; wait: number } | undefined;
   // Only depends on the track, so it can be shared between races.
   const layout = (race: Sprint) => {
     if (known) return known;
@@ -286,7 +292,21 @@ export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRa
     let turn = 0;
     for (const k of race.track.paths.main.ks) turn += k;
     const lane = race.track.paths.pit;
-    return known = { inside: pits?.entrySide ?? (Math.sign(turn) || 1),
+    // The pace car waits at the last place on pit road that is clear of the track.
+    let wait = lane ? lane.length - 15 : 0;
+    const { main } = race.track.paths;
+    const beside = (s: number) => {
+      const at = lane!.sample(s);
+      const near = pits!.merge - (lane!.length - s);
+      let least = Infinity;
+      for (let ds = -60; ds <= 60; ds += 4) {
+        const p = main.sample(wrap(near + ds, race.lapLength));
+        least = Math.min(least, Math.hypot(p.x - at.x, p.z - at.z) - main.halfAt(wrap(near + ds, race.lapLength)));
+      }
+      return least;
+    };
+    while (lane && pits && wait > pits.to && beside(wait) < 3) wait -= 5;
+    return known = { wait, inside: pits?.entrySide ?? (Math.sign(turn) || 1),
       // The whole line has to keep up through the tightest corner of a road course.
       pace: road ? 23 : pits && lane ? paceSpeed(race.lapLength, lane.length, pits.to - pits.from) : 28 };
   };
@@ -322,7 +342,7 @@ export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRa
         const stop = race.events.slice(before).find(e => e.type === 'pit-stop' && e.cars[0] === car.idx);
         if (stop) stop.value = pit.work;
       }
-      control(race, dt, layout(race).pace, road);
+      control(race, dt, layout(race).pace, road, layout(race).wait);
       if (caution.phase === green) return;
       for (const car of race.cars) {
         // Cruising takes about half the fuel.
