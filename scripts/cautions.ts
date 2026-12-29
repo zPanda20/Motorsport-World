@@ -8,7 +8,7 @@ import { stockContext, stockResult } from '../src/race/stockSession.ts';
 import { stockTracks, type StockTrack } from '../src/race/stockTracks.ts';
 import type { StockTrial } from '../src/race/stock.ts';
 
-// npm run cautions -- [track…] [--laps=12] [--seeds=27,51] [--twin]
+// npm run cautions -- [track…] [--laps=12] [--seeds=27,51] [--twin] [--no-overtime]
 // --twin also runs each race without cautions and compares everything before the first yellow or stop.
 const args = process.argv.slice(2);
 const option = (name: string, fallback: string) => args.find(a => a.startsWith('--' + name + '='))?.split('=')[1] ?? fallback;
@@ -22,9 +22,9 @@ for (const track of tracks) {
   assert.ok(Object.hasOwn(stockTracks, track));
   const folder = track.endsWith('-oval') ? 'parc-ferme-gen4' : 'parc-ferme';
   const def = JSON.parse(await readFile('content/generated/' + folder + '/tracks/' + track + '.json', 'utf8'));
-  const trial = { format: 'stock', track, laps, seed: 27, cautions: true } as StockTrial;
+  const trial = { format: 'stock', track, laps, seed: 27, cautions: true, overtime: !args.includes('--no-overtime') } as StockTrial;
   const ctx = await stockContext(trial, def);
-  assert.ok(ctx.rules.version === cautionRules(track).version);
+  assert.ok(ctx.rules.version === cautionRules(track, { overtime: !!trial.overtime }).version);
   for (const seed of seeds) {
     const race = createRace<StockCar, CautionRace>(ctx, stockField({ ...trial, seed }), { frames: 'none' });
     const cautions: Record<string, unknown>[] = [];
@@ -88,7 +88,8 @@ for (const track of tracks) {
         assert.ok(first < 0 && mine.length === plainRace.length, 'Cautions changed the race before the first yellow: ' + mine[first] + ' / ' + plainRace[first < 0 ? mine.length : first]);
       }
       console.log(JSON.stringify({ track, seed, laps, seconds: Math.round(race.t), checksum: result.checksum, dnf: result.classification.filter(c => c.status === 'dnf').length,
-        lapped: result.classification.filter(c => c.lapsDown).length, longestStop: +longestStop.toFixed(1), cautions }));
+        ran: race.setup.laps, overtimes: race.state.caution.overtimes, endsUnder: race.state.caution.phase ? 'yellow' : 'green',
+        finish: result.classification.slice(0, 2).map(c => c.totalTime && +c.totalTime.toFixed(2)), lapped: result.classification.filter(c => c.lapsDown).length, longestStop: +longestStop.toFixed(1), cautions }));
     } finally { race.dispose(); }
   }
 }

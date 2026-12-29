@@ -263,7 +263,10 @@ const updates: import('../race/protocol.ts').RemoteTiming[] = [];
 let reports: import('../world/overlap.ts').Pair | undefined;
 
 function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSummary) {
-  const state = result ? 'Results' : 'Lap ' + leaderLap(tl, clock.t) + ' / ' + setup.laps;
+  // Overtime adds laps. Never show them before the yellow that brought them.
+  const extra = tl.events.filter(e => e.type === 'overtime' && e.t <= clock.t).at(-1)?.value;
+  const state = result ? 'Results' + (extra ? ' · Overtime, ' + extra + ' laps' : '')
+    : 'Lap ' + leaderLap(tl, clock.t) + ' / ' + (extra ?? setup.laps) + (extra ? ' · Overtime' : '');
   status.textContent = state + ' · ' + time(clock.t);
   if (caution && queue) {
     const signal = result ? 0 : Math.round(sampleChannel(tl, clock.t, car, 'caution'));
@@ -467,6 +470,8 @@ async function watch() {
           'Accepted at ' + time(data.receipts[0].tick / TICK_RATE));
         for (const f of data.frames) tl!.addFrame(f.tick, f.frame);
         tl!.addEvents(data.events);
+        // The buffer caps the lap count and finds the last lap with this.
+        for (const e of data.events) if (e.type === 'overtime') Object.assign(tl!, { laps: e.value });
         if (data.traffic) {
           trafficLog.push(...data.traffic);
           firstFlag ??= data.traffic.find(update => update.first !== undefined);

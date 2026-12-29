@@ -3,6 +3,7 @@ import type { StockCar } from '../../content/generated/parc-ferme-gen4/rules/sto
 import type { OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
 import { damagedSpeed, damagePace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/damage.ts';
 import { driveInPits } from '../../content/generated/parc-ferme-gen4/rules/openwheel/pits.ts';
+import { FUEL } from '../../content/generated/parc-ferme-gen4/config/ovals.ts';
 import type { StockTrack } from '../race/stockTracks.ts';
 import { stockRules } from './stock.ts';
 
@@ -18,6 +19,15 @@ const FILE = 10, ROW = 9, LEAD = 22;
 const SETTLED = 1.5, LONGEST = 16;
 /** A stop for four tyres and fuel (s): at least, spread, and a slow one now and then. */
 const SERVICE = { least: 12, spread: 3, fumble: 0.05, lost: 5 };
+
+/** Laps from an overtime restart to the flag, and how often a race can be extended before it ends under yellow. */
+const FINISH = 2, ATTEMPTS = 3;
+
+/** What a series can switch on or off. */
+export type CautionOptions = {
+  /** A caution that would run into the finish adds laps, so that the race ends under green. */
+  overtime: boolean;
+};
 
 export type Caution = {
   phase: number;
@@ -40,6 +50,9 @@ export type Caution = {
   /** Cars that have had their choice of a stop, and the one on its way round to get its lap back. */
   asked: number[];
   freePass: number;
+  /** Cautions that added laps, and whether this one did. */
+  overtimes: number;
+  extended: boolean;
   phaseAt: number;
   restartAt: number;
   /** Row at the last restart, to pull away one after the other. */
@@ -107,6 +120,21 @@ function watch(race: Sprint, road: boolean) {
   throwYellow(race);
 }
 
+/** Keep enough laps to race for once it is green again. */
+function extend(race: Sprint) {
+  const { caution } = race.state;
+  const laps = Math.max(...race.cars.filter(c => race.racing(c)).map(c => c.lap)) + FINISH;
+  if (laps <= race.setup.laps || (!caution.extended && caution.overtimes >= ATTEMPTS)) return;
+  if (!caution.extended) caution.overtimes++;
+  caution.extended = true;
+  const more = laps - race.setup.laps;
+  // The setup belongs to the caller, so this race gets one of its own.
+  (race as { setup: Sprint['setup'] }).setup = { ...race.setup, laps };
+  // Nobody runs dry because of the extra laps.
+  for (const car of race.cars) if (car.ext.fuel !== null) car.ext.fuel = Math.min(FUEL.tank, car.ext.fuel + more);
+  race.event('overtime', [], laps);
+}
+
 function throwYellow(race: Sprint) {
   const { caution } = race.state;
   const lead = race.order.map(i => race.cars[i]).find(c => race.racing(c) && c.path === 'main' && c.state === 'drive' && c.ext.limp === 1);
@@ -114,7 +142,7 @@ function throwYellow(race: Sprint) {
   const behind = (c: Driver) => wrap(lead.progress - c.progress, race.lapLength);
   Object.assign(caution, {
     count: caution.count + 1, since: race.t, distance: lead.progress + LEAD, speed: lead.v, pit: 0,
-    quick: race.setup.laps - lead.lap <= 5, asked: [], freePass: -1, rows: {},
+    quick: race.setup.laps - lead.lap <= 5, asked: [], freePass: -1, rows: {}, extended: false,
     queue: race.cars.filter(c => race.racing(c) && c.path === 'main' && c.state === 'drive')
       .sort((a, b) => behind(a) - behind(b) || a.idx - b.idx).map(c => c.idx),
   });
@@ -156,7 +184,7 @@ function giveFreePass(race: Sprint) {
   race.event('free-pass', [lucky.idx], lucky.lap);
 }
 
-function control(race: Sprint, dt: number, pace: number, road: boolean, wait: number) {
+function control(race: Sprint, dt: number, pace: number, road: boolean, wait: number, overtime: boolean) {
   const { caution, pits } = race.state;
   if (caution.phase === green) return watch(race, road);
   lineUp(race);
@@ -164,6 +192,7 @@ function control(race: Sprint, dt: number, pace: number, road: boolean, wait: nu
   const lap = race.lapLength;
   const lead = race.cars[queue[0]];
   if (!lead) return;
+  if (overtime) extend(race);
   const head = wrap(caution.distance, lap);
   if (caution.phase === yellow) {
     caution.distance = lead.progress + LEAD;
@@ -281,7 +310,7 @@ function follow(race: Sprint, car: Driver, aim: DriveTarget, inside: number, pac
   driveInPits(race, car, aim);
 }
 
-export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRace> {
+export function cautionRules(track: StockTrack, { overtime }: CautionOptions = { overtime: false }): RulesPlugin<StockCar, CautionRace> {
   const base = stockRules(track) as unknown as RulesPlugin<StockCar, CautionRace> & { tuning: unknown };
   const road = !track.endsWith('-oval');
   let known: { inside: number; pace: number; wait: number } | undefined;
@@ -311,7 +340,7 @@ export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRa
       pace: road ? 23 : pits && lane ? paceSpeed(race.lapLength, lane.length, pits.to - pits.from) : 28 };
   };
   return {
-    ...base, version: base.version + '-caution-1',
+    ...base, version: base.version + '-caution-1' + (overtime ? '-overtime' : ''),
     channels: [...base.channels!, 'caution', 'paceCar', 'paceLeader', 'pacePit'],
     channelValues(race, car) {
       const { caution } = race.state;
@@ -326,7 +355,7 @@ export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRa
         state.pits.boxes = Object.fromEntries(ctx.setup.entries.map(({ driver }, i) => [driver.team, from + i * spacing / 2]));
       }
       state.caution = { phase: green, count: 0, since: 0, trouble: -1, lastHit: 0, involved: [], queue: [], distance: 0, speed: 0,
-        pit: 0, quick: false, asked: [], freePass: -1, phaseAt: 0, restartAt: -99, rows: {} };
+        pit: 0, quick: false, asked: [], freePass: -1, overtimes: 0, extended: false, phaseAt: 0, restartAt: -99, rows: {} };
       return state;
     },
     beforeTick(race, dt) {
@@ -342,7 +371,7 @@ export function cautionRules(track: StockTrack): RulesPlugin<StockCar, CautionRa
         const stop = race.events.slice(before).find(e => e.type === 'pit-stop' && e.cars[0] === car.idx);
         if (stop) stop.value = pit.work;
       }
-      control(race, dt, layout(race).pace, road, layout(race).wait);
+      control(race, dt, layout(race).pace, road, layout(race).wait, overtime);
       if (caution.phase === green) return;
       for (const car of race.cars) {
         // Cruising takes about half the fuel.

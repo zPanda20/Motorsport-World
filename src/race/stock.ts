@@ -1,16 +1,19 @@
 import type { TrackDef } from 'stock-engine';
 import { stockTracks, type StockTrack } from './stockTracks.ts';
 
-export type StockTrial = { format: 'stock'; track: StockTrack; seed: 27 | 51 | 83; laps: 5 | 12 | 25; cautions?: boolean };
+export type StockTrial = { format: 'stock'; track: StockTrack; seed: 27 | 51 | 83; laps: 5 | 12 | 25; cautions?: boolean;
+  /** Extra laps after a late caution. Only with cautions. */
+  overtime?: boolean };
 
 export function parseStock(params: URLSearchParams): StockTrial {
   const track = params.get('track'), laps = params.get('laps'), seed = params.get('seed');
-  const cautions = params.get('cautions') ?? 'on';
+  const cautions = params.get('cautions') ?? 'on', overtime = params.get('overtime') ?? 'on';
   if (params.get('stock') !== 'race' || params.get('format') !== 'stock' || !track || !Object.hasOwn(stockTracks, track)
     || !laps || !['5', '12', '25'].includes(laps) || !seed || !['27', '51', '83'].includes(seed)
-    || !['on', 'off'].includes(cautions))
+    || !['on', 'off'].includes(cautions) || !['on', 'off'].includes(overtime))
     throw Error('Unavailable Gen 4 race');
-  return { format: 'stock', track, laps: Number(laps), seed: Number(seed), cautions: cautions === 'on' } as StockTrial;
+  return { format: 'stock', track, laps: Number(laps), seed: Number(seed), cautions: cautions === 'on',
+    overtime: cautions === 'on' && overtime === 'on' } as StockTrial;
 }
 
 export async function loadStockLayout(id: StockTrack): Promise<TrackDef> {

@@ -1,12 +1,13 @@
 # Motorsport World • Gen 4 cautions
 
-Work on `claude/project-thread-sp2a94` from main at 8b7e72f. The owner approved the ideas (the crash plays out first, stops under caution, double-file restarts, the free pass), not yet the result. No changes to the world, saves, the engine version or the LMP900/GT1 race control.
+Work on `claude/project-thread-sp2a94` from main at 9597694. The cautions are approved and merged (PR 19). Overtime follows the owner's request that each series can switch it on or off. No changes to the world, saves, the engine version or the LMP900/GT1 race control.
 
 - Open `/?stock=setup`, leave **Cautions** on and choose a race. `cautions=off` gives the earlier green races with the same checksums, which `npm run stock` and `npm run capture:stock` still verify. **Next caution** stops four seconds before the spin, **Skip to the restart** goes to the last seconds before green. A good example is Bristol, 25 laps, seed 27.
 - Rules are in `src/rules/caution.ts`, around `stockRules`. Until the first yellow or tyre stop a race is identical to one without them (`npm run cautions -- bristol-oval --laps=12 --seeds=27,51 --twin` checks this and measures each caution).
 - Order: the yellow comes 1.5 s after the last car has stopped spinning or hitting something (16 s at most). The running order is frozen and cars in the crash go to the back. The pace car waits at the end of pit road and picks up the leader. When the line is formed, pit road opens as the leader reaches it, and the first healthy car a lap down gets that lap back. Then lead-lap cars form two rows ahead of lapped cars, the pace car leaves by the pit entry and the leader brings them to green 75 m before the line.
-- With five laps or fewer left there are no stops. On the last lap they race to the flag. Caution laps count and there is no overtime, so a late crash can end a race under yellow. On Watkins Glen a car that spins alone and drives on brings no yellow.
-- Next: the owner's view of the length of a caution, overtime, and stops chosen by the player.
+- With five laps or fewer left there are no stops. On the last lap they race to the flag. Caution laps count. On Watkins Glen a car that spins alone and drives on brings no yellow.
+- **Overtime** is an option of `cautionRules(track, { overtime })`, so each series passes its own. In the trial it is the **Overtime** choice or `overtime=off`; it is on by default and needs cautions. A caution that would leave too few laps moves the finish, so that the green flag comes with two laps to go. A race can be extended by three cautions, then it ends under yellow. The leader starting the last lap still ends it. Every car gets fuel for the added laps. The rules replace `race.setup` for this and send an `overtime` event with the new number of laps. A good example is Daytona, 5 laps, seed 83 (7 laps). Known limit: gaps in the simulation's own timeline end at the scheduled distance, because the engine sizes `firstReach` once; the broadcast has its own and is not affected.
+- Next: the owner's view of the length of a caution, and stops chosen by the player.
 
 ## Previous Gen 4 sprint handoff • Gen 4 sprint trials
 

@@ -10,7 +10,7 @@ import type { RaceSummary, WorkerReply } from './protocol.ts';
 export async function stockContext(trial: StockTrial, definition: TrackDef) {
   if (definition.id !== trial.track) throw Error('Wrong Gen 4 layout');
   await initPhysics();
-  return createRaceContext(new Track(definition), trial.cautions ? cautionRules(trial.track) : stockRules(trial.track));
+  return createRaceContext(new Track(definition), trial.cautions ? cautionRules(trial.track, { overtime: !!trial.overtime }) : stockRules(trial.track));
 }
 
 export function stockResult(race: Race): RaceSummary {
@@ -37,7 +37,7 @@ export async function startStockSession(trial: StockTrial, definition?: TrackDef
     initial: () => writeFrame(race),
     dispose: () => race.dispose(),
     advance(target: number): Extract<WorkerReply, { type: 'frames' }> {
-      if (!Number.isSafeInteger(target) || target < race.tick || target > trial.laps * (trial.cautions ? 400 : 180) * TICK_RATE)
+      if (!Number.isSafeInteger(target) || target < race.tick || target > (trial.laps + (trial.overtime ? 30 : 0)) * (trial.cautions ? 400 : 180) * TICK_RATE)
         throw Error('Invalid stock tick');
       const frames = [], events = [];
       while (!race.finished && race.tick < target) {
