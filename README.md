@@ -2,6 +2,18 @@
 
 [Try mixed traffic at Spa](https://zpanda20.github.io/Motorsport-World/?mixed=setup&track=spa) · [Race LMP900 and GT1 at Daytona](https://zpanda20.github.io/Motorsport-World/?mixed) · [Test LMP900](https://zpanda20.github.io/Motorsport-World/?lmp900) · [Try the two C1 competitions](https://zpanda20.github.io/Motorsport-World/?overlap) · [Test M6](https://zpanda20.github.io/Motorsport-World/?m6) · [Play M5](https://zpanda20.github.io/Motorsport-World/) · [Resume M4](https://zpanda20.github.io/Motorsport-World/?m4) · [Resume M3](https://zpanda20.github.io/Motorsport-World/?m3) · [Approved M2 team race](https://zpanda20.github.io/Motorsport-World/?m2) · [Approved M1 spectator race](https://zpanda20.github.io/Motorsport-World/?m1)
 
+## GT1 overtaking and street starts
+
+[Laguna Seca](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=laguna-seca&format=mixed&model=audi&gt=viper&size=40&laps=12&seed=27&control=auto) · [Surfers Paradise](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=surfers-paradise&format=mixed&model=audi&gt=viper&size=40&laps=12&seed=27&control=auto) · [Long Beach](https://zpanda20.github.io/Motorsport-World/?mixed=race&track=long-beach&format=mixed&model=audi&gt=viper&size=40&laps=12&seed=27&control=auto) · [Surfers Paradise C1 works heat](https://zpanda20.github.io/Motorsport-World/?m6=race&track=surfers-paradise&format=works&model=lexus)
+
+In a mixed race, choose **GT1** in the timing filter and press **Next class pass**. Press **Resume** to watch from six seconds before the move. For the C1 opening, follow #43 through the braking zone around 0:40.
+
+## Racing checks for world development
+
+Use Node 24.16.0 and Git with access to the pinned source repositories. From a fresh checkout run `npm ci`, `npm run content`, then `npm run check:racing`. This runs the type checker, automated suite, headless race, two C1 heats, mixed races and production build. No browser or saved career is required. The [Headless racing checks](.github/workflows/racing.yml) workflow runs for source and test changes in pull requests to main. It has read-only access and does not deploy. Once on the default branch it can also be run manually.
+
+Run `npm run surfers` and `npm run tight` for the focused checks. After those commands, start `npm run dev` and in another terminal run `npm run capture:tight -- http://127.0.0.1:5173/` with Chrome installed. See [the handoff](docs/HANDOFF.md) for comparisons and the boundary between exhibitions and careers.
+
 ## C1 and LMP900 + GT1 on 33 road circuits
 
 [Choose a C1 heat](https://zpanda20.github.io/Motorsport-World/?m6) · [Choose a mixed race](https://zpanda20.github.io/Motorsport-World/?mixed=setup)

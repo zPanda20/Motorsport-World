@@ -1,4 +1,5 @@
 import { TICK_RATE, type Car, type Race, type RulesPlugin } from 'race-manager-3d-engine';
+import { approachStreetCorner, gtBattle } from './passing.ts';
 import { driveMixed, mixedRules, type Traffic } from './mixed.ts';
 
 export type ControlMode = 'auto' | 'demo' | 'off';
@@ -132,8 +133,10 @@ function limit(race: Field, car: Car, flag: number) {
 
 export function raceControl(mode: ControlMode, track?: string, size?: 20 | 40): RulesPlugin<Traffic, Control> {
   if (mode === 'off') return mixedRules;
+  const street = track === 'surfers-paradise';
+  const tight = street || track === 'laguna-seca' || track === 'long-beach';
   return {
-    ...mixedRules, version: mixedRules.version + '-' + mode,
+    ...mixedRules, version: (tight ? '7' : mixedRules.version) + '-' + mode,
     // Dense lapping and the heavy braking zones at Le Mans produce more hard
     // rear-quarter hits. Keep the engine's collision severity and angle model.
     knobs: track === 'le-mans' || size === 40 ? { ...mixedRules.knobs, spinChance: 0.1 } : mixedRules.knobs,
@@ -146,7 +149,12 @@ export function raceControl(mode: ControlMode, track?: string, size?: 20 | 40): 
       race.state.signals[other.idx] < local && mixedRules.mayPass!(race, car, other),
     drive(race, car, target) {
       const flag = race.state.signals[car.idx];
-      if (flag < local) return driveMixed(race, car, target, true);
+      if (tight) gtBattle(race, car, flag < local, !!car.ext.blue);
+      if (flag < local) {
+        driveMixed(race, car, target, true);
+        if (street) approachStreetCorner(race, car, target, true);
+        return;
+      }
       if (car.off || car.path !== 'main') return;
       target.v = Math.min(target.v, limit(race, car, flag));
     },

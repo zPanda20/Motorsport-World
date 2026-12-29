@@ -6,6 +6,45 @@ import type { Seat } from '../world/roster.ts';
 const gt = (c: Car) => (c.entry as Seat).classId === 'gt1';
 const eligible = (c: Car) => c.path === 'main' && c.state === 'drive' && !c.finished && c.off === 0;
 
+// GT1 normally uses the engine's cautious following and lateral margins.
+// Short approaches reward a closer run. Revert as soon as the car is
+// recovering, under a blue flag, or in a restricted sector.
+export function gtBattle(race: Race, car: Car, clear: boolean, blue: boolean) {
+  if (!gt(car)) return;
+  const attack = clear && !blue && car.lap > 1 && eligible(car);
+  car.style = attack ? 'balanced' : 'clean';
+  // Long Beach retains normal defence. Extending the no-block window
+  // there increased impacts and immediate reversals in the three starts.
+  if (!attack || race.track.def.id === 'long-beach') return;
+  for (const other of race.cars) {
+    if (!other.passSide || other.passTarget !== car.idx || !gt(other)) continue;
+    const gap = car.progress - other.progress;
+    if (gap > 0 && gap < 14) {
+      car.defendCooldown = Math.max(0.5, car.defendCooldown);
+      break;
+    }
+  }
+}
+
+// At Surfers Paradise the starting lanes converge under heavy braking.
+// Look up to 1.6 seconds ahead and match the queue without steering into
+// a rival or overriding the engine's own braking target.
+export function approachStreetCorner(race: Race, car: Car, target: DriveTarget, mixed: boolean) {
+  if (car.lap !== 1 || car.v < 10 || !eligible(car)) return;
+  const { path, vCap } = race.line(car);
+  const slow = Math.min(vCap[car.i], vCap[path.indexAt(car.s + car.v * 0.8)], vCap[path.indexAt(car.s + car.v * 1.6)]);
+  if (slow > (mixed ? 45 : 40)) return;
+  // The mixed grid arrives faster and can be three wide. Include the
+  // adjacent lane as well as the car directly ahead.
+  const width = mixed ? 5.5 : 4;
+  const spacing = mixed ? 10 : 11;
+  for (const other of race.cars) {
+    const gap = other.progress - car.progress;
+    if (gap < 4.9 || gap > 24 || Math.abs(other.d - car.d) > width || !eligible(other)) continue;
+    target.v = Math.min(target.v, Math.max(0, other.v + (gap - spacing) * 0.72));
+  }
+}
+
 // Signed separation, including across the timing line.
 function gapTo(a: Car, b: Car, length: number) {
   const ds = b.s - a.s;

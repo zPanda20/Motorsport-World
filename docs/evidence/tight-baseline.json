@@ -1,0 +1,276 @@
+[
+  {
+    "id": "laguna-seca",
+    "seed": 27,
+    "checksum": "5a913ced80e5d964",
+    "gt": 0,
+    "quick": 0,
+    "within20": 0,
+    "pairs": 0,
+    "lmp": 138,
+    "hit": 38,
+    "spins": 2,
+    "wall": 2,
+    "start": 25,
+    "walls": 2,
+    "ss": 2,
+    "cross": 2,
+    "lapping": 325,
+    "best": [
+      73.7666666667244,
+      82.98333333325786
+    ],
+    "first": []
+  },
+  {
+    "id": "laguna-seca",
+    "seed": 51,
+    "checksum": "41bb0ecfbe42a198",
+    "gt": 5,
+    "quick": 0,
+    "within20": 0,
+    "pairs": 5,
+    "lmp": 137,
+    "hit": 16,
+    "spins": 2,
+    "wall": 2,
+    "start": 5,
+    "walls": 1,
+    "ss": 1,
+    "cross": 3,
+    "lapping": 367,
+    "best": [
+      73.73333333326627,
+      83.13333333325772
+    ],
+    "first": [
+      [
+        111.59999999999495,
+        31,
+        29
+      ],
+      [
+        113.69999999999483,
+        32,
+        29
+      ]
+    ]
+  },
+  {
+    "id": "laguna-seca",
+    "seed": 83,
+    "checksum": "049cdbf82beb2960",
+    "gt": 12,
+    "quick": 0,
+    "within20": 2,
+    "pairs": 9,
+    "lmp": 111,
+    "hit": 21,
+    "spins": 2,
+    "wall": 1,
+    "start": 12,
+    "walls": 0,
+    "ss": 1,
+    "cross": 7,
+    "lapping": 377,
+    "best": [
+      73.84999999997416,
+      82.9333333332579
+    ],
+    "first": [
+      [
+        423.4666666666102,
+        22,
+        23
+      ],
+      [
+        446.74999999992235,
+        34,
+        33
+      ]
+    ]
+  },
+  {
+    "id": "surfers-paradise",
+    "seed": 27,
+    "checksum": "d93c6f9987ef71e9",
+    "gt": 0,
+    "quick": 0,
+    "within20": 0,
+    "pairs": 0,
+    "lmp": 75,
+    "hit": 56,
+    "spins": 3,
+    "wall": 2,
+    "start": 40,
+    "walls": 2,
+    "ss": 2,
+    "cross": 7,
+    "lapping": 207,
+    "best": [
+      99.54999999990946,
+      109.69999999990023
+    ],
+    "first": []
+  },
+  {
+    "id": "surfers-paradise",
+    "seed": 51,
+    "checksum": "7c900fff11d836d5",
+    "gt": 1,
+    "quick": 0,
+    "within20": 0,
+    "pairs": 1,
+    "lmp": 116,
+    "hit": 58,
+    "spins": 1,
+    "wall": 3,
+    "start": 40,
+    "walls": 3,
+    "ss": 1,
+    "cross": 10,
+    "lapping": 241,
+    "best": [
+      99.54999999996008,
+      109.78333333323349
+    ],
+    "first": [
+      [
+        845.6999999995595,
+        39,
+        38
+      ]
+    ]
+  },
+  {
+    "id": "surfers-paradise",
+    "seed": 83,
+    "checksum": "5c57ab45e9b4d25a",
+    "gt": 1,
+    "quick": 0,
+    "within20": 0,
+    "pairs": 1,
+    "lmp": 73,
+    "hit": 47,
+    "spins": 6,
+    "wall": 6,
+    "start": 20,
+    "walls": 5,
+    "ss": 4,
+    "cross": 11,
+    "lapping": 223,
+    "best": [
+      99.66666666657602,
+      110.08333333341542
+    ],
+    "first": [
+      [
+        1212.783333332559,
+        39,
+        38
+      ]
+    ]
+  },
+  {
+    "id": "long-beach",
+    "seed": 27,
+    "checksum": "e85ffca5f49d7c22",
+    "gt": 6,
+    "quick": 1,
+    "within20": 1,
+    "pairs": 3,
+    "lmp": 118,
+    "hit": 31,
+    "spins": 2,
+    "wall": 5,
+    "start": 13,
+    "walls": 5,
+    "ss": 2,
+    "cross": 1,
+    "lapping": 248,
+    "best": [
+      69.58333333327005,
+      77.06666666659657
+    ],
+    "first": [
+      [
+        137.4666666666682,
+        38,
+        37
+      ],
+      [
+        269.1166666667506,
+        37,
+        38
+      ]
+    ]
+  },
+  {
+    "id": "long-beach",
+    "seed": 51,
+    "checksum": "9d50b2234a31b565",
+    "gt": 5,
+    "quick": 1,
+    "within20": 1,
+    "pairs": 4,
+    "lmp": 92,
+    "hit": 24,
+    "spins": 3,
+    "wall": 5,
+    "start": 10,
+    "walls": 5,
+    "ss": 3,
+    "cross": 3,
+    "lapping": 241,
+    "best": [
+      69.55000000002872,
+      77.0000000000462
+    ],
+    "first": [
+      [
+        364.33333333333064,
+        27,
+        25
+      ],
+      [
+        460.9333333332428,
+        36,
+        35
+      ]
+    ]
+  },
+  {
+    "id": "long-beach",
+    "seed": 83,
+    "checksum": "b4d393a9b82059cc",
+    "gt": 8,
+    "quick": 3,
+    "within20": 3,
+    "pairs": 4,
+    "lmp": 132,
+    "hit": 28,
+    "spins": 1,
+    "wall": 1,
+    "start": 17,
+    "walls": 1,
+    "ss": 1,
+    "cross": 1,
+    "lapping": 248,
+    "best": [
+      69.68333333334814,
+      77.09999999992988
+    ],
+    "first": [
+      [
+        113.91666666666148,
+        35,
+        38
+      ],
+      [
+        141.8666666666717,
+        38,
+        35
+      ]
+    ]
+  }
+]

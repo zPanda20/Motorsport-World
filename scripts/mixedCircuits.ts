@@ -11,7 +11,7 @@ import { passStats } from './passStats.ts';
 await initPhysics();
 await mkdir('captures/circuits', { recursive: true });
 
-async function run(id: MixedTrack, size: 20 | 40, seed: 27 | 51 = 27) {
+async function run(id: MixedTrack, size: 20 | 40, seed: 27 | 51 | 83 = 27) {
   const file = id === 'hockenheim' ? 'content/hockenheim.json' : 'content/generated/parc-ferme/tracks/' + id + '.json';
   const track = new Track(mixedLayout(JSON.parse(await readFile(file, 'utf8')), size));
   assert.equal(track.def.id, id);
@@ -42,8 +42,15 @@ async function run(id: MixedTrack, size: 20 | 40, seed: 27 | 51 = 27) {
           passes: passes.filter(e => field.entries[e.cars[0]].classId === id).length };
       }
       const lmp = stats('lmp900'), gt = stats('gt1');
-      const count = (type: string) => events.filter(e => e.type === type).length;
-      const report = { id, size, laps, seed, checksum, lmp, gt, quick: passStats(events, passes).quick,
+      const gtMoves = passes.filter(e => field.entries[e.cars[0]].classId === 'gt1');
+      const firstMove = gtMoves.sort((a, b) => a.t - b.t)[0];
+      const count = (type: string, opening = false) =>
+        events.filter(e => e.type === type && (!opening || e.t < first[e.cars[0]])).length;
+      const report = { id, size, laps, seed, checksum, lmp, gt,
+        gtBattles: passStats(events, gtMoves),
+        firstGT: firstMove && { seconds: firstMove.t, number: field.entries[firstMove.cars[0]].driver.number },
+        opening: { contacts: count('contact', true), spins: count('spin', true), barriers: count('barrier', true) },
+        quick: passStats(events, passes).quick,
         finished: classification.filter(r => r.status === 'finished' && r.lapTimes.length + r.lapsDown === laps).length,
         contacts: count('contact'), spins: count('spin'), barriers: count('barrier'),
         lapping: traffic.passes, crossContacts: traffic.contacts, crossSpins: traffic.spins };
@@ -57,10 +64,36 @@ async function run(id: MixedTrack, size: 20 | 40, seed: 27 | 51 = 27) {
   } finally { session.dispose(); }
 }
 
-const subset = process.argv.slice(2);
+const tight = process.argv[2] === '--tight';
+const subset = process.argv.slice(tight ? 3 : 2);
+if (tight && !subset.length) subset.push('laguna-seca', 'surfers-paradise', 'long-beach');
 for (const id of subset.length ? subset : mixedTracks) {
   if (!isMixedTrack(id)) throw Error('Unknown circuit ' + id);
   const full = await run(id, 40);
+  if (tight) {
+    const starts = [full, await run(id, 40, 51), await run(id, 40, 83)];
+    const baseline: { id: string; seed: number; gt: number; quick: number; start: number; walls: number; ss: number; cross: number; lapping: number }[] =
+      JSON.parse(await readFile('docs/evidence/tight-baseline.json', 'utf8'));
+    const prior = baseline.filter(row => row.id === id);
+    assert.deepEqual(prior.map(row => row.seed), starts.map(row => row.seed));
+    const sustained = starts.reduce((n, row) => n + row.gt.passes - row.gtBattles.quick, 0);
+    assert.ok(sustained > prior.reduce((n, row) => n + row.gt - row.quick, 0), id + ' sustained GT passes');
+    for (const row of starts) {
+      assert.ok(row.gt.best > row.lmp.best * 1.05, id + ' class pace separation');
+      assert.ok(row.gt.passes > row.gtBattles.quick, id + ' ' + row.seed + ' sustained GT pass');
+    }
+    // Keep lapping active and leave room for genuine cross-class incidents.
+    assert.ok(starts.reduce((n, r) => n + r.lapping, 0) >= 0.9 * prior.reduce((n, r) => n + r.lapping, 0));
+    const cross = starts.reduce((n, r) => n + r.crossContacts, 0);
+    assert.ok(cross > 0 && cross <= prior.reduce((n, r) => n + r.cross, 0) * 1.25);
+    if (id === 'surfers-paradise') {
+      assert.ok(starts.reduce((n, r) => n + r.opening.spins, 0) < prior.reduce((n, r) => n + r.ss, 0));
+      assert.ok(starts.reduce((n, r) => n + r.opening.contacts, 0) < prior.reduce((n, r) => n + r.start, 0));
+      assert.ok(starts.reduce((n, r) => n + r.opening.barriers, 0) < prior.reduce((n, r) => n + r.walls, 0));
+    }
+    await run(id, 20);
+    continue;
+  }
   // A class may hold station in one start. Require evidence that each class
   // can pass here, retaining both outcomes if a second seed is needed.
   if (!full.lmp.passes || !full.gt.passes) {

@@ -57,6 +57,10 @@ Use the existing dry five-lap C1 race on both circuits. Run Hockenheim and Fuji 
 - Save a confirmed decision before either race. Score both together. Reload both tables and reconcile both incomes and costs exactly once. Reject stale tabs and incomplete pairs. Replays cannot spend or score.
 - Keep this trial separate from existing saves. Another class, team entry and failure, manufacturer withdrawal and return, and editing remain separate future steps.
 
+### After M6 · Tight circuits
+
+Compare sustained GT1 moves after lap one at Laguna Seca, Long Beach and Surfers Paradise. Keep class pace distinct. Measure contacts and barrier impacts in both C1 heats and the full mixed grid at Surfers Paradise. Check the same deterministic races in GitHub Actions before using the simulation for further world development.
+
 ### After M6 · C1 and mixed races on all road layouts
 
 Use all 33 road circuits with the existing C1, prototype and GT1 models. Check clearance, race distance, class pace, passing after lap one and contact outcomes. Preserve the owner's exclusions for ovals and ePrix tracks. Keep these events separate from saved careers.

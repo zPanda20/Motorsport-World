@@ -1,7 +1,8 @@
-name: Road circuits and race control Pages preview
+name: Tight circuits Pages preview
 
 on:
   push:
+    # Preview ref mirrors the reviewed development commit. The Pages environment allows this exact ref.
     branches: [dev/quick-repasses]
 
 permissions: {}
@@ -39,6 +40,8 @@ jobs:
       - run: npm run control
       - run: npm run mixed:circuits -- hockenheim mount-panorama
       - run: npm run c1-circuits -- hockenheim mount-panorama
+      - run: npm run surfers
+      - run: npm run tight
       - run: npm run daytona
       - run: npm run traffic -- --dense
       - run: npm run build -- --base "$BASE_PATH"
@@ -60,6 +63,7 @@ jobs:
           npm run capture:daytona -- "$url"
           npm run capture:traffic -- "$url"
           npm run capture:control -- "$url"
+          npm run capture:tight -- "$url"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
