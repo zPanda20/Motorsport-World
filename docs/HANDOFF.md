@@ -1,10 +1,20 @@
-# Motorsport World • Gen 4 sprint trials
+# Motorsport World • Gen 4 cautions
+
+Work on `claude/project-thread-sp2a94` from main at 8b7e72f. The owner approved the ideas (the crash plays out first, stops under caution, double-file restarts, the free pass), not yet the result. No changes to the world, saves, the engine version or the LMP900/GT1 race control.
+
+- Open `/?stock=setup`, leave **Cautions** on and choose a race. `cautions=off` gives the earlier green races with the same checksums, which `npm run stock` and `npm run capture:stock` still verify. **Next caution** stops four seconds before the spin, **Skip to the restart** goes to the last seconds before green. A good example is Bristol, 25 laps, seed 27.
+- Rules are in `src/rules/caution.ts`, around `stockRules`. Until the first yellow or tyre stop a race is identical to one without them (`npm run cautions -- bristol-oval --laps=12 --seeds=27,51 --twin` checks this and measures each caution).
+- Order: the yellow comes 1.5 s after the last car has stopped spinning or hitting something (16 s at most). The running order is frozen and cars in the crash go to the back. The pace car waits at the end of pit road and picks up the leader. When the line is formed, pit road opens as the leader reaches it, and the first healthy car a lap down gets that lap back. Then lead-lap cars form two rows ahead of lapped cars, the pace car leaves by the pit entry and the leader brings them to green 75 m before the line.
+- With five laps or fewer left there are no stops. On the last lap they race to the flag. Caution laps count and there is no overtime, so a late crash can end a race under yellow. On Watkins Glen a car that spins alone and drives on brings no yellow.
+- Next: the owner's view of the length of a caution, overtime, and stops chosen by the player.
+
+## Previous Gen 4 sprint handoff • Gen 4 sprint trials
 
 The owner approved #16, merged on main. PR #17 on `dev/tight-circuits` at 0d81393746bc06817f7c9e2dfbdc7ceb7d76e0bb is pending. Gen 4 work is stacked on it in `dev/gen4`. Review both before merging. Preview via fast-forward of `dev/quick-repasses` to the verified commit. The Pages environment allows that ref. No save migrations or world changes.
 
-## Reproduce
+### Reproduce
 
-- Node 24.16.0 and Git, then `npm ci`, `npm run content`, `npm run dev`. Open `/?stock=setup`. Select 5, 12 or 25 laps and seed 27, 51 or 83. Restart to reproduce. Stock races are separate 24-car dry sprints. No Gen 4 career, pit strategy controls, full course cautions or safety car in this trial.
+- Node 24.16.0 and Git, then `npm ci`, `npm run content`, `npm run dev`. Open `/?stock=setup`. Select 5, 12 or 25 laps and seed 27, 51 or 83. Restart to reproduce. Stock races are separate 24-car dry sprints. No Gen 4 career, or pit strategy controls in this trial.
 - `npm run check:racing` now includes `npm run stock`. Use `npm run stock -- --all` for all layouts, `npm run stock -- --seeds daytona-oval talladega-oval bristol-oval watkins-glen-short` for the detailed sweep, `--long` for 12 laps and `--endurance` for 25. `npm run capture:stock -- http://127.0.0.1:5173/` verifies checksums and visual samples. The Pages workflow builds under /Motorsport-World/ and runs the browser checks under the same path.
 - Try Daytona oval, five laps, seed 27 for square pushes, or seed 83 then **Next bad bump** for the lap two incident at 96 s. At Bristol try five laps, seed 51 and **Next bump and run**. At Talladega try 25 laps, seed 27, **Next bad bump**, then **Resume** for a chain of six contact participants at 299.45 s. The seek buttons pause three seconds before impact. Let the worker simulate ahead on longer runs.
 - [Measured runs](evidence/gen4.json) include all 15 layouts, three seeds on the target layouts and Talladega, and 25-lap races at Daytona, Talladega and Bristol. Solo best flying laps across seeds with push mode and no tow were 47.633–47.650 s, 15.117 s and 71.433–71.533 s at Daytona, Bristol and Watkins Glen short. The recorded pack metric requires 12 within 100 m of the leader, sampled every 0.1 s after lap one. Gains count a leader gaining over 0.1 m/s with the pusher still within 6 m after 0.7 s. Held passes require a full length after three seconds. Slingshots also require a recent aligned tow from behind the same opponent and lateral clearance. Runs count a confirmed pass of the tapped car within six seconds. Crash involvement includes the initiating pair and subsequent linked contact participants in six seconds, including those who drive away.
