@@ -32,6 +32,8 @@ try {
     await page.selectOption('#stock-track', id);
     await page.selectOption('#stock-laps', '5');
     await page.selectOption('#stock-seed', seed);
+    // These checksums are for races without cautions.
+    await page.selectOption('#stock-cautions', 'off');
     await page.click('#load-stock');
     await page.waitForSelector('#play:enabled');
     assert.equal(await page.locator('#rows button').count(), 24);

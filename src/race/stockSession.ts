@@ -1,6 +1,7 @@
 import { createRace, createRaceContext, initPhysics, raceChecksum, raceResults, step, Track,
   TICK_RATE, writeFrame, type Race, type TrackDef } from 'stock-engine';
 import { stockRules } from '../rules/stock.ts';
+import { cautionRules } from '../rules/caution.ts';
 import { stockField } from './stockField.ts';
 import { loadStockLayout, type StockTrial } from './stock.ts';
 import type { RaceSummary, WorkerReply } from './protocol.ts';
@@ -9,7 +10,7 @@ import type { RaceSummary, WorkerReply } from './protocol.ts';
 export async function stockContext(trial: StockTrial, definition: TrackDef) {
   if (definition.id !== trial.track) throw Error('Wrong Gen 4 layout');
   await initPhysics();
-  return createRaceContext(new Track(definition), stockRules(trial.track));
+  return createRaceContext(new Track(definition), trial.cautions ? cautionRules(trial.track) : stockRules(trial.track));
 }
 
 export function stockResult(race: Race): RaceSummary {
@@ -36,7 +37,7 @@ export async function startStockSession(trial: StockTrial, definition?: TrackDef
     initial: () => writeFrame(race),
     dispose: () => race.dispose(),
     advance(target: number): Extract<WorkerReply, { type: 'frames' }> {
-      if (!Number.isSafeInteger(target) || target < race.tick || target > trial.laps * 180 * TICK_RATE)
+      if (!Number.isSafeInteger(target) || target < race.tick || target > trial.laps * (trial.cautions ? 400 : 180) * TICK_RATE)
         throw Error('Invalid stock tick');
       const frames = [], events = [];
       while (!race.finished && race.tick < target) {
