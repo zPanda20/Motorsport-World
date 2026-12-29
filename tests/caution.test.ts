@@ -5,7 +5,7 @@ import { createRace, step, type RaceEvent } from 'stock-engine';
 import type { StockCar } from '../content/generated/parc-ferme-gen4/rules/stock/index.ts';
 import { keenness, paceSpeed, slot, type CautionRace } from '../src/rules/caution.ts';
 import { stockField } from '../src/race/stockField.ts';
-import { stockContext } from '../src/race/stockSession.ts';
+import { stockContext, stockResult } from '../src/race/stockSession.ts';
 import type { StockTrial } from '../src/race/stock.ts';
 import { parseExhibition } from '../src/race/trial.ts';
 
@@ -34,7 +34,11 @@ test('cautions are on unless the trial turns them off', () => {
   const parse = (s: string) => parseExhibition(new URLSearchParams('stock=race&format=stock&track=bristol-oval&seed=27&laps=25' + s));
   assert.equal((parse('') as StockTrial).cautions, true);
   assert.equal((parse('&cautions=off') as StockTrial).cautions, false);
+  assert.equal((parse('') as StockTrial).overtime, true);
+  assert.equal((parse('&overtime=off') as StockTrial).overtime, false);
+  assert.equal((parse('&cautions=off') as StockTrial).overtime, false);
   assert.throws(() => parse('&cautions=maybe'));
+  assert.throws(() => parse('&overtime=maybe'));
 });
 
 test('a crash plays out, then come the yellow, stops, a free pass and a double-file restart', async () => {
@@ -75,4 +79,32 @@ test('a crash plays out, then come the yellow, stops, a free pass and a double-f
     // Inside and outside lanes side by side.
     for (let i = 0; i + 1 < queue.length; i += 2) assert.ok(Math.abs(race.cars[queue[i]].d - race.cars[queue[i + 1]].d) > 2);
   } finally { race.dispose(); }
+});
+
+test('a late caution adds laps until the last attempt, and only when the series allows it', async () => {
+  const def = JSON.parse(await readFile('content/generated/parc-ferme-gen4/tracks/daytona-oval.json', 'utf8'));
+  async function run(overtime: boolean, used: number) {
+    const trial = { format: 'stock', track: 'daytona-oval', laps: 5, seed: 83, cautions: true, overtime } as StockTrial;
+    const field = stockField(trial);
+    const race = createRace<StockCar, CautionRace>(await stockContext(trial, def), field, { frames: 'none' });
+    race.state.caution.overtimes = used;
+    try {
+      while (!race.finished) step(race);
+      const result = stockResult(race);
+      assert.equal(field.laps, 5, 'The race changed the caller\'s setup');
+      return { laps: race.setup.laps, green: race.state.caution.phase === 0, result,
+        restart: race.events.find(e => e.type === 'restart')?.t, called: race.events.filter(e => e.type === 'overtime').length };
+    } finally { race.dispose(); }
+  }
+  const extra = await run(true, 0);
+  assert.ok(extra.green && extra.called > 0 && extra.laps > 5);
+  const winner = extra.result.classification[0];
+  assert.equal(winner.lapTimes.length, extra.laps);
+  // Two full laps of racing after the green flag.
+  const since = winner.finishTime! + 3 - extra.restart!;
+  assert.ok(since > 2 * 47 && since < 2 * 60, 'Raced ' + since + ' s after the restart');
+  for (const [allowed, used] of [[false, 0], [true, 3]] as const) {
+    const { laps, green, called } = await run(allowed, used);
+    assert.deepEqual([laps, green, called], [5, false, 0]);
+  }
 });

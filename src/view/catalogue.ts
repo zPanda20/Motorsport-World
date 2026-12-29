@@ -76,17 +76,22 @@ export function renderCatalogue(host: HTMLElement) {
   const stockLaps = select(stockOptions, 'stock-laps', 'Distance', { 5: '5 laps', 12: '12 laps', 25: '25 laps' });
   const stockSeed = select(stockOptions, 'stock-seed', 'Seed', { 27: '27', 51: '51', 83: '83' });
   const stockCautions = select(stockOptions, 'stock-cautions', 'Cautions', { on: 'Yellow flags, stops and restarts', off: 'Green running only' });
+  const stockOvertime = select(stockOptions, 'stock-overtime', 'Overtime', { on: 'Finish under green', off: 'Scheduled laps only' });
   for (const [input, key, fallback] of [[stockTrack, 'track', 'daytona-oval'], [stockLaps, 'laps', '12'],
-    [stockSeed, 'seed', '27'], [stockCautions, 'cautions', 'on']] as const) {
+    [stockSeed, 'seed', '27'], [stockCautions, 'cautions', 'on'], [stockOvertime, 'overtime', 'on']] as const) {
     input.value = stock.open ? params.get(key) ?? fallback : fallback;
     if (!input.value) input.value = fallback;
   }
+  // Overtime only follows a caution.
+  const cautionsChanged = () => { stockOvertime.disabled = stockCautions.value === 'off'; };
+  stockCautions.onchange = cautionsChanged;
+  cautionsChanged();
   const launch = element('button', 'Load Gen 4 race', 'load-stock');
   launch.onclick = () => {
     location.search = new URLSearchParams({ stock: 'race', format: 'stock', track: stockTrack.value,
-      seed: stockSeed.value, laps: stockLaps.value, cautions: stockCautions.value }).toString();
+      seed: stockSeed.value, laps: stockLaps.value, cautions: stockCautions.value, overtime: stockOvertime.value }).toString();
   };
   stockOptions.append(launch);
-  stock.append(stockOptions, element('p', '24 cars · Dry race · Separate from the saved career. After a crash the field lines up behind the pace car, pit road opens and the race restarts two by two.'));
+  stock.append(stockOptions, element('p', '24 cars · Dry race · Separate from the saved career. After a crash the field lines up behind the pace car, pit road opens and the race restarts two by two. With overtime, a late caution adds laps so that the race ends with two green laps, three times at most.'));
   host.append(stock, mixed, prototypes, overlap, box);
 }
