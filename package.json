@@ -31,6 +31,7 @@
     "le-mans": "tsx scripts/leMans.ts",
     "jitter": "tsx scripts/jitter.ts",
     "yellow": "tsx scripts/yellow.ts",
+    "capture:jitter": "tsx scripts/captureJitter.ts",
     "control": "tsx scripts/control.ts",
     "capture:control": "tsx scripts/captureControl.ts",
     "traffic": "tsx scripts/traffic.ts",

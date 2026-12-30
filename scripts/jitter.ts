@@ -19,7 +19,8 @@ const option = (name: string, fallback: number) => Number(args.find(a => a.start
 const trackId = args.find(a => !a.startsWith('--')) ?? 'le-mans';
 const size = option('size', 40) as 20 | 40, laps = option('laps', 5), seed = option('seed', 27);
 const speed = option('speed', 1), until = option('until', Infinity), fps = option('fps', 60);
-const fixed = args.includes('--fixed');
+// --plain is the engine's own glide, for comparison.
+const fixed = !args.includes('--plain');
 // Pictures arrive on the screen's beat. A late one takes two or three beats.
 const uneven = args.includes('--uneven');
 let state = 12345;
@@ -137,11 +138,11 @@ const moments = jolts.filter((j, i) => !i || j.t - jolts[i - 1].t > 0.5).length;
 const slow = (ms: number[]) => ({ over2: ms.filter(m => m > 2).length, over8: ms.filter(m => m > 8).length, worst: Math.max(...ms) });
 const report = {
   mainThreadMs: { director: slow(cost.director), rig: slow(cost.rig) }, spots: spots.length, events: tl.events.length,
-  settings, speed, fps, fixed, uneven, old,
+  settings, speed, fps, camera: fixed ? 'steady' : 'plain', uneven, old,
   leadFightOnAir: { secondsWithAFight: Math.round(air.fight), ofRace: air.fight / air.all, shown: air.onIt / air.fight }, seconds: clock.t, frames: samples.length, shots: kinds,
   simRatio: simSeconds / (simMs / 1000), jolts: jolts.length, moments, perMinute: moments / (clock.t / 60), byCam,
   worst: [...jolts].sort((a, b) => b.size - a.size).slice(0, 12),
 };
 console.log(JSON.stringify(report, null, 1));
 await mkdir('captures', { recursive: true });
-await writeFile('captures/jitter' + (uneven ? '-uneven' : '') + (fixed ? '-fixed' : '') + (old ? '-old' : '') + '.json', JSON.stringify(report, null, 2) + '\n');
+await writeFile('captures/jitter' + (uneven ? '-uneven' : '') + (fixed ? '' : '-plain') + (old ? '-old' : '') + '.json', JSON.stringify(report, null, 2) + '\n');
