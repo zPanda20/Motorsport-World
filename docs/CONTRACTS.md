@@ -12,7 +12,7 @@ Types: `src/universe/types.ts`. The door: `src/universe/api.ts`. Read both; they
 | Tiers and rival teams | `src/universe/tiers/` | one line in `modules.ts` |
 | Owner management | `src/universe/owner/` | one line in `modules.ts` |
 | Dashboard and screens | `src/view/career/` | `src/view/entry.ts`, `src/view/raceScreens.ts` |
-| GP1, R500, stock, LMP1/GTE racing | `src/race/`, `src/rules/`, their scripts | one line in `runners.ts`, one in `src/view/raceScreens.ts` |
+| GP1, R500, stock, GT3, LMP1/GTE racing | `src/race/`, `src/rules/`, their scripts | one line in `runners.ts`, one in `src/view/raceScreens.ts` |
 | VoltX, RallyX | `src/series/voltx/`, `src/series/rallyx/` | the same two lines |
 
 Need a new field, hook or series setting? Message the foundation thread. Don't edit `types.ts`: two lanes changing it at once is the one thing that breaks everyone. A module's own state goes in `world.modules[<module id>]`, typed in the module.

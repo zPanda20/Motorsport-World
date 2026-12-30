@@ -27,6 +27,7 @@
     "check:racing": "npm run typecheck && npm test && npm run race && npm run surfers && npm run tight && npm run stock && npm run build",
     "stock": "tsx scripts/stock.ts",
     "open": "tsx scripts/open.ts",
+    "gt3": "tsx scripts/gt3.ts",
     "capture:viewer": "tsx scripts/captureViewer.ts",
     "tiers": "tsx scripts/tiers.ts",
     "cautions": "tsx scripts/cautions.ts",
