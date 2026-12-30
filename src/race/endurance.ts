@@ -1,0 +1,232 @@
+// Endurance races for the alpha's world: LMP900 with GT1 and LMP1 with GTE, a RaceSetup in and a RaceResult out.
+// The same session feeds the viewer, so a watched race and a background race agree. A field of one class
+// (the regions' GTE years) runs on the same rules.
+import { createRace, ENGINE_VERSION, raceChecksum, raceResults, step, TICK_RATE, writeFrame,
+  type Race, type RaceEvent, type RulesPlugin, type TrackDef } from 'race-manager-3d-engine';
+import type { Incident, RaceEntry, RaceOrder, RaceResult, RaceSetup, ResultRow, Runner } from '../universe/types.ts';
+import { circuits } from './catalogue.ts';
+import { isPrototypeClass } from './classes.ts';
+import { prepareContext } from './context.ts';
+import { gridOf } from './open.ts';
+import { raceControl } from '../rules/control.ts';
+import { prototypeRules } from '../rules/lmp900.ts';
+import { enduranceRules, type Stage } from '../rules/lmp1.ts';
+import { gteCars, lmp1Cars } from './lmp1.ts';
+import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
+
+/** Raise when the same setup would give another result. */
+export const ENDURANCE_RULES = 1;
+
+export type EnduranceEra = 'lmp900' | Stage;
+export type EndurancePlan = { era: EnduranceEra; layout: string; laps: number; cars: number };
+
+const CLASSES: Record<string, 'lmp900' | 'lmp1'> = { lmp900: 'lmp900', gt1: 'lmp900', lmp1: 'lmp1', gte: 'lmp1' };
+/** The car's id in the Garage: the world's model id without its class. */
+export const modelOf = (entry: { modelId: string }) => entry.modelId.split('/').pop()!;
+const isEvo = (e: RaceEntry) => Object.hasOwn(e.classId === 'lmp1' ? lmp1Cars.late : gteCars.late, modelOf(e));
+const known = (e: RaceEntry, era: EnduranceEra) => era === 'lmp900' ||
+  Object.hasOwn((e.classId === 'lmp1' ? lmp1Cars : gteCars)[isEvo(e) ? 'late' : 'early'], modelOf(e));
+
+// A lap of the fastest class against Parc Fermé's measured lap for its open-wheel car, from Luke's
+// targets at Le Mans, Spa and Fuji, and what traffic adds over a race.
+const LAP: Record<EnduranceEra, [prototype: number, gt: number]> = { lmp900: [1.12, 1.27], early: [1.08, 1.23], late: [1.03, 1.2] };
+const TRAFFIC = 1.03;
+
+/** What we would run for this setup, or why not. */
+export function planOf(setup: RaceSetup): EndurancePlan | string {
+  const { entries } = setup;
+  const family = CLASSES[entries[0]?.classId];
+  if (!family || entries.some(e => CLASSES[e.classId] !== family)) return 'not an LMP900 with GT1 or LMP1 with GTE race';
+  // The year's pace is the newer cars' once half the field has them.
+  const era: EnduranceEra = family === 'lmp900' ? 'lmp900' : entries.filter(isEvo).length * 2 >= entries.length ? 'late' : 'early';
+  const layout = setup.trackId.split(/[:/]/).pop()!;
+  if (!(circuits as readonly string[]).includes(layout)) return 'no layout ' + setup.trackId;
+  if (entries.length < 2 || entries.length > 60) return 'field of ' + entries.length;
+  if (entries.some(e => !e.driverIds.length || !e.ratings.length || !e.drivers.length)) return 'an entry without a driver';
+  if (new Set(entries.map(e => e.entryId)).size !== entries.length) return 'an entry twice';
+  if (entries.some(e => !known(e, era))) return 'a car that is not built';
+  if (setup.weather !== 'dry') return 'only dry races so far';
+  const quickest = entries.some(e => isPrototypeClass(e.classId)) ? 0 : 1;
+  const measured = (lapTimes as Record<string, { lap: number }>)[layout]?.lap ?? 100;
+  const laps = setup.laps ?? (setup.minutes ? Math.max(3, Math.round(setup.minutes * 60 / (measured * LAP[era][quickest] * TRAFFIC))) : 0);
+  if (!Number.isInteger(laps) || laps < 2 || laps > 400) return 'no race distance';
+  return { era, layout, laps, cars: entries.length };
+}
+
+export async function loadEnduranceLayout(id: string, cars: number): Promise<TrackDef> {
+  const file = id === 'hockenheim' ? '../../content/hockenheim.json' : '../../content/generated/parc-ferme/tracks/' + id + '.json';
+  let data: TrackDef;
+  if (import.meta.env) {
+    const files = import.meta.glob<TrackDef>(['../../content/generated/parc-ferme/tracks/*.json', '../../content/hockenheim.json'], { import: 'default' });
+    data = await files[file]();
+  } else {
+    const { readFile } = await import(/* @vite-ignore */ 'node:' + 'fs/promises');
+    data = JSON.parse(await readFile(new URL(file, import.meta.url), 'utf8'));
+  }
+  if (data.id !== id) throw Error('Inconsistent layout ' + id);
+  // The two staggered lanes go on down the same stretch of asphalt, as in the trial races.
+  return { ...data, grid: { ...data.grid, slots: Math.max(data.grid.slots, cars) } };
+}
+
+const numberOf = (entry: RaceEntry, i: number) => Number.parseInt(entry.number, 10) || i + 1;
+
+/** Prototypes start ahead of the GT cars, each class in qualifying order. */
+function engineSetup(setup: RaceSetup, laps: number) {
+  const order = gridOf(setup);
+  const grid = [...order.filter(e => isPrototypeClass(e.classId)), ...order.filter(e => !isPrototypeClass(e.classId))];
+  const entries = grid.map((entry, i) => ({
+    entryId: entry.entryId, classId: entry.classId, pace: entry.pace, model: modelOf(entry), make: entry.makeId,
+    teamName: entry.team.name, org: entry.orgId, organisationId: entry.orgId, car: entry.car, colours: entry.team.colours,
+    driver: { id: entry.driverIds[0], name: entry.drivers[0].name, code: entry.drivers[0].code, number: numberOf(entry, i),
+      team: entry.orgId, ratings: { ...entry.ratings[0] } },
+    calls: {},
+  }));
+  return { seed: setup.seed, laps, weather: 'dry', entries };
+}
+
+/** The cars of a race in start order, as the picture needs them, without running it. */
+export function enduranceFieldOf(setup: RaceSetup) {
+  const plan = planOf(setup);
+  if (typeof plan === 'string') throw Error('Cannot show ' + setup.id + ': ' + plan);
+  return { plan, ...engineSetup(setup, plan.laps) };
+}
+
+/** The class rules of the year, with each car's own development on top. */
+function rulesFor(plan: EndurancePlan): RulesPlugin {
+  const size = plan.cars > 30 ? 40 : 20;
+  const base = (plan.era === 'lmp900' ? raceControl('auto', plan.layout, size) : enduranceRules(plan.era, 'auto', plan.layout, size)) as RulesPlugin;
+  return {
+    ...base, version: 'world-' + ENDURANCE_RULES + '-' + base.version,
+    setupCar(ctx) {
+      const car = base.setupCar(ctx) as ReturnType<RulesPlugin['setupCar']> & { ext: { base: number } };
+      const pace = (ctx.entry as { pace?: number }).pace ?? 1;
+      car.ext.base *= pace;
+      car.pace.asphalt = car.ext.base;
+      return car;
+    },
+  } as RulesPlugin;
+}
+
+const STATUS = { finished: 'finished', dnf: 'retired' } as const;
+
+export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: boolean } = {}) {
+  const plan = planOf(setup);
+  if (typeof plan === 'string') throw Error('Cannot run ' + setup.id + ': ' + plan);
+  const ctx = { ...await prepareContext(prototypeRules, await loadEnduranceLayout(plan.layout, plan.cars)), rules: rulesFor(plan) };
+  const es = engineSetup(setup, plan.laps);
+  const race: Race = createRace(ctx, es, { frames: opts.frames ? 'latest' : 'none' });
+  const led = es.entries.map(() => 0);
+  const events: RaceEvent[] = [];
+  let leaderLap = 0;
+  const limit = (plan.layout === 'le-mans' ? 460 : 270) * plan.laps * TICK_RATE;
+
+  function advance() {
+    const result = step(race, []);
+    for (const event of result.events) events.push(event);
+    const leader = race.cars[race.order[0]];
+    if (leader && leader.lap > leaderLap) {
+      if (leaderLap > 0) led[leader.idx]++;
+      leaderLap = leader.lap;
+    }
+    if (race.tick > limit) throw Error('Race ' + setup.id + ' did not finish');
+    return result;
+  }
+
+  function result(orders: RaceOrder[] = [], source: RaceResult['source'] = 'engine'): RaceResult {
+    if (!race.finished) throw Error('Race is still running');
+    const table = raceResults(race);
+    const retired = new Map<number, RaceEvent>();
+    for (const event of events) if (event.type === 'failure' && event.note === 'retired') retired.set(event.cars[0], event);
+    const placed: Record<string, number> = {};
+    const rows: ResultRow[] = table.map((row, i) => {
+      const entry = es.entries[row.car];
+      const from = setup.entries.find(e => e.entryId === entry.entryId)!;
+      const out = STATUS[row.status];
+      if (row.position !== i + 1 || row.lapTimes.some(t => !Number.isFinite(t) || t <= 0)) throw Error('Incomplete finish at P' + (i + 1));
+      const hurt = events.some(e => e.cars[0] === row.car && (e.type === 'barrier' || e.type === 'contact' || e.type === 'spin')
+        && retired.has(row.car) && retired.get(row.car)!.t - e.t < 240);
+      return {
+        entryId: entry.entryId, classId: entry.classId, driverIds: from.driverIds,
+        position: row.position, classPosition: placed[entry.classId] = (placed[entry.classId] ?? 0) + 1,
+        status: out, laps: row.lapTimes.length,
+        timeMs: out === 'finished' && row.totalTime !== null ? Math.round(row.totalTime * 1000) : null,
+        grid: row.gridPosition, ...(row.bestLap !== null && { bestLapMs: Math.round(row.bestLap * 1000) }),
+        ...(row.penalty > 0 && { penaltyMs: Math.round(row.penalty * 1000) }),
+        stops: 0,
+        ...(out === 'retired' && { reason: hurt ? 'crash' : 'mechanical' }),
+        led: led[row.car],
+      };
+    });
+    const winner = rows[0];
+    if (!winner || winner.status !== 'finished') throw Error('Race ' + setup.id + ' has no winner');
+    // The winner led the lap that ended the race.
+    if (rows.reduce((n, r) => n + r.led!, 0) < winner.laps) winner.led!++;
+    const best = rows.filter(r => r.bestLapMs).sort((a, b) => a.bestLapMs! - b.bestLapMs!)[0];
+    const lapOf = (t: number) => { const leader = table[0].lapTimes; let sum = 0, lap = 1; for (const time of leader) { if (sum + time > t) break; sum += time; lap++; } return Math.min(lap, leader.length); };
+    const incidents: Incident[] = [];
+    for (const event of events) {
+      if (event.type === 'flag' && event.note === 'safety')
+        incidents.push({ kind: 'safety-car', lap: lapOf(event.t), tick: Math.round(event.t * TICK_RATE), entryIds: event.cars.map(c => es.entries[c].entryId) });
+      if (event.type === 'failure' && event.note === 'retired') {
+        const row = rows.find(r => r.entryId === es.entries[event.cars[0]].entryId)!;
+        incidents.push({ kind: row.reason === 'crash' ? 'crash' : 'failure', lap: lapOf(event.t), tick: Math.round(event.t * TICK_RATE), entryIds: [row.entryId] });
+      }
+    }
+    return {
+      setupId: setup.id, eventId: setup.eventId, session: setup.session, source,
+      engine: { runner: 'endurance', rules: ENDURANCE_RULES, engine: ENGINE_VERSION },
+      checksum: raceChecksum(race), ticks: race.tick, rows,
+      pole: es.entries[0].entryId,
+      ...(best && { fastestLap: { entryId: best.entryId, driverId: best.driverIds[0], ms: best.bestLapMs! } }),
+      incidents, orders,
+    };
+  }
+
+  return { plan, race, entries: es.entries, events, advance, result, dispose: () => race.dispose() };
+}
+
+/** The whole race at once. There are no calls to make in these races yet. */
+export async function runEnduranceRace(setup: RaceSetup): Promise<RaceResult> {
+  const session = await startEnduranceRace(setup);
+  try {
+    while (!session.race.finished) session.advance();
+    return session.result();
+  } finally { session.dispose(); }
+}
+
+/** For the viewer: the race in steps, with a frame for the picture every few ticks. */
+export async function startEnduranceSession(setup: RaceSetup) {
+  const session = await startEnduranceRace(setup, { frames: true });
+  const { race } = session;
+  const info = race.info();
+  return {
+    info,
+    initial: () => writeFrame(race),
+    dispose: () => session.dispose(),
+    advance(target: number, calls: RaceOrder[]) {
+      if (!Number.isSafeInteger(target) || target < race.tick) throw Error('Invalid race tick');
+      if (calls.length) throw Error('These races take no calls yet');
+      const frames = [], events = [];
+      while (!race.finished && race.tick < target) {
+        events.push(...session.advance().events);
+        if (race.tick % info.frameTicks) continue;
+        const frame = writeFrame(race);
+        if (!frame.every(Number.isFinite)) throw Error('Invalid car pose');
+        frames.push({ tick: race.tick, frame });
+      }
+      if (!race.finished) return { type: 'frames' as const, frames, events, receipts: [] };
+      const classification = raceResults(race).map(row => {
+        const entry = session.entries[row.car];
+        return { ...row, entryId: entry.entryId, driverId: entry.driver.id };
+      });
+      return { type: 'frames' as const, frames, events, receipts: [],
+        result: { seed: setup.seed, ticks: race.tick, checksum: raceChecksum(race), classification, world: session.result([], 'watched') } };
+    },
+  };
+}
+
+export const enduranceRunner: Runner = {
+  id: 'endurance', rules: ENDURANCE_RULES, engine: ENGINE_VERSION,
+  canRun: setup => typeof planOf(setup) !== 'string',
+  run: setup => runEnduranceRace(setup),
+};

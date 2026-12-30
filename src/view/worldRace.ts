@@ -6,6 +6,7 @@ import { fieldOf, loadOpenLayout } from '../race/open.ts';
 import { openClasses, openEras } from '../rules/open.ts';
 import { stockTracks } from '../race/stockTracks.ts';
 import { layouts } from '../race/catalogue.ts';
+import { enduranceView } from './enduranceView.ts';
 import type { RaceCar } from 'race-manager-3d-engine/render';
 
 export type WorldView = {
@@ -54,4 +55,5 @@ function open(setup: RaceSetup): WorldView {
 
 export const worldViews: Record<string, (setup: RaceSetup) => WorldView> = {
   gp1: open, r500: open, stock: open,
+  endurance: enduranceView,
 };
