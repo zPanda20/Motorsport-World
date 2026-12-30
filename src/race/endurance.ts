@@ -104,6 +104,9 @@ function rulesFor(plan: EndurancePlan): RulesPlugin {
       car.pace.asphalt = car.ext.base;
       return car;
     },
+    // The viewer's timing reads a count of stops from every race of the world. There are none here yet.
+    channels: [...base.channels ?? [], 'stops'],
+    channelValues: (race, car) => [...base.channelValues?.(race, car) ?? [], 0],
   } as RulesPlugin;
 }
 
