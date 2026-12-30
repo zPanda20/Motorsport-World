@@ -8,7 +8,7 @@ import { placeOf } from './standings.ts';
 
 const supportNames = ['No support', 'Some support', 'Strong support', 'Most support'];
 
-export function team(page: Page): PageView {
+export function team(page: Page, inside = false): PageView {
   const { world, data, args } = page;
   const org = world.orgs[args[0]];
   if (!org) return list(page);
@@ -23,7 +23,7 @@ export function team(page: Page): PageView {
     body: html`<p class="lead">${chip(org.colours)}${org.kind === 'factory' ? 'Factory team' : 'Independent team'} from ${regionNames[org.region]}. ${org.folded ? 'Closed in ' + org.folded + '.' : 'Founded in ' + org.founded + '.'} ${link('team', 'All teams')}</p>
       <dl class="facts"><div><dt>Money</dt><dd>${money(org.money)}</dd></div><div><dt>Reputation</dt><dd>${Math.round(org.reputation)} of 100</dd></div>
         <div><dt>Cars</dt><dd>${entries.length}</dd></div><div><dt>Series</dt><dd>${series.length}</dd></div></dl>
-      ${own ? html`<p class="tools">${link('market/' + org.id, 'Hire drivers and staff')} ${link('sponsors/' + org.id, 'Sponsors')} ${link('money/' + org.id, 'Budget')} ${link('cars/' + org.id, 'Series and cars')}</p>` : none}
+      ${own && !inside ? html`<p>${link('mine/' + org.id, 'Run this team')}</p>` : none}
       ${series.map(id => {
         const v = views.find(x => x.def.id === id)!;
         const cars = entries.filter(e => e.seriesId === id);

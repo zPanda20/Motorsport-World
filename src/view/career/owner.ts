@@ -17,6 +17,8 @@ const pageRoutes = { market: 'market', sponsors: 'sponsors', money: 'money', car
 export function inboxText({ world }: Page, item: Inbox) {
   return headline(world, { ...item, weight: 2 } as Parameters<typeof headline>[1]).text;
 }
+/** Sponsor offers have a page of their own, so they are one line on the desk and not one each. */
+export const waitingFor = (world: Page['world']) => world.inbox.filter(i => !i.answered && i.type !== 'owner/sponsor-offer');
 export function answers(page: Page, item: Inbox): Html[] {
   const own = item.refs.orgId ? '/' + item.refs.orgId : '';
   return inboxActions(page.world, page.data, item).map(a => a.decision ? page.decide(a.label, a.decision)

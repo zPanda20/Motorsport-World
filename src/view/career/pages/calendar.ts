@@ -9,7 +9,7 @@ export const crownNames = { 'le-mans': 'Le Mans', 'indy-500': 'Indy 500', monaco
 /** One race as a table row: when, what, where, and what it clashes with. */
 export function eventLine(e: EventView, all: EventView[], page?: Page) {
   const clash = e.mine ? e.clashes.map(id => all.find(o => o.id === id)).filter(o => o?.mine) : [];
-  return html`<tr class="${e.mine ? 'mine' : ''}"><td class="when">${dateText({ year: e.year, week: e.week }, false)}</td>
+  return html`<tr class="${e.mine && all.some(o => !o.mine) && page?.ui.show && page.ui.show !== 'mine' ? 'mine' : ''}"><td class="when">${dateText({ year: e.year, week: e.week }, false)}</td>
     <td>${link('result/' + e.id, e.name)}${e.crown ? html` <span class="tag crown">Triple Crown</span>` : none}</td>
     <td>${e.series.name}</td><td class="quiet">Round ${e.round}</td><td>${e.track.name}</td>
     <td>${clash.length ? html`<span class="tag warn">Clashes with ${clash.map(o => o!.series.short).join(', ')}</span>` : none}</td>
@@ -27,9 +27,10 @@ export function calendar(page: Page) {
   const shown = events.filter(e => show === 'all' || (show === 'mine' ? e.mine : e.seriesId === show));
   const past = ui.past ? shown : shown.filter(e => e.week >= world.date.week);
   const weeks = Array.from({ length: 52 }, (_, i) => i + 1);
+  const months = weeks.map(w => dateText({ year: 2001, week: w }, false).split(' ')[1]).reduce<[string, number][]>((all, m) => { if (all.at(-1)?.[0] === m) all.at(-1)![1]++; else all.push([m, 1]); return all; }, []);
   return {
     title: 'Calendar ' + (events[0]?.year ?? world.date.year),
-    body: html`<section class="season-map" aria-label="The season at a glance"><table><tbody>${families.flatMap(f => views.filter(v => v.def.family === f)).map(v => {
+    body: html`<section class="season-map" aria-label="The season at a glance"><table><thead><tr><th></th>${months.map(([m, n]) => html`<th colspan="${n}">${m}</th>`)}</tr></thead><tbody>${families.flatMap(f => views.filter(v => v.def.family === f)).map(v => {
       const own = events.filter(e => e.seriesId === v.def.id);
       return html`<tr><th scope="row"><button class="link" data-set="show=${v.def.id}">${v.def.name}</button></th>${weeks.map(w => {
         const e = own.find(o => o.week === w);

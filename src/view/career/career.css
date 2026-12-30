@@ -79,8 +79,10 @@
 .career .tabs a { padding: 5px 0 7px; color: var(--soft); border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .career .tabs a[aria-current] { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
 
+.career a.go { display: inline-block; background: var(--ink); color: #fff; font-weight: 600; border-radius: 4px; padding: 6px 14px; }
+
 /* ── tables ── */
-.career table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--line); }
+.career table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--line); margin-bottom: 12px; }
 .career th, .career td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--faint); vertical-align: baseline; }
 .career thead th { font-size: 12.5px; font-weight: 600; color: var(--soft); border-bottom-color: var(--line); white-space: nowrap; }
 .career tbody tr:hover { background: #f7f9fb; }
@@ -96,7 +98,7 @@
 .career .pickable tbody tr { cursor: pointer; }
 .career .pickable tr.chosen { background: #dfeaf6; box-shadow: inset 3px 0 var(--accent); }
 .career .pickable td label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.career .scroll { max-height: 440px; overflow: auto; border: 1px solid var(--line); background: var(--sheet); }
+.career .scroll { margin-bottom: 14px; max-height: 440px; overflow: auto; border: 1px solid var(--line); background: var(--sheet); }
 .career .scroll table { border: 0; }
 .career .scroll thead th { position: sticky; top: 0; background: var(--sheet); z-index: 1; }
 .career .settings { max-width: 720px; }
@@ -161,6 +163,8 @@
 /* ── the season at a glance ── */
 .career .season-map table { table-layout: fixed; }
 .career .season-map th { width: 190px; padding: 2px 10px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.career .season-map thead th:first-child { width: 190px; }
+.career .season-map thead th + th { width: auto; padding: 2px 4px; border-left: 1px solid var(--faint); font-size: 12px; }
 .career .season-map td { padding: 1px; height: 22px; border-left: 1px solid var(--faint); }
 .career .season-map td.today { background: #dfeaf6; }
 .career .season-map td a { display: block; height: 16px; background: #8fa3b7; }
@@ -193,3 +197,5 @@
 .career .with-list nav a { display: block; padding: 4px 10px; color: var(--ink); border-left: 3px solid transparent; }
 .career .with-list nav a.quiet { color: var(--soft); }
 .career .with-list nav a[aria-current] { background: var(--sheet); border-left-color: var(--ink); font-weight: 600; }
+.career .desk { list-style: none; margin: 0; padding: 0; background: var(--sheet); border: 1px solid var(--line); }
+.career .desk li { padding: 8px 14px; border-bottom: 1px solid var(--faint); }

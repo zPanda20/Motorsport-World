@@ -8,6 +8,7 @@ import { dateText, money, teamsOfPlayer } from './format.ts';
 import { html, none, type Html } from './html.ts';
 import type { ClockReply, ClockRequest } from './clock.worker.ts';
 import type { Page, Render, Ui } from './page.ts';
+import { waitingFor } from './owner.ts';
 import { pages, tabs } from './pages/index.ts';
 import { startPage } from './pages/start.ts';
 import './career.css';
@@ -146,7 +147,7 @@ export function career(host: HTMLElement, store: SaveStore) {
   // ── drawing ──
   function head(w: World, page: Page, name: string) {
     const teams = teamsOfPlayer(w);
-    const waiting = w.inbox.filter(i => !i.answered).length;
+    const waiting = waitingFor(w).length;
     const own = name === 'team' && w.player.orgIds.includes(page.args[0]);
     const group = own ? 'mine' : tabs.find(t => t.also?.includes(name))?.id ?? name;
     return html`<div class="bar">

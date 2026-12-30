@@ -28,7 +28,7 @@ export function home(page: Page) {
       <div class="wide">
         ${mineNow.map(e => html`<section class="now"><h2>This week: ${e.name}</h2>
           <p>${e.series.name}, round ${e.round} at ${e.track.name}${e.crown ? '. A Triple Crown race' : ''}</p>
-          <p>${link('race/' + e.id, 'Go to the race weekend')}</p></section>`)}
+          <p><a class="go" href="#race/${e.id}">Go to the race weekend</a></p></section>`)}
         ${inbox(page)}
         ${teams.length ? html`<section><h2>Your teams</h2><table><thead><tr><th>Team</th><th>Series</th><th>Class</th><th class="num">Position</th><th class="num">Points</th><th class="num">Wins</th><th class="num">Money</th></tr></thead>
           <tbody>${teams.map(t => {

@@ -1,14 +1,15 @@
 // Things that wait for an answer. The buttons come from the decisions that answer them.
 import type { Inbox } from '../../../universe/types.ts';
-import { dateText, link, personLink, teamLink } from '../format.ts';
+import { dateText, link, personLink, teamLink, teamsOfPlayer } from '../format.ts';
 import { html, none, type Html } from '../html.ts';
 import type { Page } from '../page.ts';
-import { answers, inboxText } from '../owner.ts';
+import { answers, inboxText, reminders, waitingFor } from '../owner.ts';
 
 export function inbox(page: Page): Html {
-  const waiting = page.world.inbox.filter(i => !i.answered);
-  if (!waiting.length) return none;
-  return html`<section><h2>Waiting for you</h2><ul class="inbox">${waiting.map(i => item(page, i))}</ul></section>`;
+  const waiting = waitingFor(page.world);
+  const desk = teamsOfPlayer(page.world).flatMap(o => reminders(page, o));
+  if (!waiting.length && !desk.length) return none;
+  return html`<section><h2>Waiting for you</h2>${waiting.length ? html`<ul class="inbox">${waiting.map(i => item(page, i))}</ul>` : none}${desk.length ? html`<ul class="desk">${desk.map(d => html`<li>${d}</li>`)}</ul>` : none}</section>`;
 }
 function item(page: Page, i: Inbox) {
   const { world } = page;

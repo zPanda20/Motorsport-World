@@ -1,6 +1,7 @@
 // The saves, and the form for a new career.
 import { data, newWorld, seriesViews } from '../../../universe/api.ts';
 import type { NewCareer } from '../../../universe/api.ts';
+import { teamsForSale } from '../../../universe/owner/views.ts';
 import type { Id, World } from '../../../universe/types.ts';
 import type { SaveStore } from '../../../storage/careers.ts';
 import { chip, dateText, money, regionNames } from '../format.ts';
@@ -13,7 +14,7 @@ let preview: { key: string; world: World } | undefined;
 /** The world as it is on day one, so the teams on offer are the real ones of this save. */
 function peek(seed: number) {
   const key = String(seed);
-  if (preview?.key !== key) preview = { key, world: newWorld({ seed, name: '', mode: 'spectator' }) };
+  if (preview?.key !== key) preview = { key, world: newWorld({ seed, name: '', mode: 'owner' }) };
   return preview.world;
 }
 
@@ -27,9 +28,10 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
     const views = seriesViews(world, data).filter(v => v.open && v.def.ownable);
     const teams = [...new Set(views.flatMap(v => v.entries.map(e => e.orgId)))].map(id => world.orgs[id])
       .filter(o => o.kind === 'team').sort((a, b) => a.name.localeCompare(b.name));
+    const sale = new Map(teamsForSale(world, data).map(t => [t.orgId, t]));
     const where = (id: Id) => views.filter(v => v.entries.some(e => e.orgId === id));
     const series = ui.series ? views.find(v => v.def.id === ui.series) : undefined;
-    const shown = teams.filter(t => !series || where(t.id).includes(series));
+    const shown = teams.filter(t => (!sale.size || sale.has(t.id)) && (!series || where(t.id).includes(series)));
     if (!shown.some(t => t.id === ui.team)) ui.team = shown[0]?.id ?? '';
     const radio = (value: string, name: string, text: string) => html`<label class="choice"><input type="radio" name="mode" data-start="mode" value="${value}"${ui.mode === value ? html` checked` : none}>
       <strong>${name}</strong><span>${text}</span></label>`;
@@ -49,10 +51,10 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
           ${radio('watch', 'Spectator', 'Nothing to run. The world goes on by itself.')}</fieldset>
         ${ui.mode === 'buy' ? html`<div class="fields"><label>Show teams from <select data-start="series"><option value="">Every series</option>${views.map(v =>
           html`<option value="${v.def.id}"${v.def.id === ui.series ? html` selected` : none}>${v.def.name}</option>`)}</select></label></div>
-          <div class="scroll"><table class="list pickable"><thead><tr><th>Team</th><th>Home</th><th>Races in</th><th class="num">Cars</th><th class="num">Money</th><th class="num">Reputation</th></tr></thead><tbody>${shown.map(t => html`<tr${t.id === ui.team ? html` class="chosen"` : none}>
+          <div class="scroll"><table class="list pickable"><thead><tr><th>Team</th><th>Home</th><th>Races in</th><th class="num">Cars</th><th class="num">Money</th><th>Difficulty</th><th></th></tr></thead><tbody>${shown.map(t => html`<tr${t.id === ui.team ? html` class="chosen"` : none}>
           <td><label><input type="radio" name="team" data-start="team" value="${t.id}"${t.id === ui.team ? html` checked` : none}> ${chip(t.colours)}${t.name}</label></td><td>${regionNames[t.region]}</td>
           <td>${where(t.id).map(v => v.def.short).join(', ')}</td><td class="num">${where(t.id).flatMap(v => v.entries).filter(e => e.orgId === t.id).length}</td>
-          <td class="num">${money(t.money)}</td><td class="num">${Math.round(t.reputation)}</td></tr>`)}</tbody></table></div>` : none}
+          <td class="num">${money(t.money)}</td><td>${({ easy: 'Easy', medium: 'Medium', hard: 'Hard', '': '' })[sale.get(t.id)?.difficulty ?? '']}</td><td class="quiet">${sale.get(t.id)?.blocked ?? sale.get(t.id)?.why ?? ''}</td></tr>`)}</tbody></table></div>` : none}
         ${ui.mode === 'found' ? html`<div class="fields"><label>Team name <input data-start="team-name" value="${ui['team-name'] ?? ''}" maxlength="40" required autocomplete="off"></label>
           <label>Short name <input data-start="short" value="${ui.short ?? ''}" maxlength="12" required autocomplete="off"></label>
           <label>First colour <input type="color" data-start="colour-1" value="${ui['colour-1'] ?? '#1d4f91'}"></label>

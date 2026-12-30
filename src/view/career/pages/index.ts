@@ -13,7 +13,7 @@ import { settings } from './settings.ts';
 
 /** Every page by the first part of its address. */
 export const pages: Record<string, Render> = {
-  home, calendar, race, result, standings, team, person, people, news, season, crown, settings,
+  home, calendar, race, result, standings, team: page => team(page), person, people, news, season, crown, settings,
   mine, contracts, market, sponsors, money: budget, cars, buy,
 };
 /** The pages in the bar at the top. `also` are pages that belong under one of them. */

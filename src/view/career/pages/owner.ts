@@ -18,7 +18,7 @@ const salaryStep = (n: number) => n >= 5000 ? 250 : n >= 1000 ? 50 : n >= 200 ? 
 export function mine(page: Page): PageView {
   const org = orgOf(page);
   if (!org) return noTeam;
-  const view = team({ ...page, args: [org.id] });
+  const view = team({ ...page, args: [org.id] }, true);
   return { title: view.title, body: html`${ownerNav(page, org, 'mine')}${view.body}` };
 }
 
@@ -66,7 +66,7 @@ export function market(page: Page): PageView {
   const holder = (role: StaffRole) => staff.find(s => s.contract.role === role)?.person.name ?? 'nobody';
   const engineer = (entryId: Id) => staff.find(s => s.contract.role === 'engineer' && s.contract.entryId === entryId)?.person.name ?? 'nobody';
   const jobs: { id: string; name: string; role: StaffRole; entryId?: Id; seat?: number }[] = [
-    ...entries.flatMap(e => Array.from({ length: seats(e.classId) }, (_, i) => ({ id: ['driver', e.id, i].join('|'), role: 'driver' as const, entryId: e.id, seat: i,
+    ...entries.flatMap(e => Array.from({ length: seats(e.classId) }, (_, i) => ({ id: ['driver', e.id, i + 1].join('|'), role: 'driver' as const, entryId: e.id, seat: i + 1,
       name: 'Driver, no. ' + e.number + ' in ' + data.series.find(s => s.id === e.seriesId)?.short + (seats(e.classId) > 1 ? ', seat ' + (i + 1) : '') + ' (now ' + (e.drivers[i]?.name ?? 'nobody') + ')' }))),
     ...entries.map(e => ({ id: 'engineer|' + e.id, role: 'engineer' as const, entryId: e.id, name: 'Race engineer, no. ' + e.number + ' in ' + data.series.find(s => s.id === e.seriesId)?.short + ' (now ' + engineer(e.id) + ')' })),
     ...staffRoles.map(r => ({ id: r, role: r, name: roleNames[r] + ' (now ' + holder(r) + ')' })),
@@ -149,8 +149,8 @@ export function budget(page: Page): PageView {
   if (!org) return noTeam;
   const v = moneyView(world, data, org.id);
   const keys = Object.keys(headings) as Heading[];
-  const step = Math.max(10, 10 ** Math.floor(Math.log10(Math.max(100, ...keys.map(k => Math.max(v.budget[k].set, v.budget[k].committed))) / 20)) * 5);
-  const set = Object.fromEntries(keys.map(k => [k, stepper(page, ['b', org.id, v.year, k].join('-'), v.budgetSet ? v.budget[k].set : Math.ceil(v.budget[k].committed * 1.15 / step) * step, step, money)])) as Record<Heading, ReturnType<typeof stepper>>;
+  const step = Math.max(10, 10 ** Math.floor(Math.log10(Math.max(100, ...keys.map(k => Math.max(v.budget[k].set, v.budget[k].committed))))) / 10);
+  const set = Object.fromEntries(keys.map(k => [k, stepper(page, ['b', org.id, v.year, k].join('-'), v.budgetSet ? v.budget[k].set : Math.ceil(v.budget[k].committed / step) * step, step, money)])) as Record<Heading, ReturnType<typeof stepper>>;
   const total = keys.reduce((n, k) => n + set[k].value, 0);
   const changed = !v.budgetSet || keys.some(k => set[k].value !== v.budget[k].set);
   const income = v.lines.filter(l => l.forecast > 0 || l.soFar > 0), costs = v.lines.filter(l => !income.includes(l) && (l.forecast || l.soFar));
