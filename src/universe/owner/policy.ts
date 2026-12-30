@@ -19,7 +19,8 @@ export function plan(w: World, d: WorldData, orgId: Id, style: Style): OwnerDeci
   if (!mine.length) return [];
   const running = mine.reduce((n, e) => n + (def(d, e.seriesId)?.money.carCost ?? 0), 0);
   const view = books(w, d, orgId, year);
-  let room = view.endOfSeason;                                   // what the season is forecast to leave
+  const prize = view.lines.find(l => l.key === 'prize');
+  let room = view.endOfSeason - 0.25 * Math.max(0, (prize?.forecast ?? 0) - (prize?.soFar ?? 0));   // what the season should leave, counting on less prize money than forecast
 
   // Sponsors. A good owner weighs the bonus by the chance of earning it; a bad one chases the big number.
   const sp = sponsorsView(w, d, orgId), taken = { title: 0, sponsor: 0 };
@@ -86,7 +87,7 @@ export function plan(w: World, d: WorldData, orgId: Id, style: Style): OwnerDeci
 
   // The car. A good owner buys the best gain for the money and keeps a reserve; a bad one spends nothing on it.
   if (style === 'good' || style === 'thrifty')
-    out.push(...developPlan(w, d, orgId, { room, reserve: running * (style === 'thrifty' ? 0.25 : 0.08), cap: running * (style === 'thrifty' ? 0.15 : 0.4) }));
+    out.push(...developPlan(w, d, orgId, { room, reserve: running * (style === 'thrifty' ? 0.25 : 0.08), cap: running * (style === 'thrifty' ? 0.15 : 0.3) }));
   return out;
 }
 
@@ -126,7 +127,7 @@ export function aiDevelopPlans(w: World, d: WorldData): OwnerDecision[] {
     if (!org || org.folded || org.owner !== 'ai' || w.player.orgIds.includes(orgId)) continue;
     const known = { boss: boss.get(orgId) };
     const offers = [...c.keys.values()].flatMap(k => upgradeOffers(w, d, orgId, k.seriesId, k.classId, known));
-    const share = 0.06 + 0.2 * org.reputation / 100 + (org.kind === 'factory' ? 0.1 : 0);
+    const share = 0.08 + 0.26 * org.reputation / 100 + (org.kind === 'factory' ? 0.1 : 0);
     out.push(...developPlan(w, d, orgId, { room: org.money, reserve: c.running * 0.3, cap: c.running * share, offers, spent: spent.get(orgId) ?? 0 }));
   }
   return out;
