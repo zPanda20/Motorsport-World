@@ -64,7 +64,7 @@
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
-    "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/a8728292ab7c6f7e594abf89886e1a9513294953",
+    "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/2843c7d4fd8e033b0eb8862f3603cc74bd95a5ab",
     "three": "0.188.0"
   },
   "devDependencies": {
