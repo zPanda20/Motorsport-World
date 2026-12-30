@@ -1,0 +1,83 @@
+// A race weekend before it runs, and the result after it.
+import { calendarView, driversOf, openRace } from '../../../universe/api.ts';
+import type { Id, RaceRecord } from '../../../universe/types.ts';
+import { raceScreens } from '../../raceScreens.ts';
+import { chip, link, personLink, plural, raceTime, teamLink } from '../format.ts';
+import { html, none, type Html } from '../html.ts';
+import type { Page, PageView } from '../page.ts';
+
+const weather = { dry: 'Dry', damp: 'Damp', wet: 'Wet', changing: 'Changing weather' };
+
+export function race(page: Page): PageView {
+  const { world, data } = page;
+  const events = calendarView(world, data);
+  const e = events.find(x => x.id === page.args[0]);
+  if (!e) return { title: 'Race', body: html`<p class="empty">This race is not on this season’s calendar.</p>` };
+  if (e.status === 'done' || e.status === 'cancelled' || e.week !== world.date.week) return result(page);
+  const { setup } = openRace(world, e.id, 'watch');
+  const canWatch = !e.series.resultsOnly && Object.hasOwn(raceScreens, e.series.screen) && Boolean(e.track.source);
+  const mine = setup.entries.filter(x => world.player.orgIds.includes(x.orgId));
+  const others = events.filter(x => x.id !== e.id && x.mine && x.week === e.week && x.status !== 'done');
+  const classes = [...new Set(setup.entries.map(x => x.classId))];
+  const length = setup.laps ? plural(setup.laps, 'lap') : setup.minutes ? setup.minutes + ' minutes' : '';
+  return {
+    title: e.name,
+    body: html`<p class="lead">${link('standings/' + e.seriesId, e.series.name)}, round ${e.round} at ${e.track.name}${e.crown ? html` <span class="tag crown">Triple Crown</span>` : none}</p>
+      <dl class="facts"><div><dt>Distance</dt><dd>${length || 'Set by the series'}</dd></div><div><dt>Track</dt><dd>${e.track.lapKm.toFixed(2)} km ${e.track.kind}</dd></div>
+        <div><dt>Weather</dt><dd>${weather[setup.weather]}${setup.night ? ', into the night' : ''}</dd></div><div><dt>Cars</dt><dd>${setup.entries.length}</dd></div></dl>
+      <section class="choices">
+        ${canWatch && mine.length ? html`<div>${page.race('Make the calls', e.id, 'calls', { main: true })}<p>You decide when your cars stop and how hard they push. Your staff handle what you leave.</p></div>` : none}
+        ${canWatch ? html`<div>${page.race('Watch', e.id, 'watch', { main: !mine.length })}<p>${mine.length ? 'Sit back as a spectator. Your staff make every call.' : 'See the race as it happens.'}</p></div>` : none}
+        <div>${page.race(mine.length ? 'Let your staff run it' : 'See the result', e.id, 'staff', { main: !canWatch })}<p>Straight to the result.${canWatch ? '' : ' This race can’t be watched yet.'}</p></div>
+      </section>
+      ${others.length ? html`<p class="notice">You also race in ${others.map((o, i) => html`${i ? ' and ' : ''}${link('race/' + o.id, o.name)}`)} this week. You can watch one after the other.</p>` : none}
+      ${classes.map(c => html`<section><h2>${classes.length > 1 ? data.classes.find(x => x.id === c)?.name : 'Entries'}</h2><table><thead><tr><th class="num">No.</th><th>Team</th><th>${data.classes.find(x => x.id === c)!.driversPerCar > 1 ? 'Drivers' : 'Driver'}</th><th>Make</th></tr></thead>
+        <tbody>${setup.entries.filter(x => x.classId === c).sort((a, b) => Number(b.player ?? 0) - Number(a.player ?? 0)).map(x => html`<tr class="${x.player ? 'mine' : ''}"><td class="num">${x.number}</td><td>${teamLink(world, x.orgId)}</td>
+        <td>${names(page, x.driverIds)}</td><td>${data.makes.find(m => m.id === x.makeId)?.name}</td></tr>`)}</tbody></table></section>`)}`,
+  };
+}
+const names = ({ world }: Page, ids: Id[]) => ids.length ? ids.map((id, i) => html`${i ? ', ' : ''}${personLink(world, id)}`) : html`<span class="quiet">No driver</span>`;
+
+function recordOf({ world }: Page, eventId: Id): RaceRecord | undefined {
+  const setups = [...Object.values(world.races), ...Object.values(world.history.races)].filter(r => r.setup.eventId === eventId);
+  return setups.find(r => r.setup.session === 'race') ?? setups.at(-1);
+}
+
+export function result(page: Page): PageView {
+  const { world, data, ui } = page;
+  const events = calendarView(world, data);
+  const id = page.args[0], e = events.find(x => x.id === id), record = recordOf(page, id);
+  if (!record) return e ? {
+    title: e.name,
+    body: html`<p class="lead">${link('standings/' + e.seriesId, e.series.name)}, round ${e.round} at ${e.track.name}</p>
+      ${e.week === world.date.week && e.status !== 'cancelled' && e.year === world.date.year ? html`<p>${link('race/' + e.id, 'Go to the race weekend')}</p>` : e.status === 'cancelled' ? html`<p>Cancelled.</p>`
+        : html`<p>${page.advance('Skip to this race', { until: 'date', date: { year: e.year, week: e.week } }, { main: true })}</p>
+        <section><h2>Expected to race</h2><table><tbody>${Object.values(world.entries).filter(x => world.series[e.seriesId]?.entryIds.includes(x.id)).map(x => html`<tr><td class="num">${x.number}</td><td>${teamLink(world, x.orgId)}</td><td>${names(page, driversOf(world, x.id).map(p => p.id))}</td></tr>`)}</tbody></table></section>`}`,
+  } : { title: 'Result', body: html`<p class="empty">The details of this race were not kept. Its points are in the standings of that season.</p>` };
+  const { setup, result: r } = record;
+  const def = data.series.find(s => s.id === setup.seriesId)!;
+  const track = data.tracks.find(t => t.id === setup.trackId);
+  const classes = [...new Set(setup.entries.map(x => x.classId))];
+  const chosen = classes.includes(ui.class) ? ui.class : '';
+  const rows = r.rows.filter(x => !chosen || x.classId === chosen);
+  const winner = rows[0];
+  const entry = (eid: Id) => setup.entries.find(x => x.entryId === eid)!;
+  const gap = (row: typeof winner): Html | string => row.status === 'finished'
+    ? row === winner && row.timeMs !== null ? raceTime(row.timeMs) : row.laps < winner.laps ? '+' + plural(winner.laps - row.laps, 'lap')
+      : row.timeMs !== null && winner.timeMs !== null ? '+' + raceTime(row.timeMs - winner.timeMs) : ''
+    : html`<span class="quiet">${{ retired: 'Out', dsq: 'Disqualified', dns: 'Did not start', dnq: 'Did not qualify' }[row.status]}${row.reason ? ': ' + row.reason : ''}</span>`;
+  return {
+    title: e?.name ?? track?.name ?? 'Result',
+    body: html`<p class="lead">${link('standings/' + def.id, def.name)} at ${track?.name}, ${setup.year}. ${{ quick: '', engine: '', watched: 'You watched this one.', played: 'You made the calls.' }[r.source]}</p>
+      ${classes.length > 1 ? html`<p class="tools">${page.select('class', [['', 'Every class'], ...classes.map(c => [c, data.classes.find(x => x.id === c)?.name ?? c] as const)], 'Class')}</p>` : none}
+      <div class="board"><div class="wide"><table><thead><tr><th class="num">Pos.</th><th class="num">No.</th><th>Drivers</th><th>Team</th><th>Make</th>${classes.length > 1 ? html`<th>Class</th>` : none}<th class="num">Grid</th><th class="num">Laps</th><th class="num">Stops</th><th class="num">Time</th></tr></thead>
+      <tbody>${rows.map(row => { const x = entry(row.entryId); return html`<tr class="${world.player.orgIds.includes(x.orgId) ? 'mine' : ''}"><td class="num">${chosen ? row.classPosition : row.position}</td><td class="num">${x.number}</td><td>${names(page, row.driverIds)}</td>
+        <td>${world.orgs[x.orgId] ? teamLink(world, x.orgId) : html`${chip(x.team.colours)}${x.team.name}`}</td><td>${data.makes.find(m => m.id === x.makeId)?.name}</td>${classes.length > 1 ? html`<td>${data.classes.find(c => c.id === row.classId)?.name} ${row.classPosition}</td>` : none}
+        <td class="num">${row.grid ?? ''}</td><td class="num">${row.laps}</td><td class="num">${row.stops ?? ''}</td><td class="num">${gap(row)}</td></tr>`; })}</tbody></table></div>
+      <aside><section><h2>In short</h2><dl class="pairs">${r.pole ? html`<dt>Pole</dt><dd>${names(page, entry(r.pole).driverIds.slice(0, 1))}</dd>` : none}
+        ${r.fastestLap ? html`<dt>Fastest lap</dt><dd>${personLink(world, r.fastestLap.driverId)}, ${raceTime(r.fastestLap.ms)}</dd>` : none}</dl></section>
+        ${r.incidents.length ? html`<section><h2>What happened</h2><ol class="news">${r.incidents.map(i => html`<li>${i.lap ? 'Lap ' + i.lap + ': ' : ''}${{ crash: 'Crash', 'big-crash': 'Huge crash', injury: 'Injury', 'safety-car': 'Safety car', 'red-flag': 'Red flag', failure: 'Mechanical failure' }[i.kind]}
+          ${i.personId ? html`, ${personLink(world, i.personId)}` : i.entryIds.length ? html`, ${i.entryIds.slice(0, 4).map((x, n) => html`${n ? ', ' : ''}no. ${entry(x)?.number}`)}` : none}${i.weeksOut ? ', out for ' + plural(i.weeksOut, 'week') : ''}</li>`)}</ol></section>` : none}
+        <p>${page.advance('Next event', { until: 'next-event' })}</p></aside></div>`,
+  };
+}

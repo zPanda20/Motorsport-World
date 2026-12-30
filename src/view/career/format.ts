@@ -1,0 +1,45 @@
+import type { Id, StaffRole, World, WorldDate } from '../../universe/types.ts';
+import { html, type Html } from './html.ts';
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** Week 1 to 52 as the Sunday of that week in a calendar that is the same every year. */
+export function dateText(d: WorldDate, withYear = true) {
+  const day = new Date(Date.UTC(2001, 0, d.week * 7));
+  return day.getUTCDate() + ' ' + months[day.getUTCMonth()] + (withYear ? ' ' + d.year : '');
+}
+
+/** Money is kept in thousands. */
+export function money(thousands: number) {
+  const n = Math.abs(thousands), sign = thousands < 0 ? '−' : '';
+  if (n >= 1000) return sign + '$' + (n / 1000).toFixed(n >= 100000 ? 0 : n >= 10000 ? 1 : 2) + 'm';
+  return sign + '$' + Math.round(n) + 'k';
+}
+
+export function raceTime(ms: number) {
+  const s = ms / 1000, h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  const rest = (s % 60).toFixed(3).padStart(6, '0');
+  return h ? h + ':' + String(m).padStart(2, '0') + ':' + rest : m + ':' + rest;
+}
+
+export const roleNames: Record<StaffRole, string> = {
+  driver: 'Driver', principal: 'Team principal', engineer: 'Race engineer', technical: 'Technical boss', scout: 'Scout',
+};
+export const regionNames = { europe: 'Europe', americas: 'The Americas', 'asia-pacific': 'Africa, Asia and Pacific' };
+
+export const plural = (n: number, one: string, many = one + 's') => n + ' ' + (n === 1 ? one : many);
+
+export const link = (route: string, text: string | Html) => html`<a href="#${route}">${text}</a>`;
+export function personLink(world: World, id: Id | undefined) {
+  const p = id && world.people[id];
+  return p ? link('person/' + id, p.name) : html`<span class="quiet">Nobody</span>`;
+}
+export function teamLink(world: World, id: Id | undefined) {
+  const o = id && world.orgs[id];
+  if (!o) return html`<span class="quiet">No team</span>`;
+  return html`<a href="#team/${id}" class="${o.owner === 'player' ? 'own' : ''}">${chip(o.colours)}${o.name}</a>`;
+}
+export const chip = (colours: [string, string]) => {
+  const safe = colours.map(c => /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#888');
+  return html`<i class="chip" style="background:linear-gradient(115deg,${safe[0]} 55%,${safe[1]} 55%)"></i>`;
+};
+export const teamsOfPlayer = (world: World) => world.player.orgIds.map(id => world.orgs[id]).filter(Boolean);
