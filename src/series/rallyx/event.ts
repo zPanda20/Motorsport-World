@@ -16,6 +16,8 @@ export type RallyxRules = {
   playerMinimum?: number; // the player's team gets at least this many of its cars in (2)
   standing?: string[];   // entry ids in championship order before the event; empty for a first round
   scored?: number;       // how many of them have points; default: all of them
+  // Gravel, tarmac and jump skill as offsets from pace, by person id (module.ts keeps them for RallyX's own drivers).
+  surfaces?: Record<string, { gravel: number; tarmac: number; jumps: number }>;
 };
 
 export type EventRun = {
@@ -33,10 +35,11 @@ export const teamKey = (e: RaceEntry) => e.team.externalId ?? 'mw-' + e.orgId;
 
 // The world keeps five ratings. RallyX's three others follow the driver for good: a fixed offset
 // from pace, named by the person's id. A percent of car pace is worth two points of pace rating.
-function driverOf(e: RaceEntry): RxDriver {
+function driverOf(e: RaceEntry, rules: RallyxRules): RxDriver {
   const id = e.driverIds[0], r = e.ratings[0];
   const pace = clamp(r.pace + (e.pace - 1) * 200);
-  const near = (what: string) => clamp(Math.round(r.pace + (hash01(0x5eed, id + '/' + what) - 0.5) * 24));
+  const own = rules.surfaces?.[id];
+  const near = (what: 'gravel' | 'tarmac' | 'jumps') => clamp(Math.round(r.pace + (own ? own[what] : (hash01(0x5eed, id + '/' + what) - 0.5) * 24)));
   return {
     id: e.entryId, team: teamKey(e), seat: (e as { car?: number }).car ?? 1, name: e.drivers[0].name, nationality: '',
     code: e.drivers[0].code, number: e.number,
@@ -91,7 +94,7 @@ export function startEvent(setup: RaceSetup, orders: RaceOrder[], data: WorldDat
   const run: EventRun = {
     setup, trackKey, weather: setup.weather === 'changing' ? 'damp' : setup.weather, format,
     event: { id: setup.id.replace(/[^a-z0-9-]/gi, '-'), seeding, scorers, gridSlots: rx.TRACKS.find(t => t.id === trackKey)!.grid.slots, results: {} },
-    drivers: setup.entries.map(driverOf), byId, entered: seeding, risk, calls: {},
+    drivers: setup.entries.map(e => driverOf(e, rules)), byId, entered: seeding, risk, calls: {},
   };
   for (const o of orders) setCalls(run, o);
   return run;

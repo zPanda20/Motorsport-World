@@ -1,11 +1,8 @@
 // A RallyX event as the world would hand it over, made from RallyX's own teams and drivers.
 // For checks and tests until the world makes its own; nothing in the game uses it.
 import type { RaceEntry, RaceSetup, WorldData } from '../../universe/types.ts';
+import { rallyxRegion } from './seed.ts';
 import { rx } from './upstream.ts';
-
-// The world calls RallyX's third region asia-pacific.
-export const rallyxRegion = (id: string) => (id === 'asia-pacific' ? 'africa-asia-pacific' : id);
-export const worldRegion = (id: string) => (id === 'africa-asia-pacific' ? 'asia-pacific' : id) as 'europe' | 'americas' | 'asia-pacific';
 
 export const sampleData = (): WorldData => ({
   eras: [], disciplines: [], makes: [], models: [], classes: [], points: [], series: [],
