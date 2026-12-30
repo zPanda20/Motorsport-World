@@ -19,6 +19,7 @@ Module `tiers` (`world.modules.tiers`). Promotion and relegation, and what the o
 - Decision `{ type: 'tiers/answer-promotion', orgId, seriesId, classId, accept }`. No answer by week 50 means the team goes up.
 - Movements are in `summary.movements` and, for every season, in `world.modules.tiers.log` (`Movement` plus `year`). `entered`, `left` and `folded` use an empty string for the missing side.
 - News types: `tiers/promoted`, `tiers/relegated`, `tiers/refused`, `tiers/left`, `tiers/folded`, `tiers/comeback`, `tiers/factory-enters`, `tiers/entered`, `tiers/new-team`, `tiers/series-struggles`, `tiers/bought-out`.
+- `tiers/challenge`: a rival spends to catch a team that won twice running (refs orgId, otherOrgId, seriesId; values classId, cost).
 - `gridRange(world, data, def, classId)` gives a class's smallest and largest grid for next season.
 
 ## Measuring

@@ -1,80 +1,50 @@
-// Making and removing teams, cars and contracts. The foundation brings the same helpers in
-// src/universe/build.ts; these stand in with the same names until that file is on alpha.
+// Making teams, cars and contracts the way this lane needs them, on top of the foundation's
+// helpers in src/universe/build.ts, so ids, numbers and car models stay the same everywhere.
 import type { Contract, Ctx, Entry, Id, Org, Person, RegionId, Rng, SeasonSummary, World, WorldData } from '../types.ts';
-import { classSpec, defOf, freeNumber } from './util.ts';
+import * as core from '../build.ts';
+import { teamWords } from '../data/names.ts';
+import { classSpec, defOf } from './util.ts';
 
-const PLACES: Record<RegionId, string[]> = {
-  europe: ['Ardennes', 'Brenner', 'Solent', 'Lombard', 'Zolder', 'Taunus', 'Camargue', 'Karelia', 'Estoril', 'Tatra', 'Jutland', 'Chiltern', 'Vosges', 'Sorrento', 'Galway', 'Styria'],
-  americas: ['Mojave', 'Cascade', 'Ozark', 'Pampas', 'Yucatan', 'Niagara', 'Sonora', 'Bayou', 'Sierra', 'Interlagos', 'Catskill', 'Laurentian', 'Mesa', 'Tidewater', 'Andes', 'Redwood'],
-  'asia-pacific': ['Hakone', 'Karoo', 'Pilbara', 'Sepang', 'Otago', 'Kyalami', 'Deccan', 'Busan', 'Atlas', 'Tasman', 'Suzuka', 'Luzon', 'Zambezi', 'Sunda', 'Kansai', 'Nullarbor'],
-};
-const KINDS = ['Racing', 'Motorsport', 'Competition', 'Autosport', 'Racing Team', 'Engineering', 'Performance', 'Speed'];
-const COUNTRIES: Record<RegionId, string[]> = {
-  europe: ['GB', 'DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'AT', 'SE', 'PT'],
-  americas: ['US', 'US', 'CA', 'BR', 'AR', 'MX'],
-  'asia-pacific': ['JP', 'AU', 'ZA', 'CN', 'KR', 'NZ', 'IN', 'MY'],
-};
+export { removeEntry } from '../build.ts';
 const hex = (rng: Rng) => '#' + [0, 0, 0].map(() => (40 + rng.int(200)).toString(16).padStart(2, '0')).join('');
 
 export type NewOrg = { name?: string; short?: string; region: RegionId; country?: string; colours?: [string, string]; kind: Org['kind']; makeId?: Id; money: number; reputation: number };
+/** A new team. Without a name it gets one from its region's words that no team has had. */
 export function addOrg(world: World, ctx: Ctx, o: NewOrg): Org {
-  const id = ctx.id('org');
-  const rng = ctx.rng('tiers', 'new-org', id);
-  let name = o.name;
+  const rng = ctx.rng('tiers', 'new-org', ctx.id('org'));
+  const words = teamWords[o.region];
   const used = new Set(Object.values(world.orgs).map(x => x.name));
-  for (let i = 0; !name && i < 40; i++) {
-    const n = `${rng.pick(PLACES[o.region])} ${rng.pick(KINDS)}`;
+  let name = o.name;
+  for (let i = 0; !name && i < 60; i++) {
+    const n = `${rng.pick(words.place)} ${rng.pick(words.tail)}`;
     if (!used.has(n)) name = n;
   }
-  name ??= `Team ${id}`;
-  const org: Org = {
-    id, name, short: o.short ?? name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(), region: o.region,
-    country: o.country ?? rng.pick(COUNTRIES[o.region]), colours: o.colours ?? [hex(rng), hex(rng)],
-    kind: o.kind, makeId: o.makeId, owner: 'ai', money: Math.round(o.money), reputation: o.reputation, founded: world.date.year + 1,
-  };
-  world.orgs[id] = org;
+  name ??= `${rng.pick(words.place)} ${rng.pick(words.tail)} ${world.date.year + 1}`;
+  const org = core.addOrg(world, ctx, {
+    name, short: o.short ?? name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(), region: o.region,
+    country: o.country ?? rng.pick(words.home), colours: o.colours ?? [hex(rng), hex(rng)],
+    kind: o.kind, makeId: o.makeId, money: Math.round(o.money), reputation: o.reputation,
+  });
+  if (world.phase === 'winter') org.founded = world.date.year + 1;
   return org;
 }
 
 export type NewEntry = { orgId: Id; seriesId: Id; classId: Id; makeId: Id; status: Entry['status'] };
+/** A new car. One made in the winter belongs to the season that follows. */
 export function addEntry(world: World, ctx: Ctx, e: NewEntry): Entry {
-  const id = ctx.id('entry');
-  const year = world.date.year + 1;
-  const models = ctx.data.models.filter(m => m.classId === e.classId && m.makeId === e.makeId && (m.from ?? 0) <= year).sort((a, b) => (b.from ?? 0) - (a.from ?? 0));
-  const mine = Object.values(world.entries).filter(x => x.orgId === e.orgId && x.seriesId === e.seriesId && x.classId === e.classId);
-  const rng = ctx.rng('tiers', 'new-entry', id);
-  const entry: Entry = {
-    id, orgId: e.orgId, seriesId: e.seriesId, classId: e.classId, car: mine.length + 1,
-    number: freeNumber(world, e.seriesId, String(2 + rng.int(97))),
-    makeId: e.makeId, modelId: models[0]?.id ?? `${e.makeId}-${e.classId}`, status: e.status,
-    support: e.status === 'factory' ? 3 : 0, since: year, development: 1,
-  };
-  world.entries[id] = entry;
-  world.series[e.seriesId]?.entryIds.push(id);
+  const entry = core.addEntry(world, ctx, { ...e, support: e.status === 'factory' ? 3 : 0 });
+  if (world.phase === 'winter') entry.since = world.date.year + 1;
   return entry;
 }
 
-export function removeEntry(world: World, entryId: Id, by: Contract['endedBy'] = 'released') {
-  const entry = world.entries[entryId];
-  if (!entry) return;
-  for (const st of Object.values(world.series)) st.entryIds = st.entryIds.filter(id => id !== entryId);
-  for (const c of Object.values(world.contracts)) {
-    if (c.entryId === entryId && !c.ended) { c.ended = { ...world.date }; c.endedBy = by; }
-  }
-  delete world.entries[entryId];
-}
-
-export type Signing = { personId: Id; entryId: Id; seat: number; from: number; until: number; salary: number; kind: 'signed' | 'renewed' | 'bought-out'; fromOrgId?: Id; fee?: number };
+export type Signing = { personId: Id; entryId: Id; seat: number; years: number; salary: number; kind: 'signed' | 'renewed' | 'bought-out'; fromOrgId?: Id; fee?: number };
+/** Sign a driver for a seat (1 is the lead seat) and put the move in the season's summary. */
 export function signDriver(world: World, ctx: Ctx, s: Signing, summary?: SeasonSummary): Contract {
-  const entry = world.entries[s.entryId]!;
-  const c: Contract = {
-    id: ctx.id('contract'), kind: 'driver', personId: s.personId, orgId: entry.orgId, role: 'driver',
-    seriesId: entry.seriesId, entryId: entry.id, seat: s.seat, from: s.from, until: s.until,
-    salary: s.salary, buyout: s.salary * (s.until - s.from + 2),
-  };
-  world.contracts[c.id] = c;
-  const t = { date: { ...world.date }, personId: s.personId, role: 'driver' as const, fromOrgId: s.fromOrgId, toOrgId: entry.orgId, seriesId: entry.seriesId, kind: s.kind, fee: s.fee };
-  world.history.transfers.push(t);
+  const c = core.signDriver(world, ctx, { personId: s.personId, entryId: s.entryId, seat: s.seat, years: s.years, salary: s.salary, kind: s.kind === 'renewed' ? 'renewed' : 'signed' });
+  const t = world.history.transfers[world.history.transfers.length - 1]!;
+  t.kind = s.kind;
+  if (s.fromOrgId) t.fromOrgId = s.fromOrgId;
+  if (s.fee) t.fee = s.fee;
   summary?.transfers.push(t);
   return c;
 }

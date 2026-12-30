@@ -270,10 +270,38 @@ export function updateHealth(world: World, data: WorldData, year: number, ctx: C
   }
 }
 
+/** When one team has won twice running, its closest rivals that can afford it spend to catch it. */
+function challengers(world: World, data: WorldData, summary: SeasonSummary, ctx: Ctx) {
+  const year = summary.year;
+  for (const def of data.series) {
+    const cycle = cycleOf(world, data, def.id);
+    for (const spec of cycle?.classes ?? []) {
+      const order = teamOrder(world, def.id, spec.classId, year);
+      const champion = order[0];
+      if (!champion || teamOrder(world, def.id, spec.classId, year - 1)[0] !== champion) continue;
+      const isSpec = data.classes.find(c => c.id === spec.classId)?.spec;
+      let spent = 0;
+      for (const orgId of order.slice(1, 6)) {
+        const org = world.orgs[orgId];
+        const cars = entriesIn(world, def.id, spec.classId).filter(e => e.orgId === orgId);
+        const cost = Math.round(cars.length * carCost(def) * TUNING.challenge.cost);
+        if (spent >= TUNING.challenge.teams || !ai(org) || !cars.length || org.money - cost < 0.3 * seasonCost(world, data, orgId)) continue;
+        org.money -= cost; spent++;
+        for (const e of cars) {
+          world.effects.push({ target: { kind: 'entry', id: e.id }, stat: 'pace', mul: isSpec ? TUNING.challenge.specPace : TUNING.challenge.pace, source: { kind: 'support', id: org.id },
+            from: { year: year + 1, week: 1 }, until: { year: year + 1, week: 52 }, note: 'title challenge' });
+        }
+        ctx.news({ type: 'tiers/challenge', weight: 1, refs: { orgId, otherOrgId: champion, seriesId: def.id }, values: { classId: spec.classId, cost } });
+      }
+    }
+  }
+}
+
 export function runRivals(world: World, data: WorldData, summary: SeasonSummary, ctx: Ctx) {
   failures(world, data, summary, ctx);
   factories(world, data, summary, ctx);
   expansion(world, data, summary, ctx);
+  challengers(world, data, summary, ctx);
   balance(world, data, summary, ctx);
   updateHealth(world, data, summary.year, ctx);
   // Organisations without a car keep their name and history; a factory may return later.

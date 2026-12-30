@@ -102,7 +102,7 @@ export function sampleWorld(seed: number, data: WorldData = SAMPLE, start = 2000
     player: { personId: 'player', name: 'Player', mode: 'spectator', orgIds: [], follows: [],
       stops: { 'my-race': true, 'crown-jewel': false, 'contract-expiring': false, offer: false, injury: false, 'rule-change': false, 'season-end': true, 'money-low': false, promotion: true } },
     people: {}, orgs: {}, contracts: {}, partners: {}, deals: {}, entries: {}, series: {}, effects: [], calendar: [], standings: [], races: {},
-    history: { seasons: [], transfers: [], crowns: [], races: {}, results: {} }, news: [], inbox: [], phase: 'winter', modules: {}, counters: {},
+    history: { seasons: [], transfers: [], crowns: [], races: {}, results: {} }, news: [], inbox: [], phase: 'winter', modules: { core: { plan: { opens: {}, cycles: {}, evo: {} } } }, counters: {},
   };
   const ctx = ctxFor(world, data);
   for (const def of data.series) world.series[def.id] = { id: def.id, opens: start, cycleId: def.cycles[0]!.id, health: 65, entryIds: [] };
@@ -130,14 +130,14 @@ export function sampleWorld(seed: number, data: WorldData = SAMPLE, start = 2000
   }
   for (const o of Object.values(world.orgs)) o.founded = start - 1 - rng.int(20);
   // Drivers: every seat and a third more on the market, the best in the best teams.
-  const seats = Object.values(world.entries).flatMap(e => Array.from({ length: driversPerCar(data, e.classId) }, (_, s) => ({ e, s })))
+  const seats = Object.values(world.entries).flatMap(e => Array.from({ length: driversPerCar(data, e.classId) }, (_, s) => ({ e, s: s + 1 })))
     .sort((a, b) => world.orgs[b.e.orgId]!.reputation - world.orgs[a.e.orgId]!.reputation || (a.e.id < b.e.id ? -1 : 1));
   const drivers = Array.from({ length: Math.ceil(seats.length * 1.33) }, () => addDriver(world, ctx, start, false))
     .sort((a, b) => b.ratings.pace - a.ratings.pace + rng.range(-8, 8));
   seats.forEach(({ e, s }, i) => {
     const p = drivers[i]!, def = data.series.find(d => d.id === e.seriesId)!;
     p.experience[def.discipline] = 30 + rng.int(60);
-    signDriver(world, ctx, { personId: p.id, entryId: e.id, seat: s, from: start, until: start + rng.int(3), salary: salaryFor(driverValue(p, def.discipline), carCost(def)), kind: 'signed' });
+    signDriver(world, ctx, { personId: p.id, entryId: e.id, seat: s, years: 1 + rng.int(3), salary: salaryFor(driverValue(p, def.discipline), carCost(def)), kind: 'signed' });
   });
   world.history.transfers = [];
   return world;

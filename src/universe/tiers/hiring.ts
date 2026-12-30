@@ -26,12 +26,12 @@ export function runHiring(world: World, data: WorldData, summary: SeasonSummary,
   const main = (c: Contract) => !!c.entryId && !c.guest?.length;
 
   const emptySeats = (): Seat[] => {
-    const held = new Set(contracts().filter(main).map(c => `${c.entryId}:${c.seat ?? 0}`));
+    const held = new Set(contracts().filter(main).map(c => `${c.entryId}:${c.seat ?? 1}`));
     const seats: Seat[] = [];
     for (const entry of Object.values(world.entries)) {
       const org = world.orgs[entry.orgId];
       if (!alive(org) || org.owner !== 'ai') continue;
-      for (let s = 0; s < driversPerCar(data, entry.classId); s++) if (!held.has(`${entry.id}:${s}`)) seats.push({ entry, seat: s });
+      for (let s = 1; s <= driversPerCar(data, entry.classId); s++) if (!held.has(`${entry.id}:${s}`)) seats.push({ entry, seat: s });
     }
     // Lead seats first, the best teams first, and a team's first car before its second.
     return seats.sort((a, b) => a.seat - b.seat || world.orgs[b.entry.orgId]!.reputation - world.orgs[a.entry.orgId]!.reputation
@@ -68,7 +68,7 @@ export function runHiring(world: World, data: WorldData, summary: SeasonSummary,
       let signed = false;
 
       // Now and then a strong team buys a driver out of a weaker one instead.
-      if (seat === 0 && round === 0 && org.reputation > 60 && rng.next() < TUNING.poach) {
+      if (seat === 1 && round === 0 && org.reputation > 60 && rng.next() < TUNING.poach) {
         const best = pool[0]?.score ?? 0;
         const target = contracts().filter(c => main(c) && c.until > next - 1 && c.orgId !== org.id)
           .map(c => ({ c, p: world.people[c.personId]!, from: world.orgs[c.orgId]! }))
@@ -79,7 +79,7 @@ export function runHiring(world: World, data: WorldData, summary: SeasonSummary,
         if (target) {
           target.c.ended = { ...world.date }; target.c.endedBy = 'bought-out';
           org.money -= target.c.buyout; target.from.money += target.c.buyout;
-          signDriver(world, ctx, { personId: target.p.id, entryId: entry.id, seat, from: next, until: next + 1 + rng.int(2), salary: salaryFor(target.score, perCar), kind: 'bought-out', fromOrgId: target.from.id, fee: target.c.buyout }, summary);
+          signDriver(world, ctx, { personId: target.p.id, entryId: entry.id, seat, years: 2 + rng.int(2), salary: salaryFor(target.score, perCar), kind: 'bought-out', fromOrgId: target.from.id, fee: target.c.buyout }, summary);
           ctx.news({ type: 'tiers/bought-out', weight: 2, refs: { personId: target.p.id, orgId: org.id, otherOrgId: target.from.id, seriesId: entry.seriesId }, values: { fee: target.c.buyout } });
           for (const set of crew.values()) set.delete(target.p.id);
           join(entry.id, target.p.id);
@@ -93,7 +93,7 @@ export function runHiring(world: World, data: WorldData, summary: SeasonSummary,
         const salary = salaryFor(v, perCar);
         if (round < 3 && salary > Math.max(perCar * 0.08, org.money * 0.3)) continue;
         const before = lastOrg.get(p.id);
-        signDriver(world, ctx, { personId: p.id, entryId: entry.id, seat, from: next, until: next + rng.int(3), salary: round < 3 ? salary : Math.min(salary, 40),
+        signDriver(world, ctx, { personId: p.id, entryId: entry.id, seat, years: 1 + rng.int(3), salary: round < 3 ? salary : Math.min(salary, 40),
           kind: before === org.id ? 'renewed' : 'signed', fromOrgId: before === org.id ? undefined : before }, summary);
         free.delete(p.id); join(entry.id, p.id);
         break;
