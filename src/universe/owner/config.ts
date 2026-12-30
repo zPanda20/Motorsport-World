@@ -25,12 +25,12 @@ export const TUNE = {
   engineerPace: 0.003, engineerReliability: 0.02, principalIncome: 0.04,
   technical: { none: 0.5, low: 0.6, high: 1.4 },   // factor on what an upgrade brings
   flop: { none: 0.3, best: 0.05, keeps: 0.2 },     // chance an upgrade disappoints, and what it still brings
-  wearOff: 40,                                     // how fast later gains shrink inside one rules cycle
+  wearOff: 40, leadCost: 150,                                     // how fast later gains shrink inside one rules cycle
   sponsor: {
-    cover: 0.5,                // sponsors of an average team cover this share of its running costs
+    cover: 0.7,                // sponsors of an average team cover this share of its running costs, times the factors below
     title: 0.6, minor: 0.2,    // split of that between the title sponsor and each of two others
     steadyBonus: 0.1, ambitiousPay: 0.7, ambitiousBonus: 0.6, winBonus: 0.2,
-    moodUp: 8, moodDown: 10, offerWeeks: 6,
+    moodUp: 8, moodDown: 6, offerWeeks: 6,
   },
 };
 

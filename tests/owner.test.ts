@@ -147,7 +147,7 @@ test('sponsors: steady or ambitious offers, one title sponsor, and missed goals 
   assert.deepEqual([goal.now, goal.onTrack], [4, false]);
   const mood = state(w).mood.mid;
   ownerModule.seasonEnd!(w, { year: 2000 } as never, ctxFor(w));
-  assert.equal(state(w).mood.mid, mood - 10);
+  assert.equal(state(w).mood.mid, mood - 6);
 });
 
 test('upgrades follow the series: steps in the season, winter projects for next year, little in a spec or partly spec series', () => {
@@ -224,7 +224,7 @@ test('automated owners: every decision of a plan passes the check, and good and 
   assert.ok(!plan(good.w, data, 'mid', 'good').some(x => x.type === 'owner/sign-sponsor'), 'no sponsor is signed twice');
   for (const x of plan(good.w, data, 'mid', 'good')) assert.ok(check(good.w, x).ok, 'a second plan is still allowed');
   const spent = views.money(good.w, data, 'mid').lines.find(l => l.key === 'upgrades')!.soFar;
-  assert.ok(-spent <= 0.4 * 40000, 'the good owner keeps the upgrade bill within its limit');
+  assert.ok(-spent <= 0.3 * 40000, 'the good owner keeps the upgrade bill within its limit');
 });
 
 test('AI teams develop their own cars, and the words for news and money read like the screens', async () => {

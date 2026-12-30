@@ -13,7 +13,10 @@ const devOf = (w: World, orgId: Id, seriesId: Id, classId: Id) => { const e = en
 function yieldOf(w: World, orgId: Id, seriesId: Id, classId: Id, known?: { boss: number | undefined }) {
   const boss = known ? known.boss : skillOf(w, staffOf(w, orgId, 'technical', w.date.year));
   const tech = boss === undefined ? TUNE.technical.none : TUNE.technical.low + (TUNE.technical.high - TUNE.technical.low) * boss / 100;
-  const worn = 1 / (1 + Math.max(0, devOf(w, orgId, seriesId, classId) - 1) * TUNE.wearOff);
+  // The easy gains go first, and the car at the front of its class finds the least: catching up is cheaper than pulling away.
+  const field = entriesIn(w, seriesId, classId), mine = devOf(w, orgId, seriesId, classId);
+  const average = field.length ? field.reduce((n, e) => n + e.development, 0) / field.length : 1;
+  const worn = 1 / (1 + Math.max(0, mine - 1) * TUNE.wearOff + Math.max(0, mine - average) * TUNE.leadCost);
   const risk = boss === undefined ? TUNE.flop.none : TUNE.flop.none - (TUNE.flop.none - TUNE.flop.best) * boss / 100;
   return { pace: tech * worn, reliability: tech, risk };
 }
