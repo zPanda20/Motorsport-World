@@ -202,3 +202,45 @@ test('leaving a series in the season happens in the winter, and nothing in a che
   assert.equal(w.series.gp1.entryIds.filter(e => w.entries[e].orgId === 'mid').length, 0);
   assert.equal(w.orgs.mid.money, cash - 500, 'the contracts that ran into 2001 are paid off');
 });
+
+test('automated owners: every decision of a plan passes the check, and good and bad differ where it matters', async () => {
+  const { plan } = await import('../src/universe/owner/policy.ts');
+  const run = (style: 'good' | 'bad') => {
+    let w = owned();
+    w.orgs.mid.money = 30000;
+    w = decide(w, { type: 'owner/release', orgId: 'mid', contractId: 'c-mid-driver-2' });
+    const made = plan(w, data, 'mid', style);
+    for (const x of made) { const v = check(w, x); assert.ok(v.ok, `${style}: ${x.type} ${v.ok ? '' : v.reason}`); w = decide(w, x); }
+    return { w, made };
+  };
+  const good = run('good'), bad = run('bad');
+  const types = (r: typeof good) => r.made.map(x => x.type);
+  assert.ok(types(good).includes('owner/offer-staff') && types(good).includes('owner/develop') && types(good).includes('owner/offer-driver'));
+  assert.ok(!types(bad).includes('owner/offer-staff') && !types(bad).includes('owner/develop'));
+  const driver = (r: typeof good) => Object.values(r.w.contracts).find(c => c.orgId === 'mid' && c.entryId === 'mid-2' && !c.ended)!;
+  assert.equal(driver(bad).until, 2004, 'the bad owner ties a driver down for five seasons');
+  assert.ok(driver(bad).salary > driver(good).salary);
+  assert.ok(views.money(good.w, data, 'mid').endOfSeason > 0, 'the good owner stays in the black');
+  assert.ok(!plan(good.w, data, 'mid', 'good').some(x => x.type === 'owner/sign-sponsor'), 'no sponsor is signed twice');
+  for (const x of plan(good.w, data, 'mid', 'good')) assert.ok(check(good.w, x).ok, 'a second plan is still allowed');
+  const spent = views.money(good.w, data, 'mid').lines.find(l => l.key === 'upgrades')!.soFar;
+  assert.ok(-spent <= 0.4 * 40000, 'the good owner keeps the upgrade bill within its limit');
+});
+
+test('AI teams develop their own cars, and the words for news and money read like the screens', async () => {
+  const { ownerModule, ownerText } = await import('../src/universe/owner/index.ts');
+  const { money } = await import('../src/universe/owner/state.ts');
+  const w = world();
+  w.date.week = 8;
+  const before = Object.fromEntries(Object.values(w.orgs).map(o => [o.id, o.money]));
+  ownerModule.week!(w, ctxFor(w));
+  const runs = (w.modules.owner as { upgrades: { orgId: string }[] }).upgrades;
+  assert.ok(runs.length > 0, 'some AI team started an upgrade');
+  for (const o of Object.values(w.orgs)) assert.ok(o.money >= 0 && o.money <= before[o.id]);
+  assert.ok(runs.every(u => !w.player.orgIds.includes(u.orgId)));
+  assert.deepEqual([850, 1250, 17470, 120400, -500].map(money), ['$850k', '$1.25m', '$17.5m', '$120m', '-$500k']);
+  const t = ownerText(w, { type: 'owner/series-left', refs: { orgId: 'mid', seriesId: 'gp1' } }, data)!;
+  assert.match(t.text, /leave/);
+  assert.equal(t.links.length, 2);
+  assert.equal(ownerText(w, { type: 'tiers/promoted', refs: {} }, data), null);
+});
