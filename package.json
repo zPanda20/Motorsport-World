@@ -23,6 +23,7 @@
     "check:racing": "npm run typecheck && npm test && npm run race && npm run surfers && npm run tight && npm run stock && npm run build",
     "stock": "tsx scripts/stock.ts",
     "cautions": "tsx scripts/cautions.ts",
+    "capture:voltx": "tsx scripts/captureVoltx.ts",
     "capture:stock": "tsx scripts/captureStock.ts",
     "tight": "tsx scripts/mixedCircuits.ts --tight",
     "c1-circuits": "tsx scripts/c1Circuits.ts",

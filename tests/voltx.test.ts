@@ -8,44 +8,10 @@ import { field } from '../content/generated/voltx/data/drivers.ts';
 import { street } from '../content/generated/voltx/rules/street/index.ts';
 import { PARC } from '../content/generated/voltx/tracks/parc.ts';
 import { VOLTX_DATA } from '../src/series/voltx/data.ts';
-import { CLASS, DRIVERS, SERIES, TEAMS } from '../src/series/voltx/field.ts';
+import { DRIVERS, SERIES, TEAMS } from '../src/series/voltx/field.ts';
 import { voltxModule } from '../src/series/voltx/module.ts';
 import { trackKeys, voltxRunner } from '../src/series/voltx/runner.ts';
-import type { Ctx, RaceSetup, World, WorldData } from '../src/universe/types.ts';
-
-const data = { ...VOLTX_DATA, eras: [] } as WorldData;
-
-/** A world with nothing in it but what the module touches. */
-function emptyWorld(): { world: World; ctx: Ctx } {
-  const world = {
-    date: { year: 2013, week: 1 }, people: {}, orgs: {}, contracts: {}, entries: {},
-    series: { [SERIES]: { id: SERIES, opens: 2013, cycleId: 'voltx-car-swap', health: 60, entryIds: [] } },
-    history: { seasons: [], transfers: [], crowns: [], races: {}, results: {} },
-  } as unknown as World;
-  let n = 0;
-  const ctx = { data, id: (prefix: string) => `${prefix}-${++n}`, rng: () => ({ int: (k: number) => n % k, next: () => 0.5 }), news() {}, ask() {} } as unknown as Ctx;
-  return { world, ctx };
-}
-
-/** The race the world would make of that field. */
-function setupOf(world: World, trackId: string, laps: number, seed: number): RaceSetup {
-  const setup: RaceSetup = {
-    id: `2013-voltx-r1/race`, eventId: '2013-voltx-r1', session: 'race', seriesId: SERIES, cycleId: 'voltx-car-swap', trackId, year: 2013,
-    seed, laps, weather: 'dry', rules: { standing: [] },
-    entries: Object.values(world.entries).map(entry => {
-      const contract = Object.values(world.contracts).find(c => c.entryId === entry.id)!;
-      const person = world.people[contract.personId]!;
-      const org = world.orgs[entry.orgId]!;
-      return {
-        entryId: entry.id, orgId: org.id, classId: CLASS, car: entry.car, number: entry.number, makeId: entry.makeId, modelId: entry.modelId,
-        driverIds: [person.id], ratings: [person.ratings], pace: 1, reliability: 1,
-        team: { name: org.name, short: org.short, colours: org.colours, externalId: org.externalIds?.voltx }, drivers: [{ name: person.name, code: person.code }],
-      };
-    }),
-  };
-  voltxModule.setup!(world, setup, {} as Ctx);
-  return setup;
-}
+import { data, emptyWorld, setupOf } from '../src/series/voltx/sample.ts';
 
 test('the world\'s copy of the VoltX field is VoltX\'s own', () => {
   assert.deepEqual(DRIVERS.map(([id, name, code, country, age, , [pace, starts, racecraft, consistency, aggression]]) => ({ id, name, code, country, age, ratings: { pace, racecraft, aggression, consistency, starts } })), drivers.drivers);
