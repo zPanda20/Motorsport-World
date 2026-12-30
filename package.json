@@ -37,6 +37,7 @@
     "capture:daytona": "tsx scripts/captureDaytona.ts",
     "lmp900": "tsx scripts/lmp900.ts",
     "lmp1": "tsx scripts/lmp1.ts",
+    "capture:lmp1": "tsx scripts/captureLmp1.ts",
     "capture:lmp900": "tsx scripts/captureLmp900.ts",
     "overlap": "tsx scripts/overlap.ts",
     "capture:overlap": "tsx scripts/captureOverlap.ts",
