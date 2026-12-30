@@ -1,4 +1,4 @@
-import type { Car, Race, DriveTarget } from 'stock-engine';
+import type { Car, Race, DriveTarget } from 'race-manager-3d-engine';
 import { stockCar, type StockCar } from '../../content/generated/parc-ferme-gen4/rules/stock/index.ts';
 import type { OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
 import type { StockTrack } from '../race/stockTracks.ts';

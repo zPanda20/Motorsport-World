@@ -1,5 +1,5 @@
 import { createRace, createRaceContext, initPhysics, raceChecksum, raceResults, step, Track,
-  TICK_RATE, writeFrame, type Race, type TrackDef } from 'stock-engine';
+  TICK_RATE, writeFrame, type Race, type TrackDef } from 'race-manager-3d-engine';
 import { stockRules } from '../rules/stock.ts';
 import { cautionRules } from '../rules/caution.ts';
 import { stockField } from './stockField.ts';
