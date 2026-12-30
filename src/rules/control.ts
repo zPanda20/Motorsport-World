@@ -19,6 +19,9 @@ type Zone = { s: number; expires: number; blockedSince?: number; born: number; s
 type Control = {
   zones: Record<number, Zone>; phase: number; until: number; distance: number; leader: number;
   signals: number[];
+  // What each driver is shown. Drivers lift for a crash they can see
+  // (`signals`) before the marshals wave at it.
+  flags: number[];
   // A call that waits for the crash to play out: its level, when it was
   // first wanted and when a car last spun at speed.
   wanted: number; asked: number; moving: number;
@@ -58,6 +61,7 @@ function hazards(race: Field, demo: boolean) {
     zones[car.idx] = { s: car.s, expires: tick + 4 * TICK_RATE, blockedSince, born: prev?.born ?? tick, shown: prev?.shown };
   }
   // The marshals wave once the crash has played out, like the calls below.
+  // Drivers who can see it slow down before that.
   const calm = tick - state.moving >= settle;
   for (const key in zones) {
     const zone = zones[key];
@@ -106,7 +110,7 @@ export function marshal(race: Field, demo: boolean) {
     } else state.phase = green;
   }
   if (state.phase >= safety) state.distance += (state.phase === restart ? 45 : pace) / TICK_RATE;
-  const zones = Object.values(state.zones).filter(zone => zone.shown);
+  const zones = Object.values(state.zones);
   for (const car of cars) {
     let signal = state.phase;
     if (!signal && zones.length) {
@@ -117,6 +121,13 @@ export function marshal(race: Field, demo: boolean) {
       }
     }
     state.signals[car.idx] = signal;
+    let flag = state.phase;
+    if (!flag) for (const zone of zones) {
+      if (!zone.shown) continue;
+      if (inZone(car.s, zone.s, race.lapLength)) { flag = local; break; }
+      flag = (zone.s - car.s + race.lapLength) % race.lapLength <= 620 ? approaching : flag || elsewhere;
+    }
+    state.flags[car.idx] = flag;
     if (signal < local) continue;
     car.ext.blue = 0;
     car.passSide = 0;
@@ -135,7 +146,6 @@ function limit(race: Field, car: Car, flag: number) {
     // Arrive at the yellow zone under control, before reaching slower cars.
     cap = Infinity;
     for (const zone of Object.values(state.zones)) {
-      if (!zone.shown) continue;
       const distance = (zone.s - car.s + race.lapLength) % race.lapLength - 300;
       cap = Math.min(cap, Math.sqrt((120 / 3.6) ** 2 + 20 * Math.max(0, distance)));
     }
@@ -164,7 +174,7 @@ export function raceControl(mode: ControlMode, track?: string, size?: 20 | 40): 
     // Dense lapping and the heavy braking zones at Le Mans produce more hard
     // rear-quarter hits. Keep the engine's collision severity and angle model.
     knobs: track === 'le-mans' || size === 40 ? { ...mixedRules.knobs, spinChance: 0.1 } : mixedRules.knobs,
-    createState: () => ({ zones: {}, phase: green, until: 0, distance: 0, leader: 0, signals: [], wanted: green, asked: 0, moving: -settle }),
+    createState: () => ({ zones: {}, phase: green, until: 0, distance: 0, leader: 0, signals: [], flags: [], wanted: green, asked: 0, moving: -settle }),
     beforeTick(race, dt) {
       mixedRules.beforeTick!(race, dt);
       marshal(race, mode === 'demo');
@@ -185,7 +195,7 @@ export function raceControl(mode: ControlMode, track?: string, size?: 20 | 40): 
     channels: [...mixedRules.channels!, 'caution', 'paceCar', 'paceLeader'],
     channelValues(race, car) {
       const { state } = race;
-      return [...mixedRules.channelValues!(race, car), state.signals[car.idx] ?? green,
+      return [...mixedRules.channelValues!(race, car), state.flags[car.idx] ?? green,
         state.phase >= safety ? state.distance : 0, state.leader];
     },
   };

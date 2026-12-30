@@ -3,7 +3,7 @@
 // car on air moves across the picture. `npm run jitter -- le-mans --size=40`.
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import * as THREE from 'three';
-import { TimelineBuffer, Track, sampleCar, TICK_RATE, type TrackDef } from 'race-manager-3d-engine';
+import { TimelineBuffer, Track, sampleCar, standingsAt, TICK_RATE, type TrackDef } from 'race-manager-3d-engine';
 import { LiveDirector, PlaybackClock, REACH, buildCameraSpots, trackWorld, type Shot } from 'race-manager-3d-engine/director';
 import { CameraRig } from 'race-manager-3d-engine/render';
 import { prepareContext } from '../src/race/context.ts';
@@ -12,6 +12,7 @@ import { startSession } from '../src/race/session.ts';
 import { prototypeRules } from '../src/rules/lmp900.ts';
 import { raceControl } from '../src/rules/control.ts';
 import { SteadyCamera } from '../src/view/steady.ts';
+import { leadFights, leadFirst } from '../src/view/tv.ts';
 
 const args = process.argv.slice(2);
 const option = (name: string, fallback: number) => Number(args.find(a => a.startsWith('--' + name + '='))?.split('=')[1] ?? fallback);
@@ -57,7 +58,13 @@ function fill(to: number) {
 const clock = new PlaybackClock();
 clock.speed = speed;
 fill(4 + speed);
-const director = new LiveDirector(tl, track, spots);
+const classOf = (car: number) => field.entries[car].classId;
+const tv = leadFirst(classOf);
+// --old is the engine's own order of importance, for comparison.
+const old = args.includes('--old');
+const director = old ? new LiveDirector(tl, track, spots) : new LiveDirector(tl, track, spots, tv.focus, tv.config);
+const air = { fight: 0, onIt: 0, all: 0, leaders: 0 };
+let watched = -Infinity;
 let previous: Shot | undefined, lostSpot = false;
 const beat = 1 / fps;
 const point = new THREE.Vector3();
@@ -71,10 +78,19 @@ while (!(done && clock.finished) && clock.t < until) {
   const roll = uneven ? random() : 1;
   const dt = beat * (roll < 0.01 ? 3 : roll < 0.08 ? 2 : 1);
   const elapsed = clock.advance(dt);
+  if (clock.t - watched >= 0.5) { tv.watch(standingsAt(tl, clock.t)); watched = clock.t; }
   const t0 = performance.now();
   const shot = director.update(clock.t, dt);
   cost.director.push(performance.now() - t0);
   const car = shot.car;
+  // After the start: is there a fight for a lead, and is the picture on it?
+  if (clock.t > tl.startTime + 20) {
+    const fights = tv.focus.length ? tv.focus : leadFights(standingsAt(tl, clock.t), classOf);
+    const subjects = [shot.car, shot.moment.car, shot.moment.rival];
+    air.all += dt;
+    if (fights.length) air.fight += dt;
+    if (fights.length && subjects.some(c => c !== undefined && fights.includes(c))) air.onIt += dt;
+  }
   let cut = false;
   if (shot !== previous) {
     lostSpot = false;
@@ -121,10 +137,11 @@ const moments = jolts.filter((j, i) => !i || j.t - jolts[i - 1].t > 0.5).length;
 const slow = (ms: number[]) => ({ over2: ms.filter(m => m > 2).length, over8: ms.filter(m => m > 8).length, worst: Math.max(...ms) });
 const report = {
   mainThreadMs: { director: slow(cost.director), rig: slow(cost.rig) }, spots: spots.length, events: tl.events.length,
-  settings, speed, fps, fixed, uneven, seconds: clock.t, frames: samples.length, shots: kinds,
+  settings, speed, fps, fixed, uneven, old,
+  leadFightOnAir: { secondsWithAFight: Math.round(air.fight), ofRace: air.fight / air.all, shown: air.onIt / air.fight }, seconds: clock.t, frames: samples.length, shots: kinds,
   simRatio: simSeconds / (simMs / 1000), jolts: jolts.length, moments, perMinute: moments / (clock.t / 60), byCam,
   worst: [...jolts].sort((a, b) => b.size - a.size).slice(0, 12),
 };
 console.log(JSON.stringify(report, null, 1));
 await mkdir('captures', { recursive: true });
-await writeFile('captures/jitter' + (uneven ? '-uneven' : '') + (fixed ? '-fixed' : '') + '.json', JSON.stringify(report, null, 2) + '\n');
+await writeFile('captures/jitter' + (uneven ? '-uneven' : '') + (fixed ? '-fixed' : '') + (old ? '-old' : '') + '.json', JSON.stringify(report, null, 2) + '\n');

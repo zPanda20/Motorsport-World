@@ -38,7 +38,7 @@ for (const seed of option('seeds', '27,51,83').split(',').map(Number)) {
       }
       if (!state.wanted) open = undefined;
       // Any yellow at all, the marshals' local one included.
-      const now = state.phase > 0 || state.signals.some((f: number) => f === 2 || f === 6);
+      const now = state.phase > 0 || state.flags.some((f: number) => f === 2 || f === 6);
       if (spinning(race) && firstSpin < 0) firstSpin = seconds;
       if (now && !flagged) locals.push({ spin: firstSpin, shown: seconds, spinningAtFlag: spinning(race) });
       if (flagged && !now) firstSpin = -1;

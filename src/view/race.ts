@@ -22,6 +22,7 @@ import { strategyControls } from './strategy.ts';
 import { battlesAt } from 'race-manager-3d-engine/director';
 import { paceDistance, classOrder, mixedOrder, fight, interval } from './broadcast.ts';
 import { SteadyCamera } from './steady.ts';
+import { leadFirst } from './tv.ts';
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
@@ -498,9 +499,14 @@ async function watch() {
   stage.scene.add(effects.object);
   const paceCar = caution ? createSafetyCar(stage.scene, track, yellows ? 'Pace car' : undefined) : undefined;
   const field = new CarField(stage.scene, effects, track);
-  const rig = new SteadyCamera(new CameraRig(stage, track, spots, effects, { chase: 8, rear: 7 }), stage.camera);
+  // `camera=plain` is the engine's own glide, to compare the steady camera with.
+  const plain = new CameraRig(stage, track, spots, effects, { chase: 8, rear: 7 });
+  const rig = params.get('camera') === 'plain' ? plain : new SteadyCamera(plain, stage.camera);
   try { field.setCars(await loadField(setup.entries)); } catch (error) { return fail(error); }
   let director: LiveDirector | undefined;
+  // Fights for the overall lead and for each class lead come first on air.
+  const tv = leadFirst(car => setup.entries[car].classId);
+  let tvWatched = -Infinity;
   let previous: Shot | undefined;
   let lostSpot = false;
   let release: { car: number; at: number } | undefined;
@@ -574,7 +580,7 @@ async function watch() {
       }
       if (!strategy && tl.newest === 0) return;
       if (!director) {
-        director = new LiveDirector(tl, track, spots);
+        director = new LiveDirector(tl, track, spots, tv.focus, tv.config);
         play.disabled = false;
       }
       clock.end = tl.newest;
@@ -586,6 +592,10 @@ async function watch() {
       if (release && clock.t > release.at) {
         if (follow === release.car) follow = null;
         release = undefined;
+      }
+      if (Math.abs(clock.t - tvWatched) >= 0.5) {
+        tv.watch(standingsAt(tl, clock.t));
+        tvWatched = clock.t;
       }
       const shot = director.update(clock.t, elapsed ? dt : 0);
       const car = follow ?? shot.car;
