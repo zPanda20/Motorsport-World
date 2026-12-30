@@ -366,18 +366,7 @@ export function rollover(world: World, ctx: Ctx) {
     const entries = entriesOfOrg(world, org.id);
     if (!entries.length) continue;
     const costs = carCosts(world, data, org.id);
-    // Deep in debt, a team closes, or finds someone to pay its bills and starts again from nothing.
-    const broke = org.kind !== 'factory' && org.money < -costs * 0.9;
-    if (broke && ctx.rng('fold', org.id, year).next() >= 0.4) org.money = 0;
-    else if (broke) {
-      const classes = [...new Set(entries.map(e => e.seriesId + '|' + e.classId))];
-      for (const e of entries) removeEntry(world, e.id, 'folded');
-      for (const c of Object.values(world.contracts)) if (c.orgId === org.id && !c.ended) endContract(world, c.id, 'folded');
-      org.folded = year;
-      for (const k of classes) summary.movements.push({ orgId: org.id, classId: k.split('|')[1], from: k.split('|')[0], to: '', kind: 'folded' });
-      ctx.news({ type: 'team/folded', weight: 2, refs: { orgId: org.id, seriesId: entries[0].seriesId } });
-      continue;
-    }
+    // Computer teams out of money are closed or rescued by the tiers lane's winter hook, not here.
     if (org.kind === 'factory' && org.money < 0) org.money = Math.round(org.money * 0.5);   // the make covers part of a bad year
     backing(world, ctx, org);
   }
