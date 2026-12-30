@@ -1,3 +1,72 @@
+# Alpha world contracts
+
+The alpha's world lives in `src/universe/`, beside the C1 career in `src/world/`, which keeps working and is not touched. Branch `alpha`; `main` stays as it is until Luke approves. Luke's messages replace "one milestone at a time" in AGENTS.md for the alpha.
+
+Types: `src/universe/types.ts`. The door: `src/universe/api.ts`. Read both; they are short and commented. Everything in the world is plain JSON with stable ids.
+
+## Who owns what
+
+| Lane | Files | Touches shared files |
+|---|---|---|
+| Foundation | `src/universe/*.ts`, `src/universe/data/`, `src/storage/careers.ts`, `scripts/world.ts`, dependency pins | owns them |
+| Tiers and rival teams | `src/universe/tiers/` | one line in `modules.ts` |
+| Owner management | `src/universe/owner/` | one line in `modules.ts` |
+| Dashboard and screens | `src/view/career/` | `src/view/entry.ts`, `src/view/raceScreens.ts` |
+| GP1, R500, stock, LMP1/GTE racing | `src/race/`, `src/rules/`, their scripts | one line in `runners.ts`, one in `src/view/raceScreens.ts` |
+| VoltX, RallyX | `src/series/voltx/`, `src/series/rallyx/` | the same two lines |
+
+Need a new field, hook or series setting? Message the foundation thread. Don't edit `types.ts`: two lanes changing it at once is the one thing that breaks everyone. A module's own state goes in `world.modules[<module id>]`, typed in the module.
+
+## The world
+
+- `World` is the whole save: people, organisations, contracts, partners and deals, entries, series states, this season's calendar, standings and races, history, news, the player. It is a snapshot, not a replay of decisions, so teams can come, go and be bought.
+- **People** (`world.people`) are one list for every series: drivers and staff, with `roles`. A driver has one `talent`, `experience` per discipline, and `ratings` recomputed each season. `externalIds` links a person to a game's own id (`{ voltx: '…' }`). Never tell people apart by their three-letter code.
+- **Organisations** (`world.orgs`) are one list too. A team in three series is one `Org` with three sets of entries. `externalIds` holds a game's team id (`{ voltx: 'aurelle' }`).
+- **Entry** = one car of a team in a series. Its id is permanent. Who drives it is a `Contract` with `entryId`.
+- **Partners and deals:** makes, engine makers, tyre and oil suppliers, sponsors and rule makers are all `Partner`. What they do for someone is a `Deal` with `effects`. Only makes, simple sponsors and manufacturer support are built now.
+- **Effects:** every influence on a car, on money or on a person is an `Effect` in `world.effects` or in a deal. Read them with `effectsOn(world, target, stat)`; never keep a private bonus.
+- **Randomness:** only `ctx.rng('what', 'for', year)`. A stream is named by its keys and the save's seed, so lanes can't disturb each other's numbers. Never `Math.random`.
+- **Series, eras, classes, cycles, tracks, makes, points** are data in `src/universe/data/`. A series changes rules cycle in a year drawn per save inside the cycle's `window`, and says so `notice` seasons ahead. RallyX and VoltX exist from the start and open in a drawn year from 2012 to 2014.
+- `SeriesDef.factoryTeams` false (stock cars, GT3): every entry is `independent` with `support` 0 to 3 from its make. `ownable` false and `resultsOnly` true: the junior series.
+
+## Calendar
+
+`world.calendar` is the current season: one `CalendarEvent` per round of every open series, with `week` 1 to 52. Two events in the same week clash, and that is allowed. `calendarView` adds the track, the series, `mine` and `clashes`. Event ids are `<year>-<series>-r<round>`.
+
+## A race, in and out
+
+1. The world makes a `RaceSetup`: who races (entries with drivers, ratings as raced, car pace and reliability from effects, team name and colours and the game's own team id), track, distance, weather, seed, series rules.
+2. Something turns it into a `RaceResult`: the quick model, a `Runner` (a full engine race with no picture), or a race screen (watched, or played with calls). **The world does not care which.** One format for all: `rows` with overall and class position, status, laps and time for every entry, plus pole, fastest lap, incidents and the player's `orders`.
+3. `finishRace(world, ticket, result)` scores it, pays it, writes history and news. The ticket carries the world's revision, so a result from a stale tab is refused and nothing counts twice.
+
+The save keeps setup, result, orders, runner and engine version for every race of the current season and for crown jewels and the player's races for good, so a race can be run again exactly. That, and `from` on `RaceScreen.open`, is the room left for replays. Don't build replays.
+
+A weekend with qualifying: the runner or screen runs the sessions it needs and reports one result for the event, with `grid` on each row and `pole`. Points come from the series' `PointsTable`.
+
+## A series' own race screen
+
+`SeriesDef.screen` names a `RaceScreen` (`src/universe/screen.ts`) registered in `src/view/raceScreens.ts`: `open(ticket, host, opts)` draws the race in `host` and resolves with the result and the player's orders. VoltX brings its own screen and pit wall this way; the default screen is Motorsport World's viewer. `SeriesDef.runner` names the `Runner` in `src/universe/runners.ts` for the same race without a picture. A runner must give the same result for the same setup and orders.
+
+`ticket.mode` is `watch` (staff decide everything) or `calls` (the player decides for `ticket.orgIds`; staff decide whatever the player leaves).
+
+## Time, decisions, stops
+
+- `advance(world, to)` runs until the next event, a date, a stop or the season's end, resolving background races on the way. It returns why it stopped, and a ticket when it stopped at a race the player may open.
+- Stops are data: `world.player.stops`.
+- A `Decision` is plain data with a `type`. `check` says whether it would be accepted, what it costs and, if not, why in words. `decide` applies it. Modules add types through `check` and `apply` in their `WorldModule`. AI teams use the same door.
+- Hooks a module can have: `init`, `seasonStart`, `beforeEvent`, `afterEvent`, `week`, `seasonEnd`, `winter`, `stops`. They may change the world they are given.
+- `seasonSummary(world, year)`: champions, promotions, relegations and refusals, retirements, rookies, transfers, rule news.
+- News is `NewsItem`: a type with ids and values. `headline(world, item)` makes the words and links.
+
+## Saves
+
+`Save` wraps the world with `version`. `src/storage/careers.ts` lists, creates, loads, writes and deletes saves, in IndexedDB on the page and in memory in tests. An older save is brought up to date on load, and a module that is new to it gets `init`.
+
+## Commands
+
+- `npm run world -- --seed 7 --seasons 15`: runs the world from the command line and prints every series' champions and rule changes.
+- `sampleWorld('new' | 'mid-season' | 'winter')` in `src/universe/sample.ts`: a ready world for screens and tests.
+
 # M6 contracts and source register
 
 ## Gen 4 stock sprint
