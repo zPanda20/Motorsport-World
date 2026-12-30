@@ -24,6 +24,7 @@ export type ViewEntry = {
   driver: { id: string; name: string; code: string; number: number; team: string };
 };
 
+const MAKES: Record<string, string> = { bmw: 'BMW', mclaren: 'McLaren', 'aston-martin': 'Aston Martin' };
 const NAMES: Record<string, string> = { monaco: 'Monaco', hockenheim: 'Hockenheim' };
 
 function open(setup: RaceSetup): WorldView {
@@ -34,7 +35,7 @@ function open(setup: RaceSetup): WorldView {
   const entries: ViewEntry[] = field.entries.map(e => ({
     ...e, classId: kind.cls,
     model: kind.cls === 'stock' || kind.cls === 'gt3' ? e.model.split('/').pop()! : kind.era + (kind.cls === 'r500' ? (oval ? '-oval' : '-road') : ''),
-    make: e.make[0].toUpperCase() + e.make.slice(1),
+    make: MAKES[e.make] ?? e.make[0].toUpperCase() + e.make.slice(1),
   }));
   return {
     trial: kind.cls === 'stock' ? { format: 'stock', track: layout, laps, seed: setup.seed, cautions, overtime }

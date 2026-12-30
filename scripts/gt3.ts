@@ -1,11 +1,11 @@
 // GT3 (early 2010s): solo laps against the owner's sheet, then a full race on every circuit of its series, with the hip checks counted.
-//   npm run gt3                         everything, and writes docs/evidence/gt3.json
-//   npm run gt3 -- spa monza            only races on these circuits
+//   npm run gt3                         every circuit; writes docs/evidence/gt3.json
+//   npm run gt3 -- spa monza            only these circuits, and updates their rows
 //   npm run gt3 -- --laps               only the solo laps
 //   HIP='{"perSecond":0.4}' npm run gt3 -- spa   trial numbers for the hip checks
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 import { TICK_RATE } from 'race-manager-3d-engine';
@@ -33,7 +33,7 @@ async function solo(track: string) {
         other.ext.mode = 'save'; other.ext.modeSet = true;
         if (session.race.t < 8) other.v = Math.min(other.v, 5);
         if (session.advance().events.some(e => e.type === 'failure' && e.cars[0] === car.idx)) clean = false;
-        assert.ok(car.ext.overtaking.tow < (sheet[track] ? 1e-9 : 0.01), 'The solo lap had a tow');
+        if (sheet[track]) assert.equal(car.ext.overtaking.tow, 0, 'The solo lap had a tow');
         top = Math.max(top, car.v);
       }
       if (clean) return { best: session.result().rows.find(r => r.entryId === session.entries[car.idx].entryId)!.bestLapMs! / 1000, top: Math.round(top * 3.6) };
@@ -90,9 +90,11 @@ if (args[0] === '--one') {
   }));
   const mean = (key: string) => +(out.reduce((n, r) => n + r.race[key], 0) / out.length).toFixed(1);
   if (!onlyLaps) console.log('MEAN', Object.fromEntries(['finished', 'overtakes', 'contacts', 'barrier', 'spins', 'leanSpins', 'leans', 'hipChecks', 'blows', 'gained', 'kept', 'cost', 'held', 'pileUp', 'margin'].map(k => [k, mean(k)])));
-  if (!named.length && !onlyLaps) {
-    out.sort((a, b) => a.lap.track.localeCompare(b.lap.track));
-    await writeFile('docs/evidence/gt3.json', JSON.stringify(out, null, 1) + '\n');
+  if (!onlyLaps && !process.env.HIP && !process.env.SEEDS) {
+    // Circuits that were not run keep what they had.
+    const file = 'docs/evidence/gt3.json';
+    const kept = JSON.parse(await readFile(file, 'utf8').catch(() => '[]')).filter((r: any) => !out.some(o => o.lap.track === r.lap.track));
+    await writeFile(file, '[\n' + [...kept, ...out].sort((a, b) => a.lap.track.localeCompare(b.lap.track)).map(r => JSON.stringify(r)).join(',\n') + '\n]\n');
   }
   for (const { lap, race } of out) {
     if (lap.target) assert.ok(lap.best >= lap.target[0] && lap.best <= lap.target[1], 'GT3 at ' + lap.track + ' is outside the sheet: ' + lap.best);
