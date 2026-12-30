@@ -76,7 +76,7 @@ export type SeriesDef = {
   // Which screen plays its races and which rules run them in the background.
   screen: Id; runner: Id;
   // Fixed rounds. The rest of the calendar is drawn from `pool` each season.
-  // `week` pins the weekend (Monaco and the Indy 500 share one). `cars` widens the grid (Le Mans, Indy).
+  // `week` pins the weekend (Monaco is two weeks before the Indy 500, so a driver can try both). `cars` widens the grid (Le Mans, Indy).
   jewels?: { round: number; trackId: Id; name: string; week?: number; crown?: CrownJewel; race?: { laps?: number; minutes?: number }; cars?: number }[];
   pool: Id[];
   doubleHeaders?: boolean;      // rounds come in pairs on one weekend and track (VoltX)
