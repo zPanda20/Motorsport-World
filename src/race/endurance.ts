@@ -10,7 +10,7 @@ import { prepareContext } from './context.ts';
 import { gridOf } from './open.ts';
 import { raceControl } from '../rules/control.ts';
 import { prototypeRules } from '../rules/lmp900.ts';
-import { enduranceRules, type Stage } from '../rules/lmp1.ts';
+import { enduranceLineRules, enduranceRules, type Stage } from '../rules/lmp1.ts';
 import { withPits, type StopPlan } from '../rules/endurancePits.ts';
 import { gteCars, lmp1Cars } from './lmp1.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
@@ -136,7 +136,9 @@ export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: bool
   if (typeof plan === 'string') throw Error('Cannot run ' + setup.id + ': ' + plan);
   const es = engineSetup(setup, plan.laps);
   const rules = rulesFor(plan, plan.minutes, es.entries.map(e => e.org));
-  const ctx = { ...await prepareContext(prototypeRules, await loadEnduranceLayout(plan.layout, plan.cars)), rules };
+  // LMP900 and GT1 drive the lines with kerbs. LMP1 and GTE keep the lines their pace was fitted to.
+  const lines = plan.era === 'lmp900' ? prototypeRules : enduranceLineRules;
+  const ctx = { ...await prepareContext(lines, await loadEnduranceLayout(plan.layout, plan.cars)), rules };
   const race: Race = createRace(ctx, es, { frames: opts.frames ? 'latest' : 'none' });
   const led = es.entries.map(() => 0);
   const events: RaceEvent[] = [];
