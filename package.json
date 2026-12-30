@@ -49,6 +49,7 @@
     "capture:m3": "tsx scripts/captureM3.ts",
     "capture:m2": "tsx scripts/capture.ts --strategy",
     "sim": "tsx scripts/sim.ts",
+    "world": "tsx scripts/world.ts",
     "capture:m0": "tsx scripts/captureM0.ts",
     "capture": "tsx scripts/capture.ts"
   },
