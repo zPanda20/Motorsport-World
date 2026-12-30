@@ -73,7 +73,9 @@ const OVAL_STINT = 24;
 
 /** Every stop of a race: one of the three best plans, or on an oval even stints that the tank allows. */
 function crewPlan(track: Parameters<typeof planRace>[0], laps: number, wear: number, rng: () => number) {
-  const best = bestStrategies(track, laps, 3, undefined, wear);
+  // Of the three best plans, those with as few stops as the best one.
+  const three = bestStrategies(track, laps, 3, undefined, wear);
+  const best = three.filter(plan => plan.stops.length === three[0]!.stops.length);
   const pick = best[Math.floor(rng() * rng() * best.length)] ?? best[0]!;
   const shift = Math.floor(rng() * 3) - 1;
   if (range(track) === Infinity) return pick;

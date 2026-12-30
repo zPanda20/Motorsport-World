@@ -4,7 +4,7 @@
    "cls": "gp1",
    "era": "early-2000s",
    "track": "monza",
-   "best": 83,
+   "best": 83.533,
    "top": 372,
    "target": [
     80,
@@ -16,8 +16,8 @@
    "cls": "gp1",
    "era": "early-2000s",
    "track": "suzuka",
-   "best": 91.617,
-   "top": 345,
+   "best": 92.083,
+   "top": 346,
    "target": [
     90,
     98
@@ -28,7 +28,7 @@
    "cls": "gp1",
    "era": "early-2000s",
    "track": "monaco",
-   "best": 72.867,
+   "best": 72.833,
    "top": 296,
    "target": [
     72,
@@ -40,7 +40,7 @@
    "cls": "gp1",
    "era": "early-2000s",
    "track": "interlagos",
-   "best": 72.283,
+   "best": 72.767,
    "top": 346,
    "target": null,
    "inside": null
@@ -74,7 +74,7 @@
    "era": "early-2000s",
    "track": "laguna-seca",
    "best": 71.317,
-   "top": 285,
+   "top": 284,
    "target": [
     68.5,
     73
@@ -127,19 +127,17 @@
    "laps": 18,
    "seed": 27,
    "cars": 22,
-   "finished": 21,
-   "minutes": 27.1,
-   "winner": "gp1-insurgent-motorsport-72",
-   "margin": 8.68,
-   "bestLap": 82.867,
+   "finished": 22,
+   "minutes": 27,
+   "winner": "gp1-manor-44",
+   "margin": 10.08,
+   "bestLap": 82.717,
    "leaders": 3,
-   "stops": 33,
+   "stops": 24,
    "cautions": 0,
-   "retired": [
-    "crash"
-   ],
-   "checksum": "d997adb65484ce56",
-   "seconds": 52.8
+   "retired": [],
+   "checksum": "161414ef9be049e5",
+   "seconds": 36.2
   },
   {
    "format": "open",
@@ -150,16 +148,16 @@
    "seed": 27,
    "cars": 22,
    "finished": 22,
-   "minutes": 26.9,
-   "winner": "gp1-insurgent-motorsport-72",
-   "margin": 3.63,
-   "bestLap": 91.567,
-   "leaders": 4,
-   "stops": 27,
+   "minutes": 26.8,
+   "winner": "gp1-manor-44",
+   "margin": 0.57,
+   "bestLap": 91.317,
+   "leaders": 3,
+   "stops": 22,
    "cautions": 0,
    "retired": [],
-   "checksum": "e0e5f656a1b7dd8d",
-   "seconds": 52.5
+   "checksum": "d76c0e5dcc80827d",
+   "seconds": 38.7
   },
   {
    "format": "open",
@@ -172,14 +170,14 @@
    "finished": 22,
    "minutes": 26.5,
    "winner": "gp1-insurgent-motorsport-72",
-   "margin": 9.02,
-   "bestLap": 71.717,
-   "leaders": 2,
-   "stops": 57,
+   "margin": 12.92,
+   "bestLap": 71.233,
+   "leaders": 1,
+   "stops": 51,
    "cautions": 0,
    "retired": [],
-   "checksum": "f75a665603117ab9",
-   "seconds": 42.2
+   "checksum": "3c2dbac2f48e786d",
+   "seconds": 32.1
   },
   {
    "format": "open",
@@ -190,16 +188,16 @@
    "seed": 27,
    "cars": 24,
    "finished": 24,
-   "minutes": 28.5,
-   "winner": "r500-team-11-2",
-   "margin": 0.03,
-   "bestLap": 37.45,
+   "minutes": 28.1,
+   "winner": "r500-team-3-2",
+   "margin": 0.2,
+   "bestLap": 37.783,
    "leaders": 5,
-   "stops": 50,
+   "stops": 24,
    "cautions": 0,
    "retired": [],
-   "checksum": "3369e5579123f2d2",
-   "seconds": 48.5
+   "checksum": "ac47764628d0c07a",
+   "seconds": 34.3
   },
   {
    "format": "open",
@@ -210,16 +208,16 @@
    "seed": 27,
    "cars": 24,
    "finished": 24,
-   "minutes": 24.9,
-   "winner": "r500-team-4-2",
-   "margin": 1.95,
+   "minutes": 25,
+   "winner": "r500-team-3-1",
+   "margin": 0.48,
    "bestLap": 22.55,
-   "leaders": 3,
-   "stops": 110,
+   "leaders": 6,
+   "stops": 48,
    "cautions": 0,
    "retired": [],
-   "checksum": "c21c706af31bc5f6",
-   "seconds": 41.7
+   "checksum": "e4358ca020ecbbc2",
+   "seconds": 31.6
   },
   {
    "format": "open",
@@ -230,16 +228,16 @@
    "seed": 27,
    "cars": 24,
    "finished": 24,
-   "minutes": 26,
-   "winner": "r500-team-12-1",
-   "margin": 0.52,
-   "bestLap": 71.3,
-   "leaders": 4,
-   "stops": 43,
+   "minutes": 25.9,
+   "winner": "r500-team-10-1",
+   "margin": 12.68,
+   "bestLap": 71.633,
+   "leaders": 3,
+   "stops": 32,
    "cautions": 0,
    "retired": [],
-   "checksum": "528593b91811be52",
-   "seconds": 46.1
+   "checksum": "d948ea38df34e2a1",
+   "seconds": 33.2
   },
   {
    "format": "open",
@@ -254,12 +252,12 @@
    "winner": "raven-shadows-gen4-13",
    "margin": 0.02,
    "bestLap": 46.3,
-   "leaders": 14,
+   "leaders": 15,
    "stops": 0,
    "cautions": 0,
    "retired": [],
    "checksum": "08982896dfee19c4",
-   "seconds": 97.3
+   "seconds": 61.1
   },
   {
    "format": "open",
@@ -279,7 +277,7 @@
    "cautions": 2,
    "retired": [],
    "checksum": "b5209d716cb15c96",
-   "seconds": 29.4
+   "seconds": 19.7
   },
   {
    "format": "open",
@@ -301,7 +299,7 @@
     "crash"
    ],
    "checksum": "9a43d2048bc58e77",
-   "seconds": 68.3
+   "seconds": 42.4
   }
  ]
 }

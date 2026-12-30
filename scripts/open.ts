@@ -19,7 +19,7 @@ const sheet: Record<string, Record<string, Partial<Record<OpenEra, [number, numb
 const raceLaps: Record<string, number> = { monza: 18, suzuka: 16, monaco: 20, interlagos: 20, 'indianapolis-oval': 40, 'milwaukee-oval': 60,
   'laguna-seca': 20, 'daytona-oval': 25, 'bristol-oval': 60, 'watkins-glen-short': 20 };
 
-async function solo(trial: OpenTrial) {
+async function soloRun(trial: OpenTrial) {
   const setup = trialSetup({ ...trial, laps: 5, cautions: false });
   const session = await startOpenRace({ ...setup, grid: undefined, entries: setup.entries.slice(0, 2) });
   try {
@@ -30,13 +30,23 @@ async function solo(trial: OpenTrial) {
       driver.ext.mode = 'push'; driver.ext.modeSet = true;
       other.ext.mode = 'save'; other.ext.modeSet = true;
       if (session.race.t < 8) other.v = Math.min(other.v, 5);
-      session.advance();
+      // A puncture or a failure is luck, not pace: that run does not count.
+      if (session.advance().events.some(e => e.type === 'failure' && e.cars[0] === driver.idx)) return null;
       assert.equal(driver.ext.overtaking.tow, 0, 'The solo lap had a tow');
       top = Math.max(top, driver.v);
     }
     const row = session.result().rows.find(r => r.entryId === session.entries[driver.idx].entryId)!;
     return { best: row.bestLapMs! / 1000, top: Math.round(top * 3.6) };
   } finally { session.dispose(); }
+}
+
+/** A clean solo run: the first seed on which nothing broke. */
+async function solo(trial: OpenTrial) {
+  for (let i = 0; i < 5; i++) {
+    const run = await soloRun({ ...trial, seed: trial.seed + i });
+    if (run) return run;
+  }
+  throw Error('No clean solo run for ' + trial.cls + ' at ' + trial.track);
 }
 
 async function race(trial: OpenTrial) {
