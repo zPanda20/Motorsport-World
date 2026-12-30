@@ -34,6 +34,8 @@ export const TUNING = {
   acceptPromotion: 0.88, factoryContentInRegion: 0.3, factoryPullsOutAfterRelegation: 0.3,
   factoryEnters: 0.12, factoryLeavesAfterPoorYears: 0.35, poorYears: 3,
   expand: 0.25, poach: 0.15,
+  // The chance that a team out of money finds a backer instead of closing.
+  backer: 0.55,
   // A title challenge: part of a car's cost per car, for a faster car the next season; at most this many teams per class.
   challenge: { cost: 0.3, pace: 1.004, specPace: 1.003, teams: 2 },
 };

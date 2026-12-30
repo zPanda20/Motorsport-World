@@ -43,7 +43,7 @@ export function updateReputation(world: World, data: WorldData, year: number) {
   }
 }
 
-/** Teams that ran out of money: two winters in the red, or one far in it, ends a team. */
+/** Teams that ran out of money: after two winters in the red, or one far in it, a team finds a backer or ends. */
 function failures(world: World, data: WorldData, summary: SeasonSummary, ctx: Ctx) {
   const st = stateOf(world);
   for (const org of Object.values(world.orgs)) {
@@ -66,7 +66,12 @@ function failures(world: World, data: WorldData, summary: SeasonSummary, ctx: Ct
       if (st.debt[org.id]! >= 2) { cut(() => org.money < 0); org.money = Math.max(org.money, 0); st.debt[org.id] = 0; }
       continue;
     }
-    if (st.debt[org.id]! >= 2 || org.money < -0.6 * cost) {
+    const broke = st.debt[org.id]! >= 2 || org.money < -0.6 * cost;
+    if (broke && org.money >= -cost && ctx.rng('tiers', 'backer', summary.year, org.id).next() < TUNING.backer) {
+      // A new backer pays the debts and a part of next season: the team lives on, poorer in name only.
+      org.money = Math.round(0.4 * cost); st.debt[org.id] = 0;
+      ctx.news({ type: 'tiers/rescued', weight: 1, refs: { orgId: org.id } });
+    } else if (broke) {
       for (const g of new Set(entriesOf(world, org.id).map(e => `${e.seriesId}|${e.classId}`))) {
         const [seriesId, classId] = g.split('|') as [Id, Id];
         leave(world, summary, ctx, org.id, seriesId, classId, 'folded');
