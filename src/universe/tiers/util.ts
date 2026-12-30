@@ -64,7 +64,7 @@ export function record(world: World, summary: SeasonSummary, move: Movement) {
 
 /** What a team pays to run one car in a series for a season, in thousands. */
 export function carCost(def: SeriesDef): number {
-  return (def as SeriesDef & { money?: { carCost?: number } }).money?.carCost ?? TUNING.carCost[def.kind];
+  return def.money?.carCost ?? TUNING.carCost[def.kind];
 }
 export function seasonCost(world: World, data: WorldData, orgId: Id): number {
   return entriesOf(world, orgId).reduce((sum, e) => { const d = defOf(data, e.seriesId); return sum + (d ? carCost(d) : 0); }, 0);

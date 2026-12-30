@@ -125,7 +125,7 @@ function factories(world: World, data: WorldData, summary: SeasonSummary, ctx: C
     if (!def.factoryTeams || def.kind === 'junior' || !cycleOf(world, data, def.id)) continue;
     for (const spec of cycleOf(world, data, def.id)!.classes) {
       const cars = spec.factoryCarsPerTeam ?? spec.carsPerTeam;
-      const locked = (spec as typeof spec & { factoryLocked?: boolean }).factoryLocked ?? TUNING.lockedFactories.includes(spec.classId);
+      const locked = spec.factoryLocked ?? TUNING.lockedFactories.includes(spec.classId);
       // Where promotion runs, a newcomer starts in its home region; locked classes take factories straight in.
       const tiered = def.kind === 'world' && !!def.feeders?.length && !def.promotionOff?.includes(spec.classId) && !locked;
       if (tiered) continue;

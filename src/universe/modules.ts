@@ -2,7 +2,9 @@
 // Order matters in winter: retirements and rookies first, then tiers, then the markets.
 import type { WorldModule } from './types.ts';
 import { tiers } from './tiers/index.ts';
+import { ownerModule } from './owner/index.ts';
 
 export const modules: WorldModule[] = [
   tiers,
+  ownerModule,   // after tiers
 ];

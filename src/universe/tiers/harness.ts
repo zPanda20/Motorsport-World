@@ -33,9 +33,10 @@ export function ctxFor(world: World, data: WorldData): Ctx {
 // ── sample data: an endurance family with tiers, and two single series ──
 const cycle = (id: Id, classes: SeriesDef['cycles'][number]['classes'], rounds: number) =>
   [{ id, eraId: 'early-2000s', name: id, window: { from: 1990, to: 1990 }, notice: 1, classes, rounds, pointsId: 'std', race: { minutes: 15 } }];
-const base = { opens: { from: 1990, to: 1990 }, ownable: true, resultsOnly: false, screen: 'default', runner: 'quick', pool: [], weeks: { first: 10, last: 44 } };
+const money = (carCost: number) => ({ carCost, prizeFund: carCost * 4 });
+const base = { development: 'winter' as const, opens: { from: 1990, to: 1990 }, ownable: true, resultsOnly: false, screen: 'default', runner: 'quick', pool: [], weeks: { first: 10, last: 44 } };
 const regional = (id: Id, name: string, region: RegionId): SeriesDef => ({
-  ...base, id, name, short: id.toUpperCase(), family: 'endurance', kind: 'regional', region, discipline: 'endurance', factoryTeams: true, numberOwner: 'team',
+  ...base, id, name, short: id.toUpperCase(), family: 'endurance', kind: 'regional', region, discipline: 'endurance', factoryTeams: true, numberOwner: 'team', money: money(3500),
   cycles: cycle(`${id}-1`, [{ classId: 'lmp900', cars: 8, carsPerTeam: 2 }, { classId: 'gt1', cars: 16, carsPerTeam: 2 }], 8),
 });
 export const SAMPLE: WorldData = {
@@ -63,12 +64,12 @@ export const SAMPLE: WorldData = {
   points: [{ id: 'std', race: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], finishersOnly: true }],
   series: [
     { ...base, id: 'wec', name: 'World Endurance', short: 'WEC', family: 'endurance', kind: 'world', discipline: 'endurance', factoryTeams: true, numberOwner: 'team',
-      feeders: ['elms', 'alms', 'aplms'], relegated: 3,
+      feeders: ['elms', 'alms', 'aplms'], relegated: 3, money: money(9000),
       cycles: cycle('wec-1', [{ classId: 'lmp900', cars: 14, carsPerTeam: 2 }, { classId: 'gt1', cars: 20, carsPerTeam: 2 }], 8) },
     regional('elms', 'European Endurance', 'europe'), regional('alms', 'American Endurance', 'americas'), regional('aplms', 'Asia-Pacific Endurance', 'asia-pacific'),
-    { ...base, id: 'gp1', name: 'GP1', short: 'GP1', family: 'gp1', kind: 'single', discipline: 'single-seater', factoryTeams: true, numberOwner: 'driver',
+    { ...base, id: 'gp1', name: 'GP1', short: 'GP1', family: 'gp1', kind: 'single', discipline: 'single-seater', factoryTeams: true, numberOwner: 'driver', money: money(7000),
       cycles: cycle('gp1-1', [{ classId: 'gp1', cars: 22, carsPerTeam: 2 }], 18) },
-    { ...base, id: 'stock', name: 'Stock cars', short: 'STK', family: 'stock', kind: 'single', discipline: 'oval', factoryTeams: false, numberOwner: 'team',
+    { ...base, id: 'stock', name: 'Stock cars', short: 'STK', family: 'stock', kind: 'single', discipline: 'oval', factoryTeams: false, numberOwner: 'team', money: money(7000),
       cycles: cycle('stock-1', [{ classId: 'stock', cars: 36, carsPerTeam: 4 }], 22) },
   ],
 };
@@ -101,7 +102,7 @@ export function sampleWorld(seed: number, data: WorldData = SAMPLE, start = 2000
     player: { personId: 'player', name: 'Player', mode: 'spectator', orgIds: [], follows: [],
       stops: { 'my-race': true, 'crown-jewel': false, 'contract-expiring': false, offer: false, injury: false, 'rule-change': false, 'season-end': true, 'money-low': false, promotion: true } },
     people: {}, orgs: {}, contracts: {}, partners: {}, deals: {}, entries: {}, series: {}, effects: [], calendar: [], standings: [], races: {},
-    history: { seasons: [], transfers: [], crowns: [], races: {} }, news: [], inbox: [], phase: 'winter', modules: {}, counters: {},
+    history: { seasons: [], transfers: [], crowns: [], races: {}, results: {} }, news: [], inbox: [], phase: 'winter', modules: {}, counters: {},
   };
   const ctx = ctxFor(world, data);
   for (const def of data.series) world.series[def.id] = { id: def.id, opens: start, cycleId: def.cycles[0]!.id, health: 65, entryIds: [] };

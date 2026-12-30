@@ -84,7 +84,7 @@ export function runTiers(world: World, data: WorldData, summary: SeasonSummary, 
     const home = (org: Org) => feeders.find(f => f.region === org.region) ?? feeders[0]!;
     const atRisk = [...order].reverse().filter(id => {
       const org = world.orgs[id];
-      const locked = (spec as typeof spec & { factoryLocked?: boolean }).factoryLocked ?? TUNING.lockedFactories.includes(classId);
+      const locked = spec.factoryLocked ?? TUNING.lockedFactories.includes(classId);
       return alive(org) && !(org.kind === 'factory' && locked);
     });
     const down: Id[] = [];
