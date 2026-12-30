@@ -93,3 +93,8 @@ test('RallyX draws its own field into the world when it opens', async () => {
   assert.ok(Math.abs(thiago.ratings.pace - 88) <= 4, 'pace ' + thiago.ratings.pace);
   assert.equal(Object.keys((world.modules.rallyx as { surfaces: object }).surfaces).length, 332);
 });
+
+test("the world's calendar calls RallyX's tracks what RallyX calls them", async () => {
+  const { DATA } = await import('../src/universe/data/index.ts');
+  for (const t of rallyxTracks()) assert.equal(DATA.tracks.find(x => x.id === 'rallyx-' + t.key)?.name, t.name, t.key);
+});
