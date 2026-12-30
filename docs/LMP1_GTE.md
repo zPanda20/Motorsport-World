@@ -41,5 +41,5 @@ Solo laps are flat out, alone, dry, no tow: the fastest and slowest flying lap o
 The world's endurance series (`runner: 'endurance'`) run through `src/race/endurance.ts`: LMP900 with GT1 until the rules change, then LMP1 with GTE, and the regions' GTE-only years. The year runs at the late pace once half the field has the newer cars. Each car's own development (`entry.pace`) and its driver come on top of the class pace. The viewer's side is `src/view/enduranceView.ts`: a team wears its Garage livery where it has one for that car, else plain paint.
 
 - Wet races are left to the quick model, as in the other classes.
-- No calls and no pit stops yet. The timing shows one list for both classes.
+- No calls and no pit stops yet. The timing can show both classes together or one of them, with each class leader and best lap.
 - `npm run capture:endurance [series id]` watches a career race in a browser and compares it with the background result.

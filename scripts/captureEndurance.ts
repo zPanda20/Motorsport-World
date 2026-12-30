@@ -58,6 +58,7 @@ try {
     clearInterval(tell);
     await frame.selectOption('nav select', '30');
     await frame.click('#play');
+    if (await frame.locator('#classification').count()) await frame.selectOption('#classification', { index: 2 });
     await page.waitForTimeout(6000);
     await page.screenshot({ path: `captures/viewer-${seriesId}.png` });
     await frame.waitForFunction(() => /result/.test(document.querySelector('#leave')?.textContent ?? ''));
