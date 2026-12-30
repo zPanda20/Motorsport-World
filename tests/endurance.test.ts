@@ -5,7 +5,7 @@ import { DATA } from '../src/universe/data/index.ts';
 import { sampleWorld } from '../src/universe/sample.ts';
 import { runners } from '../src/universe/runners.ts';
 import type { RaceSetup } from '../src/universe/types.ts';
-import { enduranceFieldOf, enduranceRunner, planOf, runEnduranceRace, startEnduranceSession } from '../src/race/endurance.ts';
+import { enduranceFieldOf, enduranceRunner, planOf, runEnduranceRace, startEnduranceRace, startEnduranceSession, stopPlan } from '../src/race/endurance.ts';
 
 // A dry regional round of a new career, cut to a short race.
 function regional(): RaceSetup {
@@ -27,9 +27,9 @@ test('the world finds the endurance runner, which leaves what it cannot run to t
   assert.ok(runners.includes(enduranceRunner));
   assert.ok(DATA.series.some(s => s.runner === enduranceRunner.id && s.screen === 'viewer'));
   const setup = regional();
-  assert.deepEqual(planOf(setup), { era: 'lmp900', layout: 'fuji', laps: 3, cars: 24 });
-  assert.deepEqual(planOf(later(setup, false)), { era: 'early', layout: 'fuji', laps: 3, cars: 24 });
-  assert.deepEqual(planOf(later(setup, true)), { era: 'late', layout: 'fuji', laps: 3, cars: 24 });
+  assert.deepEqual(planOf(setup), { era: 'lmp900', layout: 'fuji', laps: 3, cars: 24, minutes: 4.7 });
+  assert.deepEqual(planOf(later(setup, false)), { era: 'early', layout: 'fuji', laps: 3, cars: 24, minutes: 4.5 });
+  assert.deepEqual(planOf(later(setup, true)), { era: 'late', layout: 'fuji', laps: 3, cars: 24, minutes: 4.3 });
   const gte = later(setup, false);
   assert.ok(enduranceRunner.canRun({ ...gte, entries: gte.entries.filter(e => e.classId === 'gte') }, DATA));
   for (const bad of [{ weather: 'wet' as const }, { trackId: 'bristol-oval' }, { laps: undefined }, { entries: setup.entries.slice(0, 1) },
@@ -67,4 +67,61 @@ test('the newer cars are quicker over a lap', async () => {
   const best = async (evo: boolean) => (await runEnduranceRace(later(regional(), evo))).fastestLap!.ms;
   const [early, late] = [await best(false), await best(true)];
   assert.ok(late < early - 2000 && late > early - 6000, early + ' against ' + late);
+});
+
+test('every car stops for fuel and tyres, team mates on different laps', async () => {
+  const setup = { ...regional(), laps: 9 };
+  const plan = planOf(setup);
+  assert.ok(typeof plan !== 'string');
+  const teams = enduranceFieldOf(setup).entries.map(e => e.org);
+  const crews = stopPlan(plan, plan.minutes, teams);
+  const laps = teams.map((_, i) => crews.stops({ entryId: '' }, i));
+  assert.ok(laps.every(l => l.length === 1 && l[0] >= 3 && l[0] <= 6));
+  teams.forEach((team, i) => teams.forEach((other, j) => { if (i < j && team === other) assert.notEqual(laps[i][0], laps[j][0]); }));
+  assert.equal(stopPlan({ ...plan, laps: 16 }, 60, teams).stops({ entryId: '' }, 0).length, 3);
+  assert.equal(stopPlan({ ...plan, laps: 3 }, 5, teams).stops({ entryId: '' }, 0).length, 0);
+
+  const session = await startEnduranceRace(setup);
+  while (!session.race.finished) session.advance();
+  const result = session.result();
+  session.dispose();
+  assert.ok(result.rows.every(r => r.status !== 'finished' || r.stops === 1));
+  const count = (type: string) => session.events.filter(e => e.type === type).length;
+  assert.equal(count('pit-in'), 24);
+  assert.equal(count('pit-release'), count('pit-out'));
+  // In at the planned lap, and out again in well under a minute.
+  for (const e of session.events) {
+    if (e.type === 'pit-in') assert.equal(e.value, laps[e.cars[0]][0]);
+    if (e.type === 'pit-out') assert.ok(e.value! > 20 && e.value! < 60, 'lane ' + e.value);
+  }
+  assert.deepEqual((await runEnduranceRace(setup)).rows, result.rows);
+});
+
+test('the team calls the pace and the stops of its own cars, and the race can be run again from the calls', async () => {
+  const base = { ...regional(), laps: 9 };
+  const setup = { ...base, entries: base.entries.map((e, i) => i === 3 ? { ...e, player: true } : e) };
+  const mine = setup.entries[3].entryId, rival = setup.entries[4].entryId;
+  const session = await startEnduranceSession(setup);
+  const events = [];
+  let packet = session.advance(3000, [{ tick: 0, entryId: mine, kind: 'mode', value: 'push' }, { tick: 0, entryId: rival, kind: 'mode', value: 'push' },
+    { tick: 0, entryId: mine, kind: 'mode', value: 'flat' }]);
+  assert.deepEqual(packet.refused, [{ entryId: rival, kind: 'mode', reason: 'Not your car' }, { entryId: mine, kind: 'mode', reason: 'Unknown pace' }]);
+  events.push(...packet.events);
+  packet = session.advance(3600, [{ tick: 0, entryId: mine, kind: 'pit', value: 'fuel' }]);
+  assert.equal(packet.refused, undefined);
+  while (!packet.result) { events.push(...packet.events); packet = session.advance(packet.frames.at(-1)!.tick + 6000, []); }
+  events.push(...packet.events);
+  session.dispose();
+  const played = packet.result.world!;
+  assert.equal(played.source, 'played');
+  assert.deepEqual(played.orders, [{ tick: 1, entryId: mine, kind: 'mode', value: 'push' }, { tick: 3001, entryId: mine, kind: 'pit', value: 'fuel' }]);
+  const car = enduranceFieldOf(setup).entries.findIndex(e => e.entryId === mine);
+  // In on the lap of the call, long before the crew's plan, and a shorter stop for fuel alone.
+  const first = events.find(e => e.type === 'pit-in' && e.cars[0] === car)!;
+  assert.ok(first.value! <= 2, 'in on lap ' + first.value);
+  assert.equal(events.find(e => e.type === 'pit-stop' && e.cars[0] === car)!.value, 6);
+  const again = await runEnduranceRace(setup, played.orders);
+  assert.equal(again.checksum, played.checksum);
+  assert.deepEqual(again.rows, played.rows);
+  assert.notEqual((await runEnduranceRace(setup)).checksum, played.checksum);
 });
