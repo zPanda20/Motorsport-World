@@ -16,7 +16,7 @@ const args = process.argv.slice(2);
 const stageList = (['early', 'late'] as const).filter(s => args.includes('--' + s));
 const chosen: Stage[] = stageList.length ? stageList : ['early', 'late'];
 const tracks = ['le-mans', 'spa', 'fuji'] as const;
-const raceLaps = { 'le-mans': 5, spa: 8, fuji: 10 };
+const raceLaps = { 'le-mans': 10, spa: 10, fuji: 12 };
 const classes = ['lmp1', 'gte'] as const;
 const clock = (s: number) => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
 

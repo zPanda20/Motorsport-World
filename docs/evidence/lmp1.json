@@ -1,0 +1,330 @@
+{
+  "early": {
+    "pace": {
+      "lmp1": {
+        "grip": 1.06,
+        "base": 0.9385,
+        "tracks": {
+          "le-mans": 0.9485,
+          "spa": 0.9086,
+          "fuji": 0.9583
+        }
+      },
+      "gte": {
+        "grip": 0.86,
+        "base": 0.91,
+        "tracks": {
+          "le-mans": 0.8864,
+          "spa": 0.9013,
+          "fuji": 0.9422
+        }
+      }
+    },
+    "solo": [
+      {
+        "track": "le-mans",
+        "classId": "lmp1",
+        "cars": 21,
+        "fastest": 203.1833333332267,
+        "slowest": 204.66666666648052,
+        "low": 202.3,
+        "high": 205.9
+      },
+      {
+        "track": "le-mans",
+        "classId": "gte",
+        "cars": 19,
+        "fastest": 234.46666666645342,
+        "slowest": 236.3666666664733,
+        "low": 234,
+        "high": 237
+      },
+      {
+        "track": "spa",
+        "classId": "lmp1",
+        "cars": 21,
+        "fastest": 120.21666666657256,
+        "slowest": 121.13333333323575,
+        "low": 119.5,
+        "high": 122
+      },
+      {
+        "track": "spa",
+        "classId": "gte",
+        "cars": 19,
+        "fastest": 136.43333333340107,
+        "slowest": 137.45000000006502,
+        "low": 136,
+        "high": 138
+      },
+      {
+        "track": "fuji",
+        "classId": "lmp1",
+        "cars": 21,
+        "fastest": 86.51666666671605,
+        "slowest": 87.30000000004105,
+        "low": 86,
+        "high": 88
+      },
+      {
+        "track": "fuji",
+        "classId": "gte",
+        "cars": 19,
+        "fastest": 98.91666666666231,
+        "slowest": 99.76666666672867,
+        "low": 98,
+        "high": 100.7
+      }
+    ],
+    "races": [
+      {
+        "track": "le-mans",
+        "laps": 10,
+        "checksum": "8031dcc125ba3afb",
+        "minutes": 36.32527777777778,
+        "finishers": 40,
+        "contacts": 60,
+        "spins": 2,
+        "passes": 661,
+        "lapping": 399,
+        "classes": [
+          {
+            "classId": "lmp1",
+            "cars": 21,
+            "winner": "Porsche Motorsport #18",
+            "fastest": 202.6499999998157,
+            "lapped": 0
+          },
+          {
+            "classId": "gte",
+            "cars": 19,
+            "winner": "Scuderia Ferrari Works Racing #52",
+            "fastest": 234.2333333331204,
+            "lapped": 19
+          }
+        ],
+        "seconds": 24.412
+      },
+      {
+        "track": "spa",
+        "laps": 10,
+        "checksum": "17847711fbec1e04",
+        "minutes": 23.045555555555556,
+        "finishers": 40,
+        "contacts": 24,
+        "spins": 1,
+        "passes": 329,
+        "lapping": 321,
+        "classes": [
+          {
+            "classId": "lmp1",
+            "cars": 21,
+            "winner": "Toyota Gazoo Racing #10",
+            "fastest": 119.71666666676194,
+            "lapped": 0
+          },
+          {
+            "classId": "gte",
+            "cars": 19,
+            "winner": "BMW Works Racing #78",
+            "fastest": 136.43333333320925,
+            "lapped": 18
+          }
+        ],
+        "seconds": 13.478
+      },
+      {
+        "track": "fuji",
+        "laps": 12,
+        "checksum": "f19bc9f888499429",
+        "minutes": 19.250833333333333,
+        "finishers": 40,
+        "contacts": 25,
+        "spins": 1,
+        "passes": 273,
+        "lapping": 398,
+        "classes": [
+          {
+            "classId": "lmp1",
+            "cars": 21,
+            "winner": "Audi Sport #1",
+            "fastest": 86.11666666658846,
+            "lapped": 0
+          },
+          {
+            "classId": "gte",
+            "cars": 19,
+            "winner": "BMW Works Racing #78",
+            "fastest": 98.53333333324383,
+            "lapped": 19
+          }
+        ],
+        "seconds": 10.708
+      }
+    ]
+  },
+  "late": {
+    "pace": {
+      "lmp1": {
+        "grip": 1.12,
+        "base": 0.9689,
+        "tracks": {
+          "le-mans": 0.9798,
+          "spa": 0.9376,
+          "fuji": 0.9894
+        }
+      },
+      "gte": {
+        "grip": 0.88,
+        "base": 0.9151,
+        "tracks": {
+          "le-mans": 0.8929,
+          "spa": 0.9016,
+          "fuji": 0.9508
+        }
+      }
+    },
+    "solo": [
+      {
+        "track": "le-mans",
+        "classId": "lmp1",
+        "cars": 21,
+        "fastest": 194.58333333324916,
+        "slowest": 195.9833333331551,
+        "low": 194,
+        "high": 197
+      },
+      {
+        "track": "le-mans",
+        "classId": "gte",
+        "cars": 19,
+        "fastest": 230.54999999979032,
+        "slowest": 232.3499999998168,
+        "low": 230,
+        "high": 233
+      },
+      {
+        "track": "spa",
+        "classId": "lmp1",
+        "cars": 21,
+        "fastest": 114.4333333334184,
+        "slowest": 115.23333333326104,
+        "low": 114,
+        "high": 115.9
+      },
+      {
+        "track": "spa",
+        "classId": "gte",
+        "cars": 19,
+        "fastest": 134.39999999987776,
+        "slowest": 135.56666666673684,
+        "low": 134,
+        "high": 136
+      },
+      {
+        "track": "fuji",
+        "classId": "lmp1",
+        "cars": 21,
+        "fastest": 82.48333333339897,
+        "slowest": 83.10000000003409,
+        "low": 82,
+        "high": 83.7
+      },
+      {
+        "track": "fuji",
+        "classId": "gte",
+        "cars": 19,
+        "fastest": 97.01666666667077,
+        "slowest": 97.70000000000107,
+        "low": 96,
+        "high": 98.7
+      }
+    ],
+    "races": [
+      {
+        "track": "le-mans",
+        "laps": 10,
+        "checksum": "29ad7c584ee33b3b",
+        "minutes": 35.62222222222223,
+        "finishers": 40,
+        "contacts": 76,
+        "spins": 3,
+        "passes": 737,
+        "lapping": 399,
+        "classes": [
+          {
+            "classId": "lmp1",
+            "cars": 21,
+            "winner": "Porsche Motorsport #16",
+            "fastest": 194.29999999982329,
+            "lapped": 0
+          },
+          {
+            "classId": "gte",
+            "cars": 19,
+            "winner": "BMW Works Racing #54",
+            "fastest": 230.43333333312376,
+            "lapped": 19
+          }
+        ],
+        "seconds": 21.474
+      },
+      {
+        "track": "spa",
+        "laps": 10,
+        "checksum": "1b8ca183bef70fae",
+        "minutes": 21.304444444444446,
+        "finishers": 40,
+        "contacts": 25,
+        "spins": 2,
+        "passes": 359,
+        "lapping": 399,
+        "classes": [
+          {
+            "classId": "lmp1",
+            "cars": 21,
+            "winner": "Porsche Motorsport #14",
+            "fastest": 113.96666666656301,
+            "lapped": 0
+          },
+          {
+            "classId": "gte",
+            "cars": 19,
+            "winner": "Aston Martin AMR #96",
+            "fastest": 134.41666666654442,
+            "lapped": 19
+          }
+        ],
+        "seconds": 12.72
+      },
+      {
+        "track": "fuji",
+        "laps": 12,
+        "checksum": "62ef4f970f4bce07",
+        "minutes": 18.518055555555556,
+        "finishers": 40,
+        "contacts": 22,
+        "spins": 1,
+        "passes": 239,
+        "lapping": 399,
+        "classes": [
+          {
+            "classId": "lmp1",
+            "cars": 21,
+            "winner": "Toyota Gazoo Racing #4",
+            "fastest": 82.01666666659207,
+            "lapped": 0
+          },
+          {
+            "classId": "gte",
+            "cars": 19,
+            "winner": "Hornet Sports #63",
+            "fastest": 96.58333333324549,
+            "lapped": 19
+          }
+        ],
+        "seconds": 11.121
+      }
+    ]
+  }
+}

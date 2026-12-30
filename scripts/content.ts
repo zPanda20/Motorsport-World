@@ -18,7 +18,8 @@ import { bodies, factorySpec } from '../src/view/factorySpec.ts';
 const root = 'content/generated/';
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-const upstream = (repo: string) => repo === 'parc-ferme-gen4' ? 'parc-ferme' : repo;
+// A namespace is a second pinned revision of a repository, kept in a folder of its own.
+const upstream = (repo: string) => repo === 'parc-ferme-gen4' ? 'parc-ferme' : repo.startsWith('livery-garage-') ? 'livery-garage' : repo;
 
 // Retain Imola and Surfers Paradise maps. Monaco is outside this catalogue.
 function adapt(key: string, bytes: Buffer) {
@@ -37,6 +38,9 @@ function adapt(key: string, bytes: Buffer) {
       .replace("import { hasPitLane, trackDef } from './track';", '');
     return Buffer.from(source);
   }
+  // The Garage's LMP1 and GTE lists, from a later revision than the other classes'.
+  if (key.startsWith('livery-garage-endurance/')) return Buffer.from(bytes.toString()
+    .replace("import type { SeriesCar } from './series';", "import type { SeriesCar } from '../../../../src/view/lmp1Series.ts';"));
   return Buffer.from(bytes.toString()
     .replace("from '../../../liveries/liveries';", "from '../../../../../../src/view/stockCars.ts';")
     .replace("import type { SeriesCar } from './series';", "import type { SeriesCar } from '../../../../src/view/series.ts';")
