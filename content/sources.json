@@ -2,7 +2,8 @@
   "revisions": {
     "livery-garage": "bd87f63e029e96bb71d38f1f79c881d8589b2c17",
     "parc-ferme": "6886484f97e4db18afda2ad10cc44af74930173b",
-    "parc-ferme-gen4": "b707c86f2da46ab0dcde2236ad2deaa6a55d49f3"
+    "parc-ferme-gen4": "b707c86f2da46ab0dcde2236ad2deaa6a55d49f3",
+    "rallyx": "fd58aaf2749b07aa93bb22533fcfb2eba29c7ff5"
   },
   "sha256": {
     "livery-garage/assets/class-1/alfa-romeo.glb": "cdd3c987b996ffdd5c48c8c1bab155ab5865e8984ab7e6cb50ed656f6c496558",
