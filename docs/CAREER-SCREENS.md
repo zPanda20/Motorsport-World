@@ -40,7 +40,7 @@ The race screen sits outside the career's own element, so the career's styles do
 
 ## The alpha's page
 
-`.github/workflows/alpha-pages.yml` runs on every push to `alpha` (documents alone don't count). It publishes two builds as one site: the current game from `dev/quick-repasses` at its usual address, unchanged, and the alpha at [/alpha/](https://zpanda20.github.io/Motorsport-World/alpha/), which opens the career without `?career`. Type check, tests or the offline check failing means nothing is published. The `github-pages` environment has to allow the branch `alpha`.
+`.github/workflows/alpha-pages.yml` runs on every push to `alpha` (documents alone don't count). It publishes two builds as one site: the current game from `dev/quick-repasses` at its usual address, unchanged, and the alpha at [/alpha/](https://zpanda20.github.io/Motorsport-World/alpha/), which opens the career without `?career`. The type check, the tests of the world, career, owner and tiers, and the offline check must pass, or nothing is published. The racing tests don't hold the page up: their own job turns red. The long racing checks (`npm run tight`, `npm run traffic` and so on) don't run here. The `github-pages` environment has to allow the branch `alpha`.
 
 A push to `dev/quick-repasses` publishes the current game alone and so takes the alpha's page away. Run the last Alpha page workflow again after that.
 
