@@ -104,7 +104,7 @@ export function backing(world: World, ctx: Ctx, org: Org) {
   if (!live.some(d => d.role === 'sponsor' || d.role === 'title')) {
     const rest = entries.filter(e => e.status !== 'factory').reduce((n, e) => n + seriesDef(data, e.seriesId).money.carCost, 0);
     if (rest <= 0) return;
-    const pay = Math.round(rest * (0.68 + org.reputation / 100 * 0.55) * rng.range(0.88, 1.12));
+    const pay = Math.round(rest * (0.74 + org.reputation / 100 * 0.5) * rng.range(0.9, 1.1));
     const partnerId = sponsorFor(world, ctx, rng.int(1e6));
     addDeal(world, ctx, { partnerId, holder: { kind: 'org', id: org.id }, role: 'title', from: year, until: year + rng.int(3), pay, effects: [] });
   }

@@ -355,7 +355,10 @@ export function rollover(world: World, ctx: Ctx) {
     const entries = entriesOfOrg(world, org.id);
     if (!entries.length) continue;
     const costs = carCosts(world, data, org.id);
-    if (org.kind !== 'factory' && org.money < -costs * 0.9 && ctx.rng('fold', org.id, year).next() < 0.7) {
+    // Deep in debt, a team closes, or finds someone to pay its bills and starts again from nothing.
+    const broke = org.kind !== 'factory' && org.money < -costs * 0.9;
+    if (broke && ctx.rng('fold', org.id, year).next() >= 0.4) org.money = 0;
+    else if (broke) {
       const classes = [...new Set(entries.map(e => e.seriesId + '|' + e.classId))];
       for (const e of entries) removeEntry(world, e.id, 'folded');
       for (const c of Object.values(world.contracts)) if (c.orgId === org.id && !c.ended) endContract(world, c.id, 'folded');
