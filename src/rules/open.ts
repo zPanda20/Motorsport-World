@@ -38,8 +38,8 @@ const gp1 = { accel: 14, brake: 18, ovalMost: OVAL_GRIP.most };
 const r500 = { length: 4.84, width: 1.99, wheelbase: 3.05, accel: 11, brake: 16 };
 export const openSpecs: Record<OpenClass, Record<OpenEra, OpenSpec>> = {
   gp1: {
-    'early-2000s': { ...gp1, length: 4.7, width: 1.85, wheelbase: 3.08, mass: 600, maxSpeed: 98, grip: 2.05, downforce: 0.00018,
-      trims: { low: { maxSpeed: 104 }, high: { maxSpeed: 88, downforce: 0.00036 } } },
+    'early-2000s': { ...gp1, length: 4.7, width: 1.85, wheelbase: 3.08, mass: 600, maxSpeed: 98, grip: 2, downforce: 0.00018,
+      trims: { low: { maxSpeed: 105 }, high: { maxSpeed: 88, downforce: 0.00036 } } },
     'late-2000s': { ...gp1, length: 4.87, width: 1.88, wheelbase: 3.13, mass: 605, maxSpeed: 96, grip: 2.1, downforce: 0.0002,
       trims: { low: { maxSpeed: 101 }, high: { maxSpeed: 87, downforce: 0.00038 } } },
     'early-2010s': { ...gp1, length: 5.08, width: 1.8, wheelbase: 3.32, mass: 640, maxSpeed: 93, grip: 2.12, downforce: 0.00021,

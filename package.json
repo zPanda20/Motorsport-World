@@ -22,6 +22,7 @@
     "capture:tight": "tsx scripts/captureTight.ts",
     "check:racing": "npm run typecheck && npm test && npm run race && npm run surfers && npm run tight && npm run stock && npm run build",
     "stock": "tsx scripts/stock.ts",
+    "open": "tsx scripts/open.ts",
     "cautions": "tsx scripts/cautions.ts",
     "capture:stock": "tsx scripts/captureStock.ts",
     "tight": "tsx scripts/mixedCircuits.ts --tight",

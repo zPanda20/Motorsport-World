@@ -1,0 +1,307 @@
+{
+ "laps": [
+  {
+   "cls": "gp1",
+   "era": "early-2000s",
+   "track": "monza",
+   "best": 83,
+   "top": 372,
+   "target": [
+    80,
+    86
+   ],
+   "inside": true
+  },
+  {
+   "cls": "gp1",
+   "era": "early-2000s",
+   "track": "suzuka",
+   "best": 91.617,
+   "top": 345,
+   "target": [
+    90,
+    98
+   ],
+   "inside": true
+  },
+  {
+   "cls": "gp1",
+   "era": "early-2000s",
+   "track": "monaco",
+   "best": 72.867,
+   "top": 296,
+   "target": [
+    72,
+    75
+   ],
+   "inside": true
+  },
+  {
+   "cls": "gp1",
+   "era": "early-2000s",
+   "track": "interlagos",
+   "best": 72.283,
+   "top": 346,
+   "target": null,
+   "inside": null
+  },
+  {
+   "cls": "r500",
+   "era": "early-2000s",
+   "track": "indianapolis-oval",
+   "best": 39.05,
+   "top": 383,
+   "target": [
+    38.6,
+    40
+   ],
+   "inside": true
+  },
+  {
+   "cls": "r500",
+   "era": "early-2000s",
+   "track": "milwaukee-oval",
+   "best": 23.05,
+   "top": 301,
+   "target": [
+    22,
+    24
+   ],
+   "inside": true
+  },
+  {
+   "cls": "r500",
+   "era": "early-2000s",
+   "track": "laguna-seca",
+   "best": 71.317,
+   "top": 285,
+   "target": [
+    68.5,
+    73
+   ],
+   "inside": true
+  },
+  {
+   "cls": "stock",
+   "era": "early-2000s",
+   "track": "daytona-oval",
+   "best": 47.633,
+   "top": 302,
+   "target": [
+    47,
+    49.5
+   ],
+   "inside": true
+  },
+  {
+   "cls": "stock",
+   "era": "early-2000s",
+   "track": "bristol-oval",
+   "best": 15.083,
+   "top": 225,
+   "target": [
+    14.9,
+    15.5
+   ],
+   "inside": true
+  },
+  {
+   "cls": "stock",
+   "era": "early-2000s",
+   "track": "watkins-glen-short",
+   "best": 71.45,
+   "top": 286,
+   "target": [
+    70.5,
+    74
+   ],
+   "inside": true
+  }
+ ],
+ "races": [
+  {
+   "format": "open",
+   "cls": "gp1",
+   "era": "early-2000s",
+   "track": "monza",
+   "laps": 18,
+   "seed": 27,
+   "cars": 22,
+   "finished": 21,
+   "minutes": 27.1,
+   "winner": "gp1-insurgent-motorsport-72",
+   "margin": 8.68,
+   "bestLap": 82.867,
+   "leaders": 3,
+   "stops": 33,
+   "cautions": 0,
+   "retired": [
+    "crash"
+   ],
+   "checksum": "d997adb65484ce56",
+   "seconds": 52.8
+  },
+  {
+   "format": "open",
+   "cls": "gp1",
+   "era": "early-2000s",
+   "track": "suzuka",
+   "laps": 16,
+   "seed": 27,
+   "cars": 22,
+   "finished": 22,
+   "minutes": 26.9,
+   "winner": "gp1-insurgent-motorsport-72",
+   "margin": 3.63,
+   "bestLap": 91.567,
+   "leaders": 4,
+   "stops": 27,
+   "cautions": 0,
+   "retired": [],
+   "checksum": "e0e5f656a1b7dd8d",
+   "seconds": 52.5
+  },
+  {
+   "format": "open",
+   "cls": "gp1",
+   "era": "early-2000s",
+   "track": "monaco",
+   "laps": 20,
+   "seed": 27,
+   "cars": 22,
+   "finished": 22,
+   "minutes": 26.5,
+   "winner": "gp1-insurgent-motorsport-72",
+   "margin": 9.02,
+   "bestLap": 71.717,
+   "leaders": 2,
+   "stops": 57,
+   "cautions": 0,
+   "retired": [],
+   "checksum": "f75a665603117ab9",
+   "seconds": 42.2
+  },
+  {
+   "format": "open",
+   "cls": "r500",
+   "era": "early-2000s",
+   "track": "indianapolis-oval",
+   "laps": 40,
+   "seed": 27,
+   "cars": 24,
+   "finished": 24,
+   "minutes": 28.5,
+   "winner": "r500-team-11-2",
+   "margin": 0.03,
+   "bestLap": 37.45,
+   "leaders": 5,
+   "stops": 50,
+   "cautions": 0,
+   "retired": [],
+   "checksum": "3369e5579123f2d2",
+   "seconds": 48.5
+  },
+  {
+   "format": "open",
+   "cls": "r500",
+   "era": "early-2000s",
+   "track": "milwaukee-oval",
+   "laps": 60,
+   "seed": 27,
+   "cars": 24,
+   "finished": 24,
+   "minutes": 24.9,
+   "winner": "r500-team-4-2",
+   "margin": 1.95,
+   "bestLap": 22.55,
+   "leaders": 3,
+   "stops": 110,
+   "cautions": 0,
+   "retired": [],
+   "checksum": "c21c706af31bc5f6",
+   "seconds": 41.7
+  },
+  {
+   "format": "open",
+   "cls": "r500",
+   "era": "early-2000s",
+   "track": "laguna-seca",
+   "laps": 20,
+   "seed": 27,
+   "cars": 24,
+   "finished": 24,
+   "minutes": 26,
+   "winner": "r500-team-12-1",
+   "margin": 0.52,
+   "bestLap": 71.3,
+   "leaders": 4,
+   "stops": 43,
+   "cautions": 0,
+   "retired": [],
+   "checksum": "528593b91811be52",
+   "seconds": 46.1
+  },
+  {
+   "format": "open",
+   "cls": "stock",
+   "era": "early-2000s",
+   "track": "daytona-oval",
+   "laps": 25,
+   "seed": 27,
+   "cars": 24,
+   "finished": 24,
+   "minutes": 20.2,
+   "winner": "raven-shadows-gen4-13",
+   "margin": 0.02,
+   "bestLap": 46.3,
+   "leaders": 14,
+   "stops": 0,
+   "cautions": 0,
+   "retired": [],
+   "checksum": "08982896dfee19c4",
+   "seconds": 97.3
+  },
+  {
+   "format": "open",
+   "cls": "stock",
+   "era": "early-2000s",
+   "track": "bristol-oval",
+   "laps": 60,
+   "seed": 27,
+   "cars": 24,
+   "finished": 24,
+   "minutes": 24.4,
+   "winner": "nismo-gen4-32",
+   "margin": 0.33,
+   "bestLap": 14.983,
+   "leaders": 4,
+   "stops": 65,
+   "cautions": 2,
+   "retired": [],
+   "checksum": "b5209d716cb15c96",
+   "seconds": 29.4
+  },
+  {
+   "format": "open",
+   "cls": "stock",
+   "era": "early-2000s",
+   "track": "watkins-glen-short",
+   "laps": 20,
+   "seed": 27,
+   "cars": 24,
+   "finished": 23,
+   "minutes": 32,
+   "winner": "raven-shadows-gen4-80",
+   "margin": 0.5,
+   "bestLap": 71.417,
+   "leaders": 3,
+   "stops": 28,
+   "cautions": 2,
+   "retired": [
+    "crash"
+   ],
+   "checksum": "9a43d2048bc58e77",
+   "seconds": 68.3
+  }
+ ]
+}
