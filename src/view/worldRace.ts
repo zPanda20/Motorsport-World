@@ -7,6 +7,7 @@ import { openClasses, openEras } from '../rules/open.ts';
 import { stockTracks } from '../race/stockTracks.ts';
 import { layouts } from '../race/catalogue.ts';
 import type { RaceCar } from 'race-manager-3d-engine/render';
+import type { CallSpec } from './calls.ts';
 
 export type WorldView = {
   /** `format` picks the viewer's branch: 'stock' is its Gen 4 one, 'open' the plain single-class one. */
@@ -17,12 +18,33 @@ export type WorldView = {
   field: { seed: number; laps: number; weather: string; entries: ViewEntry[] };
   layout(): Promise<TrackDef>;
   cars(): Promise<RaceCar[]>;
+  /** The calls a player can make in this race (src/view/calls.ts). Absent: watch only. */
+  calls?: CallSpec;
 };
 export type ViewEntry = {
   entryId: string; classId: string; model: string; make: string; teamName: string; livery?: string;
   org: string; car: number; colours: [string, string];
   driver: { id: string; name: string; code: string; number: number; team: string };
 };
+
+// Parc Fermé's rules take these: a driving mode, and a stop on the next lap past the pit entry or not at all.
+const TYRES = ['Soft', 'Medium', 'Hard', 'Inter', 'Wet'];
+const mode = (label: string, value: string, index: number) => ({ kind: 'mode', value, label, lit: { channel: 'mode', value: index } });
+function openCalls(stock: boolean): CallSpec {
+  return {
+    buttons: [mode('Push', 'push', 0), mode('Balanced', 'balanced', 1), mode('Save', 'save', 2),
+      ...(stock ? [{ kind: 'pit', value: 'medium', label: 'Box' }]
+        : [{ kind: 'pit', value: 'soft', label: 'Box soft' }, { kind: 'pit', value: 'medium', label: 'Box medium' }, { kind: 'pit', value: 'hard', label: 'Box hard' }]),
+      { kind: 'pit', value: 'stay', label: 'Stay out' }],
+    info(read) {
+      const plan = Math.round(read('plan')), fuel = read('fuel');
+      return (stock ? 'Tyres ' : TYRES[Math.round(read('tyre'))] + ' ') + Math.round(read('wear') * 100) + '%' +
+        (fuel >= 0 ? ' · Fuel ' + fuel.toFixed(1) + ' laps' : '') +
+        ' · Stops ' + Math.round(read('stops')) +
+        (plan ? ' · Box lap ' + Math.floor(plan / 16) + (stock ? '' : ' ' + TYRES[Math.floor((plan % 16) / 2)].toLowerCase()) : '');
+    },
+  };
+}
 
 const MAKES: Record<string, string> = { bmw: 'BMW', mclaren: 'McLaren', 'aston-martin': 'Aston Martin' };
 const NAMES: Record<string, string> = { monaco: 'Monaco', hockenheim: 'Hockenheim' };
@@ -49,6 +71,7 @@ function open(setup: RaceSetup): WorldView {
       // Monaco comes from a later revision of Parc Fermé than the other circuits, with its cameras beside it.
       return layout === 'monaco' ? { ...def, cameras: (await import('../../content/generated/parc-ferme-gen4/tracks/cameras/monaco.json')).default } as unknown as TrackDef : def;
     },
+    calls: kind.cls === 'gt3' ? undefined : openCalls(kind.cls === 'stock'),
     cars: async () => kind.cls === 'gt3' ? (await import('./gt3Cars.ts')).loadGt3Field(entries)
       : (await import('./openCars.ts')).loadOpenField(entries, kind.cls === 'stock' ? null : kind.era),
   };

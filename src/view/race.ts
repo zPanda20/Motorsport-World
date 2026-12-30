@@ -27,7 +27,8 @@ import { SteadyCamera } from './steady.ts';
 import { leadFirst } from './tv.ts';
 import { worldViews } from './worldRace.ts';
 import type { ViewerHandover } from './viewerScreen.ts';
-import type { RaceResult } from '../universe/types.ts';
+import { callsPanel, type CallsPanel } from './calls.ts';
+import type { RaceOrder, RaceResult } from '../universe/types.ts';
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
@@ -95,6 +96,7 @@ document.body.innerHTML = `
       <button id="restart">Restart</button>
     </nav>
     <div id="management"></div>
+    <div id="calls"></div>
     <button id="tv" aria-keyshortcuts="Escape">Auto TV</button>
     <button id="gap" title="Switch between gap to leader and interval to car ahead">Gap to leader</button>
     <details id="keys"><summary>Race controls</summary>
@@ -128,7 +130,15 @@ if (exhibition && !world) document.querySelector<HTMLAnchorElement>('#setup')!.h
 // Leaving early hands the race back to the world, which finishes it in the background.
 let worldResult: RaceResult | undefined;
 const leave = document.querySelector<HTMLButtonElement>('#leave');
-if (leave && handover) leave.onclick = () => handover.done(worldResult ? { result: worldResult, orders: worldResult.orders } : { orders: [] });
+// The player's calls in a race of the world: waiting for the next packet, and those the race took so far.
+const calls: RaceOrder[] = [];
+const made: RaceOrder[] = [];
+// From a career the player's own cars; in a trial (`calls=1`) the first team's.
+const callOrgs = handover ? (handover.ticket.mode === 'calls' ? handover.ticket.orgIds : []) : world && params.has('calls') ? [world.field.entries[0].org] : [];
+const callCars = world?.calls ? world.field.entries.flatMap((e, index) => callOrgs.includes(e.org) ? [{ entryId: e.entryId, index, label: '#' + e.driver.number + ' ' + e.driver.code }] : []) : [];
+const panel: CallsPanel | undefined = callCars.length ? callsPanel(document.querySelector('#calls')!, callCars, world!.calls!, order => calls.push({ ...order, tick: 0 })) : undefined;
+// Leaving early hands back the calls made so far: the world finishes the race with them.
+if (leave && handover) leave.onclick = () => handover.done(worldResult ? { result: worldResult, orders: worldResult.orders } : { orders: made });
 const status = document.querySelector('output')!;
 const play = document.querySelector<HTMLButtonElement>('#play')!;
 const speed = document.querySelector<HTMLSelectElement>('nav select')!;
@@ -336,6 +346,11 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     }
     controls.update(telemetry, result);
   }
+  if (panel) {
+    const places = standingsAt(tl, clock.t);
+    panel.update((i, name) => sampleChannel(tl, clock.t, i, name), i => places.findIndex(row => row.car === i) + 1);
+    if (result) panel.end();
+  }
   const driver = setup.entries[car].driver;
   const kph = Math.round(sampleCar(tl, clock.t, car).speed * 3.6);
   const condition = stock ? '' : open ? ' · Stops ' + Math.round(sampleChannel(tl, clock.t, car, 'stops')) : sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Off track'
@@ -509,6 +524,9 @@ async function watch() {
           trafficLog.push(...data.traffic);
           firstFlag ??= data.traffic.find(update => update.first !== undefined);
         }
+        if (data.made) made.push(...data.made);
+        if (data.refused?.length) panel?.notice(data.refused.map(r =>
+          (callCars.find(c => c.entryId === r.entryId)?.label ?? '') + ' · ' + r.reason).join(' · '));
         if (data.updates) updates.push(...data.updates);
         if (data.pair) reports = data.pair;
         if (data.result) {
@@ -602,11 +620,11 @@ async function watch() {
       }
       // Keep the management window short. Orders go into the first unsimulated
       // tick. At high playback rates the worker may be up to 3 s ahead.
-      const ahead = team ? Math.max(0.4, clock.speed / 10) : 4 + clock.speed;
+      const ahead = team || panel ? Math.max(0.4, clock.speed / 10) : 4 + clock.speed;
       if (!pending && !result && (!strategy || !clock.paused) &&
-          (orders.length || tl.newest - clock.t < ahead / 2)) {
+          (orders.length || calls.length || tl.newest - clock.t < ahead / 2)) {
         const tick = Math.ceil(Math.max(tl.newest + 0.04, clock.t + ahead) * TICK_RATE);
-        post({ type: 'advance', tick, orders: orders.splice(0) });
+        post({ type: 'advance', tick, orders: orders.splice(0), calls: calls.splice(0) });
         pending = true;
       }
       if (!strategy && tl.newest === 0) return;

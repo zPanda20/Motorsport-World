@@ -42,3 +42,9 @@ a { color: inherit }
   #rows:not(.compact) small { display: inline; padding-left: 4px }
   nav { margin: 4px 0 }
 }
+.calls section { margin: 6px 0; padding-top: 6px; border-top: 1px solid #444 }
+.calls section > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px }
+.calls button { padding: 3px 2px; font-size: 12px; line-height: 1.2; min-height: 40px }
+.calls button[aria-pressed=true] { background: #ffdf6d; color: #111; border-color: #ffdf6d }
+.calls kbd { display: block; font: bold 11px ui-monospace, monospace; opacity: .75 }
+.calls small { color: #ccc }

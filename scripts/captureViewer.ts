@@ -12,6 +12,8 @@ import { sampleWorld } from '../src/universe/sample.ts';
 import { runners } from '../src/universe/runners.ts';
 
 const only = process.argv[2];
+// `calls`: the player makes calls from the keyboard, and the runner must give the same race from those orders.
+const playing = process.argv[3] === 'calls';
 const server = await createServer({ server: { port: 5198, strictPort: true }, logLevel: 'warn' });
 await server.listen();
 const base = 'http://localhost:5198/';
@@ -39,13 +41,17 @@ try {
     assert.ok(event, 'no ' + seriesId + ' event in a new career');
     // The check does not play the weeks before it.
     event.status = 'open';
-    const ticket = openRace(world, event.id, 'watch');
+    if (playing && seriesId === 'gt3-world') continue;
+    const ticket = openRace(world, event.id, playing ? 'calls' : 'watch');
+    // The check plays a team in the middle of the grid, whoever the career's player is.
+    if (playing) ticket.mode = 'calls';
+    if (playing) ticket.orgIds = [ticket.setup.entries[Math.floor(ticket.setup.entries.length / 2)].orgId];
     const series = DATA.series.find(s => s.id === seriesId)!;
     assert.equal(ticket.screen, series.screen);
     const runner = runners.find(r => r.id === series.runner)!;
     assert.ok(runner.canRun(ticket.setup, DATA), seriesId + ' cannot run ' + ticket.setup.trackId);
     console.log(seriesId, ticket.setup.trackId, ticket.setup.entries.length, 'cars');
-    const expected = await runner.run(ticket.setup, [], DATA);
+    const expected = playing ? undefined : await runner.run(ticket.setup, [], DATA);
     console.log('background race done');
 
     await page.goto(base + '__viewer-check.html');
@@ -56,8 +62,21 @@ try {
     await frame.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#play')?.disabled || /failed/.test(document.querySelector('output')?.textContent ?? ''));
     assert.doesNotMatch(await frame.locator('output').first().textContent() ?? '', /failed/);
     clearInterval(tell);
-    await frame.selectOption('nav select', '30');
+    await frame.selectOption('nav select', playing ? '6' : '30');
     await frame.click('#play');
+    if (playing) {
+      assert.ok(await frame.locator('#calls button').count() >= 5, 'no calls panel');
+      // First car: save, then a stop, then push. Second car, if the team has one: push.
+      await page.waitForTimeout(4000);
+      await frame.locator('body').press('e');
+      await frame.locator('body').press('a');
+      await page.waitForTimeout(5000);
+      await frame.locator('body').press('r');
+      await page.waitForTimeout(3000);
+      await page.screenshot({ path: `captures/calls-${seriesId}.png` });
+      await frame.locator('body').press('q');
+      await frame.selectOption('nav select', '30');
+    }
     await page.waitForTimeout(6000);
     await page.screenshot({ path: `captures/viewer-${seriesId}.png` });
     await frame.waitForFunction(() => /result/.test(document.querySelector('#leave')?.textContent ?? ''));
@@ -66,9 +85,20 @@ try {
     await page.waitForFunction(() => (window as never as { exit: unknown }).exit);
     const exit = await page.evaluate(() => (window as never as { exit: RaceScreenExit }).exit);
     assert.ok(exit.result, 'no result from the screen');
-    assert.equal(exit.result.source, 'watched');
-    assert.equal(exit.result.checksum, expected.checksum, seriesId + ': the watched race differs from the background one');
-    assert.deepEqual(exit.result.rows, expected.rows);
+    if (playing) {
+      assert.equal(exit.result.source, 'played');
+      assert.ok(exit.orders.length >= 3, 'the calls did not come back');
+      assert.deepEqual(exit.result.orders, exit.orders);
+      const again = await runner.run(ticket.setup, exit.orders, DATA);
+      assert.equal(again.checksum, exit.result.checksum, seriesId + ': the runner gives another race from the same calls');
+      assert.deepEqual(again.rows, exit.result.rows);
+      const mine = exit.result.rows.filter(r => exit.orders.some(o => o.entryId === r.entryId));
+      console.log('  calls', JSON.stringify(exit.orders), 'stops', mine.map(r => r.stops));
+    } else {
+      assert.equal(exit.result.source, 'watched');
+      assert.equal(exit.result.checksum, expected!.checksum, seriesId + ': the watched race differs from the background one');
+      assert.deepEqual(exit.result.rows, expected!.rows);
+    }
     assert.equal(await page.locator('iframe').count(), 0);
     console.log(JSON.stringify({ series: seriesId, track: ticket.setup.trackId, cars: ticket.setup.entries.length,
       winner: exit.result.rows[0].entryId, checksum: exit.result.checksum }));
