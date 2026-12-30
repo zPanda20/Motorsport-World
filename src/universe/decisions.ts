@@ -1,6 +1,6 @@
 // The one door for decisions. Modules bring their own types; the core has two for the player's settings.
 import type { Ctx, Decision, Verdict, World, WorldData, WorldModule } from './types.ts';
-import { makeCtx } from './build.ts';
+import { followOwn, makeCtx } from './build.ts';
 import { modules } from './modules.ts';
 import { DEFAULT_STOPS } from './create.ts';
 
@@ -28,14 +28,15 @@ function verdict(world: World, d: Decision, ctx: Ctx): Verdict {
   catch (error) { return { ok: false, reason: error instanceof Error ? error.message : String(error) }; }
 }
 export function checkDecision(world: World, d: Decision, data: WorldData): Verdict {
-  const copy = structuredClone(world);
-  return verdict(copy, d, makeCtx(copy, data));
+  // A check reads and never writes, so it gets the world itself: a page asks once per button.
+  return verdict(world, d, makeCtx(world, data));
 }
 export function applyDecision(world: World, d: Decision, data: WorldData): World {
   const copy = structuredClone(world), ctx = makeCtx(copy, data);
   const v = verdict(copy, d, ctx);
   if (!v.ok) throw Error(v.reason);
   owner(d.type)!.apply?.[d.type]?.(copy, d, ctx);
+  followOwn(copy);
   copy.revision++;
   return copy;
 }
