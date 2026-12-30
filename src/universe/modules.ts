@@ -5,10 +5,12 @@ import { tiers } from './tiers/index.ts';
 import { ownerModule } from './owner/index.ts';
 import { rallyxModule } from '../series/rallyx/module.ts';
 import { voltxModule } from '../series/voltx/module.ts';
+import { ballastModule } from '../series/gt3/ballast.ts';
 
 export const modules: WorldModule[] = [
   tiers,
   ownerModule,   // after tiers
   rallyxModule,  // RallyX's own teams and drivers when it opens, and what its races need to know
   voltxModule,
+  ballastModule, // GT3's success ballast
 ];

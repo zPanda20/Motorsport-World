@@ -24,6 +24,8 @@ export function race(page: Page): PageView {
   const others = events.filter(x => x.id !== e.id && x.mine && x.week === e.week && x.status !== 'done');
   const classes = [...new Set(setup.entries.map(x => x.classId))];
   const look = face(page, e);
+  // GT3's success ballast, in kilos per car. Other series don't have it.
+  const ballast = setup.rules.ballast as Record<Id, number> | undefined, weighed = Boolean(ballast) && !setup.rules.ballastFree, loads = Object.values(ballast ?? {});
   const length = setup.laps ? plural(setup.laps, 'lap') : setup.minutes ? setup.minutes + ' minutes' : '';
   return {
     title: e.name,
@@ -31,7 +33,7 @@ export function race(page: Page): PageView {
       big: true, map: e.trackId, colours: look.colours, car: mine[0] ?? look.car,
       kicker: html`${link('standings/' + e.seriesId, roundText(page, e))}${e.track.name === e.name ? '' : ', at ' + e.track.name}${e.crown ? html` <span class="tag crown">Triple Crown</span>` : none}`,
       body: html`<dl class="facts"><div><dt>Distance</dt><dd>${length || 'Set by the series'}</dd></div><div><dt>Track</dt><dd>${e.track.lapKm.toFixed(2)} km ${e.track.kind}</dd></div>
-        <div><dt>Weather</dt><dd>${weather[setup.weather]}${setup.night ? ', into the night' : ''}</dd></div><div><dt>Cars</dt><dd>${setup.entries.length}</dd></div></dl>`,
+        <div><dt>Weather</dt><dd>${weather[setup.weather]}${setup.night ? ', into the night' : ''}</dd></div><div><dt>Cars</dt><dd>${setup.entries.length}</dd></div>${ballast ? html`<div><dt>Success ballast</dt><dd>${!weighed ? 'None at a crown jewel' : loads.length ? plural(loads.length, 'car') + ', up to ' + Math.max(...loads) + ' kg' : 'Nobody yet'}</dd></div>` : none}</dl>`,
     },
     body: html`<section class="choices">
         ${calls ? html`<div>${page.race('Make the calls', e.id, 'calls', { main: true })}<p>You decide when your cars stop and how hard they push. Your staff handle what you leave.</p></div>` : none}
@@ -39,8 +41,8 @@ export function race(page: Page): PageView {
         <div>${page.race(mine.length ? 'Let your staff run it' : 'See the result', e.id, 'staff', { main: !canWatch })}<p>Straight to the result.${canWatch ? '' : ' ' + show}</p></div>
       </section>
       ${others.length ? html`<p class="notice">You also race in ${others.map((o, i) => html`${i ? ' and ' : ''}${link('race/' + o.id, o.name)}`)} this week. You can watch one after the other.</p>` : none}
-      ${classes.map(c => html`<section><h2>${classes.length > 1 ? data.classes.find(x => x.id === c)?.name : 'Entries'}</h2><table><thead><tr><th class="num">No.</th><th>Team</th><th>${data.classes.find(x => x.id === c)!.driversPerCar > 1 ? 'Drivers' : 'Driver'}</th><th>Make</th><th></th></tr></thead>
-        <tbody>${setup.entries.filter(x => x.classId === c).sort((a, b) => Number(b.player ?? 0) - Number(a.player ?? 0)).map(x => html`<tr class="${x.player ? 'mine' : ''}"><td class="pos">${x.number}</td><td>${teamLink(world, x.orgId)}</td>
+      ${classes.map(c => html`<section><h2>${classes.length > 1 ? data.classes.find(x => x.id === c)?.name : 'Entries'}</h2><table><thead><tr><th class="num">No.</th><th>Team</th>${weighed ? html`<th class="num">Ballast</th>` : none}<th>${data.classes.find(x => x.id === c)!.driversPerCar > 1 ? 'Drivers' : 'Driver'}</th><th>Make</th><th></th></tr></thead>
+        <tbody>${setup.entries.filter(x => x.classId === c).sort((a, b) => Number(b.player ?? 0) - Number(a.player ?? 0) || (ballast?.[b.entryId] ?? 0) - (ballast?.[a.entryId] ?? 0)).map(x => html`<tr class="${x.player ? 'mine' : ''}"><td class="pos">${x.number}</td><td>${teamLink(world, x.orgId)}</td>${weighed ? html`<td class="num">${ballast![x.entryId] ? ballast![x.entryId] + ' kg' : ''}</td>` : none}
         <td>${names(page, x.driverIds)}</td><td>${data.makes.find(m => m.id === x.makeId)?.name}</td><td class="ride">${carPicture(world, x, 'side')}</td></tr>`)}</tbody></table></section>`)}`,
   };
 }
