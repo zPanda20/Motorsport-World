@@ -1,6 +1,6 @@
 import { mixedLayout } from './multiclass.ts';
 import { enduranceLayout } from './lmp1.ts';
-import { enduranceRules } from '../rules/lmp1.ts';
+import { enduranceLineRules, enduranceRules } from '../rules/lmp1.ts';
 import { controlMode, raceControl } from '../rules/control.ts';
 import { prototypeRules } from '../rules/lmp900.ts';
 import { loadLayout, parseExhibition, trialContext, exhibitionField } from './trial.ts';
@@ -41,7 +41,7 @@ async function run(strategy: boolean, ref?: SessionRef, trial?: string) {
   if (ref && strategy) throw Error('Career race authority is fixed');
   const event = ref && (await savedEvent(ref, true)).event;
   const ctx = exhibition?.format === 'lmp1'
-    ? { ...await prepareContext(prototypeRules, enduranceLayout(await loadLayout(exhibition.track), exhibition.size)), rules: enduranceRules(exhibition.stage, controlMode(new URLSearchParams(trial)), exhibition.track, exhibition.size) }
+    ? { ...await prepareContext(enduranceLineRules, enduranceLayout(await loadLayout(exhibition.track), exhibition.size)), rules: enduranceRules(exhibition.stage, controlMode(new URLSearchParams(trial)), exhibition.track, exhibition.size) }
     : exhibition?.format === 'mixed'
     ? { ...await prepareContext(prototypeRules, mixedLayout(await loadLayout(exhibition.track), exhibition.size)), rules: raceControl(controlMode(new URLSearchParams(trial)), exhibition.track, exhibition.size) }
     : exhibition?.format === 'lmp900' ? await prepareContext(prototypeRules, await loadLayout(exhibition.track))

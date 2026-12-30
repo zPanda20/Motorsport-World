@@ -9,7 +9,7 @@ import { prepareContext } from '../src/race/context.ts';
 import { enduranceField, enduranceLayout, firstModel, type EnduranceTrial } from '../src/race/lmp1.ts';
 import { startSession } from '../src/race/session.ts';
 import { prototypeRules } from '../src/rules/lmp900.ts';
-import { enduranceRules, pace, targets, type EnduranceClass, type Stage } from '../src/rules/lmp1.ts';
+import { enduranceLineRules, enduranceRules, pace, targets, type EnduranceClass, type Stage } from '../src/rules/lmp1.ts';
 import type { Layout } from '../src/race/catalogue.ts';
 
 const args = process.argv.slice(2);
@@ -24,7 +24,7 @@ const lines = new Map<string, RaceContext>();
 async function context(track: string) {
   if (!lines.has(track)) {
     const def = JSON.parse(await readFile('content/generated/parc-ferme/tracks/' + track + '.json', 'utf8'));
-    lines.set(track, await prepareContext(prototypeRules, enduranceLayout(def, 40)));
+    lines.set(track, await prepareContext(enduranceLineRules, enduranceLayout(def, 40)));
   }
   return lines.get(track)!;
 }

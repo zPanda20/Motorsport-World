@@ -69,7 +69,7 @@ test('a weekend without a picture gives the world a whole result, the same every
   assert.equal(first.rows.find(row => row.entryId === first.pole)!.grid, 1);
   assert.ok(first.rows[0]!.status === 'finished' && first.rows[0]!.laps === 4 && first.rows[0]!.timeMs! > 0);
   assert.ok(first.fastestLap && first.rows.some(row => row.entryId === first.fastestLap!.entryId && row.bestLapMs === first.fastestLap!.ms));
-  assert.deepEqual(first.engine, { runner: 'voltx', rules: 27, engine: '0.7.0' });
+  assert.deepEqual(first.engine, { runner: 'voltx', rules: 27, engine: '0.8.0' });
   assert.deepEqual(first.orders, []);
 
   const again = await voltxRunner.run(structuredClone(setup), [], data);

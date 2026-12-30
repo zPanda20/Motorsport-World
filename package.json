@@ -62,7 +62,7 @@
     "capture": "tsx scripts/capture.ts"
   },
   "dependencies": {
-    "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/367fe7215ccaf679c005f22a18d82ef52c2cbfa2",
+    "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/f32fd59a56974c8f042b9b855d6f48fad792325c",
     "three": "0.188.0"
   },
   "devDependencies": {

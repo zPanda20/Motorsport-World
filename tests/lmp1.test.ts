@@ -8,7 +8,7 @@ import { prepareContext } from '../src/race/context.ts';
 import { enduranceField, enduranceLayout, firstModel, gteCars, lmp1Cars, parseEndurance } from '../src/race/lmp1.ts';
 import { startSession } from '../src/race/session.ts';
 import { prototypeRules } from '../src/rules/lmp900.ts';
-import { enduranceRules, isEnduranceRules, targets } from '../src/rules/lmp1.ts';
+import { enduranceLineRules, enduranceRules, isEnduranceRules, targets } from '../src/rules/lmp1.ts';
 import { mixedRules } from '../src/rules/mixed.ts';
 
 const stages = ['early', 'late'] as const;
@@ -50,7 +50,7 @@ test('the address of a race is checked', () => {
 
 test('LMP1 and GTE lap alone inside the target times at Fuji, and a short race is the same twice', async () => {
   const def = JSON.parse(await readFile('content/generated/parc-ferme/tracks/fuji.json', 'utf8'));
-  const base = await prepareContext(prototypeRules, enduranceLayout(def, 20));
+  const base = await prepareContext(enduranceLineRules, enduranceLayout(def, 20));
   assert.ok(!isEnduranceRules(mixedRules));
   for (const stage of stages) {
     const rules = enduranceRules(stage, 'auto', 'fuji', 20);
