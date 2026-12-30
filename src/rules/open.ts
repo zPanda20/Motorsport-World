@@ -1,4 +1,4 @@
-import type { RulesPlugin, TrackDef } from 'stock-engine';
+import type { RulesPlugin, TrackDef } from 'race-manager-3d-engine';
 import { openWheel, type OpenWheelCar, type OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
 import { planRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/pits.ts';
 import type { Tuning } from '../../content/generated/parc-ferme-gen4/rules/openwheel/tuning.ts';

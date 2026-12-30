@@ -1,13 +1,13 @@
 // Solo laps for an open-wheel class with trial numbers: npx tsx scripts/openTune.ts gp1 early-2000s '{"maxSpeed":98}' monza suzuka
 import { readFile } from 'node:fs/promises';
-import { createRace, createRaceContext, initPhysics, raceResults, step, Track } from 'stock-engine';
+import { createRace, createRaceContext, initPhysics, raceResults, step, Track } from 'race-manager-3d-engine';
 import { openRules, trimFor, type OpenClass, type OpenEra } from '../src/rules/open.ts';
 import { stockField } from '../src/race/stockField.ts';
 const [cls, era, json, ...ids] = process.argv.slice(2);
 await initPhysics();
 const out: string[] = [];
 for (const id of ids) {
-  const def = JSON.parse(await readFile('/home/user/parc-ferme/tracks/' + id + '.json', 'utf8'));
+  const def = JSON.parse(await readFile('content/generated/' + (id.endsWith('-oval') || id === 'monaco' ? 'parc-ferme-gen4' : 'parc-ferme') + '/tracks/' + id + '.json', 'utf8'));
   const ctx = createRaceContext(new Track(def), openRules(cls as OpenClass, era as OpenEra, trimFor(def, new Track(def).paths.main.length), JSON.parse(json)));
   const field = stockField({ seed: 27, laps: 4 });
   const solo = createRace<any>(ctx, { ...field, laps: 4, entries: [{ ...field.entries[0], calls: { start: 'medium', stops: [] } }] }, { frames: 'none' });

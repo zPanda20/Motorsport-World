@@ -3,7 +3,7 @@
 import type { RaceEntry, RaceSetup } from '../universe/types.ts';
 import { openClasses, openEras, type OpenClass, type OpenEra } from '../rules/open.ts';
 import { roster } from '../world/roster.ts';
-import { openTracks, type OpenKind } from './open.ts';
+import { classIdOf, openTracks, type OpenKind } from './open.ts';
 import { stockField } from './stockField.ts';
 
 export type OpenTrial = { format: 'open'; cls: OpenKind['cls']; era: OpenEra; track: string; laps: number; seed: number;
@@ -51,18 +51,19 @@ export function trialSetup(trial: OpenTrial): RaceSetup {
   const drivers = roster(24);
   const eraAt = ERAS.indexOf(era);
   let entries: RaceEntry[];
+  const classId = classIdOf({ cls, era });
   const person = (i: number) => ({ driverIds: [drivers[i].driver.id], ratings: [{ ...drivers[i].driver.ratings } as RaceEntry['ratings'][number]],
     drivers: [{ name: drivers[i].driver.name, code: drivers[i].driver.code }] });
   if (cls === 'stock') {
     entries = stockField({ seed, laps }).entries.map((e, i) => ({
-      entryId: e.seatId, orgId: e.organisationId, classId: 'stock', number: String(e.driver.number), makeId: e.make.toLowerCase(),
+      entryId: e.seatId, orgId: e.organisationId, car: i % 2 + 1, classId, number: String(e.driver.number), makeId: e.make.toLowerCase(),
       modelId: e.model, liveryId: e.livery, ...person(i), pace: 1, reliability: 1,
       team: { name: e.teamName, short: e.teamName.slice(0, 3).toUpperCase(), colours: ['#888888', '#222222'] },
     }));
   } else if (cls === 'gp1') {
     entries = gp1Teams.flatMap(([id, name, number, colours, second]) => (second ? [number, second] : [number]).map(n => ({ id, name, n, colours })))
       .map(({ id, name, n, colours }, i) => ({
-        entryId: 'gp1-' + id + '-' + n, orgId: id.replace(/-(red|white)$/, ''), classId: 'gp1', number: String(n), makeId: 'gp1',
+        entryId: 'gp1-' + id + '-' + n, orgId: id.replace(/-(red|white)$/, ''), car: i % 2 + 1, classId, number: String(n), makeId: 'gp1',
         modelId: openModel('gp1', era, track), liveryId: id + '-' + era, ...person(i), pace: 1, reliability: 1,
         team: { name, short: name.slice(0, 3).toUpperCase(), colours: colours[eraAt] },
       }));
@@ -70,14 +71,14 @@ export function trialSetup(trial: OpenTrial): RaceSetup {
     entries = drivers.map((seat, i) => {
       const team = Math.floor(i / 2);
       return {
-        entryId: 'r500-team-' + (team + 1) + '-' + (i % 2 + 1), orgId: 'r500-team-' + (team + 1), classId: 'r500', number: String(seat.driver.number),
+        entryId: 'r500-team-' + (team + 1) + '-' + (i % 2 + 1), orgId: 'r500-team-' + (team + 1), car: i % 2 + 1, classId, number: String(seat.driver.number),
         makeId: 'r500', modelId: openModel('r500', era, track), ...person(i), pace: 1, reliability: 1,
         team: { name: 'R500 Team ' + (team + 1), short: 'T' + (team + 1), colours: r500Paint[team] },
       };
     });
   }
   const id = 'trial-' + cls + '-' + era + '-' + track;
-  return { id: id + '/race', eventId: id, session: 'race', seriesId: cls + '-trial', cycleId: cls + '-' + era, trackId: track, year: 2002 + 5 * eraAt,
+  return { id: id + '/race', eventId: id, session: 'race', seriesId: cls + '-trial', cycleId: classId, trackId: track, year: 2002 + 5 * eraAt,
     seed, laps, weather: 'dry', entries, rules: { era, cautions: trial.cautions !== false, overtime: trial.overtime !== false } };
 }
 export const openTitle = (cls: OpenKind['cls']) => cls === 'stock' ? 'Gen 4' : openClasses[cls];

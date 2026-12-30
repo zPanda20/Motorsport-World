@@ -1,32 +1,30 @@
 // GP1, R500 and stock car races for the alpha's world: a RaceSetup in, a RaceResult out, on the
 // 0.7 engine. The same session feeds the viewer, so a watched race and a background race agree.
 import { createRace, createRaceContext, ENGINE_VERSION, initPhysics, raceChecksum, raceResults, step, Track,
-  TICK_RATE, writeFrame, type Command, type Race, type RaceEvent, type TrackDef } from 'stock-engine';
+  TICK_RATE, writeFrame, type Command, type Race, type RaceEvent, type TrackDef } from 'race-manager-3d-engine';
 import type { Incident, RaceEntry, RaceOrder, RaceResult, RaceSetup, ResultRow, Runner } from '../universe/types.ts';
-import { openClasses, openEras, openRules, trimFor, type OpenClass, type OpenEra } from '../rules/open.ts';
+import { openClasses, openRules, trimFor, type OpenClass, type OpenEra } from '../rules/open.ts';
 import { stockRules } from '../rules/stock.ts';
 import { cautionRules } from '../rules/caution.ts';
 import { stockTracks, type StockTrack } from './stockTracks.ts';
+import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
-export const OPEN_RUNNER = 'open';
 /** Raise when the same setup would give another result. The class rules carry their own version too. */
 export const OPEN_RULES = 1;
 
 export type OpenKind = { cls: OpenClass | 'stock'; era: OpenEra };
-const CLASSES = [...Object.keys(openClasses), 'stock'] as OpenKind['cls'][];
-const ERAS = Object.keys(openEras) as OpenEra[];
+// The world's class ids (src/universe/data/static.ts): gp1-00, gp1-05, gp1-10, r500-00, r500-05, r500-10 and stock-gen4.
+const ERA_OF: Record<string, OpenEra> = { '00': 'early-2000s', '05': 'late-2000s', '10': 'early-2010s' };
 
-/** Which of our classes and eras a setup is, from its class, cycle and model ids. Null: not ours. */
+/** Which of our classes and eras a setup is, from its class id. Null: not ours (the second tier and trucks too). */
 export function kindOf(setup: RaceSetup): OpenKind | null {
   const first = setup.entries[0];
   if (!first || setup.entries.some(e => e.classId !== first.classId)) return null;
-  const id = first.classId.toLowerCase().replace('stock-car', 'stock');
-  const cls = CLASSES.find(c => id === c || id.startsWith(c + '-') || id.endsWith('-' + c));
-  if (!cls) return null;
-  const asked = setup.rules.era;
-  const words = [asked, first.classId, setup.cycleId, first.modelId].join(' ');
-  return { cls, era: ERAS.find(e => words.includes(e)) ?? 'early-2000s' };
+  if (first.classId === 'stock-gen4') return { cls: 'stock', era: 'early-2000s' };
+  const [cls, era, more] = first.classId.split('-');
+  return more === undefined && Object.hasOwn(openClasses, cls) && Object.hasOwn(ERA_OF, era) ? { cls: cls as OpenClass, era: ERA_OF[era] } : null;
 }
+export const classIdOf = ({ cls, era }: OpenKind) => cls === 'stock' ? 'stock-gen4' : cls + '-' + Object.keys(ERA_OF).find(k => ERA_OF[k] === era);
 
 // ───────────────────────── tracks ─────────────────────────
 
@@ -126,17 +124,25 @@ export function planOf(setup: RaceSetup): OpenPlan | string {
   if (setup.entries.some(e => !e.driverIds.length || !e.ratings.length || !e.drivers.length)) return 'an entry without a driver';
   if (new Set(setup.entries.map(e => e.entryId)).size !== setup.entries.length) return 'an entry twice';
   if (setup.weather !== 'dry') return 'only dry races so far';
-  const laps = setup.laps ?? (setup.minutes ? Math.max(3, Math.round(setup.minutes * 60 / lapSeconds(kind, layout))) : 0);
+  const laps = setup.laps ?? (setup.minutes ? lapsFor(kind, layout, setup.minutes) : 0);
   if (!Number.isInteger(laps) || laps < 2 || laps > 500) return 'no race distance';
   const cautions = kind.cls === 'stock' && setup.rules.cautions !== false;
   return { kind, layout, laps, cautions, overtime: cautions && setup.rules.overtime !== false };
 }
 
-// Rough lap times, only to turn minutes into laps. Solo laps measured by `npm run open`.
-const LAPS: Record<string, number> = { 'le-mans': 215, spa: 118, 'mount-panorama': 112, suzuka: 92, monza: 84, monaco: 73 };
-function lapSeconds(kind: OpenKind, layout: string) {
-  if (layout.endsWith('-oval')) return kind.cls === 'stock' ? 32 : 26;
-  return (LAPS[layout] ?? 82) * (kind.cls === 'gp1' ? 1 : kind.cls === 'r500' ? 1.07 : 1.3);
+// Minutes into laps: Parc Fermé's measured lap for its own open-wheel car, how much slower or quicker
+// our class is, and what stops, traffic and (for stock cars) cautions add to a race.
+const PACE: Record<OpenKind['cls'], [oval: number, road: number, race: number]> = {
+  gp1: [1, 0.95, 1.07], r500: [0.9, 1.04, 1.1], stock: [1.12, 1.36, 1.3],
+};
+/** The crews can plan two stops for fuel, and a tank lasts 30 laps: a longer oval race is cut to this. */
+const OVAL_LAPS = 80;
+function lapsFor(kind: OpenKind, layout: string, minutes: number) {
+  const measured = (lapTimes as Record<string, { lap: number }>)[layout]?.lap ?? 85;
+  const oval = layout.endsWith('-oval');
+  const [onOval, onRoad, race] = PACE[kind.cls];
+  const laps = Math.max(3, Math.round(minutes * 60 / (measured * (oval ? onOval : onRoad) * race)));
+  return oval ? Math.min(OVAL_LAPS, laps) : laps;
 }
 
 function rulesFor(plan: OpenPlan, def: TrackDef, lapMetres: number) {
@@ -150,6 +156,7 @@ const STATUS = { finished: 'finished', dnf: 'retired' } as const;
 export async function startOpenRace(setup: RaceSetup, opts: { frames?: boolean; layout?: TrackDef } = {}) {
   const plan = planOf(setup);
   if (typeof plan === 'string') throw Error('Cannot run ' + setup.id + ': ' + plan);
+  const { cls } = plan.kind;
   const def = opts.layout ?? await loadOpenLayout(plan.layout);
   const field = setup.entries.length;
   const track = new Track(field > def.grid.slots ? { ...def, grid: { ...def.grid, slots: field } } : def);
@@ -204,7 +211,9 @@ export async function startOpenRace(setup: RaceSetup, opts: { frames?: boolean; 
         led: led[row.car],
       };
     });
+    // The winner led the lap that ended the race.
     const winner = rows[0];
+    if (winner && rows.reduce((n, r) => n + r.led!, 0) < winner.laps) winner.led!++;
     if (!winner || winner.status !== 'finished') throw Error('Race ' + setup.id + ' has no winner');
     const best = rows.filter(r => r.bestLapMs).sort((a, b) => a.bestLapMs! - b.bestLapMs!)[0];
     const lapOf = (t: number) => { const leader = table[0].lapTimes; let sum = 0, lap = 1; for (const time of leader) { if (sum + time > t) break; sum += time; lap++; } return Math.min(lap, leader.length); };
@@ -219,7 +228,7 @@ export async function startOpenRace(setup: RaceSetup, opts: { frames?: boolean; 
     }
     return {
       setupId: setup.id, eventId: setup.eventId, session: setup.session, source,
-      engine: { runner: OPEN_RUNNER, rules: OPEN_RULES, engine: ENGINE_VERSION },
+      engine: { runner: cls, rules: OPEN_RULES, engine: ENGINE_VERSION },
       checksum: raceChecksum(race), ticks: race.tick, rows,
       pole: es.entries[0].entryId,
       ...(best && { fastestLap: { entryId: best.entryId, driverId: best.driverIds[0], ms: best.bestLapMs! } }),
@@ -245,8 +254,10 @@ export async function runOpenRace(setup: RaceSetup, orders: RaceOrder[] = []): P
   } finally { session.dispose(); }
 }
 
-export const openRunner: Runner = {
-  id: OPEN_RUNNER, rules: OPEN_RULES, engine: ENGINE_VERSION,
-  canRun: setup => typeof planOf(setup) !== 'string',
+// One runner per series, as the world names them (SeriesDef.runner): gp1, r500 and stock.
+const runner = (id: OpenKind['cls']): Runner => ({
+  id, rules: OPEN_RULES, engine: ENGINE_VERSION,
+  canRun: setup => { const plan = planOf(setup); return typeof plan !== 'string' && plan.kind.cls === id; },
   run: (setup, orders) => runOpenRace(setup, orders),
-};
+});
+export const openRunners: Runner[] = [runner('gp1'), runner('r500'), runner('stock')];

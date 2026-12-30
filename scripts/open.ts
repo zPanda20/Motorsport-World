@@ -4,7 +4,7 @@
 //   npm run open -- gp1 monza 53     one race: class, track, laps [era] [seed]
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
-import { TICK_RATE } from 'stock-engine';
+import { TICK_RATE } from 'race-manager-3d-engine';
 import { runOpenRace, startOpenRace, type OpenKind } from '../src/race/open.ts';
 import { trialSetup, type OpenTrial } from '../src/race/openTrial.ts';
 import type { OpenEra } from '../src/rules/open.ts';
