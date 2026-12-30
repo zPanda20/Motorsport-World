@@ -2,7 +2,7 @@
 import type { Ctx, Deal, Id, World, WorldData } from '../types.ts';
 import type { SignSponsor, SponsorGoal, SponsorOffer, SponsorProgress, SponsorsView } from './types.ts';
 import { TUNE } from './config.ts';
-import { def, entriesIn, entriesOf, isPlayers, peek, reached, season, seriesOf, st, weeksOn } from './state.ts';
+import { def, entriesIn, entriesOf, isPlayers, money, peek, reached, season, seriesOf, st, weeksOn } from './state.ts';
 import { no, type Step } from './teams.ts';
 
 const SLOTS = { title: 1, sponsor: 2 };
@@ -54,7 +54,7 @@ export function signSponsor(w: World, _d: WorldData, x: SignSponsor): Step {
   if (!offer || !org) return no('That offer is no longer on the table');
   const year = season(w);
   if (freeSlots(w, org.id, year)[offer.role] <= 0) return no(offer.role === 'title' ? `${org.short} already has a title sponsor for ${year}` : `${org.short} has no room for another sponsor in ${year}`);
-  return { verdict: { ok: true, cost: 0, note: `Pays ${offer.pay.toLocaleString('en')}k a season until ${year + offer.years - 1}` }, run: ctx => {
+  return { verdict: { ok: true, cost: 0, note: `Pays ${money(offer.pay)} a season until ${year + offer.years - 1}` }, run: ctx => {
     const id = ctx.id('deal');
     w.deals[id] = { id, partnerId: offer.partnerId, holder: { kind: 'org', id: org.id }, role: offer.role, from: year, until: year + offer.years - 1, pay: offer.pay, goals: offer.goals, effects: [] };
     const state = st(w), left = freeSlots(w, org.id, year)[offer.role];
