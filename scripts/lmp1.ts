@@ -93,7 +93,6 @@ for (const stage of chosen) {
     if (!args.includes('--solo')) {
       const laps = raceLaps[track], field = enduranceField(trial(stage, track, laps));
       const session = startSession(ctx, false, undefined, field);
-      const started = Date.now();
       let contacts = 0, spins = 0, passes = 0;
       try {
         for (let tick = 30 * TICK_RATE; ; tick += 30 * TICK_RATE) {
@@ -117,7 +116,7 @@ for (const stage of chosen) {
           assert.ok(result[0].fastest < result[1].fastest);
           assert.equal(field.entries[classification[0].car].classId, 'lmp1');
           const row = { track, laps, checksum, minutes: ticks / TICK_RATE / 60, finishers: finished.length, contacts, spins, passes,
-            lapping: traffic?.passes, classes: result, seconds: (Date.now() - started) / 1000 };
+            lapping: traffic?.passes, classes: result };
           raceRows.push(row);
           console.log(stage, 'race', JSON.stringify(row));
           break;
