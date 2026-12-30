@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createRace, createRaceContext, initPhysics, raceChecksum, step, Track } from 'stock-engine';
+import { createRace, createRaceContext, initPhysics, raceChecksum, step, Track } from 'race-manager-3d-engine';
 import drivers from '../content/generated/voltx/data/drivers.json' with { type: 'json' };
 import makes from '../content/generated/voltx/data/makes.json' with { type: 'json' };
 import season from '../content/generated/voltx/data/season.json' with { type: 'json' };

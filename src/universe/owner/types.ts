@@ -132,7 +132,7 @@ export type InboxAction = { label: string; decision: OwnerDecision | null; page?
 
 export type Answer = { date: WorldDate; orgId: Id; personId: Id; accepted: boolean; reason: string };
 export type LedgerEntry = { year: number; orgId: Id; key: MoneyLine['key']; heading?: Heading; amount: number };
-export type CrownCredit = { year: number; crown: CrownJewel; eventId: Id; orgId: Id; ownerId?: Id; engineerId?: Id; principalId?: Id };
+export type CrownCredit = { year: number; crown: CrownJewel; eventId: Id; orgId: Id; entryId: Id; makeId: Id; driverIds: Id[]; ownerId?: Id; engineerId?: Id; principalId?: Id };
 export type OwnerState = {
   budgets: Record<Id, { year: number; drivers: number; car: number; staff: number }>;
   ledger: LedgerEntry[];                                            // this season and last

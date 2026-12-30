@@ -1,6 +1,6 @@
 // A world race as a VoltX weekend, and VoltX's result as the world's. The runner and the race screen both go through
 // here, so a race that is watched and the same race without a picture are set up alike.
-import type { CarResult, Entry, LoggedCommand } from 'stock-engine';
+import type { CarResult, Entry, LoggedCommand } from 'race-manager-3d-engine';
 import config from '../../../content/generated/voltx/config/street.json' with { type: 'json' };
 import { ALL_MAKES, GARAGE_ONLY, MAKES } from '../../../content/generated/voltx/data/makes.ts';
 import type { EventSetup, QualifyingLap, SeriesSwitches, StreetCalls, StreetConditions } from '../../../content/generated/voltx/shared/street.ts';

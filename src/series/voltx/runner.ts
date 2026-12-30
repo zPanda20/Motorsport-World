@@ -1,6 +1,6 @@
 // A VoltX weekend without a picture: qualifying in groups and a shootout, then the race, all with VoltX's own rules.
 // The same setup and orders give the same result as the race screen does (tests/voltx.test.ts).
-import { createRace, createRaceContext, ENGINE_VERSION, initPhysics, raceChecksum, raceResults, step, Track, type Command, type RaceContext, type TrackDef } from 'stock-engine';
+import { createRace, createRaceContext, ENGINE_VERSION, initPhysics, raceChecksum, raceResults, step, Track, type Command, type RaceContext, type TrackDef } from 'race-manager-3d-engine';
 import { qualify, type QualifyingLap, type StreetCalls, type StreetSetup } from '../../../content/generated/voltx/shared/street.ts';
 import { street } from '../../../content/generated/voltx/rules/street/index.ts';
 import { bern, monaco, tempelhof, tempelhofClockwise } from '../../../content/generated/voltx/tracks/index.ts';

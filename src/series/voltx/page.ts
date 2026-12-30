@@ -1,6 +1,6 @@
 // The page in the frame: turns the world's race into a VoltX event, loads VoltX's broadcast, and turns what it hands
 // back into the world's result. VoltX's page reads `window.voltxHost` (its src/race/hosted.ts).
-import { ENGINE_VERSION } from 'stock-engine';
+import { ENGINE_VERSION } from 'race-manager-3d-engine';
 import type { Hosted } from '../../../content/generated/voltx/src/race/hosted.ts';
 import { TRACKS, type TrackId } from '../../../content/generated/voltx/shared/tracks.ts';
 import { resultOf, weekendOf } from './event.ts';
