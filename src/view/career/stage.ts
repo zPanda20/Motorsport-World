@@ -1,6 +1,6 @@
 // The poster at the top of every page, and the smaller posters on them.
-import type { Entry, Id, World } from '../../universe/types.ts';
-import { carPicture, ground, logo, posterStyle, trackMap, type Colours, type Seat } from './art.ts';
+import type { CrownJewel, Entry, Id, World } from '../../universe/types.ts';
+import { carPicture, ground, logo, posterStyle, trackMap, trophy, type Colours, type Seat } from './art.ts';
 import { teamsOfPlayer } from './format.ts';
 import { html, none, type Html } from './html.ts';
 
@@ -9,9 +9,11 @@ export type Stage = {
   title?: string;
   /** The line above them, and what comes below. */
   kicker?: Html | string; body?: Html;
-  colours?: readonly string[]; car?: Seat; map?: Id; logo?: Id;
+  colours?: readonly string[]; car?: Seat; map?: Id; logo?: Id; trophy?: CrownJewel;
   /** A tall poster, for a race. */
   big?: boolean;
+  /** Stands where the car would. */
+  hero?: Html;
   /** Smaller posters beside it. */
   side?: Html;
 };
@@ -35,15 +37,15 @@ export function drawStage(world: World, title: string, given: Stage = {}) {
   const org = teamsOfPlayer(world)[0] ?? leading(world);
   const s = { colours: org?.colours ?? PLAIN, car: given.colours ? undefined : org && seatOf(world, org.id), ...given };
   return html`<div class="stage${s.big ? ' big' : ''}${s.side ? ' sided' : ''}" style="${posterStyle(s.colours)}"><div class="scene">
-    <div class="stripes"></div>${trackMap(s.map)}<div class="drive">${carPicture(world, s.car, 'front')}</div>
+    <div class="stripes"></div>${trackMap(s.map)}<div class="drive">${s.hero ?? carPicture(world, s.car, 'front')}</div>${s.trophy ? trophy(s.trophy) : none}
     <div class="words">${s.kicker ? html`<p class="kicker">${s.kicker}</p>` : none}${huge(s.title ?? title)}${s.body ?? none}</div>
     ${logo(world, s.logo, ground(s.colours))}</div>${s.side ? html`<div class="side">${s.side}</div>` : none}</div>`;
 }
 
 /** A small poster that leads somewhere. */
-export function poster(world: World, p: { href?: string; title: string; kicker?: Html | string; foot?: Html | string; colours: readonly string[]; car?: Seat; map?: Id; className?: string }) {
+export function poster(world: World, p: { href?: string; title: string; kicker?: Html | string; foot?: Html | string; colours: readonly string[]; car?: Seat; map?: Id; trophy?: CrownJewel; className?: string }) {
   const inside = html`<span class="stripes"></span>${trackMap(p.map)}
-    ${p.kicker ? html`<span class="kicker">${p.kicker}</span>` : none}${huge(p.title, 'strong')}${p.foot ? html`<span class="foot">${p.foot}</span>` : none}${carPicture(world, p.car, 'front')}`;
+    ${p.kicker ? html`<span class="kicker">${p.kicker}</span>` : none}${huge(p.title, 'strong')}${p.foot ? html`<span class="foot">${p.foot}</span>` : none}${p.trophy ? trophy(p.trophy) : none}${carPicture(world, p.car, 'front')}`;
   return p.href ? html`<a class="poster ${p.className ?? ''}" href="#${p.href}" style="${posterStyle(p.colours)}">${inside}</a>` : html`<div class="poster ${p.className ?? ''}" style="${posterStyle(p.colours)}">${inside}</div>`;
 }
 

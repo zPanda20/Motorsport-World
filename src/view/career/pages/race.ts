@@ -1,7 +1,7 @@
 // A race weekend before it runs, and the result after it.
 import { calendarView, driversOf, openRace } from '../../../universe/api.ts';
 import type { Id, RaceRecord } from '../../../universe/types.ts';
-import { raceScreens } from '../../raceScreens.ts';
+import { canShow, watchOnly } from '../../raceScreens.ts';
 import { dateText, numberOf, chip, link, personLink, plural, raceTime, teamLink } from '../format.ts';
 import { html, none, type Html } from '../html.ts';
 import { carPicture } from '../art.ts';
@@ -19,11 +19,13 @@ export function race(page: Page): PageView {
   if (!e) return { title: 'Race', body: html`<p class="empty">This race is not on this season’s calendar.</p>` };
   if (e.status === 'done' || e.status === 'cancelled' || e.week !== world.date.week) return result(page);
   const { setup } = openRace(world, e.id, 'watch');
-  const canWatch = !e.series.resultsOnly && Object.hasOwn(raceScreens, e.series.screen) && Boolean(e.track.source);
   const mine = setup.entries.filter(x => world.player.orgIds.includes(x.orgId));
+  const show = canShow(e.series, e.track, setup, data), canWatch = show === true, calls = canWatch && mine.length > 0 && !watchOnly.includes(e.series.screen);
   const others = events.filter(x => x.id !== e.id && x.mine && x.week === e.week && x.status !== 'done');
   const classes = [...new Set(setup.entries.map(x => x.classId))];
   const look = face(page, e);
+  // GT3's success ballast, in kilos per car. Other series don't have it.
+  const ballast = setup.rules.ballast as Record<Id, number> | undefined, weighed = Boolean(ballast) && !setup.rules.ballastFree, loads = Object.values(ballast ?? {});
   const length = setup.laps ? plural(setup.laps, 'lap') : setup.minutes ? setup.minutes + ' minutes' : '';
   return {
     title: e.name,
@@ -31,16 +33,16 @@ export function race(page: Page): PageView {
       big: true, map: e.trackId, colours: look.colours, car: mine[0] ?? look.car,
       kicker: html`${link('standings/' + e.seriesId, roundText(page, e))}${e.track.name === e.name ? '' : ', at ' + e.track.name}${e.crown ? html` <span class="tag crown">Triple Crown</span>` : none}`,
       body: html`<dl class="facts"><div><dt>Distance</dt><dd>${length || 'Set by the series'}</dd></div><div><dt>Track</dt><dd>${e.track.lapKm.toFixed(2)} km ${e.track.kind}</dd></div>
-        <div><dt>Weather</dt><dd>${weather[setup.weather]}${setup.night ? ', into the night' : ''}</dd></div><div><dt>Cars</dt><dd>${setup.entries.length}</dd></div></dl>`,
+        <div><dt>Weather</dt><dd>${weather[setup.weather]}${setup.night ? ', into the night' : ''}</dd></div><div><dt>Cars</dt><dd>${setup.entries.length}</dd></div>${ballast ? html`<div><dt>Success ballast</dt><dd>${!weighed ? 'None at a crown jewel' : loads.length ? plural(loads.length, 'car') + ', up to ' + Math.max(...loads) + ' kg' : 'Nobody yet'}</dd></div>` : none}</dl>`,
     },
     body: html`<section class="choices">
-        ${canWatch && mine.length ? html`<div>${page.race('Make the calls', e.id, 'calls', { main: true })}<p>You decide when your cars stop and how hard they push. Your staff handle what you leave.</p></div>` : none}
-        ${canWatch ? html`<div>${page.race('Watch', e.id, 'watch', { main: !mine.length })}<p>${mine.length ? 'Sit back as a spectator. Your staff make every call.' : 'See the race as it happens.'}</p></div>` : none}
-        <div>${page.race(mine.length ? 'Let your staff run it' : 'See the result', e.id, 'staff', { main: !canWatch })}<p>Straight to the result.${canWatch ? '' : ' This race can’t be watched yet.'}</p></div>
+        ${calls ? html`<div>${page.race('Make the calls', e.id, 'calls', { main: true })}<p>You decide when your cars stop and how hard they push. Your staff handle what you leave.</p></div>` : none}
+        ${canWatch ? html`<div>${page.race('Watch', e.id, 'watch', { main: !calls })}<p>${mine.length ? 'Sit back as a spectator. Your staff make every call.' : 'See the race as it happens.'}</p></div>` : none}
+        <div>${page.race(mine.length ? 'Let your staff run it' : 'See the result', e.id, 'staff', { main: !canWatch })}<p>Straight to the result.${canWatch ? '' : ' ' + show}</p></div>
       </section>
       ${others.length ? html`<p class="notice">You also race in ${others.map((o, i) => html`${i ? ' and ' : ''}${link('race/' + o.id, o.name)}`)} this week. You can watch one after the other.</p>` : none}
-      ${classes.map(c => html`<section><h2>${classes.length > 1 ? data.classes.find(x => x.id === c)?.name : 'Entries'}</h2><table><thead><tr><th class="num">No.</th><th>Team</th><th>${data.classes.find(x => x.id === c)!.driversPerCar > 1 ? 'Drivers' : 'Driver'}</th><th>Make</th><th></th></tr></thead>
-        <tbody>${setup.entries.filter(x => x.classId === c).sort((a, b) => Number(b.player ?? 0) - Number(a.player ?? 0)).map(x => html`<tr class="${x.player ? 'mine' : ''}"><td class="pos">${x.number}</td><td>${teamLink(world, x.orgId)}</td>
+      ${classes.map(c => html`<section><h2>${classes.length > 1 ? data.classes.find(x => x.id === c)?.name : 'Entries'}</h2><table><thead><tr><th class="num">No.</th><th>Team</th>${weighed ? html`<th class="num">Ballast</th>` : none}<th>${data.classes.find(x => x.id === c)!.driversPerCar > 1 ? 'Drivers' : 'Driver'}</th><th>Make</th><th></th></tr></thead>
+        <tbody>${setup.entries.filter(x => x.classId === c).sort((a, b) => Number(b.player ?? 0) - Number(a.player ?? 0) || (ballast?.[b.entryId] ?? 0) - (ballast?.[a.entryId] ?? 0)).map(x => html`<tr class="${x.player ? 'mine' : ''}"><td class="pos">${x.number}</td><td>${teamLink(world, x.orgId)}</td>${weighed ? html`<td class="num">${ballast![x.entryId] ? ballast![x.entryId] + ' kg' : ''}</td>` : none}
         <td>${names(page, x.driverIds)}</td><td>${data.makes.find(m => m.id === x.makeId)?.name}</td><td class="ride">${carPicture(world, x, 'side')}</td></tr>`)}</tbody></table></section>`)}`,
   };
 }
@@ -81,7 +83,7 @@ export function result(page: Page): PageView {
   return {
     title: e?.name ?? track?.name ?? 'Result',
     stage: {
-      big: true, map: setup.trackId, colours: won.team.colours, car: won,
+      big: true, ...(e?.crown ? { trophy: e.crown } : { map: setup.trackId }), colours: won.team.colours, car: won,
       title: winner.driverIds.length === 1 ? surname(world.people[winner.driverIds[0]]?.name ?? won.drivers[0]?.name ?? won.team.name) + ' wins' : won.team.name + ' win',
       kicker: html`${e?.name ?? track?.name}, ${setup.year}. ${link('standings/' + def.id, def.name)}${chosen ? ', ' + data.classes.find(c => c.id === chosen)?.name : ''}. ${{ quick: '', engine: '', watched: 'You watched this one.', played: 'You made the calls.' }[r.source]}`,
       body: html`<p>${winner.driverIds.length > 1 ? names(page, winner.driverIds) : teamLink(world, won.orgId)}</p>`,

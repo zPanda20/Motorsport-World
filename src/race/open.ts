@@ -5,6 +5,7 @@ import { createRace, createRaceContext, ENGINE_VERSION, initPhysics, raceChecksu
 import type { Incident, RaceEntry, RaceOrder, RaceResult, RaceSetup, ResultRow, Runner } from '../universe/types.ts';
 import { openClasses, openRules, trimFor, type OpenClass, type OpenEra } from '../rules/open.ts';
 import { stockRules } from '../rules/stock.ts';
+import { gt3Rules } from '../rules/gt3.ts';
 import { cautionRules } from '../rules/caution.ts';
 import { stockTracks, type StockTrack } from './stockTracks.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
@@ -12,7 +13,7 @@ import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/la
 /** Raise when the same setup would give another result. The class rules carry their own version too. */
 export const OPEN_RULES = 1;
 
-export type OpenKind = { cls: OpenClass | 'stock'; era: OpenEra };
+export type OpenKind = { cls: OpenClass | 'stock' | 'gt3'; era: OpenEra };
 // The world's class ids (src/universe/data/static.ts): gp1-00, gp1-05, gp1-10, r500-00, r500-05, r500-10 and stock-gen4.
 const ERA_OF: Record<string, OpenEra> = { '00': 'early-2000s', '05': 'late-2000s', '10': 'early-2010s' };
 
@@ -21,10 +22,11 @@ export function kindOf(setup: RaceSetup): OpenKind | null {
   const first = setup.entries[0];
   if (!first || setup.entries.some(e => e.classId !== first.classId)) return null;
   if (first.classId === 'stock-gen4') return { cls: 'stock', era: 'early-2000s' };
+  if (first.classId === 'gt3') return { cls: 'gt3', era: 'early-2010s' };
   const [cls, era, more] = first.classId.split('-');
   return more === undefined && Object.hasOwn(openClasses, cls) && Object.hasOwn(ERA_OF, era) ? { cls: cls as OpenClass, era: ERA_OF[era] } : null;
 }
-export const classIdOf = ({ cls, era }: OpenKind) => cls === 'stock' ? 'stock-gen4' : cls + '-' + Object.keys(ERA_OF).find(k => ERA_OF[k] === era);
+export const classIdOf = ({ cls, era }: OpenKind) => cls === 'stock' ? 'stock-gen4' : cls === 'gt3' ? 'gt3' : cls + '-' + Object.keys(ERA_OF).find(k => ERA_OF[k] === era);
 
 // ───────────────────────── tracks ─────────────────────────
 
@@ -35,7 +37,7 @@ const ROADS = ['barcelona', 'brno', 'chang', 'cleveland', 'daytona', 'dijon', 'e
   'mount-panorama', 'mugello', 'norisring', 'nurburgring', 'portimao', 'red-bull-ring', 'sachsenring', 'silverstone', 'spa',
   'surfers-paradise', 'suzuka', 'valencia', 'watkins-glen-long', 'watkins-glen-short', 'monaco'];
 export const openTracks: Record<OpenKind['cls'], readonly string[]> = {
-  gp1: ROADS, r500: [...OVALS, ...ROADS], stock: Object.keys(stockTracks),
+  gp1: ROADS, r500: [...OVALS, ...ROADS], stock: Object.keys(stockTracks), gt3: ROADS,
 };
 const folderOf = (id: string) => id.endsWith('-oval') || id === 'monaco' ? 'parc-ferme-gen4' : 'parc-ferme';
 const fileOf = (id: string) => id === 'hockenheim' ? '../../content/hockenheim.json'
@@ -125,7 +127,7 @@ export type OpenPlan = { kind: OpenKind; layout: string; laps: number; cautions:
 /** What we would run for this setup, or why not. */
 export function planOf(setup: RaceSetup): OpenPlan | string {
   const kind = kindOf(setup);
-  if (!kind) return 'not a GP1, R500 or stock car race';
+  if (!kind) return 'not a GP1, R500, stock car or GT3 race';
   const layout = layoutOf(kind, setup.trackId);
   if (!layout) return 'no layout ' + setup.trackId + ' for ' + kind.cls;
   if (setup.entries.length < 2 || setup.entries.length > 43) return 'field of ' + setup.entries.length;
@@ -141,7 +143,7 @@ export function planOf(setup: RaceSetup): OpenPlan | string {
 // Minutes into laps: Parc Fermé's measured lap for its own open-wheel car, how much slower or quicker
 // our class is, and what stops, traffic and (for stock cars) cautions add to a race.
 const PACE: Record<OpenKind['cls'], [oval: number, road: number, race: number]> = {
-  gp1: [1, 0.95, 1.07], r500: [0.9, 1.04, 1.1], stock: [1.12, 1.36, 1.3],
+  gp1: [1, 0.95, 1.07], r500: [0.9, 1.04, 1.1], stock: [1.12, 1.36, 1.3], gt3: [1, 1.24, 1.08],
 };
 /** The crews can plan two stops for fuel, and a tank lasts 30 laps: a longer oval race is cut to this. */
 const OVAL_LAPS = 80;
@@ -155,6 +157,7 @@ function lapsFor(kind: OpenKind, layout: string, minutes: number) {
 
 function rulesFor(plan: OpenPlan, def: TrackDef, lapMetres: number) {
   const { kind, layout } = plan;
+  if (kind.cls === 'gt3') return gt3Rules(def);
   if (kind.cls !== 'stock') return openRules(kind.cls, kind.era, trimFor(def, lapMetres));
   return plan.cautions ? cautionRules(layout as StockTrack, { overtime: plan.overtime }) : stockRules(layout as StockTrack);
 }
@@ -268,4 +271,4 @@ const runner = (id: OpenKind['cls']): Runner => ({
   canRun: setup => { const plan = planOf(setup); return typeof plan !== 'string' && plan.kind.cls === id; },
   run: (setup, orders) => runOpenRace(setup, orders),
 });
-export const openRunners: Runner[] = [runner('gp1'), runner('r500'), runner('stock')];
+export const openRunners: Runner[] = [runner('gp1'), runner('r500'), runner('stock'), runner('gt3')];

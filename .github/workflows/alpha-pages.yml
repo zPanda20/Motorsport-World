@@ -84,3 +84,10 @@ jobs:
       - name: Deploy the current game and the alpha
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Open both published pages
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for page in "" alpha/ alpha/offline.json alpha/sw.js alpha/voltx-race.html alpha/rallyx/race.html; do
+            curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 -o /dev/null -w "%{http_code} $page\n" "$SITE$page"
+          done

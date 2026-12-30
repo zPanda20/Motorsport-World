@@ -24,12 +24,13 @@ Luke chose it on 30 December 2026: a race poster in the team's colours on every 
 
 - **Cars** (`public/career/cars/`) are drawn from the models and liveries in `livery-garage`, from the front and the side. A team without a painting in a class gets the class's blank car in its own colours. A class without a car model (trucks, GT4, RallyX) shows no car.
 - **Logos** (`public/career/logos/`) and **badges** are the garage's, for light and dark ground.
+- **Trophies** (`public/career/trophies/`) are drawn from the garage's `assets/trophies/` with `trophy.html`, `trophy.cjs` and `trophy.py`. On the Triple Crown page they stay dark until the player has won them, and a crown race shows its trophy beside the winner.
 - **Track maps** (`outlines.json`) are the centre lines of the tracks.
 - `art.json` lists what there is. After a new livery or car in the garage, draw the pictures again: the scripts are `pack.ts` and `logos.ts` (run in a copy of the garage) and `outl.ts` (run here), kept in the project's files under `career-look/source/`.
 
 ## Races
 
-A race weekend offers **Make the calls**, **Watch** or **Let your staff run it**. The first two open the screen named by the series (`SeriesDef.screen`) out of `src/view/raceScreens.ts`. A lane that adds a line there needs nothing else here. A race without a screen, or on a track without a source, can only go straight to the result. If the player leaves early, the world finishes the race with the calls made so far.
+A race weekend offers **Make the calls**, **Watch** or **Let your staff run it**. The first two open the screen named by the series (`SeriesDef.screen`) out of `src/view/raceScreens.ts`. A lane that adds a line there needs nothing else here. `canShow` there says which races a screen can open; the others, such as wet races in the game's own viewer, go straight to the result. Screens in `watchOnly` take no calls yet, so the page leaves out **Make the calls**. If the player leaves early, the world finishes the race with the calls made so far.
 
 The race screen sits outside the career's own element, so the career's styles don't reach it.
 
@@ -45,4 +46,4 @@ A push to `dev/quick-repasses` publishes the current game alone and so takes the
 
 `npm run build:alpha` makes the same build (`.env.alpha`). Only there, the first page and Settings offer **Play without internet** (`src/offline/`): the page saves every file listed in `offline.json`, checked by its hash, and from then on `sw.js` runs the game from that copy, also when there is internet. A newer alpha is offered as an update that fetches only changed files. Careers are not part of the copy and stay. New files in the build need nothing: `scripts/offline.ts` lists whatever is in `dist/`. A page may not load anything from another address, or it is missing offline.
 
-`npm run capture:offline` tests all that in Chrome with the server stopped, RallyX and VoltX races included.
+`npm run capture:offline` tests all that in Chrome with the server stopped, one race of each race screen included.
