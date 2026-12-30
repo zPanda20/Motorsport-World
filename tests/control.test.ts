@@ -11,7 +11,7 @@ function example() {
     off: 0, passSide: 1, passTarget: 1, defendTimer: 1, defendCooldown: 0, ext: { blue: 1 },
   }));
   const race = { cars, tick: 0, lapLength: 1000, order: [0, 1, 2],
-    state: { zones: {}, phase: 0, until: 0, distance: 0, leader: 0, signals: [] },
+    state: { zones: {}, phase: 0, until: 0, distance: 0, leader: 0, signals: [], flags: [], wanted: 0, asked: 0, moving: -1000 },
   } as unknown as Parameters<typeof marshal>[0];
   const at = (sec: number) => {
     race.tick = sec * TICK_RATE;
@@ -83,9 +83,9 @@ test('automatic control is the default and the green-only baseline stays availab
   assert.throws(() => controlMode(new URLSearchParams('control=auto&control=off')));
 });
 
-test('a pile-up across the timing line deploys immediately and lapped cars follow by road distance', () => {
+test('a pile-up at rest across the timing line deploys immediately and lapped cars follow by road distance', () => {
   const { race, cars, at } = example();
-  for (const car of cars.slice(0, 2)) car.state = 'spin';
+  for (const car of cars.slice(0, 2)) { car.state = 'spin'; car.v = 1; }
   assert.equal(at(20), 4);
   assert.equal(race.state.leader, 2);
   const gt = race.cars[2];
@@ -107,4 +107,52 @@ test('local warning leaves battles beyond the approach unaffected', () => {
   const target = { v: 90, d: 0, follow: true } as DriveTarget;
   raceControl('auto').drive!(race, race.cars[1], target);
   assert.ok(target.v < 90 && target.v > 120 / 3.6);
+});
+
+test('the safety car waits until a pile-up has stopped spinning, but not for ever', () => {
+  const { race, cars, at } = example();
+  for (const car of cars.slice(0, 2)) car.state = 'spin';
+  assert.equal(at(20), 0);
+  // Not even the marshals' own yellow while the cars are still going round,
+  // though the drivers who can see it slow down.
+  assert.deepEqual(race.state.flags, [0, 0, 0]);
+  assert.deepEqual(race.state.signals, [2, 2, 1]);
+  assert.equal(at(23), 0);
+  for (const car of cars.slice(0, 2)) car.v = 0;
+  assert.equal(at(24), 0);
+  assert.deepEqual(race.state.flags, [0, 0, 0]);
+  assert.equal(at(24.5), 4);
+
+  const long = example();
+  for (const car of long.cars.slice(0, 2)) car.state = 'spin';
+  assert.equal(long.at(20), 0);
+  for (let s = 21; s < 36; s++) assert.equal(long.at(s), 0);
+  assert.equal(long.at(36), 4);
+});
+
+test('a call made while cars spin is kept when they have driven away', () => {
+  const { cars, at } = example();
+  for (const car of cars.slice(0, 2)) car.state = 'spin';
+  assert.equal(at(20), 0);
+  cars.forEach(c => { c.state = 'drive'; });
+  assert.equal(at(21), 0);
+  assert.equal(at(21.5), 4);
+});
+
+test('one car spinning brings the local yellow when it has stopped', () => {
+  const { race, cars, at } = example();
+  cars[0].state = 'spin';
+  at(10);
+  assert.deepEqual(race.state.flags, [0, 0, 0]);
+  assert.deepEqual(race.state.signals, [2, 2, 1]);
+  cars[0].v = 0.5;
+  at(11);
+  assert.deepEqual(race.state.flags, [0, 0, 0]);
+  at(11.5);
+  assert.deepEqual(race.state.flags, [2, 2, 1]);
+  // It stays out if the car is hit and sent round again.
+  cars[0].v = 20;
+  at(12);
+  assert.deepEqual(race.state.flags, [2, 2, 1]);
+  assert.deepEqual(race.state.flags, race.state.signals);
 });
