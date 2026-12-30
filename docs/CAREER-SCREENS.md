@@ -36,3 +36,13 @@ The race screen sits outside the career's own element, so the career's styles do
 ## Checks
 
 `tests/career-pages.test.ts` draws every page on a new world and after a season, follows their links, and answers a promotion offer.
+
+## The alpha's page
+
+`.github/workflows/alpha-pages.yml` runs on every push to `alpha` (documents alone don't count). It publishes two builds as one site: the current game from `dev/quick-repasses` at its usual address, unchanged, and the alpha at [/alpha/](https://zpanda20.github.io/Motorsport-World/alpha/), which opens the career without `?career`. Type check, tests or the offline check failing means nothing is published. The `github-pages` environment has to allow the branch `alpha`.
+
+A push to `dev/quick-repasses` publishes the current game alone and so takes the alpha's page away. Run the last Alpha page workflow again after that.
+
+`npm run build:alpha` makes the same build (`.env.alpha`). Only there, the first page and Settings offer **Play without internet** (`src/offline/`): the page saves every file listed in `offline.json`, checked by its hash, and from then on `sw.js` runs the game from that copy, also when there is internet. A newer alpha is offered as an update that fetches only changed files. Careers are not part of the copy and stay. New files in the build need nothing: `scripts/offline.ts` lists whatever is in `dist/`. A page may not load anything from another address, or it is missing offline.
+
+`npm run capture:offline` tests all that in Chrome with the server stopped, RallyX and VoltX races included.
