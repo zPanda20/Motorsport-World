@@ -48,7 +48,9 @@ const open = !!world && world.trial.format === 'open';
 const stock = exhibition?.format === 'stock';
 const endurance = exhibition?.format === 'lmp1';
 const mixed = exhibition?.format === 'mixed' || endurance;
-const classIds = endurance ? ['lmp1', 'gte'] : ['lmp900', 'gt1'];
+// A race of the world with more than one class has the timing by class, without the trial's traffic counters.
+const worldClasses = world?.classes && world.classes.length > 1 ? world.classes : undefined;
+const classIds = worldClasses ?? (endurance ? ['lmp1', 'gte'] : ['lmp900', 'gt1']);
 const control = mixed ? controlMode(params) : 'off';
 const yellows = exhibition?.format === 'stock' && !!exhibition.cautions;
 const prototypes = exhibition?.format === 'lmp900';
@@ -119,7 +121,10 @@ document.body.innerHTML = `
     <button id="blue" hidden></button>
     ${setup.laps === 12 ? '<button id="jump" disabled>Jump to first blue flag</button>' : ''}
     <button id="class-pass" disabled>Next class pass</button>
-    <small id="traffic"></small>` : ''}
+    <small id="traffic"></small>` : worldClasses ? `<label>Timing <select id="classification">
+      <option value="">Overall</option>${classIds.map(id => `<option value="${id}">${id.toUpperCase()}</option>`).join('')}
+    </select></label>
+    <div id="class-timing"></div>` : ''}
     <div id="rows" role="group" aria-label="Select a driver to follow"></div>
     <small id="proof" role="status"></small>
   </aside>
@@ -383,7 +388,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     focus.textContent += ' · Stops ' + Math.round(read('stops')) + ' · Queue ' + read('queue').toFixed(1) + ' s';
   }
   const order = result ? [] : standingsAt(tl, clock.t);
-  const live = mixed || stock ? mixedOrder(order) : order;
+  const live = mixed || stock || worldClasses ? mixedOrder(order) : order;
   const crossed = new Set(live.filter(r => sampleCar(tl, clock.t, r.car).progress >= 0).map(r => r.car));
   const included = (i: number) => !filter?.value || setup.entries[i].classId === filter.value;
   const visible = filter?.value ? classOrder(live, included) : live;
@@ -450,6 +455,18 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
       blue.onclick = () => { follow = prototype; dirty = true; };
     }
   }
+  if (worldClasses) {
+    const order = result?.classification ?? live;
+    document.querySelector('#class-timing')!.textContent = classIds.map(id => {
+      const group = order.filter(r => setup.entries[r.car].classId === id);
+      const best = Math.min(...group.map(r => ('status' in r ? r.bestLap : sampleChannel(tl, clock.t, r.car, 'bestLap')) || Infinity));
+      return id.toUpperCase() + ' · #' + setup.entries[group[0].car].driver.number + (result ? ' wins' : ' leads') +
+        ' · Best ' + (isFinite(best) ? time(best) : '—');
+    }).join('\n');
+    const cls = setup.entries[car].classId;
+    focus.textContent += ' · ' + cls.toUpperCase() + ' P' + (order.filter(r => setup.entries[r.car].classId === cls).findIndex(r => r.car === car) + 1);
+    rows.forEach((row, i) => { row.hidden = !included(i); });
+  }
   for (const [index, r] of (finish ?? visible).entries()) {
     const position = index + 1;
     const down = 'status' in r ? r.lapsDown - (finish?.[0].lapsDown ?? 0) : 0;
@@ -464,7 +481,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
       : delta === null || !crossed.has(r.car) ? '—' : (filter?.value ? '≈+' : '+') + delta.toFixed(2);
     row.children[3].textContent = value;
     const { driver, classId } = setup.entries[r.car];
-    if (mixed) row.querySelector('small')!.textContent = (filter?.value ? '' : classId.toUpperCase() + ' · ') + modelLabel(r.car);
+    if (mixed || worldClasses) row.querySelector('small')!.textContent = (filter?.value ? '' : classId.toUpperCase() + ' · ') + modelLabel(r.car);
     row.setAttribute('aria-label', ['P' + position, '#' + driver.number, driver.name, row.title, classId, modelLabel(r.car), value].join(', '));
   }
 }

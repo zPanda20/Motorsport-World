@@ -35,3 +35,11 @@ Solo laps are flat out, alone, dry, no tow: the fastest and slowest flying lap o
 | spa | GTE | 2:14.4 to 2:15.6 | 2:14.0 to 2:16.0 | | | 2:14.4 | | | |
 | fuji | LMP1 | 1:22.5 to 1:23.1 | 1:22.0 to 1:23.7 | 12 laps, 19 min | 40 of 40 | 1:22.0 | 399 | 22 | 1 |
 | fuji | GTE | 1:37.0 to 1:37.7 | 1:36.0 to 1:38.7 | | | 1:36.6 | | | |
+
+## In a career
+
+The world's endurance series (`runner: 'endurance'`) run through `src/race/endurance.ts`: LMP900 with GT1 until the rules change, then LMP1 with GTE, and the regions' GTE-only years. The year runs at the late pace once half the field has the newer cars. Each car's own development (`entry.pace`) and its driver come on top of the class pace. The viewer's side is `src/view/enduranceView.ts`: a team wears its Garage livery where it has one for that car, else plain paint.
+
+- Wet races are left to the quick model, as in the other classes.
+- No calls and no pit stops yet. The timing can show both classes together or one of them, with each class leader and best lap.
+- `npm run capture:endurance [series id]` watches a career race in a browser and compares it with the background result.

@@ -4,9 +4,11 @@ import type { Runner } from './types.ts';
 import { rallyxRunner } from '../series/rallyx/runner.ts';
 import { voltxRunner } from '../series/voltx/runner.ts';
 import { openRunners } from '../race/open.ts';
+import { enduranceRunner } from '../race/endurance.ts';
 
 export const runners: Runner[] = [
   rallyxRunner,
   voltxRunner,
   ...openRunners,
+  enduranceRunner,
 ];
