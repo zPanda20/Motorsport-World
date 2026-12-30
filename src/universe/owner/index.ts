@@ -3,7 +3,7 @@
 import type { Ctx, Decision, Verdict, World, WorldModule } from '../types.ts';
 import { OWNER, type OwnerDecision, type SetBudget } from './types.ts';
 import { st, season, isPlayers, money } from './state.ts';
-import { aiDevelopPlan } from './policy.ts';
+import { aiDevelopPlans } from './policy.ts';
 import { books, spendable } from './books.ts';
 import { buyTeam, enterSeries, foundTeam, leaveNow, leaveSeries, no, setCars, type Step } from './teams.ts';
 import { moveDriver, offerDriver, offerStaff, release, renew, syncStaff } from './contracts.ts';
@@ -60,13 +60,10 @@ for (const type of TYPES) {
 
 /** Every AI team with cars develops them where its series allows, three times a season and once in the winter. */
 function aiDevelop(w: World, ctx: Ctx) {
-  for (const org of Object.values(w.orgs).sort((a, b) => a.id.localeCompare(b.id))) {
-    if (org.owner !== 'ai' || org.folded || isPlayers(w, org)) continue;
-    for (const x of aiDevelopPlan(w, ctx.data, org.id)) {
-      if (x.type !== 'owner/develop') continue;
-      const step = develop(w, ctx.data, x);
-      if (step.verdict.ok) step.run?.(ctx);
-    }
+  for (const x of aiDevelopPlans(w, ctx.data)) {
+    if (x.type !== 'owner/develop') continue;
+    const step = develop(w, ctx.data, x);
+    if (step.verdict.ok) step.run?.(ctx);
   }
 }
 
@@ -100,4 +97,4 @@ export const ownerModule: WorldModule = {
 export * from './types.ts';
 export * as ownerViews from './views.ts';
 export { ownerText } from './text.ts';
-export { plan as ownerPlan, aiDevelopPlan } from './policy.ts';
+export { plan as ownerPlan, aiDevelopPlans } from './policy.ts';
