@@ -61,7 +61,7 @@ try {
   const proof = await page.innerText('#proof');
   console.log(proof, await page.innerText('#traffic'));
   observations.push(proof);
-  assert.equal(proof, 'Seed 27 · ca757c7096a69f28');
+  assert.equal(proof, 'Seed 27 · 9380dd978c245c2f');
   assert.match(await page.innerText('#traffic'), /flagged 10.*passes 100\s+Cross-class contacts 0.*Spins 0/);
   await shot('results');
   await page.click('#setup');

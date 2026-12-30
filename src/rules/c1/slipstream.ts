@@ -18,7 +18,15 @@ function towLeft(seconds: number) {
   return atKnee * left * left;
 }
 
+// When the rules switch on the engine's own tow (`rules.tow`, from engine 0.8),
+// this one stands down and only reports the engine's value.
+const engineTow = (race: Race<Draft>) => (race.rules as { tow?: unknown }).tow !== undefined;
+
 export function applyTow(race: Race<Draft>, dt: number) {
+  if (engineTow(race)) {
+    for (const car of race.cars) car.ext.tow = (car as { tow?: number }).tow ?? 0;
+    return;
+  }
   const { length, maxSpeed } = race.rules.vehicle;
   const { width, fade, speedPower } = SLIPSTREAM;
   for (const car of race.cars) {
@@ -57,7 +65,7 @@ export function applyTow(race: Race<Draft>, dt: number) {
 // Pulling out should cost drag, not trigger the brakes. Engine traffic
 // limits still apply after this hook, and normal braking wins near bends.
 export function carrySpeed(race: Race<Draft>, car: Car<Draft>, target: DriveTarget) {
-  if (!eligible(car) || car.mistakeTimer > 0) return;
+  if (engineTow(race) || !eligible(car) || car.mistakeTimer > 0) return;
   const { accel, maxSpeed } = race.rules.vehicle;
   const top = maxSpeed * car.ext.base;
   if (car.v <= target.v || car.v <= top * flatOut) return;

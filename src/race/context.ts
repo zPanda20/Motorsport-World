@@ -21,7 +21,9 @@ export async function prepareContext(rules: RulesPlugin = c1Rules, definition: u
   const line = ctx.lines.main;
   for (let i = 0; i < line.path.count; i++) {
     const edge = Math.abs(line.d[i]) + rules.vehicle.width / 2;
-    if (!(edge <= line.path.halves[i]) || !Number.isFinite(line.vCap[i]) || line.vCap[i] <= 0) {
+    // With kerbs on, the outer wheels may run past the white line.
+    const kerb = rules.lines?.kerbs ? rules.vehicle.width / 2 - rules.lines.kerbs.margin : 0;
+    if (!(edge <= line.path.halves[i] + kerb + 1e-9) || !Number.isFinite(line.vCap[i]) || line.vCap[i] <= 0) {
       throw new Error(`Invalid ${rules.id} racing line at sample ${i}`);
     }
   }
