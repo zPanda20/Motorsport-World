@@ -1,3 +1,4 @@
+import type { DriveTarget } from 'race-manager-3d-engine';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Car, Race } from 'race-manager-3d-engine';
@@ -20,7 +21,7 @@ test('Surfers opening queue anticipates a slow corner and retains harder braking
   const me = driver(0, 100), front = driver(1, 110);
   front.v = 30;
   const plan = (mixed = false, v = 65, speed = 30) => {
-    const target = { v, d: 0.5, follow: true };
+    const target = { v, d: 0.5, follow: true } as DriveTarget;
     approachStreetCorner(road([me, front], undefined, speed), me, target, mixed);
     return target;
   };

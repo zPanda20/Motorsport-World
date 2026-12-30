@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createRace, step, TICK_RATE, type RaceEvent } from 'stock-engine';
+import { createRace, step, TICK_RATE, type RaceEvent } from 'race-manager-3d-engine';
 import type { StockCar } from '../content/generated/parc-ferme-gen4/rules/stock/index.ts';
 import { stockField } from '../src/race/stockField.ts';
 import { stockContext, stockResult } from '../src/race/stockSession.ts';

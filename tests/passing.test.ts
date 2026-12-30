@@ -1,3 +1,4 @@
+import type { DriveTarget } from 'race-manager-3d-engine';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Car, Race } from 'race-manager-3d-engine';
@@ -12,7 +13,7 @@ function car(classId: 'lmp900' | 'gt1', s: number, d: number) {
 
 function aim(subject: Car, others: Car[], v = 65, close = false) {
   const race = { cars: [subject, ...others], lapLength: 1000, pathOf: () => ({ halfAt: () => 5 }) };
-  const target = { d: 0, v, follow: true };
+  const target = { d: 0, v, follow: true } as DriveTarget;
   leaveRoom(race as unknown as Race, subject, target, close);
   return target;
 }
@@ -80,7 +81,7 @@ test('do not interfere with same-lap starts, other battles, or engine recovery',
 
 function rival(subject: Car, others: Car[], d = 0) {
   const race = { cars: [subject, ...others], lapLength: 1000, pathOf: () => ({ halfAt: () => 5 }) };
-  const target = { d, v: 25, follow: true };
+  const target = { d, v: 25, follow: true } as DriveTarget;
   raceSideBySide(race as unknown as Race, subject, target);
   return target;
 }
@@ -125,7 +126,7 @@ function approach(subject: Car, others: Car[], from = 3.5, to = -3.5, v = 60) {
   const race = { cars: [subject, ...others], line: () => ({
     d: [from, to], path: { indexAt(s: number) { assert.equal(s, subject.s + 40); return 1; } },
   }) };
-  const target = { d: 2, follow: true, v };
+  const target = { d: 2, follow: true, v } as DriveTarget;
   approachCrossover(race as unknown as Race, subject, target);
   return target;
 }

@@ -1,4 +1,4 @@
-import { TICK_RATE, type Car, type DriveTarget, type Race, type RulesPlugin } from 'stock-engine';
+import { TICK_RATE, type Car, type DriveTarget, type Race, type RulesPlugin } from 'race-manager-3d-engine';
 import type { StockCar } from '../../content/generated/parc-ferme-gen4/rules/stock/index.ts';
 import type { OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
 import { damagedSpeed, damagePace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/damage.ts';
