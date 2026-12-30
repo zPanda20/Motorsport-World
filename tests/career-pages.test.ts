@@ -4,6 +4,8 @@ import test from 'node:test';
 import { DATA } from '../src/universe/data/index.ts';
 import { advanceNow, calendarView, check, newWorld } from '../src/universe/api.ts';
 import type { World } from '../src/universe/types.ts';
+import type { Inbox, Decision } from '../src/universe/types.ts';
+import { answers } from '../src/view/career/owner.ts';
 import { html, none } from '../src/view/career/html.ts';
 import type { Page } from '../src/view/career/page.ts';
 import { pages } from '../src/view/career/pages/index.ts';
@@ -49,4 +51,18 @@ test('career pages draw in the winter after a season', () => {
   const seen = tour(world);
   assert.match(seen.get('season')!, /Champions/);
   assert.ok([...seen.keys()].some(k => k.startsWith('result/')));
+});
+test('a promotion offer can be answered from the inbox', () => {
+  // Win a regional class in some world: take the team that comes first and own it.
+  const first = advanceNow(newWorld({ seed: 7, name: 'Test', mode: 'spectator' }), { until: 'season-end' }).world;
+  const champion = first.standings.find(s => s.seriesId === 'endurance-europe' && s.classId === 'gt1')!.teams[0].id;
+  let world = newWorld({ seed: 7, name: 'Test', mode: 'owner', buy: champion });
+  for (const stop of Object.keys(world.player.stops) as (keyof typeof world.player.stops)[]) world.player.stops[stop] = false;
+  world = advanceNow(world, { until: 'date', date: { year: 2000, week: 49 } }).world;
+  const item = world.inbox.find((i: Inbox) => i.type === 'tiers/promotion-offer');
+  assert.ok(item, 'the champion got no offer');
+  const sent: Decision[] = [];
+  answers({ ...pageOf(world, []), decide: (_label, d) => { sent.push(d); return html``; } }, item);
+  assert.equal(sent.length, 2);
+  for (const d of sent) assert.deepEqual(check(world, d).ok, true);
 });

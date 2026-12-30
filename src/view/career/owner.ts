@@ -21,6 +21,11 @@ export function inboxText({ world }: Page, item: Inbox) {
 export const waitingFor = (world: Page['world']) => world.inbox.filter(i => !i.answered && i.type !== 'owner/sponsor-offer');
 export function answers(page: Page, item: Inbox): Html[] {
   const own = item.refs.orgId ? '/' + item.refs.orgId : '';
+  if (item.type === 'tiers/promotion-offer') {
+    const { orgId = '', seriesId = '' } = item.refs, classId = String(item.values?.classId ?? '');
+    const answer = (accept: boolean): Decision => ({ type: 'tiers/answer-promotion', orgId, seriesId, classId, accept });
+    return [page.decide('Go up', answer(true)), page.decide('Stay where you are', answer(false)), html`<small>Without an answer the team goes up.</small>`];
+  }
   return inboxActions(page.world, page.data, item).map(a => a.decision ? page.decide(a.label, a.decision)
     : link(a.page ? pageRoutes[a.page] + own : 'home', a.label || (a.page ? pageNames[a.page] : 'Open')));
 }

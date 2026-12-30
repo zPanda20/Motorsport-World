@@ -14,7 +14,7 @@ export function season(page: Page): PageView {
   if (!year) return { title: 'Season review', body: html`<p class="empty">The first season isn’t over yet.</p>` };
   const s = seasonSummary(world, year);
   const series = (id: string) => data.series.find(x => x.id === id)?.name ?? id;
-  const kinds: [Movement['kind'], string][] = [['promoted', 'Going up'], ['relegated', 'Going down'], ['refused', 'Turned down promotion'], ['entered', 'New in a series'], ['left', 'Leaving a series'], ['folded', 'Closing down']];
+  const kinds: [Movement['kind'], string][] = [['promoted', 'Going up'], ['relegated', 'Going down'], ['entered', 'New in a series'], ['left', 'Leaving a series'], ['folded', 'Closing down'], ['refused', 'Turned down promotion']];
   const winter = world.date.year === year;
   // The player's own team in full; elsewhere only new signings in the main series.
   const own = (t: (typeof s.transfers)[number]) => [t.fromOrgId, t.toOrgId].some(id => id && world.player.orgIds.includes(id));
