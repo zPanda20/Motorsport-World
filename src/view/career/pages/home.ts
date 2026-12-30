@@ -39,12 +39,12 @@ export function home(page: Page) {
           })}</tbody></table></section>` : none}
         <section><h2>${world.player.mode === 'owner' ? 'Your next races' : 'Next races'}</h2>${next.length ? html`<table><tbody>${next.map(e => eventLine(e, events))}</tbody></table>`
           : html`<p class="empty">No more races this season.</p>`}</section>
-        <section><h2>Leading the championships</h2><table><thead><tr><th>Series</th><th>Class</th><th>Driver</th><th>Team</th></tr></thead><tbody>${leaders.map(({ v, classId, table }) =>
+        <section><h2>${world.phase === 'winter' ? 'How the championships ended' : 'Leading the championships'}</h2><table><thead><tr><th>Series</th><th>Class</th><th>Driver</th><th>Team</th></tr></thead><tbody>${leaders.map(({ v, classId, table }) =>
           html`<tr><td>${link('standings/' + v.def.id + '/' + classId, v.def.name)}</td><td>${data.classes.find(c => c.id === classId)?.name}</td>
           <td>${first(table?.drivers) ? personLink(world, first(table?.drivers)!.id) : html`<span class="quiet">Not started</span>`}</td><td>${first(table?.teams) ? teamLink(world, first(table?.teams)!.id) : none}</td></tr>`)}</tbody></table></section>
       </div>
       <aside><section><h2>${link('news', 'Headlines')}</h2>${news.length ? html`<ol class="news">${news.map(n => newsLine(n, headline(world, n)))}</ol>` : html`<p class="empty">Nothing yet. The season has just begun.</p>`}</section>
         <section><h2>Pass the time</h2><p class="stack">${page.advance('To the end of the season', { until: 'season-end' })} ${link('settings', 'Choose what stops a skip')}</p>
-        <p class="quiet">It is ${dateText(world.date)}. Your staff run every race you skip.</p></section></aside></div>`,
+        <p class="quiet">It is ${dateText(world.date)}. ${teams.length ? 'Your staff run every race you skip.' : ''}</p></section></aside></div>`,
   };
 }

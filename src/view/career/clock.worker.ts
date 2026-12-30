@@ -16,17 +16,19 @@ async function run(world: World, to: AdvanceTo) {
     const { world: next, stopped, ticket } = await advance(world, to);
     return post({ type: 'done', world: next, stopped, ticket });
   }
+  // Every call copies the world, so take a month at a time. A stop still ends the call in its own week.
+  const wasWinter = world.phase === 'winter', started = world.date.year;
   for (;;) {
     const { year, week } = world.date;
-    const nextWeek: WorldDate = week >= 52 ? { year: year + 1, week: 1 } : { year, week: week + 1 };
+    const step: WorldDate = week + 4 > 52 ? { year: year + 1, week: 1 } : { year, week: Math.min(week + 4, week < 49 && to.until === 'season-end' ? 49 : 52) };
     // The last step carries the player's own target, so that its reason is the one shown.
-    const last = to.until === 'date' && (nextWeek.year > to.date.year || nextWeek.year === to.date.year && nextWeek.week >= to.date.week);
-    const { world: next, stopped, ticket } = await advance(world, last ? to : { until: 'date', date: nextWeek });
+    const last = to.until === 'date' && (step.year > to.date.year || step.year === to.date.year && step.week >= to.date.week);
+    const { world: next, stopped, ticket } = await advance(world, last ? to : { until: 'date', date: step }, { onProgress: ({ date }) => post({ type: 'progress', date }) });
     const stuck = next.date.year === year && next.date.week === week;
     world = next;
-    const yearOver = to.until === 'season-end' && world.date.year > year;
-    if (last || stuck || ticket || yearOver || halt || stopped.kind !== 'date') return post({ type: 'done', world, stopped, ticket });
-    post({ type: 'progress', date: world.date });
+    const over = to.until === 'season-end' && world.phase === 'winter' && (!wasWinter || world.date.year > started);
+    if (over) return post({ type: 'done', world, stopped: stopped.kind === 'date' ? { kind: 'season-end', date: { ...world.date } } : stopped, ticket });
+    if (last || stuck || ticket || halt || stopped.kind !== 'date') return post({ type: 'done', world, stopped, ticket });
     await breathe();
   }
 }

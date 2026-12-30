@@ -1,7 +1,7 @@
 // The career in the browser: which save is open, which page is shown, and the three ways the
 // world changes (time passes, a decision, a race). The pages themselves are in pages/.
 import { check, decide, finishRace, openRace, data } from '../../universe/api.ts';
-import type { AdvanceTo, Decision, Id, RaceTicket, StopReason, World } from '../../universe/types.ts';
+import type { AdvanceTo, Decision, Id, RaceTicket, StopReason, Verdict, World } from '../../universe/types.ts';
 import type { SaveStore } from '../../storage/careers.ts';
 import { raceScreens } from '../raceScreens.ts';
 import { dateText, money, teamsOfPlayer } from './format.ts';
@@ -74,7 +74,7 @@ export function career(host: HTMLElement, store: SaveStore) {
       if (stopped && !ticket) notice = { text: reasonText(next, stopped), href: hrefFor(stopped) };
       const ended = next.history.seasons.some(s => s.year === year);
       if (ticket) go('race/' + ticket.setup.eventId);
-      else if (stopped?.kind === 'season-end' || next.phase === 'winter' && ended) go('season/' + year);
+      else if (stopped?.kind === 'season-end' || next.phase === 'winter' && ended) go('season/' + (next.phase === 'winter' ? next.date.year : year));
       else render();
     });
   }
@@ -123,7 +123,8 @@ export function career(host: HTMLElement, store: SaveStore) {
       world: w, data, args, ui,
       check: decision => check(w, decision),
       decide(label, decision: Decision, { quiet, then, confirm } = {}) {
-        const verdict = check(w, decision);
+        // The player's own switches are always allowed.
+        const verdict: Verdict = decision.type.startsWith('player/') ? { ok: true } : check(w, decision);
         if (!verdict.ok) return html`<span class="decision"><button disabled>${label}</button>${quiet ? none : html`<small>${verdict.reason}</small>`}</span>`;
         const id = JSON.stringify(decision), sure = confirm && armed !== id;
         return html`<span class="decision">${button(confirm && !sure ? confirm : label, () => {
