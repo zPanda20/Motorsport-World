@@ -12,7 +12,7 @@ import { wearScale } from './open.ts';
 
 // GT3 on Parc Fermé's race rules (tyres, stops, damage, dives) and the 0.7 engine: heavy cars with covered wheels that
 // run close, rub, and lean on each other. Every car of the class is equal; an entry's `pace` is the only difference.
-const VERSION = 1;
+const VERSION = 2;
 
 export type Gt3Numbers = {
   /** m/s with no tow, m/s², and grip gained per (m/s)². */
@@ -64,7 +64,9 @@ export function gt3Rules(_track: Pick<TrackDef, 'id'>, override: Partial<Gt3Numb
       if (pace !== 1) {
         car.pace.asphalt *= pace;
         ext.overtaking.pace.asphalt *= pace;
-        ext.car.top *= pace;
+        // Corners and traction have factors of their own: without them a car's pace would only count at top speed.
+        const { car: own } = ext;
+        own.top *= pace; own.slow *= pace; own.fast *= pace; own.push *= pace;
       }
       ext.hip = newHip();
       return car;
