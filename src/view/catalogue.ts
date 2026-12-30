@@ -1,6 +1,8 @@
 import { circuits, layouts, makes, models } from '../race/catalogue.ts';
 import { prototypeModels } from '../race/prototypes.ts';
 import { gtModels, mixedSeeds, mixedTracks } from '../race/multiclass.ts';
+import { enduranceSeeds, enduranceTracks } from '../race/lmp1.ts';
+import { stages } from '../rules/lmp1.ts';
 import { stockTracks } from '../race/stockTracks.ts';
 import { formats } from '../race/trial.ts';
 import { element, select, tools } from './career.ts';
@@ -93,5 +95,28 @@ export function renderCatalogue(host: HTMLElement) {
   };
   stockOptions.append(launch);
   stock.append(stockOptions, element('p', '24 cars · Dry race · Separate from the saved career. After a crash the field lines up behind the pace car, pit road opens and the race restarts two by two. With overtime, a late caution adds laps so that the race ends with two green laps, three times at most.'));
-  host.append(stock, mixed, prototypes, overlap, box);
+  // LMP1 with GTE: the early cars of each make or the late ones, on any road circuit.
+  const endurance = element('details', '', 'endurance-trial');
+  endurance.open = params.has('lmp1');
+  endurance.append(element('summary', 'LMP1 + GTE · ' + enduranceTracks.length + ' circuits'));
+  const enduranceOptions = tools();
+  const eTrack = select(enduranceOptions, 'endurance-track', 'Circuit', Object.fromEntries(enduranceTracks.map(id => [id, layouts[id][0]])));
+  const eStage = select(enduranceOptions, 'endurance-stage', 'Cars', stages);
+  const eSeed = select(enduranceOptions, 'endurance-seed', 'Seed', Object.fromEntries(enduranceSeeds.map(n => [n, String(n)])));
+  const eSize = select(enduranceOptions, 'endurance-size', 'Grid', { 40: '21 + 19 cars', 20: '10 + 10 cars' });
+  const eLaps = select(enduranceOptions, 'endurance-laps', 'Distance', { 5: '5 laps', 10: '10 laps', 12: '12 laps' });
+  eTrack.value = 'le-mans';
+  eSize.value = '40';
+  for (const [key, input] of Object.entries({ track: eTrack, stage: eStage, seed: eSeed, size: eSize, laps: eLaps })) {
+    const wanted = endurance.open ? params.get(key) : null;
+    if (wanted && [...input.options].some(o => o.value === wanted)) input.value = wanted;
+  }
+  const eStart = element('button', 'Load LMP1 and GTE race', 'load-endurance');
+  eStart.onclick = () => {
+    location.search = new URLSearchParams({ lmp1: 'race', format: 'lmp1', track: eTrack.value, stage: eStage.value,
+      seed: eSeed.value, size: eSize.value, laps: eLaps.value }).toString();
+  };
+  enduranceOptions.append(eStart);
+  endurance.append(enduranceOptions, element('p', 'Hybrid LMP1 prototypes and GTE cars, three per team. Early 2010s cars or late 2010s cars, each at its own pace. Dry race with automatic race control, separate from the saved career.'));
+  host.append(stock, endurance, mixed, prototypes, overlap, box);
 }

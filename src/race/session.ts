@@ -5,6 +5,8 @@ import {
 import type { Order, Model } from './strategy.ts';
 import type { Seat } from '../world/roster.ts';
 import { isMixedTrack, validateMixed } from './multiclass.ts';
+import { validateEndurance } from './lmp1.ts';
+import { isEnduranceRules } from '../rules/lmp1.ts';
 import { setup, teams } from './grid.ts';
 import { TrafficCounter } from './traffic.ts';
 import type { RaceSummary, WorkerReply, TrafficUpdate } from './protocol.ts';
@@ -44,7 +46,10 @@ export function startSession(ctx: RaceContext, watched: boolean, team?: Model | 
   const grid = team === undefined ? setup : { ...setup, entries: setup.entries.map(entry => ({
     ...entry, calls: { managed: entry.model === team },
   })) };
-  if (ctx.rules.id === 'mixed') {
+  if (isEnduranceRules(ctx.rules)) {
+    if (!field || team !== undefined) throw Error('Expected LMP1 and GTE grid');
+    validateEndurance(field);
+  } else if (ctx.rules.id === 'mixed') {
     if (!field || team !== undefined || !isMixedTrack(ctx.track.def.id)) throw Error('Expected mixed grid');
     validateMixed(field, ctx.track.def.id);
   } else {

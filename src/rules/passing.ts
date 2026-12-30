@@ -1,9 +1,10 @@
 import type { Car, DriveTarget, Race } from 'race-manager-3d-engine';
 import type { Seat } from '../world/roster.ts';
+import { isGtClass } from '../race/classes.ts';
 
 // Adapted from Parc Fermé's driveRoundLimping. Here the passing side is
 // relative to the other car and both classes retain their own braking lines.
-const gt = (c: Car) => (c.entry as Seat).classId === 'gt1';
+const gt = (c: Car) => isGtClass((c.entry as Seat).classId);
 const eligible = (c: Car) => c.path === 'main' && c.state === 'drive' && !c.finished && c.off === 0;
 
 // GT1 normally uses the engine's cautious following and lateral margins.
