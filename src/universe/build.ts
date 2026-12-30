@@ -1,7 +1,7 @@
 // The helpers every lane uses to change who is in the world, so ids, numbers and models stay consistent.
 import type { CarModelDef, Contract, Ctx, Entry, Id, NewsItem, Org, Person, RegionId, SeriesDef, StaffRole, World, WorldData } from './types.ts';
 import { rngOf } from './rng.ts';
-import { makePerson, type NewPerson } from './people.ts';
+import { makePerson, refreshRatings, type NewPerson } from './people.ts';
 
 export function makeCtx(world: World, data: WorldData): Ctx {
   const id = (prefix: string) => {
@@ -31,9 +31,10 @@ export const cycleOf = (world: World, data: WorldData, seriesId: Id) => {
 export const isOpen = (world: World, seriesId: Id) => !!world.series[seriesId]?.cycleId;
 
 /** The car a make runs in a class this year: its evo once that has arrived in this save. */
-export function modelFor(world: World, data: WorldData, makeId: Id, classId: Id, year = world.date.year): CarModelDef | undefined {
+export function modelFor(world: World, data: WorldData, makeId: Id, classId: Id, year = seasonOf(world), customer = false): CarModelDef | undefined {
   const all = data.models.filter(m => m.makeId === makeId && m.classId === classId);
-  const evo = all.find(m => m.evoOf && (planOf(world).evo[m.id] ?? Infinity) <= year);
+  // Customers get an evo a season after the factory.
+  const evo = all.find(m => m.evoOf && (planOf(world).evo[m.id] ?? Infinity) + (customer ? 1 : 0) <= year);
   return evo ?? all.find(m => !m.evoOf);
 }
 export const makesIn = (data: WorldData, classId: Id) => [...new Set(data.models.filter(m => m.classId === classId).map(m => m.makeId))];
@@ -56,7 +57,7 @@ export function addEntry(world: World, ctx: Ctx, o: { orgId: Id; seriesId: Id; c
   if (!state) throw Error('Unknown series ' + o.seriesId);
   const org = world.orgs[o.orgId];
   if (!org) throw Error('Unknown team ' + o.orgId);
-  const model = modelFor(world, ctx.data, o.makeId, o.classId);
+  const model = modelFor(world, ctx.data, o.makeId, o.classId, seasonOf(world), (o.status ?? 'independent') !== 'factory');
   if (!model) throw Error(o.makeId + ' has no car for ' + o.classId);
   let car = 1;
   while (world.entries[o.orgId + '/' + o.seriesId + '/' + car]) car++;
@@ -72,7 +73,7 @@ export function addEntry(world: World, ctx: Ctx, o: { orgId: Id; seriesId: Id; c
   }
   const entry: Entry = {
     id: o.orgId + '/' + o.seriesId + '/' + car, orgId: o.orgId, seriesId: o.seriesId, classId: o.classId, car, number: number!,
-    makeId: o.makeId, modelId: model.id, status: o.status ?? 'independent', support: o.support ?? 0, since: world.date.year, development: 1,
+    makeId: o.makeId, modelId: model.id, status: o.status ?? 'independent', support: o.support ?? 0, since: seasonOf(world), development: 1,
     ...(o.rule ? { rule: o.rule } : {}),
   };
   world.entries[entry.id] = entry;
@@ -94,31 +95,34 @@ export function removeEntry(world: World, entryId: Id, by: NonNullable<Contract[
   delete world.entries[entryId];
 }
 
-export const activeContracts = (world: World) => Object.values(world.contracts).filter(c => !c.ended);
-export function seatsOf(world: World, entryId: Id): Contract[] {
-  return activeContracts(world).filter(c => c.entryId === entryId && c.kind === 'driver' && !c.guest).sort((a, b) => (a.seat ?? 0) - (b.seat ?? 0));
+/** The season a thing done now is for: in the winter that is the coming one. */
+export const seasonOf = (world: World) => world.phase === 'winter' ? world.date.year + 1 : world.date.year;
+export const covers = (c: Contract, year: number) => !c.ended && c.from <= year && c.until >= year;
+export const activeContracts = (world: World, year = seasonOf(world)) => Object.values(world.contracts).filter(c => covers(c, year));
+/** The main drivers of a car in a season, in seat order. Guest drives are not seats. */
+export function seatsOf(world: World, entryId: Id, year = seasonOf(world)): Contract[] {
+  return Object.values(world.contracts).filter(c => c.entryId === entryId && c.kind === 'driver' && !c.guest && covers(c, year)).sort((a, b) => (a.seat ?? 0) - (b.seat ?? 0));
 }
-export const driversOfEntry = (world: World, entryId: Id): Person[] => seatsOf(world, entryId).map(c => world.people[c.personId]);
-/** People with no main job in this role: free agents. */
-export function freeOf(world: World, role: StaffRole): Person[] {
-  const busy = new Set(activeContracts(world).filter(c => !c.guest).map(c => c.personId));
-  return Object.values(world.people).filter(p => !p.retired && p.roles.includes(role) && !busy.has(p.id));
+export const driversOfEntry = (world: World, entryId: Id, year = seasonOf(world)): Person[] => seatsOf(world, entryId, year).map(c => world.people[c.personId]).filter(Boolean);
+/** People with no main job in this role for the season: free agents. */
+export function freeOf(world: World, role: StaffRole, year = seasonOf(world)): Person[] {
+  const busy = new Set(Object.values(world.contracts).filter(c => !c.guest && covers(c, year)).map(c => c.personId));
+  return Object.values(world.people).filter(p => !p.retired && p.roles.includes(role) && !busy.has(p.id) && p.id !== world.player.personId);
 }
 
 export function addPerson(world: World, ctx: Ctx, o: Omit<NewPerson, 'id' | 'year'> & { name?: string; code?: string; ratings?: Partial<Person['ratings']>; externalIds?: Record<string, string> }): Person {
   const id = ctx.id('p');
-  const taken = (world.modules.core as { names?: Set<string> | string[] });
   const names = new Set(Object.values(world.people).map(p => p.name));
-  void taken;
   const person = makePerson(ctx.rng('person', id), { ...o, id, year: world.date.year }, names);
   if (o.name) { person.name = o.name; person.code = o.code ?? person.code; }
   if (o.ratings?.pace) {
     // A named driver from one of the games: work back the talent that gives this pace at this age.
     const young = Math.max(0, person.peak - 5 - o.age), old = Math.max(0, o.age - person.peak - 4);
     person.talent = Math.round(Math.max(20, Math.min(99, (o.ratings.pace - 50 + young * 1.1 + old * 1.25) / 0.47)));
+    refreshRatings(person, world.date.year);
   }
   if (o.externalIds) person.externalIds = o.externalIds;
-  person.debut = world.date.year;
+  person.debut = seasonOf(world);
   return world.people[id] = person;
 }
 
@@ -131,12 +135,12 @@ export function signDriver(world: World, ctx: Ctx, o: { personId: Id; entryId: I
   const entry = world.entries[o.entryId], person = world.people[o.personId];
   if (!entry || !person) throw Error('Unknown seat or person');
   const def = seriesDef(ctx.data, entry.seriesId);
-  const before = activeContracts(world).find(c => c.personId === person.id && c.kind === 'driver' && !c.guest);
+  const year = seasonOf(world);
+  const before = Object.values(world.contracts).find(c => c.personId === person.id && c.kind === 'driver' && !c.guest && covers(c, year));
   if (before) endContract(world, before.id, 'released');
-  const seats = seatsOf(world, entry.id);
+  const seats = seatsOf(world, entry.id, year);
   const seat = o.seat ?? ([1, 2, 3, 4].find(n => !seats.some(c => c.seat === n)) ?? seats.length + 1);
   const salary = o.salary ?? salaryFor(person, def);
-  const year = world.phase === 'winter' ? world.date.year + 1 : world.date.year;
   const contract: Contract = {
     id: ctx.id('c'), kind: 'driver', personId: person.id, orgId: entry.orgId, role: 'driver', seriesId: entry.seriesId, entryId: entry.id, seat,
     from: year, until: year + (o.years ?? 1) - 1, salary, buyout: Math.round(salary * 1.5 * (o.years ?? 1)),
@@ -154,9 +158,9 @@ export function signDriver(world: World, ctx: Ctx, o: { personId: Id; entryId: I
 
 export function signStaff(world: World, ctx: Ctx, o: { personId: Id; orgId: Id; role: StaffRole; seriesId?: Id; entryId?: Id; years?: number; salary?: number }): Contract {
   const person = world.people[o.personId];
-  const before = activeContracts(world).find(c => c.personId === person.id && c.kind === 'staff');
+  const year = seasonOf(world);
+  const before = Object.values(world.contracts).find(c => c.personId === person.id && c.kind === 'staff' && covers(c, year));
   if (before) endContract(world, before.id, 'released');
-  const year = world.phase === 'winter' ? world.date.year + 1 : world.date.year;
   const salary = o.salary ?? Math.round(60 + (person.skill ?? 50) * 6);
   const contract: Contract = { id: ctx.id('c'), kind: 'staff', personId: person.id, orgId: o.orgId, role: o.role, ...(o.seriesId ? { seriesId: o.seriesId } : {}), ...(o.entryId ? { entryId: o.entryId } : {}),
     from: year, until: year + (o.years ?? 2) - 1, salary, buyout: salary * 2 };
