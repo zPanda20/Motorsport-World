@@ -85,7 +85,7 @@ async function check(track: MixedTrack) {
     const r = run1.report;
     console.log(track, size, seed, r.checksum, r.firstFlag, r.passes, r.flagged, r.contacts, r.spins, r.classes.map(c => [c.id, c.cleanPasses, c.lapped]));
     if (size === 20 && seed === 27) {
-      assert.equal(r.checksum, track === 'spa' ? '7a8c44f019153b98' : 'a1bf34dc6fd5264e');
+      assert.equal(r.checksum, track === 'spa' ? '9380dd978c245c2f' : '572e56c29a7b711a');
       if (track === 'spa') assert.deepEqual(run(settings, true), run1);
     }
     assert.equal(r.flagged, size / 2);

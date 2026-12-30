@@ -8,12 +8,17 @@ import type { Draft } from './c1/slipstream.ts';
 // dry baseline for the class. Do not use C1 lines with these vehicle limits.
 export const prototypeSize = { length: 4.65, width: 1.992, wheelbase: 2.74, height: 1.09 };
 const { length, width, wheelbase } = prototypeSize;
+/**
+ * The one switch for the kerbs lines of LMP900 and GT1 (engine 0.8): lines clip
+ * apexes and use the kerbs where there is room beside the road, and stay 1.7 m
+ * from walls. Set it to `undefined` and the old lines and old races are back.
+ * Known issues and numbers: docs/KERB-LINES.md.
+ */
+export const KERB_LINES: RulesPlugin<Draft>['lines'] = { kerbs: { margin: 0.8, room: 3 }, commit: true, fine: true };
 export const prototypeRules: RulesPlugin<Draft> = {
   ...c1Rules,
   id: 'lmp900', version: 'trial.2', maxLapSeconds: 450,
-  // Engine 0.8: lines clip apexes and use the kerbs where there is room beside
-  // the road, and stay 1.7 m from walls. Measured on 34 tracks before it went on.
-  lines: { kerbs: { margin: 0.8, room: 3 }, commit: true, fine: true },
+  lines: KERB_LINES,
   vehicle: {
     length, width, wheelbase, mass: 900, maxSpeed: 91, accel: 10.2,
     downforce: 0.00047, followGap: length + 1,
