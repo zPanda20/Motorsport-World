@@ -1,6 +1,8 @@
 import { driversOf } from '../../universe/api.ts';
+import { tripleCrown } from '../../universe/owner/views.ts';
 import type { Entry, Id, StaffRole, World, WorldData, WorldDate } from '../../universe/types.ts';
-import { html, type Html } from './html.ts';
+import { crownMini } from './art.ts';
+import { html, none, type Html } from './html.ts';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** Week 1 to 52 as the Sunday of that week in a calendar that is the same every year. */
@@ -30,14 +32,26 @@ export const regionNames = { europe: 'Europe', americas: 'The Americas', 'asia-p
 export const plural = (n: number, one: string, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 
 export const link = (route: string, text: string | Html) => html`<a href="#${route}">${text}</a>`;
+/** Everybody who has won all three races of the Triple Crown, worked out again only after another of them was run. */
+const crowned = new WeakMap<World, { races: number; ids: Set<Id> }>();
+/** The small emblem beside the name of a person or team that has won the Triple Crown. */
+export function crownMark(world: World, id: Id): Html {
+  const races = world.history.crowns.length;
+  let known = crowned.get(world);
+  if (known?.races !== races) {
+    const ids = tripleCrown(world, { makes: [] as WorldData['makes'] } as WorldData).rows.filter(r => r.complete && r.kind !== 'make').map(r => r.id);
+    crowned.set(world, known = { races, ids: new Set(ids) });
+  }
+  return known.ids.has(id) ? crownMini : none;
+}
 export function personLink(world: World, id: Id | undefined) {
   const p = id && world.people[id];
-  return p ? link('person/' + id, p.name) : html`<span class="quiet">Nobody</span>`;
+  return p ? link('person/' + id, html`${p.name}${crownMark(world, p.id)}`) : html`<span class="quiet">Nobody</span>`;
 }
 export function teamLink(world: World, id: Id | undefined) {
   const o = id && world.orgs[id];
   if (!o) return html`<span class="quiet">No team</span>`;
-  return html`<a href="#team/${id}" class="${o.owner === 'player' ? 'own' : ''}">${chip(o.colours)}${o.name}</a>`;
+  return html`<a href="#team/${id}" class="${o.owner === 'player' ? 'own' : ''}">${chip(o.colours)}${o.name}${crownMark(world, o.id)}</a>`;
 }
 export const chip = (colours: [string, string]) => {
   const safe = colours.map(c => /^#[0-9a-f]{3,8}$/i.test(c) ? c : '#888');

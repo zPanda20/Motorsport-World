@@ -1,7 +1,7 @@
 // Drivers and staff: the list, and one person's page.
 import { personView } from '../../../universe/api.ts';
 import type { Contract, Id, Person, StaffRole } from '../../../universe/types.ts';
-import { dateText, link, money, numberOf, personLink, plural, roleNames, teamLink } from '../format.ts';
+import { crownMark, dateText, link, money, numberOf, personLink, plural, roleNames, teamLink } from '../format.ts';
 import { html, none } from '../html.ts';
 import { carPicture } from '../art.ts';
 import { seatOf } from '../stage.ts';
@@ -49,7 +49,7 @@ export function person(page: Page): PageView {
     title: p.name,
     stage: {
       ...job ? { colours: job.org.colours, car: job.car ?? seatOf(world, job.org.id), logo: job.org.id } : { colours: ['#3a434a', '#aab4bb'] },
-      kicker: html`${p.roles.map(r => roleNames[r]).join(', ')}, ${age}, ${p.country}. ${p.retired ? 'Retired in ' + p.retired + '.' : p.injury ? 'Injured, back around ' + dateText(p.injury.until) + '.' : ''} ${link('people', 'All people')}`,
+      kicker: html`${crownMark(world, p.id)}${p.roles.map(r => roleNames[r]).join(', ')}, ${age}, ${p.country}. ${p.retired ? 'Retired in ' + p.retired + '.' : p.injury ? 'Injured, back around ' + dateText(p.injury.until) + '.' : ''} ${link('people', 'All people')}`,
       body: job ? html`<p>${teamLink(world, job.org.id)}${job.number ? ', no. ' + job.number : ''}</p>` : p.retired ? none : html`<p>Without a team</p>`,
     },
     body: html`<div class="halves">${driver ? html`<section><h2>Ability this season</h2><table class="meters"><tbody>${Object.entries(ratingNames).map(([k, n]) => html`<tr><th scope="row">${n}</th><td>${meter(p.ratings[k as 'pace'])}</td><td class="num">${Math.round(p.ratings[k as 'pace'])}</td></tr>`)}</tbody></table></section>

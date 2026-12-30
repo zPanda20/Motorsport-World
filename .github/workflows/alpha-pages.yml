@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+    outputs:
+      racing: ${{ steps.alpha.outputs.racing }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,11 +59,17 @@ jobs:
       - run: npm ci
       - run: npm run content
       - name: Check and build the alpha
+        id: alpha
         run: |
           npm run typecheck & types=$!
-          npm test & tests=$!
+          # Must pass, or nothing is published: a broken world or save would reach the player.
+          world="tests/universe.test.ts tests/career-pages.test.ts tests/owner.test.ts tests/tiers.test.ts"
+          (node --import tsx --test $world) & career=$!
+          # Racing tests don't hold the page up. The job "Racing tests" turns red instead.
+          (node --import tsx --test $(ls tests/*.test.ts | grep -vxF "$(tr ' ' '\n' <<< "$world")")) & racing=$!
           wait $types
-          wait $tests
+          wait $career
+          if wait $racing; then echo "racing=pass"; else echo "racing=fail"; fi >> "$GITHUB_OUTPUT"
           npm run build:alpha
       - name: Save the alpha in Chrome, cut the connection and open it again
         run: npm run capture:offline -- --quick
@@ -69,6 +77,14 @@ jobs:
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
+
+  racing:
+    name: Racing tests
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          test "${{ needs.build.outputs.racing }}" = pass || { echo "::error::Racing tests fail. The page is published all the same. See the step 'Check and build the alpha'."; exit 1; }
 
   deploy:
     needs: build
