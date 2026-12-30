@@ -23,6 +23,8 @@ const upstream = (repo: string) => repo === 'parc-ferme-gen4' ? 'parc-ferme' : r
 // Retain Imola and Surfers Paradise maps. Monaco is outside this catalogue.
 function adapt(key: string, bytes: Buffer) {
   if (!key.endsWith('.ts')) return bytes;
+  // VoltX is built on engine 0.6 and runs the same on 0.7 (docs/voltx.md). Nothing else in it changes.
+  if (key.startsWith('voltx/')) return Buffer.from(bytes.toString().replaceAll("'race-manager-3d-engine", "'stock-engine"));
   // Gen 4 uses the matching v0.7 engine in isolation. Keep strategy types
   // and constants, omitting the validator that eagerly imports the full PF calendar.
   if (key.startsWith('parc-ferme-gen4/')) {
