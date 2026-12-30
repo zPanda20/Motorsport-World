@@ -9,6 +9,8 @@ Work on `claude/project-thread-sp2a94` from main at 9597694. The cautions are ap
 - **Overtime** is an option of `cautionRules(track, { overtime })`, so each series passes its own. In the trial it is the **Overtime** choice or `overtime=off`; it is on by default and needs cautions. A caution that would leave too few laps moves the finish, so that the green flag comes with two laps to go. A race can be extended by three cautions, then it ends under yellow. The leader starting the last lap still ends it. Every car gets fuel for the added laps. The rules replace `race.setup` for this and send an `overtime` event with the new number of laps. A good example is Daytona, 5 laps, seed 83 (7 laps). Known limit: gaps in the simulation's own timeline end at the scheduled distance, because the engine sizes `firstReach` once; the broadcast has its own and is not affected.
 - Next: the owner's view of the length of a caution, and stops chosen by the player.
 
+**GT3 races** (career, background and `/?open=race&format=open&class=gt3&track=spa&laps=5`), with hip checks: see [GT3.md](GT3.md).
+
 ## Previous Gen 4 sprint handoff • Gen 4 sprint trials
 
 The owner approved #16, merged on main. PR #17 on `dev/tight-circuits` at 0d81393746bc06817f7c9e2dfbdc7ceb7d76e0bb is pending. Gen 4 work is stacked on it in `dev/gen4`. Review both before merging. Preview via fast-forward of `dev/quick-repasses` to the verified commit. The Pages environment allows that ref. No save migrations or world changes.
@@ -314,3 +316,16 @@ Choices that are easy to change later (Claude's, not Luke's):
 - Monaco is in week 20, the Indy 500 and the Charlotte 600 in week 22.
 
 Not built, with room left: replays (a race record keeps its setup, seed and calls), tyre and oil suppliers and rule makers (one kind of partner, one list of effects), real legends.
+
+## GP1, R500 and stock cars in the full engine (the racing lane)
+
+- Runners `gp1`, `r500` and `stock` (src/race/open.ts) take a world `RaceSetup` and give a `RaceResult`. Rules: src/rules/open.ts (GP1 and R500 on Parc Fermé's open-wheel rules, three eras, a wing trim per track), src/rules/stock.ts and caution.ts.
+- `npm run open` checks solo laps against Luke's sheet and runs a full-grid race on nine circuits (docs/evidence/open.json). `npm run open -- --laps` only the laps.
+- The game's viewer is a race screen of the world: `viewer` and `stock` in src/view/raceScreens.ts (src/view/viewerScreen.ts). Another class joins with one line in src/race/formats.ts (how to run it in the viewer's worker) and one in src/view/worldRace.ts (what the picture needs).
+- `npm run capture:viewer` watches a new career's GP1, R500 and stock car race to the flag in a browser and compares the result with the background one. Where Playwright's own browser is missing: `CHROMIUM=/opt/pw-browsers/chromium`.
+- A trial without a career: `?open=race&format=open&class=gp1|r500|stock&era=early-2000s&track=monza&laps=5&seed=27`.
+- Models and liveries: content/generated/livery-garage-open (GP1 and R500 from the Garage), all 72 stock paintings from Parc Fermé.
+
+Choices that are easy to change later (Claude's, not Luke's): every number in src/rules/open.ts; tyres wear more slowly in races over 20 laps; crews fix every stop before the start, on ovals in even stints of at most 24 laps; a grid without qualifying is drawn from driver pace, car pace and seeded luck; minutes become laps from Parc Fermé's measured laps, and an oval race has at most 80 laps; a stock team without a painting of its own takes a free one of its make; an R500 car has plain paint in its team's colours.
+
+Known limits: watch only, no live calls yet. Dry races only (the quick model takes the wet ones). After an accident a crew plans one stop at a time again.

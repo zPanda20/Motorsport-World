@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { runners } from '../src/universe/runners.ts';
+import { DATA } from '../src/universe/data/index.ts';
+import { openTracks, planOf, runOpenRace, startOpenRace } from '../src/race/open.ts';
+import { gt3Teams, parseOpen, trialSetup } from '../src/race/openTrial.ts';
+import { HIP } from '../src/rules/hipCheck.ts';
+
+const setup = (laps = 3, track = 'red-bull-ring') => trialSetup({ format: 'open', cls: 'gt3', era: 'early-2010s', track, laps, seed: 27 });
+
+test('GT3 has eleven makes, two cars a team, and can be watched on every circuit of its series', () => {
+  assert.equal(new Set(gt3Teams.map(t => t[2])).size, 11);
+  assert.equal(new Set(gt3Teams.flatMap(t => t[4])).size, 30);
+  assert.equal(parseOpen(new URLSearchParams('open=race&format=open&class=gt3&track=spa&laps=5')).era, 'early-2010s');
+  const runner = runners.find(r => r.id === 'gt3')!;
+  assert.ok(runner.canRun(setup(), undefined as never));
+  const series = DATA.series.filter(s => s.family === 'gt3');
+  assert.equal(series.length, 4);
+  for (const s of series) {
+    assert.equal(s.resultsOnly, false);
+    assert.equal(s.runner, 'gt3');
+    for (const trackId of s.pool) assert.ok(typeof planOf({ ...setup(), trackId }) !== 'string', s.id + ' at ' + trackId);
+  }
+  assert.ok(openTracks.gt3.includes('mount-panorama'));
+});
+
+test('drivers hip check each other, never a teammate, and everyone still gets to the flag', async () => {
+  const session = await startOpenRace(setup(8));
+  try {
+    while (!session.race.finished) session.advance();
+    const hits = session.events.filter(e => e.type === 'hip-check');
+    assert.ok(hits.length >= 5, 'Only ' + hits.length + ' hip checks');
+    const team = (car: number) => session.entries[car].driver.team;
+    for (const { cars: [a, b], t } of session.events.filter(e => e.type === 'lean')) {
+      assert.notEqual(team(a), team(b));
+      assert.ok(t >= HIP.after);
+    }
+    assert.ok(hits.some(e => e.note === 'works') && hits.some(e => e.note !== 'works'));
+    const { rows } = session.result();
+    assert.equal(rows.length, 30);
+    assert.ok(rows.filter(r => r.status === 'finished').length >= 27);
+  } finally { session.dispose(); }
+});
+
+test('a GT3 race is the same race every time', async () => {
+  const one = await runOpenRace(setup()), two = await runOpenRace(setup());
+  assert.equal(one.checksum, two.checksum);
+  assert.deepEqual(one.rows, two.rows);
+  assert.equal(one.engine.runner, 'gt3');
+});
