@@ -62,6 +62,8 @@
     "capture": "tsx scripts/capture.ts"
   },
   "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/anton": "^5.3.1",
     "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/367fe7215ccaf679c005f22a18d82ef52c2cbfa2",
     "three": "0.188.0"
   },

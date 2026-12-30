@@ -6,6 +6,8 @@ import type { Id, World } from '../../../universe/types.ts';
 import type { SaveStore } from '../../../storage/careers.ts';
 import { chip, dateText, money, regionNames } from '../format.ts';
 import { html, none } from '../html.ts';
+import { tint } from '../art.ts';
+import { drawStage, PLAIN, poster, seatOf } from '../stage.ts';
 import type { Ui } from '../page.ts';
 
 type Start = { host: HTMLElement; store: SaveStore; ui: Ui; open(id: string, world: World): Promise<void>; fail(error: unknown): void };
@@ -41,8 +43,17 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
     if (!shown.some(t => t.id === ui.team)) ui.team = shown[0]?.id ?? '';
     const radio = (value: string, name: string, text: string) => html`<label class="choice"><input type="radio" name="mode" data-start="mode" value="${value}"${ui.mode === value ? html` checked` : none}>
       <strong>${name}</strong><span>${text}</span></label>`;
-    host.innerHTML = String(html`<div class="start">
-      <h1>Motorsport World</h1>
+    // The team that is picked stands on the poster.
+    const pick = ui.mode === 'buy' ? world.orgs[ui.team] : undefined;
+    const fresh = [ui['colour-1'] ?? '#1d4f91', ui['colour-2'] ?? '#f2c230'] as [string, string];
+    const face = pick ?? teams.filter(t => seatOf(world, t.id)).sort((a, b) => b.reputation - a.reputation)[0];
+    const car = face && seatOf(world, face.id, pick && series?.def.id) || face && seatOf(world, face.id);
+    const scrolled = host.querySelector('.scroll')?.scrollTop ?? 0;
+    host.style.cssText = '';
+    host.innerHTML = String(html`${drawStage(world, 'Motorsport World', { big: true, title: pick ? pick.name : 'Motorsport World', colours: pick?.colours ?? (ui.mode === 'found' ? fresh : PLAIN), logo: pick?.id,
+        car: car && ui.mode === 'found' ? { ...car, orgId: '', team: { name: '', colours: fresh } } : car,
+        kicker: pick ? 'Motorsport World. You take over' : 'You start in ' + world.start,
+        body: pick ? html`<dl class="facts"><div><dt>Money</dt><dd>${money(pick.money)}</dd></div><div><dt>Races in</dt><dd>${where(pick.id).map(v => v.def.short).join(', ')}</dd></div><div><dt>Difficulty</dt><dd>${({ easy: 'Easy', medium: 'Medium', hard: 'Hard', '': '–' })[sale.get(pick.id)?.difficulty ?? '']}</dd></div></dl>` : none })}<div class="content start">
       ${saves.length ? html`<section><h2>Your careers</h2><table class="list"><tbody>${saves.map(s => html`<tr>
         <td><button class="link" data-open="${s.id}">${s.name}</button></td><td>${dateText(s)}</td>
         <td class="quiet">Saved ${new Date(s.saved).toLocaleString()}</td>
@@ -57,18 +68,21 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
           ${radio('watch', 'Spectator', 'Nothing to run. The world goes on by itself.')}</fieldset>
         ${ui.mode === 'buy' ? html`<div class="fields"><label>Show teams from <select data-start="series"><option value="">Every series</option>${views.map(v =>
           html`<option value="${v.def.id}"${v.def.id === ui.series ? html` selected` : none}>${v.def.name}</option>`)}</select></label></div>
-          <div class="scroll"><table class="list pickable"><thead><tr><th>Team</th><th>Home</th><th>Races in</th><th class="num">Cars</th><th class="num">Money</th><th>Difficulty</th><th></th></tr></thead><tbody>${shown.map(t => html`<tr${t.id === ui.team ? html` class="chosen"` : none}>
+          <div class="board"><div class="scroll"><table class="list pickable"><thead><tr><th>Team</th><th>Home</th><th>Races in</th><th class="num">Cars</th><th class="num">Money</th><th>Difficulty</th><th></th></tr></thead><tbody>${shown.map(t => html`<tr${t.id === ui.team ? html` class="chosen"` : none}>
           <td><label><input type="radio" name="team" data-start="team" value="${t.id}"${t.id === ui.team ? html` checked` : none}> ${chip(t.colours)}${t.name}</label></td><td>${regionNames[t.region]}</td>
           <td>${where(t.id).map(v => v.def.name).join(', ')}</td><td class="num">${where(t.id).flatMap(v => v.entries).filter(e => e.orgId === t.id).length}</td>
-          <td class="num">${money(t.money)}</td><td>${({ easy: 'Easy', medium: 'Medium', hard: 'Hard', '': '' })[sale.get(t.id)?.difficulty ?? '']}</td><td class="quiet">${sale.get(t.id)?.blocked ?? sale.get(t.id)?.why ?? ''}</td></tr>`)}</tbody></table></div>` : none}
+          <td class="num">${money(t.money)}</td><td>${({ easy: 'Easy', medium: 'Medium', hard: 'Hard', '': '' })[sale.get(t.id)?.difficulty ?? '']}</td><td class="quiet">${sale.get(t.id)?.blocked ?? sale.get(t.id)?.why ?? ''}</td></tr>`)}</tbody></table></div>${pick ? poster(world, { title: pick.name, className: 'pick-poster', colours: pick.colours, car, kicker: sale.get(pick.id)?.why ?? where(pick.id).map(v => v.def.name).join(', '), foot: money(pick.money) + ' in the bank' }) : none}</div>` : none}
         ${ui.mode === 'found' ? html`<div class="fields"><label>Team name <input data-start="team-name" value="${ui['team-name'] ?? ''}" maxlength="40" required autocomplete="off"></label>
           <label>Short name <input data-start="short" value="${ui.short ?? ''}" maxlength="12" required autocomplete="off"></label>
           <label>First colour <input type="color" data-start="colour-1" value="${ui['colour-1'] ?? '#1d4f91'}"></label>
           <label>Second colour <input type="color" data-start="colour-2" value="${ui['colour-2'] ?? '#f2c230'}"></label>
           <label>Home <select data-start="region">${Object.entries(regionNames).map(([id, name]) => html`<option value="${id}"${id === (ui.region ?? 'europe') ? html` selected` : none}>${name}</option>`)}</select></label>
           <label>First series <select data-start="first">${views.map(v => html`<option value="${v.def.id}"${v.def.id === ui.first ? html` selected` : none}>${v.def.name}</option>`)}</select></label></div>` : none}
-        <p><button class="main" type="submit">Start career</button> <label class="file">Import a save <input type="file" accept=".json,application/json" data-import></label></p>
+        <p class="launch"><button class="main" type="submit">Start career</button> <label class="file">Import a save <input type="file" accept=".json,application/json" data-import></label></p>
         <p class="problem" role="alert"></p></form></section></div>`);
+    tint(host);
+    const list = host.querySelector('.scroll');
+    if (list) list.scrollTop = scrolled;
   };
   const problem = (error: unknown) => { host.querySelector('.problem')!.textContent = error instanceof Error ? error.message : String(error); console.error(error); };
   draw();
@@ -78,9 +92,11 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
     if (!key) return;
     ui[key] = f.value;
     if (key === 'mode' || key === 'series' || key === 'team') draw();
+
   };
   host.onchange = e => {
     const f = e.target as HTMLInputElement;
+    if (f.type === 'color') draw();
     if (f.dataset?.start === 'seed') setTimeout(() => host.contains(f) && draw(), 200);   // after the click that left the field
     if (f.dataset?.import !== undefined && f.files?.[0]) void f.files[0].text()
       .then(text => store.importFile(JSON.parse(text))).then(async info => open(info.id, await store.load(info.id))).catch(problem);

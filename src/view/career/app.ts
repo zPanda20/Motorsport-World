@@ -7,10 +7,15 @@ import { raceScreens } from '../raceScreens.ts';
 import { dateText, money, teamsOfPlayer } from './format.ts';
 import { html, none, type Html } from './html.ts';
 import type { ClockReply, ClockRequest } from './clock.worker.ts';
-import type { Page, Render, Ui } from './page.ts';
+import type { Page, PageView, Render, Ui } from './page.ts';
 import { waitingFor } from './owner.ts';
 import { pages, tabs } from './pages/index.ts';
 import { startPage } from './pages/start.ts';
+import { logo, pageStyle, posterStyle, ground, tint } from './art.ts';
+import { drawStage, PLAIN } from './stage.ts';
+import '@fontsource/anton/latin.css';
+import '@fontsource/anton/latin-ext.css';
+import '@fontsource-variable/hanken-grotesk';
 import './career.css';
 
 type Action = () => void;
@@ -156,14 +161,15 @@ export function career(host: HTMLElement, store: SaveStore) {
     const waiting = waitingFor(w).length;
     const own = name === 'team' && w.player.orgIds.includes(page.args[0]);
     const group = own ? 'mine' : tabs.find(t => t.also?.includes(name))?.id ?? name;
+    const shown = tabs.filter(t => !t.owner || teams.length);
     return html`<div class="bar">
-      <a class="date" href="#home"><strong>${dateText(w.date, false)}</strong><span>${w.date.year}${w.phase === 'winter' ? ' · off-season' : ''}</span></a>
-      ${teams.length ? html`<a class="purse" href="#money"><strong>${money(teams.reduce((sum, t) => sum + t.money, 0))}</strong><span>${teams.length > 1 ? teams.length + ' teams' : teams[0].name}</span></a>` : none}
-      <nav aria-label="Career">${tabs.filter(t => !t.owner || teams.length).map(t =>
-        html`<a href="#${t.id}"${group === t.id ? html` aria-current="page"` : none}>${t.name}${t.id === 'home' && waiting ? html`<b>${waiting}</b>` : none}</a>`)}</nav>
+      <a class="badge" href="#home" style="${posterStyle(teams[0]?.colours ?? PLAIN)}" aria-label="Dashboard">${teams.length && logo(w, teams[0].id, ground(teams[0].colours)).text ? logo(w, teams[0].id, ground(teams[0].colours)) : html`<strong>${teams[0]?.short ?? 'MW'}</strong>`}</a>
+      <nav aria-label="Career">${shown.map(t =>
+        html`<a href="#${t.id}"${group === t.id ? html` aria-current="page"` : none}><span>${t.name}</span>${t.id === 'home' && waiting ? html`<b>${waiting}</b>` : none}</a>`)}</nav>
+      <div class="state"><strong>${dateText(w.date)}</strong>${teams.length ? html`<a href="#money">${money(teams.reduce((sum, t) => sum + t.money, 0))}${teams.length > 1 ? ' in ' + teams.length + ' teams' : ''}</a>` : html`<span>${w.phase === 'winter' ? 'Off-season' : 'Spectator'}</span>`}</div>
       <div class="time">${busy ? html`<span class="busy"><output>${busy.text}</output>${busy.halt ? html`<button data-halt>Stop here</button>` : none}</span>` : html`
-        ${page.advance('Next event', { until: 'next-event' }, { main: true, title: 'Go to the next race weekend or thing that needs you' })}
-        ${page.advance('Skip ahead', { until: 'stop' }, { title: 'Let time pass until something you chose stops it' })}`}
+        ${page.advance('Skip ahead', { until: 'stop' }, { title: 'Let time pass until something you chose stops it' })}
+        ${page.advance(html`Next event <kbd>Space</kbd>`, { until: 'next-event' }, { main: true, title: 'Go to the next race weekend or thing that needs you' })}`}
       </div></div>
       ${notice ? html`<p class="notice${notice.bad ? ' bad' : ''}" role="status">${notice.text} ${notice.href ? html`<a href="#${notice.href}">Open</a>` : none}<button data-dismiss aria-label="Dismiss">×</button></p>` : none}`;
   }
@@ -182,7 +188,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     }
     const known = Object.hasOwn(pages, name) ? name : 'home';
     const page = pageFor(world, known, args);
-    let view;
+    let view: PageView;
     try { view = (pages[known] as Render)(page); }
     catch (error) {
       console.error(error);
@@ -190,10 +196,14 @@ export function career(host: HTMLElement, store: SaveStore) {
     }
     header.innerHTML = String(head(world, page, known));
     if (notice) notice.old = true;
-    main.innerHTML = String(html`<h1>${view.title}</h1>${view.body}`);
+    main.innerHTML = String(html`${drawStage(world, view.title, view.stage)}<div class="content">${view.body}</div>`);
+    tint(host);
+    host.style.cssText = pageStyle(teamsOfPlayer(world)[0]?.colours ?? PLAIN);
     main.inert = Boolean(busy);
     document.title = view.title + ' · Motorsport World';
     const now = known + '/' + args.join('/');
+    // A new page comes in with a move. A page that only changes doesn't.
+    main.classList.toggle('enter', now !== shown);
     if (now !== shown) { scrollTo(0, 0); shown = now; }
     else if (focus) {
       const field = main.querySelector<HTMLInputElement>('[data-ui="' + CSS.escape(focus) + '"]');
@@ -230,6 +240,18 @@ export function career(host: HTMLElement, store: SaveStore) {
     render();
   });
   addEventListener('hashchange', () => { armed = ''; if (notice?.old) notice = undefined; render(); });
+  // Space goes on, 1 to 9 open the pages, Backspace goes back.
+  addEventListener('keydown', e => {
+    if (!world || busy || shown === 'saves' || !raceHost.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const at = e.target as HTMLElement;
+    if (at.closest('input:not([type=checkbox]),select,textarea') || e.key === ' ' && at.closest('button,a,input')) return;
+    const links = [...header.querySelectorAll<HTMLAnchorElement>('nav a')];
+    if (e.key === ' ') header.querySelector<HTMLButtonElement>('.time button.main')?.click();
+    else if (/^[1-9]$/.test(e.key) && links[Number(e.key) - 1]) links[Number(e.key) - 1].click();
+    else if (e.key === 'Backspace' && shown !== 'home/') history.back();
+    else return;
+    e.preventDefault();
+  });
   // Closing the tab while a save is on its way would lose the last step.
   let pending = 0;
   const write = store.write.bind(store);

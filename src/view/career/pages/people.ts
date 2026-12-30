@@ -1,8 +1,10 @@
 // Drivers and staff: the list, and one person's page.
 import { personView } from '../../../universe/api.ts';
 import type { Contract, Id, Person, StaffRole } from '../../../universe/types.ts';
-import { dateText, link, money, personLink, plural, roleNames, teamLink } from '../format.ts';
+import { dateText, link, money, numberOf, personLink, plural, roleNames, teamLink } from '../format.ts';
 import { html, none } from '../html.ts';
+import { carPicture } from '../art.ts';
+import { seatOf } from '../stage.ts';
 import type { Page, PageView } from '../page.ts';
 
 const ratingNames = { pace: 'Pace', starts: 'Starts', racecraft: 'Racecraft', consistency: 'Consistency', aggression: 'Aggression' };
@@ -40,10 +42,17 @@ export function person(page: Page): PageView {
   const { person: p, age, contracts, seasons, transfers } = personView(world, page.args[0]);
   const driver = p.roles.includes('driver');
   const experience = Object.entries(p.experience).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]);
+  const seat = contracts.find(c => current(c, world.date.year) && !c.guest) ?? contracts.find(c => current(c, world.date.year));
+  const entry = world.entries[seat?.entryId ?? ''], home = world.orgs[seat?.orgId ?? ''];
+  const job = home && { org: home, car: entry && carPicture(world, entry, 'front').text ? entry : undefined, number: entry && numberOf(page, entry) };
   return {
     title: p.name,
-    body: html`<p class="lead">${p.roles.map(r => roleNames[r]).join(', ')}, ${age}, ${p.country}. ${p.retired ? 'Retired in ' + p.retired + '.' : p.injury ? 'Injured, back around ' + dateText(p.injury.until) + '.' : ''} ${link('people', 'All people')}</p>
-      <div class="halves">${driver ? html`<section><h2>Ability this season</h2><table class="meters"><tbody>${Object.entries(ratingNames).map(([k, n]) => html`<tr><th scope="row">${n}</th><td>${meter(p.ratings[k as 'pace'])}</td><td class="num">${Math.round(p.ratings[k as 'pace'])}</td></tr>`)}</tbody></table></section>
+    stage: {
+      ...job ? { colours: job.org.colours, car: job.car ?? seatOf(world, job.org.id), logo: job.org.id } : { colours: ['#3a434a', '#aab4bb'] },
+      kicker: html`${p.roles.map(r => roleNames[r]).join(', ')}, ${age}, ${p.country}. ${p.retired ? 'Retired in ' + p.retired + '.' : p.injury ? 'Injured, back around ' + dateText(p.injury.until) + '.' : ''} ${link('people', 'All people')}`,
+      body: job ? html`<p>${teamLink(world, job.org.id)}${job.number ? ', no. ' + job.number : ''}</p>` : p.retired ? none : html`<p>Without a team</p>`,
+    },
+    body: html`<div class="halves">${driver ? html`<section><h2>Ability this season</h2><table class="meters"><tbody>${Object.entries(ratingNames).map(([k, n]) => html`<tr><th scope="row">${n}</th><td>${meter(p.ratings[k as 'pace'])}</td><td class="num">${Math.round(p.ratings[k as 'pace'])}</td></tr>`)}</tbody></table></section>
         <section><h2>Experience</h2>${experience.length ? html`<table class="meters"><tbody>${experience.map(([d, v]) => html`<tr><th scope="row">${data.disciplines.find(x => x.id === d)?.name ?? d}</th><td>${meter(v)}</td><td class="num">${Math.round(v)}</td></tr>`)}</tbody></table>` : html`<p class="empty">A complete beginner.</p>`}</section>`
         : html`<section><h2>Skill</h2><table class="meters"><tbody><tr><th scope="row">Skill</th><td>${meter(p.skill ?? 0)}</td><td class="num">${Math.round(p.skill ?? 0)}</td></tr></tbody></table></section>`}</div>
       <section><h2>Contracts</h2>${contracts.length ? html`<table><thead><tr><th>Team</th><th>Role</th><th>Series</th><th class="num">From</th><th class="num">Until</th><th class="num">Salary</th><th class="num">Buyout</th><th></th></tr></thead><tbody>${[...contracts].sort((a, b) => b.from - a.from).map(c => html`<tr><td>${teamLink(world, c.orgId)}</td><td>${roleNames[c.role]}</td><td>${data.series.find(s => s.id === (c.seriesId ?? world.entries[c.entryId ?? '']?.seriesId))?.name}</td>
