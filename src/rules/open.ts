@@ -34,7 +34,7 @@ export type OpenSpec = { length: number; width: number; wheelbase: number; mass:
 // Pace is matched to the owner's sheet of solo, flat out laps: `npm run open` prints the table
 // (docs/evidence/open.json). Sizes are the Garage models'. Change a number and the same race comes
 // out differently, so raise VERSION.
-const VERSION = 1;
+const VERSION = 2;
 const gp1 = { accel: 14, brake: 18, ovalMost: OVAL_GRIP.most };
 const r500 = { length: 4.84, width: 1.99, wheelbase: 3.05, accel: 11, brake: 16 };
 export const openSpecs: Record<OpenClass, Record<OpenEra, OpenSpec>> = {
@@ -110,13 +110,22 @@ export function openRules(cls: OpenClass, era: OpenEra, trim: Trim, override: Pa
       // The crew fixes every stop before the start, as a player would. Parc Fermé's crews plan one stop
       // at a time and bring it forward for worn tyres, which in a long race means a stop every few laps.
       if (!ctx.entry.calls) Object.assign(ext, planRace(ctx.track, ctx.setup, crewPlan(ctx.track, laps, scale, ctx.rng), ctx.rng, ext.wearing));
-      const pace = (ctx.entry as { pace?: number }).pace ?? 1;
-      if (pace !== 1) {
-        car.pace.asphalt *= pace;
-        ext.overtaking.pace.asphalt *= pace;
-        ext.car.top *= pace;
-      }
+      applyPace(car, (ctx.entry as { pace?: number }).pace);
       return car;
     },
   };
+}
+
+/**
+ * An entry's `pace` (1 = the class's car) on a Parc Fermé open-wheel or stock car: top speed and corners alike.
+ * Parc Fermé's driveCar sets corner speed by `slow` and `fast` over `top`, so scaling `top` alone would
+ * take the pace back out of every corner (found by the GT3 lane).
+ */
+export function applyPace(car: { pace: Record<string, number>; ext: { overtaking: { pace: Record<string, number> }; car: { top: number; slow: number; fast: number } } }, pace = 1): void {
+  if (pace === 1) return;
+  car.pace.asphalt! *= pace;
+  car.ext.overtaking.pace.asphalt! *= pace;
+  car.ext.car.top *= pace;
+  car.ext.car.slow *= pace;
+  car.ext.car.fast *= pace;
 }

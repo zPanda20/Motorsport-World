@@ -3,7 +3,7 @@
 import { createRace, createRaceContext, ENGINE_VERSION, initPhysics, raceChecksum, raceResults, step, Track,
   TICK_RATE, writeFrame, type Command, type Race, type RaceEvent, type TrackDef } from 'race-manager-3d-engine';
 import type { Incident, RaceEntry, RaceOrder, RaceResult, RaceSetup, ResultRow, Runner } from '../universe/types.ts';
-import { openClasses, openRules, trimFor, type OpenClass, type OpenEra } from '../rules/open.ts';
+import { applyPace, openClasses, openRules, trimFor, type OpenClass, type OpenEra } from '../rules/open.ts';
 import { stockRules } from '../rules/stock.ts';
 import { gt3Rules } from '../rules/gt3.ts';
 import { cautionRules } from '../rules/caution.ts';
@@ -11,7 +11,7 @@ import { stockTracks, type StockTrack } from './stockTracks.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. The class rules carry their own version too. */
-export const OPEN_RULES = 1;
+export const OPEN_RULES = 2;
 
 export type OpenKind = { cls: OpenClass | 'stock' | 'gt3'; era: OpenEra };
 // The world's class ids (src/universe/data/static.ts): gp1-00, gp1-05, gp1-10, r500-00, r500-05, r500-10 and stock-gen4.
@@ -159,7 +159,14 @@ function rulesFor(plan: OpenPlan, def: TrackDef, lapMetres: number) {
   const { kind, layout } = plan;
   if (kind.cls === 'gt3') return gt3Rules(def);
   if (kind.cls !== 'stock') return openRules(kind.cls, kind.era, trimFor(def, lapMetres));
-  return plan.cautions ? cautionRules(layout as StockTrack, { overtime: plan.overtime }) : stockRules(layout as StockTrack);
+  const stock = plan.cautions ? cautionRules(layout as StockTrack, { overtime: plan.overtime }) : stockRules(layout as StockTrack);
+  // The stock rules know no difference between cars: a team's pace goes on here, as in the other classes.
+  const rules: typeof stock = { ...stock, setupCar(ctx) {
+    const car = stock.setupCar(ctx);
+    applyPace(car, (ctx.entry as { pace?: number }).pace);
+    return car;
+  } };
+  return rules;
 }
 
 const STATUS = { finished: 'finished', dnf: 'retired' } as const;
