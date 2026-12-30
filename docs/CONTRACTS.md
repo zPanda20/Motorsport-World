@@ -239,3 +239,19 @@ The engine package declares UNLICENSED. No general redistribution grant was foun
 - `prepareSmoke()` initializes physics and builds fresh C1 lines. `runSmoke(ctx)` creates and disposes a new race. Engine indices exist only within that session. Results pair a stable entry and driver ID with the engine classification. Test seats 27 and 28 share factory paint 1. Empty command log, dry asphalt, fixed seed 27. Stop after 180 simulated seconds if unfinished. Reject invalid steps, non-finite state and incomplete classifications. The CLI compares both full outputs.
 - Provisional c1/m0.1 inputs include 1,050 kg mass, 80 m/s maximum, 9 m/s² acceleration, downforce coefficient 0.0003, 1.35 grip, 14 m/s² braking and enabled slopes. Random mistakes and failures are disabled. No scheduled stops. Fresh lines on each invocation avoid stale caches. Any future line cache must include engine, rules, vehicle, surfaces, slopes and complete track definition.
 - `seedHeats` accepts 54 distinct IDs with valid times. Add time penalties in milliseconds before sorting and split the top 48 by odd/even rank. `selectFeature` requires one result per grid member. Only finishers qualify. Alternate up to ten per heat and append opposite-heat transfers in adjusted order. Times assume equal distance and input order breaks ties for this fixture. Zero finishers returns an empty field. Official tie rules, lapped ranking, payments and handling a cancelled feature remain open.
+
+## Added while the world was built (30 December 2026)
+
+- **`advanceNow(world, to)`** in `api.ts`: `advance` without waiting. Every race comes from the quick model. For checks and reports.
+- **`simulate(world, ticket, orders?)`**: staff run the race; `orders` are calls the player already made.
+- **`raceRows(world, raceId)`**: the rows of any race. This season's races are in `world.races`. A past race is in `history.races` (crown jewels, the player's races and any race with calls, whole) **or** in `history.results` (short rows: no grid, best lap or stops), never in both.
+- **`SeriesView.announced`** is false while a coming series is still a secret.
+- **Saves:** `memorySaves()` and `browserSaves()` in `src/storage/careers.ts`. A write with an older revision is refused. `upgrade(save)` is the one place a save changes shape. Every module has a slot in `world.modules` from creation.
+- **A check never writes.** `check` hands the world itself to a module's `check`, without a copy.
+- **Follows:** a spectator follows every top series, and a newly opened one is added. An owner follows the series their teams race in; a decision that gives a team of theirs a car in a series adds it.
+- **The winter:** week 48 season end (records, money, support levels, `seasonEnd` hooks). Week 49 people (retire, renew, release, juniors move up, rookies), then rule news, new cycles and new series (`seriesOpens` hook first, the core fills what is left). Week 50 `winter` hooks. Week 52 the turn of the year: computer teams deep in debt close (four in ten) or find a backer, evos arrive, grids are topped up, seats and staff are filled, last season's races are put away, the calendar is drawn, `seasonStart` hooks. Races are in weeks 1 to 47.
+- **Old contracts and deals** that ended more than a season ago are removed at the turn of the year. `history.transfers` keeps who went where.
+- **One-off cars** at crown jewels are added for computer teams only and removed after the race.
+- **A series that brings its own data** replaces the stand-ins in `src/universe/data/index.ts` (VoltX does: `VOLTX_DATA`).
+- **Who writes what:** `Entry.development` belongs to the owner lane (the core only resets it at a new cycle and adds an evo's step). `Org.reputation` belongs to the tiers lane. The core reads both.
+- **A `qualifies` series** (RallyX World): its season record has one seat per car that took part, and its champion's team and make come from the champion's car.

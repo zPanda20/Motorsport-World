@@ -295,3 +295,22 @@ The first Linux Actions run passed the build and simulation tests, then missed a
 - Visual checks found a blank fixed shot on pause caused by zero time multiplied by infinite interpolation rate. Snap on zero delta, guard camera transforms and check screenshots for blank frames. A cold Vite start also reloaded mid-download. Include the director in dependency optimisation and distinguish dev URL modules from downloaded art.
 - Independent review reproduced the classification and found a cropped start and misleading pre-line gap estimates. Widened the start shot and withheld gaps until crossing. Round two passed including all eight battle frames. No obvious reversed heading, wheel separation, flicker or stretched numbers in sampled views. The moving field uses engine road poses. Only the static Mazda test measures each wheel against rendered triangles.
 - Passing still varies by lap. No passes were confirmed on laps two or five in this fixture. No broad balance or sustained frame-rate benchmark. Large WebGL and physics bundles trigger Vite size warnings. Verify rights before wider distribution.
+
+## The alpha's world (branch `alpha`, 30 December 2026)
+
+The new world is in `src/universe/`, beside the C1 career in `src/world/`, which still works and is untouched. Its promises to the other lanes are in `docs/CONTRACTS.md`.
+
+- `npm run world -- --seed 7 --seasons 15` runs fifteen seasons of every series, prints champions, rule changes and team and driver movement, then checks that the same seed gives the same world and that a save reloads and carries on identically. About 40 s for the run, under two minutes with the checks. `--fast` skips the checks, `--quiet` the yearly report.
+- `tests/universe.test.ts` covers a new world, rule years per save, the quick race model, same seed same world, saves, a season's end, an owner's race with calls, decisions and the sample worlds.
+- Run `npm run content` once after pulling: VoltX and RallyX need their generated files.
+- The whole game is on engine 0.7.0. The race checks gave the same output as with two engine versions.
+
+Choices that are easy to change later (Claude's, not Luke's):
+- Team money: a staff member costs 0.8 to 3% of the cars' running cost, a computer team's title sponsor pays 74 to 124% of what the factory doesn't, and a team deep in debt closes four times in ten.
+- Contracts run one to three years; a driver at the level of the series is kept about seven times in ten.
+- A cycle's first evo comes two to four seasons in, a season later for customers.
+- Grids are refilled to at least 60%, and each further place half the time.
+- Quick races: lap time from track length (15 s per km on a road course, 8.5 s on an oval).
+- Monaco is in week 20, the Indy 500 and the Charlotte 600 in week 22.
+
+Not built, with room left: replays (a race record keeps its setup, seed and calls), tyre and oil suppliers and rule makers (one kind of partner, one list of effects), real legends.
