@@ -101,7 +101,7 @@ try {
   await shot('chase');
   await pauseAt(page, 934);
   await shot('chicane');
-  await finish('b4449beb3e58dcef');
+  await finish('a1bf34dc6fd5264e');
   assert.equal(await rows.filter({ hasText: '+1 lap' }).count(), 10);
   await shot('results');
   await group('gt1', 10);
