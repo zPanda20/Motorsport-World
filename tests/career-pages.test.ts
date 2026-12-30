@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DATA } from '../src/universe/data/index.ts';
-import { advanceNow, calendarView, check, newWorld } from '../src/universe/api.ts';
+import { advanceNow, calendarView, check, newWorld, openRace } from '../src/universe/api.ts';
 import type { World } from '../src/universe/types.ts';
 import type { Inbox, Decision } from '../src/universe/types.ts';
+import { canShow } from '../src/view/raceScreens.ts';
 import { answers } from '../src/view/career/owner.ts';
 import { html, none } from '../src/view/career/html.ts';
 import type { Page } from '../src/view/career/page.ts';
@@ -66,4 +67,20 @@ test('a promotion offer can be answered from the inbox', () => {
   answers({ ...pageOf(world, []), decide: (_label, d) => { sent.push(d); return html``; } }, item);
   assert.equal(sent.length, 2);
   for (const d of sent) assert.deepEqual(check(world, d).ok, true);
+});
+
+test('the race page offers only races that a screen can open', () => {
+  const world = newWorld({ seed: 3, name: 'Test', mode: 'spectator', start: 2015 });
+  const seen = new Set<string>();
+  for (const e of world.calendar) {
+    const series = DATA.series.find(s => s.id === e.seriesId)!, track = DATA.tracks.find(t => t.id === e.trackId)!;
+    e.status = 'open';
+    const { setup } = openRace(world, e.id, 'watch');
+    if (canShow(series, track, setup, DATA) === true) {
+      seen.add(series.runner);
+      if (series.screen === 'viewer') assert.equal(setup.weather, 'dry');
+    }
+    if (series.runner === 'quick') assert.notEqual(canShow(series, track, setup, DATA), true);
+  }
+  for (const id of ['gp1', 'r500', 'stock', 'gt3', 'rallyx', 'voltx']) assert.ok(seen.has(id), id + ' can be watched');
 });

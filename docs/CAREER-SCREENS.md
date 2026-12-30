@@ -29,7 +29,7 @@ Luke chose it on 30 December 2026: a race poster in the team's colours on every 
 
 ## Races
 
-A race weekend offers **Make the calls**, **Watch** or **Let your staff run it**. The first two open the screen named by the series (`SeriesDef.screen`) out of `src/view/raceScreens.ts`. A lane that adds a line there needs nothing else here. A race without a screen, or on a track without a source, can only go straight to the result. If the player leaves early, the world finishes the race with the calls made so far.
+A race weekend offers **Make the calls**, **Watch** or **Let your staff run it**. The first two open the screen named by the series (`SeriesDef.screen`) out of `src/view/raceScreens.ts`. A lane that adds a line there needs nothing else here. `canShow` there says which races a screen can open; the others, such as wet races in the game's own viewer, go straight to the result. Screens in `watchOnly` take no calls yet, so the page leaves out **Make the calls**. If the player leaves early, the world finishes the race with the calls made so far.
 
 The race screen sits outside the career's own element, so the career's styles don't reach it.
 

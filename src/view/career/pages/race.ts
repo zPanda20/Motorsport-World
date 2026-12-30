@@ -20,7 +20,7 @@ export function race(page: Page): PageView {
   if (e.status === 'done' || e.status === 'cancelled' || e.week !== world.date.week) return result(page);
   const { setup } = openRace(world, e.id, 'watch');
   const mine = setup.entries.filter(x => world.player.orgIds.includes(x.orgId));
-  const canWatch = canShow(e.series, e.track), calls = canWatch && mine.length > 0 && !watchOnly.includes(e.series.screen);
+  const show = canShow(e.series, e.track, setup, data), canWatch = show === true, calls = canWatch && mine.length > 0 && !watchOnly.includes(e.series.screen);
   const others = events.filter(x => x.id !== e.id && x.mine && x.week === e.week && x.status !== 'done');
   const classes = [...new Set(setup.entries.map(x => x.classId))];
   const look = face(page, e);
@@ -36,7 +36,7 @@ export function race(page: Page): PageView {
     body: html`<section class="choices">
         ${calls ? html`<div>${page.race('Make the calls', e.id, 'calls', { main: true })}<p>You decide when your cars stop and how hard they push. Your staff handle what you leave.</p></div>` : none}
         ${canWatch ? html`<div>${page.race('Watch', e.id, 'watch', { main: !calls })}<p>${mine.length ? 'Sit back as a spectator. Your staff make every call.' : 'See the race as it happens.'}</p></div>` : none}
-        <div>${page.race(mine.length ? 'Let your staff run it' : 'See the result', e.id, 'staff', { main: !canWatch })}<p>Straight to the result.${canWatch ? '' : ' This race can’t be watched yet.'}</p></div>
+        <div>${page.race(mine.length ? 'Let your staff run it' : 'See the result', e.id, 'staff', { main: !canWatch })}<p>Straight to the result.${canWatch ? '' : ' ' + show}</p></div>
       </section>
       ${others.length ? html`<p class="notice">You also race in ${others.map((o, i) => html`${i ? ' and ' : ''}${link('race/' + o.id, o.name)}`)} this week. You can watch one after the other.</p>` : none}
       ${classes.map(c => html`<section><h2>${classes.length > 1 ? data.classes.find(x => x.id === c)?.name : 'Entries'}</h2><table><thead><tr><th class="num">No.</th><th>Team</th><th>${data.classes.find(x => x.id === c)!.driversPerCar > 1 ? 'Drivers' : 'Driver'}</th><th>Make</th><th></th></tr></thead>
