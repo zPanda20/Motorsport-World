@@ -5,8 +5,27 @@ Open the page with `?career`. The old Class 1 career stays at the page without i
 - `src/view/career/app.ts` is the frame: the bar, addresses (`#standings/gp1`), saving, passing time and opening races.
 - `src/view/career/pages/` has one file for each group of pages, listed in `pages/index.ts`. A page is a function that reads the world and returns HTML. It holds no rules: every button is a decision that the world checks, and shows the world's own reason when it can't be done.
 - `src/view/career/career.css` is the whole look. The colours, lines and font are at the top. Change that file, not the pages, to restyle.
+- `src/view/career/stage.ts` is the poster at the top of every page (`PageView.stage`) and the small posters. A page can name the title, colours, car, track map and logo; without them the player's own team stands there.
 - `clock.worker.ts` lets time pass off the page, four weeks at a time, so that a skip can be stopped.
 - Saves are in the browser (`src/storage/careers.ts`), with export and import on the first page and under Settings.
+
+## The look
+
+Luke chose it on 30 December 2026: a race poster in the team's colours on every page, white tiles below, and the feel of a modern video game.
+
+- Pink is only for what the player can do next or has picked. The team's colours come from the world.
+- Letters are Anton (titles, numbers) and Hanken Grotesk (everything else).
+- Keys: Space is the next event, 1 to 9 open the pages of the bar, Backspace goes back.
+- Animations play only when the page changes, and not for players who ask their computer for less motion.
+
+## The pictures
+
+`src/view/career/art.ts` finds them. Nothing here is drawn live, so a page opens at once.
+
+- **Cars** (`public/career/cars/`) are drawn from the models and liveries in `livery-garage`, from the front and the side. A team without a painting in a class gets the class's blank car in its own colours. A class without a car model (trucks, GT4, RallyX) shows no car.
+- **Logos** (`public/career/logos/`) and **badges** are the garage's, for light and dark ground.
+- **Track maps** (`outlines.json`) are the centre lines of the tracks.
+- `art.json` lists what there is. After a new livery or car in the garage, draw the pictures again: the scripts are `pack.ts` and `logos.ts` (run in a copy of the garage) and `outl.ts` (run here), kept in the project's files under `career-look/source/`.
 
 ## Races
 

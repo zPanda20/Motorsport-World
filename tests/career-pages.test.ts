@@ -8,6 +8,7 @@ import type { Inbox, Decision } from '../src/universe/types.ts';
 import { answers } from '../src/view/career/owner.ts';
 import { html, none } from '../src/view/career/html.ts';
 import type { Page } from '../src/view/career/page.ts';
+import { drawStage } from '../src/view/career/stage.ts';
 import { pages } from '../src/view/career/pages/index.ts';
 
 const pageOf = (world: World, args: string[]): Page => ({
@@ -29,7 +30,7 @@ function tour(world: World) {
     if (name === 'saves' || n > 6) continue;
     perKind.set(name, n);
     const view = pages[name](pageOf(world, args));
-    const text = view.title + String(view.body);
+    const text = view.title + String(view.body) + String(drawStage(world, view.title, view.stage));
     assert.ok(view.title, address + ' has no title');
     assert.doesNotMatch(text, /undefined|\[object|NaN/, address);
     seen.set(address, text);

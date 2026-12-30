@@ -1,9 +1,11 @@
 // The tables of every series, class and tier, now and in any past season.
-import { seriesViews, standingsOf, type SeriesView } from '../../../universe/api.ts';
+import { calendarView, seriesViews, standingsOf, type SeriesView } from '../../../universe/api.ts';
 import type { Id, StandingRow } from '../../../universe/types.ts';
 import { link, personLink, plural, regionNames, teamLink } from '../format.ts';
 import { html, none, type Html } from '../html.ts';
+import { carPicture } from '../art.ts';
 import type { Page, PageView } from '../page.ts';
+import { seatOf } from '../stage.ts';
 
 export function placeOf(rows: StandingRow[] | undefined, id: Id) {
   const i = rows?.findIndex(r => r.id === id) ?? -1;
@@ -39,8 +41,18 @@ export function standings(page: Page): PageView {
     && Object.values(world.contracts).some(c => c.personId === r.id && !c.ended && world.player.orgIds.includes(c.orgId));
   const group = (list: SeriesView[]) => list.map(v => html`<li>${v.open ? html`<a href="#standings/${v.def.id}"${v === view ? html` aria-current="page"` : none}>${v.def.name}</a>`
     : html`<a href="#standings/${v.def.id}" class="quiet"${v === view ? html` aria-current="page"` : none}>${v.def.name}</a>`}</li>`);
+  const events = calendarView(world, data).filter(e => e.seriesId === def.id);
+  const top = table?.teams[0]?.points ? world.orgs[table.teams[0].id] : undefined;
+  const best = table?.drivers[0]?.points ? table.drivers[0] : undefined;
+  const face = top ?? view.entries.map(e => world.orgs[e.orgId]).sort((a, b) => b.reputation - a.reputation)[0];
   return {
     title: def.name,
+    stage: face && {
+      colours: face.colours, car: seatOf(world, face.id, def.id), logo: seatOf(world, face.id, def.id) ? top?.id : undefined,
+      map: seatOf(world, face.id, def.id) ? undefined : events.find(e => e.week >= world.date.week)?.trackId ?? events[0]?.trackId,
+      kicker: [year, classes.length > 1 ? data.classes.find(c => c.id === classId)?.name : '', !useOld && live ? 'after ' + plural(live.round, 'round') + ' of ' + view.cycle?.rounds : ''].filter(Boolean).join(', '),
+      body: best && top ? html`<p>${useOld ? 'Champions' : 'Leading'}: ${personLink(world, best.id)} and ${teamLink(world, top.id)}</p>` : none,
+    },
     body: html`<div class="with-list"><nav aria-label="Series">
         <h2>Championships</h2><ul>${group(views.filter(v => v.def.kind !== 'junior' && v.open))}</ul>
         ${views.some(v => v.def.kind === 'junior' && v.open) ? html`<h2>Junior series</h2><ul>${group(views.filter(v => v.def.kind === 'junior' && v.open))}</ul>` : none}
@@ -48,10 +60,9 @@ export function standings(page: Page): PageView {
       ${tiers.length > 1 ? html`<p class="tabs">${tiers.map(v => html`<a href="#standings/${v.def.id}/${classId ?? ''}"${v === view ? html` aria-current="page"` : none}>${v.def.kind === 'world' ? 'World championship' : v.def.region ? regionNames[v.def.region] : v.def.name}</a>`)}</p>` : none}
       ${classes.length > 1 ? html`<p class="tabs">${classes.map(c => html`<a href="#standings/${def.id}/${c}"${c === classId ? html` aria-current="page"` : none}>${data.classes.find(x => x.id === c)?.name ?? c}</a>`)}</p>` : none}
       <p class="tools"><span class="switch">${tables.map(([k, text]) => html`<button data-set="table=${k}" aria-pressed="${String(k === kind)}">${text}</button>`)}</span>
-        ${years.length > 1 ? page.select('year', years.map(y => [String(y), String(y)] as const), 'Season') : none}
-        ${!useOld && live ? html`<span class="quiet">After ${plural(live.round, 'round')} of ${view.cycle?.rounds}</span>` : none}</p>
-      ${rows.length ? html`<table><thead><tr><th class="num">Pos.</th><th>${kind === 'drivers' ? 'Driver' : kind === 'teams' ? 'Team' : 'Make'}</th>${kind === 'drivers' ? html`<th>Team</th>` : none}<th class="num">Points</th><th class="num">Wins</th><th class="num">Podiums</th><th class="num">Poles</th><th class="num">Best</th></tr></thead>
-        <tbody>${rows.map((r, i) => html`<tr class="${[mine(r) ? 'mine' : '', i === 0 && up ? 'up' : '', i >= down ? 'down' : ''].join(' ')}"><td class="num">${i + 1}</td><td>${name(r)}</td>${kind === 'drivers' ? html`<td>${teamsOf(page, view, r.id, year, classId)}</td>` : none}
+        ${years.length > 1 ? page.select('year', years.map(y => [String(y), String(y)] as const), 'Season') : none}</p>
+      ${rows.length ? html`<table><thead><tr><th class="num">Pos.</th><th>${kind === 'drivers' ? 'Driver' : kind === 'teams' ? 'Team' : 'Make'}</th>${kind === 'drivers' ? html`<th>Team</th>` : kind === 'teams' ? html`<th></th>` : none}<th class="num">Points</th><th class="num">Wins</th><th class="num">Podiums</th><th class="num">Poles</th><th class="num">Best</th></tr></thead>
+        <tbody>${rows.map((r, i) => html`<tr class="${[mine(r) ? 'mine' : '', i === 0 && up ? 'up' : '', i >= down ? 'down' : ''].join(' ')}"><td class="pos">${i + 1}</td><td>${name(r)}</td>${kind === 'drivers' ? html`<td>${teamsOf(page, view, r.id, year, classId)}</td>` : none}${kind === 'teams' ? html`<td class="ride">${carPicture(world, seatOf(world, r.id, def.id), 'side')}</td>` : none}
         <td class="num"><strong>${r.points}</strong></td><td class="num">${r.wins}</td><td class="num">${r.podiums}</td><td class="num">${r.poles}</td><td class="num">${r.best || ''}</td></tr>`)}</tbody></table>
         ${up ? html`<p class="key"><i class="up"></i>First to be offered a place in ${parent!.def.name}</p>` : none}${down < Infinity ? html`<p class="key"><i class="down"></i>Goes down to its home region</p>` : none}`
         : html`<p class="empty">${view.open ? 'No points yet.' : def.name + ' opens in ' + (view.announced ? view.state.opens : 'a later season') + '.'}</p>`}
