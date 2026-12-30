@@ -2,7 +2,8 @@
 // A driver who is alongside leans on the other car until the bodies touch, and one of them comes off worse: the
 // other car is pushed off its line, or the push comes back at the one who tried. Often nobody gives way.
 //
-// Events: `lean` [leaner, other] when it starts; `lean-over` [leaner, other], value the seconds of touching, note
+// Events: `lean` [leaner, other] when it starts; `hip-check` [leaner, other] when the push lands, value the speed they came
+// together at (m/s), note 'works', 'backfires' or 'stands'; `lean-over` [leaner, other], value the seconds of touching, note
 // 'gained' (it came out ahead of a car it was behind), 'kept' (it held off one that was behind), 'cost' or 'held';
 // `slide` [car], value the angle, note 'hit', when a push is hard enough for the tail to step out.
 import { dmath, type Car, type DriveTarget, type Race } from 'race-manager-3d-engine';
@@ -99,8 +100,10 @@ export function hipChecks(H: HipNumbers = HIP) {
   function decide(race: R, car: C, other: C, side: number, force: number) {
     const edge = (car.entry.driver.ratings.racecraft - other.entry.driver.ratings.racecraft) / 100;
     const luck = race.rng();
-    if (luck < H.works + edge) knock(race, other, side, force);
-    else if (luck > 1 - H.backfires + edge) knock(race, car, -side, force);
+    const works = luck < H.works + edge, backfires = !works && luck > 1 - H.backfires + edge;
+    race.event('hip-check', [car.idx, other.idx], force, works ? 'works' : backfires ? 'backfires' : 'stands');
+    if (works) knock(race, other, side, force);
+    else if (backfires) knock(race, car, -side, force);
   }
 
   function follow(race: R, car: C, own: Leaning) {
