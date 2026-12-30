@@ -25,6 +25,7 @@ Luke chose it on 30 December 2026: a race poster in the team's colours on every 
 - **Cars** (`public/career/cars/`) are drawn from the models and liveries in `livery-garage`, from the front and the side. A team without a painting in a class gets the class's blank car in its own colours. A class without a car model (trucks, GT4, RallyX) shows no car.
 - **Logos** (`public/career/logos/`) and **badges** are the garage's, for light and dark ground.
 - **Trophies** (`public/career/trophies/`) are drawn from the garage's `assets/trophies/` with `trophy.html`, `trophy.cjs` and `trophy.py`. On the Triple Crown page they stay dark until the player has won them, and a crown race shows its trophy beside the winner.
+- **The Triple Crown's emblem** is drawn after Luke's sketch. The big one (`public/career/triple-crown.svg`) stands on the Triple Crown page once the player, or a team of theirs, has won all three races. The small one (`triple-crown-mini.svg`) stands beside the name of every person, team and make that has: `personLink` and `teamLink` add it by themselves, and `crownMark` does it anywhere else. Its lap is Monaco's, so keep that recognizable in any new version.
 - **Track maps** (`outlines.json`) are the centre lines of the tracks.
 - `art.json` lists what there is. After a new livery or car in the garage, draw the pictures again: the scripts are `pack.ts` and `logos.ts` (run in a copy of the garage) and `outl.ts` (run here), kept in the project's files under `career-look/source/`.
 
@@ -40,7 +41,7 @@ The race screen sits outside the career's own element, so the career's styles do
 
 ## The alpha's page
 
-`.github/workflows/alpha-pages.yml` runs on every push to `alpha` (documents alone don't count). It publishes two builds as one site: the current game from `dev/quick-repasses` at its usual address, unchanged, and the alpha at [/alpha/](https://zpanda20.github.io/Motorsport-World/alpha/), which opens the career without `?career`. Type check, tests or the offline check failing means nothing is published. The `github-pages` environment has to allow the branch `alpha`.
+`.github/workflows/alpha-pages.yml` runs on every push to `alpha` (documents alone don't count). It publishes two builds as one site: the current game from `dev/quick-repasses` at its usual address, unchanged, and the alpha at [/alpha/](https://zpanda20.github.io/Motorsport-World/alpha/), which opens the career without `?career`. The type check, the tests of the world, career, owner and tiers, and the offline check must pass, or nothing is published. The racing tests don't hold the page up: their own job turns red. The long racing checks (`npm run tight`, `npm run traffic` and so on) don't run here. The `github-pages` environment has to allow the branch `alpha`.
 
 A push to `dev/quick-repasses` publishes the current game alone and so takes the alpha's page away. Run the last Alpha page workflow again after that.
 
