@@ -67,7 +67,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
         <label>Difficulty <select data-start="difficulty">${(['easy', 'medium', 'hard'] as const).map(d => html`<option value="${d}"${(ui.difficulty ?? 'medium') === d ? html` selected` : none}>${d[0].toUpperCase() + d.slice(1)}</option>`)}</select></label>
         <label>First season <select data-start="start">${YEARS.map(y => html`<option value="${y}"${ui.start === String(y) ? html` selected` : none}>${y}</option>`)}</select></label>
         <label>World number <input data-start="seed" value="${ui.seed}" inputmode="numeric" pattern="[0-9]+" required title="The same number gives the same world"></label></div>
-        <p class="quiet">For now, only RallyX and VoltX races can be watched. Both are running in 2015. In a career from 2000 they open between 2012 and 2014.</p>
+        <p class="quiet">GP1, R500, stock car, GT3, RallyX and VoltX races can be watched. The last three are running in 2015. In a career from 2000 they open between 2010 and 2014.</p>
         <fieldset><legend>You start in ${world.start} as</legend>
           ${radio('buy', 'Owner of a team that exists', 'Take over its cars, people and contracts.')}
           ${radio('found', 'Owner of a new team', 'Pick the name, colours and first series.')}

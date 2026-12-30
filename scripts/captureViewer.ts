@@ -1,12 +1,12 @@
 // The game's own viewer as a race screen of the alpha world, in a real browser: a GP1, an R500 and a stock car
-// race of a new career are watched to the flag and must hand back the result their runner gives without a picture.
-//   npm run capture:viewer [gp1|r500|stock]
+// race of a new career, and a GT3 race of one from 2015, are watched to the flag and must hand back the result their runner gives without a picture.
+//   npm run capture:viewer [gp1|r500|stock|gt3-world]
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import type { RaceScreenExit } from '../src/universe/screen.ts';
-import { openRace } from '../src/universe/api.ts';
+import { newWorld, openRace } from '../src/universe/api.ts';
 import { DATA } from '../src/universe/data/index.ts';
 import { sampleWorld } from '../src/universe/sample.ts';
 import { runners } from '../src/universe/runners.ts';
@@ -31,10 +31,10 @@ window.openRace = async (ticket, data) => { window.exit = null; const screen = a
 }));
 await mkdir('captures', { recursive: true });
 
-const world = sampleWorld('new');
 try {
-  for (const seriesId of ['gp1', 'r500', 'stock']) {
+  for (const seriesId of ['gp1', 'r500', 'stock', 'gt3-world']) {
     if (only && only !== seriesId) continue;
+    const world = seriesId === 'gt3-world' ? newWorld({ seed: 7, start: 2015, name: 'Sam Sample', mode: 'spectator' }) : sampleWorld('new');
     const event = world.calendar.find(e => e.seriesId === seriesId);
     assert.ok(event, 'no ' + seriesId + ' event in a new career');
     // The check does not play the weeks before it.

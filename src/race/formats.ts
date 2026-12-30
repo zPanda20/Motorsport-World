@@ -16,5 +16,5 @@ export type RaceFormat = { start(setup: RaceSetup): Promise<WorldSession> };
 const open: RaceFormat = { start: async setup => (await import('./openSession.ts')).startOpenSession(setup) };
 
 export const formats: Record<string, RaceFormat> = {
-  gp1: open, r500: open, stock: open,
+  gp1: open, r500: open, stock: open, gt3: open,
 };

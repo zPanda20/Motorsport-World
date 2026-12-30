@@ -63,8 +63,8 @@ const setup = event?.field ?? practiceGrid ?? trial;
 const strategy = !event && !exhibition && !params.has('m1');
 const trackId = exhibition?.track ?? event?.track ?? 'hockenheim';
 const bumpEvent = trackId === 'bristol-oval' ? 'bump-run'
-  : trackId === 'daytona-oval' || trackId === 'talladega-oval' ? 'bump-draft' : null;
-const bumpName = bumpEvent === 'bump-run' ? 'bump and run' : 'bump draft';
+  : trackId === 'daytona-oval' || trackId === 'talladega-oval' ? 'bump-draft' : worldRunner === 'gt3' ? 'hip-check' : null;
+const bumpName = bumpEvent === 'hip-check' ? 'hip check' : bumpEvent === 'bump-run' ? 'bump and run' : 'bump draft';
 const credit = open ? world!.credit : stock ? (trackId === 'homestead-oval'
   ? 'Miami-Dade County via NOAA Digital Coast · USDA NAIP via Microsoft Planetary Computer · USGS' : 'USGS')
   : exhibition ? layouts[exhibition.track][1] : {
@@ -341,6 +341,12 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
   const condition = stock ? '' : open ? ' · Stops ' + Math.round(sampleChannel(tl, clock.t, car, 'stops')) : sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Off track'
     : sampleChannel(tl, clock.t, car, 'tow') >= 0.01 ? ' · Tow' : '';
   focus.textContent = `${mode} · #${driver.number} ${driver.code} · ${kph} km/h${condition}`;
+  if (bumpEvent === 'hip-check') {
+    if (result) noBump = true;
+    jumpControls();
+    const [hit] = tl.events.filter(e => e.type === 'hip-check' && e.t <= clock.t && clock.t - e.t < 2.5 && e.cars.includes(car)).slice(-1);
+    if (hit) focus.textContent += hit.note === 'stands' ? ' · Side by side' : (hit.cars[0] === car) === (hit.note === 'works') ? ' · Hip check!' : ' · Pushed wide';
+  }
   if (stock) {
     if (result) noBump = noCrash = noCaution = true;
     jumpControls();
