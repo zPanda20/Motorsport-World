@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { barriersOf, roadLift, Track, type Side, type TrackDef } from 'stock-engine';
-import { buildTrackModel, createStage } from 'stock-engine/render';
+import { barriersOf, roadLift, Track, type Side, type TrackDef } from 'race-manager-3d-engine';
+import { buildTrackModel, createStage } from 'race-manager-3d-engine/render';
 import type { Track as ViewTrack } from 'race-manager-3d-engine';
 import { apronBeside, runoff } from '../../content/generated/parc-ferme-gen4/rules/openwheel/runoff';
 import { buildGround, plainGrass } from '../../content/generated/parc-ferme-gen4/client/src/race/ground';
