@@ -1,6 +1,6 @@
 // The pictures of the career: cars in their own paint, team logos and track maps, and the colours a page takes from a team.
 // The files are in public/career. docs/CAREER-SCREENS.md says where they come from.
-import type { Id, World } from '../../universe/types.ts';
+import type { CrownJewel, Id, World } from '../../universe/types.ts';
 import art from './art.json' with { type: 'json' };
 import outlines from './outlines.json' with { type: 'json' };
 import { html, none, type Html } from './html.ts';
@@ -74,6 +74,9 @@ export function logo(world: World, orgId: Id | undefined, on: 'dark' | 'light'):
   const badge = make === 'dodge' ? 'dodge-viper' : make;
   return badge && art.badges.includes(badge) ? html`<img class="logo badge" alt="" src="career/badges/${badge}.webp">` : none;
 }
+
+/** One of the three trophies, cut out. */
+export const trophy = (jewel: CrownJewel): Html => html`<img class="trophy" alt="" src="career/trophies/${jewel}.webp">`;
 
 /** The track from above, as one line. */
 export function trackMap(trackId: Id | undefined): Html {

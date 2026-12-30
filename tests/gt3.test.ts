@@ -48,3 +48,22 @@ test('a GT3 race is the same race every time', async () => {
   assert.deepEqual(one.rows, two.rows);
   assert.equal(one.engine.runner, 'gt3');
 });
+
+test('a car’s pace counts in the corners and on the way out of them, not only flat out', async () => {
+  const lap = async (pace: number) => {
+    const setup = trialSetup(parseOpen(new URLSearchParams('open=race&format=open&class=gt3&track=monza&laps=3&seed=27'))!);
+    const session = await startOpenRace({ ...setup, grid: undefined, entries: setup.entries.slice(0, 2).map(e => ({ ...e, pace })) });
+    try {
+      const [car, other] = session.race.cars as any[];
+      while (!session.race.finished) {
+        car.ext.mode = 'push'; car.ext.modeSet = true; other.ext.mode = 'save'; other.ext.modeSet = true;
+        if (session.race.t < 8) other.v = Math.min(other.v, 5);
+        session.advance();
+      }
+      return session.result().rows.find(r => r.entryId === session.entries[car.idx].entryId)!.bestLapMs!;
+    } finally { session.dispose(); }
+  };
+  // One percent off the pace is worth most of a percent of lap time, as in the quick model.
+  const lost = await lap(0.99) / await lap(1) - 1;
+  assert.ok(lost > 0.006 && lost < 0.013, String(lost));
+});
