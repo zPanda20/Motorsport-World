@@ -4,7 +4,7 @@ import { SAVE_VERSION } from './types.ts';
 import { rngOf } from './rng.ts';
 import { addEntry, addOrg, makeCtx, seriesDef, type CorePlan } from './build.ts';
 import { backing, carCosts, coreOf, entriesIn, fillClass, fillSeats, fillStaff, setSupport, supportFor, type CoreState } from './core.ts';
-import { addPerson } from './build.ts';
+import { addPerson, followOwn } from './build.ts';
 import { teams as seeds } from './data/teams.ts';
 import { buildCalendar } from './calendar.ts';
 import { modules } from './modules.ts';
@@ -111,8 +111,9 @@ export function createWorld(o: NewCareer, data: WorldData): World {
   const me = addPerson(world, ctx, { age: 35, role: 'principal', talent: 60 });
   me.name = o.name; me.code = o.name.replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'YOU';
   world.player.personId = me.id;
-  world.player.follows = data.series.filter(s => world.series[s.id].cycleId && !s.resultsOnly && (s.kind === 'single' || s.kind === 'world')).map(s => s.id);
-  for (const m of modules) m.init?.(world, ctx);
+  // A spectator follows every top series; an owner starts with the series their teams race in.
+  if (o.mode !== 'owner') world.player.follows = data.series.filter(s => world.series[s.id].cycleId && !s.resultsOnly && (s.kind === 'single' || s.kind === 'world')).map(s => s.id);
+  for (const m of modules) { m.init?.(world, ctx); world.modules[m.id] ??= {}; }
   if (o.mode === 'owner') {
     const run = (type: string, d: Record<string, unknown>) => {
       const m = modules.find(x => x.apply?.[type]);
@@ -139,8 +140,7 @@ export function createWorld(o: NewCareer, data: WorldData): World {
       if (made) { try { run('owner/enter-series', { orgId: made, seriesId: o.found.seriesId }); } catch { /* the owner can enter a series from the dashboard */ } }
       fillSeats(world, ctx, 'market', [o.found.seriesId]);
     }
-    const mine = new Set(world.player.orgIds.flatMap(id => Object.values(world.entries).filter(e => e.orgId === id).map(e => e.seriesId)));
-    world.player.follows = [...new Set([...mine, ...world.player.follows])];
+    followOwn(world);
   }
   for (const m of modules) m.seasonStart?.(world, ctx);
   openWeek(world, ctx);

@@ -108,7 +108,7 @@ export function quickRace(setup: RaceSetup, data: WorldData, orders: RaceOrder[]
   const classSeen: Record<Id, number> = {};
   const rows: ResultRow[] = [...finishers, ...out].map((c, i): ResultRow => {
     const done = !c.failure && !c.crash;
-    const carLaps = done ? Math.max(1, Math.floor(laps * leader / c.time + 1e-9)) : c.outAt;
+    const carLaps = done ? Math.min(laps, Math.max(1, Math.ceil(laps * leader / c.time - 1e-9))) : c.outAt;
     classSeen[c.e.classId] = (classSeen[c.e.classId] ?? 0) + 1;
     return {
       entryId: c.e.entryId, classId: c.e.classId, driverIds: c.e.driverIds, position: i + 1, classPosition: classSeen[c.e.classId],
