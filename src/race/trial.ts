@@ -8,6 +8,7 @@ import { layouts, makes, models, type Layout, type Make } from './catalogue.ts';
 import { parseStock, type StockTrial } from './stock.ts';
 import { stockField } from './stockField.ts';
 import { parseMixed, mixedField, type MixedTrial } from './multiclass.ts';
+import { enduranceField, parseEndurance, type EnduranceTrial } from './lmp1.ts';
 import { parsePrototype, prototypeField, type PrototypeTrial } from './prototypes.ts';
 import { worksPaint } from './worksPaint.ts';
 import type { Field } from './session.ts';
@@ -31,6 +32,10 @@ export function parseExhibition(params: URLSearchParams) {
     if (['mixed', 'm6', 'lmp900', 'm1', 'm2', 'watch', 'overlap'].some(key => params.has(key))) throw Error('Conflicting race modes');
     return parseStock(params);
   }
+  if (params.has('lmp1')) {
+    if (['mixed', 'm6', 'lmp900', 'm1', 'm2', 'watch', 'overlap'].some(key => params.has(key))) throw Error('Conflicting race modes');
+    return parseEndurance(params);
+  }
   if (params.has('mixed')) {
     if (['m6', 'lmp900', 'm1', 'm2', 'watch', 'overlap'].some(key => params.has(key))) throw Error('Conflicting race modes');
     return parseMixed(params);
@@ -42,7 +47,8 @@ export function parseExhibition(params: URLSearchParams) {
   return parseTrial(params);
 }
 
-export function exhibitionField(trial: Trial | PrototypeTrial | MixedTrial | StockTrial) {
+export function exhibitionField(trial: Trial | PrototypeTrial | MixedTrial | StockTrial | EnduranceTrial) {
+  if (trial.format === 'lmp1') return enduranceField(trial);
   if (trial.format === 'stock') return stockField(trial);
   if (trial.format === 'mixed') return mixedField(trial);
   return trial.format === 'lmp900' ? prototypeField(trial) : trialField(trial);

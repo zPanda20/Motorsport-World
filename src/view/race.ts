@@ -8,6 +8,8 @@ import { stockTracks } from '../race/stockTracks.ts';
 import { loadStockLayout } from '../race/stock.ts';
 import { gtModels, mixedLayout, type GT } from '../race/multiclass.ts';
 import { prototypeModels, type Prototype } from '../race/prototypes.ts';
+import { gteCars, lmp1Cars } from '../race/lmp1.ts';
+import { stages } from '../rules/lmp1.ts';
 import { loadLayout, parseExhibition, exhibitionField } from '../race/trial.ts';
 import { setup as trial, teams } from '../race/grid.ts';
 import type { TrafficUpdate, RaceSummary, WorkerReply, WorkerRequest } from '../race/protocol.ts';
@@ -24,9 +26,11 @@ import { paceDistance, classOrder, mixedOrder, fight, interval } from './broadca
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
-const exhibition = params.get('stock') === 'race' || params.get('mixed') === 'race' || params.get('m6') === 'race' || params.get('lmp900') === 'race' ? parseExhibition(params) : undefined;
+const exhibition = params.get('stock') === 'race' || params.get('mixed') === 'race' || params.get('m6') === 'race' || params.get('lmp900') === 'race' || params.get('lmp1') === 'race' ? parseExhibition(params) : undefined;
 const stock = exhibition?.format === 'stock';
-const mixed = exhibition?.format === 'mixed';
+const endurance = exhibition?.format === 'lmp1';
+const mixed = exhibition?.format === 'mixed' || endurance;
+const classIds = endurance ? ['lmp1', 'gte'] : ['lmp900', 'gt1'];
 const control = mixed ? controlMode(params) : 'off';
 const yellows = exhibition?.format === 'stock' && !!exhibition.cautions;
 const prototypes = exhibition?.format === 'lmp900';
@@ -54,12 +58,12 @@ const credit = stock ? (trackId === 'homestead-oval'
 
 const trackName = stock ? stockTracks[exhibition.track] : layouts[exhibition?.track ?? event?.track ?? 'hockenheim'][0];
 const back = new URLSearchParams(params);
-back.set(stock ? 'stock' : mixed ? 'mixed' : prototypes ? 'lmp900' : 'm6', 'setup');
+back.set(stock ? 'stock' : endurance ? 'lmp1' : mixed ? 'mixed' : prototypes ? 'lmp900' : 'm6', 'setup');
 document.body.innerHTML = `
 <main>
   <canvas aria-label="${trackName} race"></canvas>
   <aside aria-label="Race controls and timing">
-    <strong>${trackName} · ${stock ? 'Gen 4' : mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · Dry</strong>
+    <strong>${trackName} · ${stock ? 'Gen 4' : endurance ? 'LMP1 + GTE · ' + stages[exhibition.stage] : mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · Dry</strong>
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
       ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
@@ -90,7 +94,7 @@ document.body.innerHTML = `
     ${bumpEvent ? '<button id="bump" disabled>Next ' + bumpName + '</button>' : ''}
     ${bumpEvent === 'bump-draft' ? '<button id="bad-bump" disabled>Next bad bump</button>' : ''}
     ${mixed ? `<label>Timing <select id="classification">
-      <option value="">Overall</option><option value="lmp900">LMP900</option><option value="gt1">GT1</option>
+      <option value="">Overall</option>${classIds.map(id => `<option value="${id}">${id.toUpperCase()}</option>`).join('')}
     </select></label>
     <div id="class-timing"></div>
     <button id="blue" hidden></button>
@@ -198,6 +202,7 @@ if (filter) filter.onchange = () => { dirty = true; };
 const modelLabel = (i: number) => {
   const { classId, model } = setup.entries[i];
   if (stock) return practiceGrid!.entries[i].make;
+  if (exhibition?.format === 'lmp1') return (classId === 'gte' ? gteCars : lmp1Cars)[exhibition.stage][model].name;
   return classId === 'gt1' ? gtModels[model as GT] : classId === 'lmp900' ? prototypeModels[model as Prototype] : model;
 };
 const rows = setup.entries.map(({ driver, model }, i) => {
@@ -359,7 +364,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     // Worker batches can extend well beyond the playhead after cancelling a jump.
     while (trafficLog.length > 1 && trafficLog[1].tick / TICK_RATE <= clock.t) trafficLog.shift();
     const log = result?.traffic ?? (trafficLog[0]?.tick / TICK_RATE <= clock.t ? trafficLog[0] : undefined);
-    stats.textContent = 'Seed ' + setup.seed + ' · GT1 flagged ' + (log?.flagged ?? 0) +
+    stats.textContent = 'Seed ' + setup.seed + ' · ' + classIds[1].toUpperCase() + ' flagged ' + (log?.flagged ?? 0) +
       ' · Lapping passes ' + (log?.passes ?? 0) + '\nCross-class contacts ' + (log?.contacts ?? 0) +
       ' · Spins ' + (log?.spins ?? 0);
     if (control !== 'off') {
@@ -373,7 +378,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
       stats.textContent += '\nAll contacts ' + contacts + ' · Spins ' + spins;
     }
     const order = result?.classification ?? live;
-    const lines = ['lmp900', 'gt1'].map(id => {
+    const lines = classIds.map(id => {
       const group = order.filter(r => setup.entries[r.car].classId === id);
       const best = Math.min(...group.map(r => ('status' in r ? r.bestLap :
         sampleChannel(tl, clock.t, r.car, 'bestLap')) || Infinity));

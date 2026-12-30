@@ -2,11 +2,12 @@ import { approachCrossover, leaveRoom, raceSideBySide } from './passing.ts';
 import { TICK_RATE, type Car, type DriveTarget, type Race, type RulesPlugin } from 'race-manager-3d-engine';
 import type { Seat } from '../world/roster.ts';
 import { prototypeRules } from './lmp900.ts';
+import { isGtClass } from '../race/classes.ts';
 import type { Draft } from './c1/slipstream.ts';
 
 export const gtSize = { length: 4.9, width: 1.981, wheelbase: 2.65, height: 1.155 };
 export type Traffic = Draft & { blue?: number; passedBy?: number[] };
-const isGT = (car: Car) => (car.entry as Seat).classId === 'gt1';
+const isGT = (car: Car) => isGtClass((car.entry as Seat).classId);
 
 export function driveMixed(race: Race<Traffic>, car: Car<Traffic>, target: DriveTarget, closeRacing = false) {
   prototypeRules.drive!(race, car, target);
