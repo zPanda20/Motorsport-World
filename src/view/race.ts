@@ -25,10 +25,25 @@ import { battlesAt } from 'race-manager-3d-engine/director';
 import { paceDistance, classOrder, mixedOrder, fight, interval } from './broadcast.ts';
 import { SteadyCamera } from './steady.ts';
 import { leadFirst } from './tv.ts';
+import { worldViews } from './worldRace.ts';
+import type { ViewerHandover } from './viewerScreen.ts';
+import type { RaceResult } from '../universe/types.ts';
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
-const exhibition = params.get('stock') === 'race' || params.get('mixed') === 'race' || params.get('m6') === 'race' || params.get('lmp900') === 'race' || params.get('lmp1') === 'race' ? parseExhibition(params) : undefined;
+// A race of the alpha world, handed over by the career (viewerScreen.ts), or a trial of one from the address bar.
+const handover = params.get('world') === 'race' ? (window.parent as { viewerHandover?: ViewerHandover }).viewerHandover : undefined;
+if (params.get('world') === 'race' && !handover) throw Error('This race opens from a career');
+const openTrial = params.get('open') === 'race' ? await import('../race/openTrial.ts') : undefined;
+const worldSetup = handover?.ticket.setup ?? (openTrial && openTrial.trialSetup(openTrial.parseOpen(params)));
+const worldRunner = handover ? handover.data.series.find(s => s.id === handover.ticket.setup.seriesId)?.runner
+  : openTrial ? openTrial.parseOpen(params).cls : undefined;
+const world = worldSetup && worldRunner ? worldViews[worldRunner]?.(worldSetup) : undefined;
+if (worldSetup && !world) throw Error('The viewer cannot show this race');
+type Told = ReturnType<typeof parseExhibition>;
+const told = world ? world.trial as unknown as Told : params.get('stock') === 'race' || params.get('mixed') === 'race' || params.get('m6') === 'race' || params.get('lmp900') === 'race' || params.get('lmp1') === 'race' ? parseExhibition(params) : undefined;
+const exhibition = told;
+const open = !!world && world.trial.format === 'open';
 const stock = exhibition?.format === 'stock';
 const endurance = exhibition?.format === 'lmp1';
 const mixed = exhibition?.format === 'mixed' || endurance;
@@ -43,14 +58,14 @@ async function loadRound() {
 const overlap = params.has('overlap') ? await loadRound() : undefined;
 const event = overlap?.event ?? championship?.event;
 if ((exhibition && event) || (overlap && (championship || params.has('m2') || params.has('m1')))) throw Error('Choose one race');
-const practiceGrid = exhibition && exhibitionField(exhibition);
+const practiceGrid = world ? world.field as unknown as ReturnType<typeof exhibitionField> : exhibition && exhibitionField(exhibition);
 const setup = event?.field ?? practiceGrid ?? trial;
 const strategy = !event && !exhibition && !params.has('m1');
 const trackId = exhibition?.track ?? event?.track ?? 'hockenheim';
 const bumpEvent = trackId === 'bristol-oval' ? 'bump-run'
   : trackId === 'daytona-oval' || trackId === 'talladega-oval' ? 'bump-draft' : null;
 const bumpName = bumpEvent === 'bump-run' ? 'bump and run' : 'bump draft';
-const credit = stock ? (trackId === 'homestead-oval'
+const credit = open ? world!.credit : stock ? (trackId === 'homestead-oval'
   ? 'Miami-Dade County via NOAA Digital Coast · USDA NAIP via Microsoft Planetary Computer · USGS' : 'USGS')
   : exhibition ? layouts[exhibition.track][1] : {
   hockenheim: '<a href="https://www.lgl-bw.de/">LGL</a> (<a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>)',
@@ -58,21 +73,21 @@ const credit = stock ? (trackId === 'homestead-oval'
   spa: 'Service public de Wallonie (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)',
 }[event?.track ?? 'hockenheim'];
 
-const trackName = stock ? stockTracks[exhibition.track] : layouts[exhibition?.track ?? event?.track ?? 'hockenheim'][0];
+const trackName = world ? world.trackName : stock ? stockTracks[exhibition.track] : layouts[exhibition?.track ?? event?.track ?? 'hockenheim'][0];
 const back = new URLSearchParams(params);
 back.set(stock ? 'stock' : endurance ? 'lmp1' : mixed ? 'mixed' : prototypes ? 'lmp900' : 'm6', 'setup');
 document.body.innerHTML = `
 <main>
   <canvas aria-label="${trackName} race"></canvas>
   <aside aria-label="Race controls and timing">
-    <strong>${trackName} · ${stock ? 'Gen 4' : endurance ? 'LMP1 + GTE · ' + stages[exhibition.stage] : mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · Dry</strong>
+    <strong>${trackName} · ${world ? world.title : stock ? 'Gen 4' : endurance ? 'LMP1 + GTE · ' + stages[exhibition.stage] : mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · Dry</strong>
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
       ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
     ${overlap ? '<div>' + (overlap.replay ? 'Replay · ' : '') +
       (overlap.ref.series === 'cup' ? 'Cup' : 'Trophy') +
       ' · <a href="?overlap" id="both">Both competitions</a></div><div id="parallel"></div>' : ''}
-    ${exhibition ? '<a id="setup">Change trial</a>' : ''}
+    ${handover ? '<button id="leave">Back to the career</button>' : exhibition && !world ? '<a id="setup">Change trial</a>' : ''}
     <output aria-live="off">Loading ${setup.entries.length} cars and circuit…</output>
     <nav aria-label="Playback">
       <button id="play" aria-keyshortcuts="Shift+Space" disabled>Start race</button>
@@ -109,7 +124,11 @@ document.body.innerHTML = `
   <footer>Shape © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
     (ODbL) via Protomaps · Heights ${credit} via Mapterhorn</footer>
 </main>`;
-if (exhibition) document.querySelector<HTMLAnchorElement>('#setup')!.href = '?' + back;
+if (exhibition && !world) document.querySelector<HTMLAnchorElement>('#setup')!.href = '?' + back;
+// Leaving early hands the race back to the world, which finishes it in the background.
+let worldResult: RaceResult | undefined;
+const leave = document.querySelector<HTMLButtonElement>('#leave');
+if (leave && handover) leave.onclick = () => handover.done(worldResult ? { result: worldResult, orders: worldResult.orders } : { orders: [] });
 const status = document.querySelector('output')!;
 const play = document.querySelector<HTMLButtonElement>('#play')!;
 const speed = document.querySelector<HTMLSelectElement>('nav select')!;
@@ -203,7 +222,7 @@ const blue = document.querySelector<HTMLButtonElement>('#blue');
 if (filter) filter.onchange = () => { dirty = true; };
 const modelLabel = (i: number) => {
   const { classId, model } = setup.entries[i];
-  if (stock) return practiceGrid!.entries[i].make;
+  if (stock || open) return practiceGrid!.entries[i].make;
   if (exhibition?.format === 'lmp1') return (classId === 'gte' ? gteCars : lmp1Cars)[exhibition.stage][model].name;
   return classId === 'gt1' ? gtModels[model as GT] : classId === 'lmp900' ? prototypeModels[model as Prototype] : model;
 };
@@ -319,7 +338,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
   }
   const driver = setup.entries[car].driver;
   const kph = Math.round(sampleCar(tl, clock.t, car).speed * 3.6);
-  const condition = stock ? '' : sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Off track'
+  const condition = stock ? '' : open ? ' · Stops ' + Math.round(sampleChannel(tl, clock.t, car, 'stops')) : sampleChannel(tl, clock.t, car, 'off') > 0 ? ' · Off track'
     : sampleChannel(tl, clock.t, car, 'tow') >= 0.01 ? ' · Tow' : '';
   focus.textContent = `${mode} · #${driver.number} ${driver.code} · ${kph} km/h${condition}`;
   if (stock) {
@@ -434,7 +453,8 @@ async function watch() {
   const worker = overlap ? new Worker(new URL('../race/overlapWorker.ts', import.meta.url), { type: 'module' })
     : new Worker(new URL('../race/worker.ts', import.meta.url), { type: 'module' });
   const post = (data: WorkerRequest) => worker.postMessage(data);
-  post({ type: 'init', strategy, overlap: overlap?.ref, ref: championship?.ref, trial: exhibition ? params.toString() : undefined });
+  post({ type: 'init', strategy, overlap: overlap?.ref, ref: championship?.ref, trial: exhibition && !world ? params.toString() : undefined,
+    world: world && { runner: worldRunner!, setup: worldSetup! } });
   start = () => {
     if (!controls) return;
     const plan = controls.start();
@@ -494,9 +514,9 @@ async function watch() {
       pending = false;
     } catch (error) { fail(error); }
   };
-  const layout = stock ? await loadStockLayout(exhibition.track) : exhibition ? await loadLayout(exhibition.track) : undefined;
-  const { track, stage, solids, horizon } = stock && exhibition.track !== 'watkins-glen-short'
-    ? (await import('./oval.ts')).ovalCircuit(canvas, exhibition.track, layout!)
+  const layout = world ? await world.layout() : stock ? await loadStockLayout(exhibition.track) : exhibition ? await loadLayout(exhibition.track) : undefined;
+  const { track, stage, solids, horizon } = (stock || open) && trackId.endsWith('-oval')
+    ? (await import('./oval.ts')).ovalCircuit(canvas, trackId, layout!)
     : circuit(canvas, stock ? 'watkins-glen-short' : exhibition?.track ?? event?.track, mixed ? mixedLayout(layout!, exhibition.size) : layout);
   stage.renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   const spots = buildCameraSpots(track, trackWorld(track, solids));
@@ -507,7 +527,7 @@ async function watch() {
   // `camera=plain` is the engine's own glide, to compare the steady camera with.
   const plain = new CameraRig(stage, track, spots, effects, { chase: 8, rear: 7 });
   const rig = params.get('camera') === 'plain' ? plain : new SteadyCamera(plain, stage.camera);
-  try { field.setCars(await loadField(setup.entries)); } catch (error) { return fail(error); }
+  try { field.setCars(world ? await world.cars() : await loadField(setup.entries)); } catch (error) { return fail(error); }
   let director: LiveDirector | undefined;
   // Fights for the overall lead and for each class lead come first on air.
   const tv = leadFirst(car => setup.entries[car].classId);
@@ -627,7 +647,7 @@ async function watch() {
       const chasing = follow !== null || lostSpot || shot.cam === 'chase';
       if (elapsed === 0 || elapsed > 0.18 || (chasing && clock.speed > 1)) rig.snap();
       field.update(tl, clock.t, elapsed);
-      if (stock && trackId.endsWith('-oval')) bankField(field, track, tl, clock.t);
+      if ((stock || open) && trackId.endsWith('-oval')) bankField(field, track, tl, clock.t);
       if (paceCar) {
         const signal = Math.round(sampleChannel(tl, clock.t, car, 'caution'));
         if (yellows && !final && (signal === 1 || signal === 5)) {
@@ -662,6 +682,11 @@ async function watch() {
         play.disabled = speed.disabled = true;
         play.textContent = 'Finished';
         document.querySelector('#proof')!.textContent = 'Seed ' + final.seed + ' · ' + final.checksum;
+        if (handover && final.world) {
+          worldResult = final.world;
+          leave!.textContent = 'Back to the career with the result';
+          leave!.focus();
+        }
         if (overlap || championship) {
           if (overlap && !reports) throw Error('Missing second result');
           status.textContent = 'Verifying result…';

@@ -98,7 +98,7 @@ const numberOf = (entry: RaceEntry, i: number) => Number.parseInt(entry.number, 
 function engineSetup(setup: RaceSetup, kind: OpenKind, laps: number, cautions: boolean) {
   const entries = gridOf(setup).map((entry, i) => ({
     entryId: entry.entryId, classId: entry.classId, pace: entry.pace, model: entry.modelId, make: entry.makeId,
-    teamName: entry.team.name, livery: entry.liveryId,
+    teamName: entry.team.name, livery: entry.liveryId, org: entry.orgId, car: entry.car, colours: entry.team.colours,
     driver: {
       id: entry.driverIds[0], name: entry.drivers[0].name, code: entry.drivers[0].code, number: numberOf(entry, i),
       // Under caution every stock car has a pit box of its own. Open-wheel teams share one.
@@ -109,6 +109,14 @@ function engineSetup(setup: RaceSetup, kind: OpenKind, laps: number, cautions: b
   }));
   return { seed: setup.seed, laps, weather: setup.weather === 'dry' ? 'dry' : 'dry', entries };
 }
+
+/** The cars of a race in start order, as the picture needs them, without running it. */
+export function fieldOf(setup: RaceSetup) {
+  const plan = planOf(setup);
+  if (typeof plan === 'string') throw Error('Cannot show ' + setup.id + ': ' + plan);
+  return { plan, ...engineSetup(setup, plan.kind, plan.laps, plan.cautions) };
+}
+export type OpenField = ReturnType<typeof fieldOf>;
 
 // ───────────────────────── a race ─────────────────────────
 

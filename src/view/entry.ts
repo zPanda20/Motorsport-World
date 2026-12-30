@@ -7,7 +7,7 @@ else if (params.has('lmp900')) document.title = 'Motorsport World · LMP900 race
 if (params.has('career') || import.meta.env.VITE_ALPHA === '1' && !location.search) void import('./career/open.ts');
 else if (params.has('m0')) void import('./main.ts');
 else if (params.has('overlap') && !params.has('view')) void import('./overlap.ts');
-else if (params.has('overlap') || params.get('stock') === 'race' || params.get('mixed') === 'race' || params.get('lmp1') === 'race' || params.get('lmp900') === 'race' || params.get('m6') === 'race' || params.has('watch') || params.has('m1') || params.has('m2')) {
+else if (params.has('overlap') || params.get('world') === 'race' || params.get('open') === 'race' || params.get('stock') === 'race' || params.get('mixed') === 'race' || params.get('lmp1') === 'race' || params.get('lmp900') === 'race' || params.get('m6') === 'race' || params.has('watch') || params.has('m1') || params.has('m2')) {
   void import('./race.ts').catch(err => {
     document.body.textContent = String(err) + ' ';
     const link = document.createElement('a');
