@@ -11,7 +11,7 @@ export function eventLine(e: EventView, all: EventView[], page?: Page) {
   const clash = e.mine ? e.clashes.map(id => all.find(o => o.id === id)).filter(o => o?.mine) : [];
   return html`<tr class="${e.mine && all.some(o => !o.mine) && page?.ui.show && page.ui.show !== 'mine' ? 'mine' : ''}"><td class="when">${dateText({ year: e.year, week: e.week }, false)}</td>
     <td>${link('result/' + e.id, e.name)}${e.crown ? html` <span class="tag crown">Triple Crown</span>` : none}</td>
-    <td>${e.series.name}</td><td class="quiet">Round ${e.round}</td><td>${e.track.name}</td>
+    <td>${e.series.name}</td><td class="quiet">Round ${e.round}</td><td>${e.track.name === e.name ? '' : e.track.name}</td>
     <td>${clash.length ? html`<span class="tag warn">Clashes with ${clash.map(o => o!.series.short).join(', ')}</span>` : none}</td>
     ${page ? html`<td class="end">${e.status === 'done' ? link('result/' + e.id, 'Result') : e.status === 'cancelled' ? 'Cancelled'
       : e.week > page.world.date.week ? page.advance('Skip to here', { until: 'date', date: { year: e.year, week: e.week } }) : link('race/' + e.id, 'This week')}</td>` : none}</tr>`;

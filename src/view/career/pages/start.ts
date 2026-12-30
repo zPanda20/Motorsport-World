@@ -22,7 +22,13 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
   const saves = (await store.list()).sort((a, b) => b.saved.localeCompare(a.saved));
   ui.seed ??= String(Math.floor(Math.random() * 1e6));
   ui.mode ??= 'buy';
+  let drawing = false;                                    // a field that is taken away fires one last change
   const draw = () => {
+    if (drawing) return;
+    drawing = true;
+    try { paint(); } finally { drawing = false; }
+  };
+  const paint = () => {
     const seed = Number(ui.seed) || 0;
     const world = peek(seed);
     const views = seriesViews(world, data).filter(v => v.open && v.def.ownable);
@@ -53,7 +59,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
           html`<option value="${v.def.id}"${v.def.id === ui.series ? html` selected` : none}>${v.def.name}</option>`)}</select></label></div>
           <div class="scroll"><table class="list pickable"><thead><tr><th>Team</th><th>Home</th><th>Races in</th><th class="num">Cars</th><th class="num">Money</th><th>Difficulty</th><th></th></tr></thead><tbody>${shown.map(t => html`<tr${t.id === ui.team ? html` class="chosen"` : none}>
           <td><label><input type="radio" name="team" data-start="team" value="${t.id}"${t.id === ui.team ? html` checked` : none}> ${chip(t.colours)}${t.name}</label></td><td>${regionNames[t.region]}</td>
-          <td>${where(t.id).map(v => v.def.short).join(', ')}</td><td class="num">${where(t.id).flatMap(v => v.entries).filter(e => e.orgId === t.id).length}</td>
+          <td>${where(t.id).map(v => v.def.name).join(', ')}</td><td class="num">${where(t.id).flatMap(v => v.entries).filter(e => e.orgId === t.id).length}</td>
           <td class="num">${money(t.money)}</td><td>${({ easy: 'Easy', medium: 'Medium', hard: 'Hard', '': '' })[sale.get(t.id)?.difficulty ?? '']}</td><td class="quiet">${sale.get(t.id)?.blocked ?? sale.get(t.id)?.why ?? ''}</td></tr>`)}</tbody></table></div>` : none}
         ${ui.mode === 'found' ? html`<div class="fields"><label>Team name <input data-start="team-name" value="${ui['team-name'] ?? ''}" maxlength="40" required autocomplete="off"></label>
           <label>Short name <input data-start="short" value="${ui.short ?? ''}" maxlength="12" required autocomplete="off"></label>
@@ -75,7 +81,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
   };
   host.onchange = e => {
     const f = e.target as HTMLInputElement;
-    if (f.dataset?.start === 'seed') draw();
+    if (f.dataset?.start === 'seed') setTimeout(() => host.contains(f) && draw(), 200);   // after the click that left the field
     if (f.dataset?.import !== undefined && f.files?.[0]) void f.files[0].text()
       .then(text => store.importFile(JSON.parse(text))).then(async info => open(info.id, await store.load(info.id))).catch(problem);
   };

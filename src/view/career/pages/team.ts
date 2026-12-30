@@ -1,7 +1,7 @@
 // A team: its cars, people, deals and past seasons. The player's own teams come first.
 import { seriesViews, teamView, standingsOf } from '../../../universe/api.ts';
 import type { Id } from '../../../universe/types.ts';
-import { chip, link, money, personLink, plural, regionNames, roleNames, teamLink, teamsOfPlayer } from '../format.ts';
+import { numberOf, chip, link, money, personLink, plural, regionNames, roleNames, teamLink, teamsOfPlayer } from '../format.ts';
 import { html, none } from '../html.ts';
 import type { Page, PageView } from '../page.ts';
 import { placeOf } from './standings.ts';
@@ -29,7 +29,7 @@ export function team(page: Page, inside = false): PageView {
         const cars = entries.filter(e => e.seriesId === id);
         const { place } = placeOf(standingsOf(world, id, cars[0].classId)?.teams, org.id);
         return html`<section><h2>${link('standings/' + id + '/' + cars[0].classId, v.def.name)}${place ? html` <small>${ordinal(place)} in the team standings</small>` : none}</h2><table><thead><tr><th class="num">No.</th><th>Drivers</th><th>Car</th><th>Class</th><th>Status</th><th>Under contract until</th></tr></thead>
-          <tbody>${cars.map(e => html`<tr><td class="num">${e.number}</td><td>${e.drivers.length ? e.drivers.map((d, i) => html`${i ? ', ' : ''}${personLink(world, d.id)}${d.injury ? html` <span class="tag warn">Injured</span>` : none}`) : html`<span class="tag warn">No driver</span>`}</td>
+          <tbody>${cars.map(e => html`<tr><td class="num">${numberOf(page, e)}</td><td>${e.drivers.length ? e.drivers.map((d, i) => html`${i ? ', ' : ''}${personLink(world, d.id)}${d.injury ? html` <span class="tag warn">Injured</span>` : none}`) : html`<span class="tag warn">No driver</span>`}</td>
           <td>${data.models.find(m => m.id === e.modelId)?.name ?? data.makes.find(m => m.id === e.makeId)?.name}${e.engineMakeId && e.engineMakeId !== e.makeId ? ', ' + data.makes.find(m => m.id === e.engineMakeId)?.name + ' engine' : ''}</td>
           <td>${data.classes.find(c => c.id === e.classId)?.name}</td><td>${e.status === 'factory' ? 'Factory' : supportNames[e.support] ?? 'Independent'}</td>
           <td>${Object.values(world.contracts).filter(c => c.entryId === e.id && !c.ended && c.kind === 'driver').map(c => c.until).join(', ')}</td></tr>`)}</tbody></table></section>`;

@@ -15,9 +15,11 @@ export function season(page: Page): PageView {
   const s = seasonSummary(world, year);
   const series = (id: string) => data.series.find(x => x.id === id)?.name ?? id;
   const kinds: [Movement['kind'], string][] = [['promoted', 'Going up'], ['relegated', 'Going down'], ['refused', 'Turned down promotion'], ['entered', 'New in a series'], ['left', 'Leaving a series'], ['folded', 'Closing down']];
+  const winter = world.date.year === year;
   return {
     title: 'The ' + year + ' season',
     body: html`${years.length > 1 ? html`<p class="tabs">${years.map(y => html`<a href="#season/${y}"${y === year ? html` aria-current="page"` : none}>${y}</a>`)}</p>` : none}
+      ${winter ? html`<p class="notice">The winter has just begun. Promotions, moves, retirements and new faces are added here until the new year. ${page.advance('To the new season', { until: 'date', date: { year: year + 1, week: 1 } })}</p>` : none}
       <section><h2>Champions</h2><table><thead><tr><th>Series</th><th>Class</th><th>Driver</th><th>Team</th><th>Make</th></tr></thead><tbody>${s.champions.map(c => html`<tr class="${world.player.orgIds.includes(c.orgId ?? '') ? 'mine' : ''}"><td>${link('standings/' + c.seriesId + '/' + c.classId, series(c.seriesId))}</td><td>${data.classes.find(x => x.id === c.classId)?.name}</td>
         <td>${c.driverId ? personLink(world, c.driverId) : none}</td><td>${c.orgId ? teamLink(world, c.orgId) : none}</td><td>${data.makes.find(m => m.id === c.makeId)?.name}</td></tr>`)}</tbody></table></section>
       ${s.crowns.length ? html`<section><h2>Triple Crown races</h2><table><tbody>${s.crowns.map(c => html`<tr><td>${crownNames[c.crown]}</td><td>${c.driverIds.map((id, i) => html`${i ? ', ' : ''}${personLink(world, id)}`)}</td><td>${teamLink(world, c.orgId)}</td><td>${data.makes.find(m => m.id === c.makeId)?.name}</td></tr>`)}</tbody></table></section>` : none}

@@ -162,8 +162,9 @@
 
 /* ── the season at a glance ── */
 .career .season-map table { table-layout: fixed; }
-.career .season-map th { width: 190px; padding: 2px 10px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.career .season-map thead th:first-child { width: 190px; }
+
+.career .season-map th { width: 230px; padding: 2px 10px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.career .season-map thead th:first-child { width: 230px; }
 .career .season-map thead th + th { width: auto; padding: 2px 4px; border-left: 1px solid var(--faint); font-size: 12px; }
 .career .season-map td { padding: 1px; height: 22px; border-left: 1px solid var(--faint); }
 .career .season-map td.today { background: #dfeaf6; }

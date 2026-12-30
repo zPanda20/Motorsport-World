@@ -4,7 +4,7 @@ import { teamView } from '../../../universe/api.ts';
 import { cars as carViews, market as marketRows, marketRow, money as moneyView, seriesOptions, sponsors as sponsorsView, teamsForSale } from '../../../universe/owner/views.ts';
 import type { Heading, MoneyLine, SponsorGoal, UpgradeRun, Willingness } from '../../../universe/owner/types.ts';
 import type { Id, StaffRole } from '../../../universe/types.ts';
-import { chip, dateText, link, money, personLink, plural, regionNames, roleNames, teamLink } from '../format.ts';
+import { numberOf, chip, dateText, link, money, personLink, plural, regionNames, roleNames, teamLink } from '../format.ts';
 import { html, none } from '../html.ts';
 import { lastAnswers, noTeam, orgOf, ownerNav, stepper } from '../owner.ts';
 import type { Page, PageView } from '../page.ts';
@@ -31,7 +31,7 @@ export function contracts(page: Page): PageView {
   const list = Object.values(world.contracts).filter(c => c.orgId === org.id && !c.ended)
     .sort((a, b) => Number(b.kind === 'driver') - Number(a.kind === 'driver') || (a.entryId ?? '').localeCompare(b.entryId ?? '') || a.until - b.until);
   const chosen = list.find(c => c.id === (page.args[1] ?? ui.contract)) ?? list.find(c => c.id === ui.contract);
-  const job = (entryId?: Id) => { const e = world.entries[entryId ?? '']; return e ? 'No. ' + e.number + ', ' + (data.series.find(s => s.id === e.seriesId)?.short ?? '') : 'Whole team'; };
+  const job = (entryId?: Id) => { const e = world.entries[entryId ?? '']; return e ? 'No. ' + numberOf(page, e) + ', ' + (data.series.find(s => s.id === e.seriesId)?.short ?? '') : 'Whole team'; };
   const panel = () => {
     if (!chosen) return html`<p class="empty">Pick someone to renew, move or release them.</p>`;
     const person = world.people[chosen.personId];
@@ -67,8 +67,8 @@ export function market(page: Page): PageView {
   const engineer = (entryId: Id) => staff.find(s => s.contract.role === 'engineer' && s.contract.entryId === entryId)?.person.name ?? 'nobody';
   const jobs: { id: string; name: string; role: StaffRole; entryId?: Id; seat?: number }[] = [
     ...entries.flatMap(e => Array.from({ length: seats(e.classId) }, (_, i) => ({ id: ['driver', e.id, i + 1].join('|'), role: 'driver' as const, entryId: e.id, seat: i + 1,
-      name: 'Driver, no. ' + e.number + ' in ' + data.series.find(s => s.id === e.seriesId)?.short + (seats(e.classId) > 1 ? ', seat ' + (i + 1) : '') + ' (now ' + (e.drivers[i]?.name ?? 'nobody') + ')' }))),
-    ...entries.map(e => ({ id: 'engineer|' + e.id, role: 'engineer' as const, entryId: e.id, name: 'Race engineer, no. ' + e.number + ' in ' + data.series.find(s => s.id === e.seriesId)?.short + ' (now ' + engineer(e.id) + ')' })),
+      name: 'Driver, no. ' + numberOf(page, e) + ' in ' + data.series.find(s => s.id === e.seriesId)?.short + (seats(e.classId) > 1 ? ', seat ' + (i + 1) : '') + ' (now ' + (e.drivers[i]?.name ?? 'nobody') + ')' }))),
+    ...entries.map(e => ({ id: 'engineer|' + e.id, role: 'engineer' as const, entryId: e.id, name: 'Race engineer, no. ' + numberOf(page, e) + ' in ' + data.series.find(s => s.id === e.seriesId)?.short + ' (now ' + engineer(e.id) + ')' })),
     ...staffRoles.map(r => ({ id: r, role: r, name: roleNames[r] + ' (now ' + holder(r) + ')' })),
   ];
   const asked = args[1] ? jobs.find(j => j.role === args[1] && (!args[2] || j.entryId === args[2]) && (!args[3] || j.seat === Number(args[3]))) : undefined;
@@ -77,7 +77,7 @@ export function market(page: Page): PageView {
   if (!job) return { title: 'Hire', body: html`${ownerNav(page, org, 'market')}<p class="empty">Enter a series first, then you can hire drivers.</p>` };
   const find = (ui.find ?? '').trim().toLowerCase();
   const all = marketRows(world, data, org.id, job.role, job.entryId).filter(r => r.status !== 'yours' && (!find || world.people[r.personId]?.name.toLowerCase().includes(find))
-    && (!ui.status || (ui.status === 'free' ? r.status === 'free' : r.status !== 'contracted')) && (!ui.willing || r.willing !== 'no'));
+    && (!ui.status || (ui.status === 'free' ? r.status === 'free' : r.status !== 'contracted')) && (ui.unwilling || r.willing !== 'no'));
   const middle = (r: typeof all[number]) => r.rating.low + r.rating.high;
   const rows = all.sort(ui.order === 'salary' ? (a, b) => a.asking.salary - b.asking.salary : ui.order === 'age' ? (a, b) => a.age - b.age : ui.order === 'willing' ? (a, b) => b.score - a.score : (a, b) => middle(b) - middle(a)).slice(0, 100);
   const chosen = rows.find(r => r.personId === ui.person);
@@ -100,7 +100,7 @@ export function market(page: Page): PageView {
     body: html`${ownerNav(page, org, 'market')}<p class="tools">${page.select('job', jobs.map(j => [j.id, j.name] as const), 'Job')}
       ${page.select('order', [['rating', 'Best first'], ['willing', 'Most willing first'], ['salary', 'Cheapest first'], ['age', 'Youngest first']], 'Order')}
       ${page.select('status', [['', 'Everyone'], ['free', 'Free now'], ['soon', 'Free now or after this season']], 'Show')}
-      <label class="tick"><input type="checkbox" data-ui="willing"${ui.willing ? html` checked` : none}> Hide who says no</label>
+      <label class="tick"><input type="checkbox" data-ui="unwilling"${ui.unwilling ? html` checked` : none}> Also who says no</label>
       <label class="pick"><span>Find</span><input type="search" data-ui="find" value="${ui.find ?? ''}"></label></p>
       <div class="board"><div class="wide">${rows.length ? html`<table class="pickable"><thead><tr><th>Name</th><th class="num">Age</th><th class="num">${job.role === 'driver' ? 'Ability' : 'Skill'}</th><th>Team</th><th class="num">Until</th><th class="num">Asks for</th><th class="num">Buyout</th><th>Interest</th></tr></thead><tbody>${rows.map(r => html`<tr data-set="person=${r.personId}" class="${r === chosen ? 'chosen' : ''}"><td><button class="link" data-set="person=${r.personId}">${world.people[r.personId]?.name}</button></td><td class="num">${r.age}</td><td class="num">${Math.round(r.rating.low)} to ${Math.round(r.rating.high)}</td>
         <td>${r.orgId ? teamLink(world, r.orgId) : html`<span class="quiet">Free</span>`}</td><td class="num">${r.until ?? ''}</td><td class="num">${money(r.asking.salary)}</td><td class="num">${r.fee ? money(r.fee) : ''}</td><td class="w-${r.willing}">${willing[r.willing]}</td></tr>`)}</tbody></table>
@@ -124,7 +124,7 @@ export function sponsors(page: Page): PageView {
   };
   return {
     title: 'Sponsors',
-    body: html`${ownerNav(page, org, 'sponsors')}<p class="lead">${taken('title')} of ${slots.title} title sponsor, ${taken('sponsor')} of ${plural(slots.sponsor, 'smaller sponsor')}.</p>
+    body: html`${ownerNav(page, org, 'sponsors')}<p class="lead">${taken('title')} of ${plural(taken('title') + slots.title, 'title sponsor')}, ${taken('sponsor')} of ${plural(taken('sponsor') + slots.sponsor, 'smaller sponsor')}.</p>
       <section><h2>Signed</h2>${signed.length ? html`<div class="cards">${signed.map(s => html`<article><h3>${world.partners[s.partnerId]?.name}</h3><p>${role[s.role] ?? 'Partner'}, ${money(s.pay)} a season until ${s.until}</p>
         ${s.goals.length ? html`<ul class="goals">${s.goals.map(g => html`<li class="${g.onTrack ? 'yes' : 'no'}"><span>${goalText(g)}</span><small>${g.now === null ? 'Not started' : 'Now ' + g.now}. ${g.onTrack ? 'On track' : 'Behind'}${g.bonus ? '. Bonus ' + money(g.bonus) : ''}</small></li>`)}</ul>` : html`<p class="quiet">No goals.</p>`}
         <p class="mood"><span>Mood</span><span class="meter"><i style="width:${Math.max(0, Math.min(100, s.mood))}%"></i></span></p></article>`)}</div>` : html`<p class="empty">No sponsors yet.</p>`}</section>
@@ -189,7 +189,7 @@ export function cars(page: Page): PageView {
       ${racing.map(([seriesId, classId]) => {
         const own = entries.filter(e => e.seriesId === seriesId && e.classId === classId), v = views.find(x => x.seriesId === seriesId && x.classId === classId);
         const total = stepper(page, 'total-' + seriesId + classId, own.length, 1, n => plural(n, 'car'), { min: 1, max: 6 });
-        return html`<section class="ruled"><h2>${link('standings/' + seriesId + '/' + classId, name(seriesId, classId))}</h2><p>${plural(own.length, 'car')}: ${own.map((e, i) => html`${i ? ', ' : ''}no. ${e.number}, ${data.models.find(m => m.id === e.modelId)?.name ?? data.makes.find(m => m.id === e.makeId)?.name}`)}.${v?.rank ? ' Your car is ranked ' + v.rank.position + ' of ' + v.rank.of + ' for pace.' : ''}</p>
+        return html`<section class="ruled"><h2>${link('standings/' + seriesId + '/' + classId, name(seriesId, classId))}</h2><p>${plural(own.length, 'car')}: ${own.map((e, i) => html`${i ? ', ' : ''}no. ${numberOf(page, e)}, ${data.models.find(m => m.id === e.modelId)?.name ?? data.makes.find(m => m.id === e.makeId)?.name}`)}.${v?.rank ? ' Your car is ranked ' + v.rank.position + ' of ' + v.rank.of + ' for pace.' : ''}</p>
           ${v ? html`<p class="quiet">${v.modeText}</p>${v.offers.length ? html`<table><thead><tr><th>Upgrade</th><th>Part</th><th>Could bring</th><th class="num">Risk</th><th>Ready</th><th class="num">Cost</th><th></th></tr></thead><tbody>${v.offers.map(o => html`<tr><td>${o.name}</td><td>${areas[o.area]}</td><td>${share(o.gain.low)} to ${share(o.gain.high)} ${stat(o.gain.stat)}</td><td class="num">${Math.round(o.risk * 100)}%</td><td>${o.arrives === 'next-season' ? 'Next season' : dateText(o.arrives)}</td><td class="num">${money(o.cost)}</td><td class="end">${o.blocked ? html`<span class="quiet">${o.blocked}</span>` : page.decide('Start', { type: 'owner/develop', orgId: org.id, seriesId, classId, upgradeId: o.id }, { quiet: true })}</td></tr>`)}</tbody></table>` : none}
           ${v.running.length || v.done.length ? html`<ul class="reasons">${v.running.map(run)}${v.done.slice(-5).map(run)}</ul>` : none}` : none}
           <p class="tools">${total.control}${total.value !== own.length ? page.decide(total.value > own.length ? 'Add cars' : 'Hand cars back', { type: 'owner/set-cars', orgId: org.id, seriesId, classId, cars: total.value }) : none}
@@ -208,7 +208,7 @@ export function buy(page: Page): PageView {
   const { world, data, ui } = page;
   const org = orgOf(page);
   if (world.player.mode !== 'owner') return noTeam;
-  const sale = teamsForSale(world, data, org?.id);
+  const sale = teamsForSale(world, data, org?.id).filter(t => t.series.some(s => data.series.find(x => x.id === s.seriesId)?.ownable));
   const shown = sale.filter(t => (!ui.series || t.series.some(s => s.seriesId === ui.series)) && (!ui.can || !t.blocked)).slice(0, 80);
   const chosen = shown.find(t => t.orgId === ui.team);
   const inSale = data.series.filter(s => sale.some(t => t.series.some(x => x.seriesId === s.id)));

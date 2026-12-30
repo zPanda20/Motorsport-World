@@ -1,4 +1,5 @@
-import type { Id, StaffRole, World, WorldDate } from '../../universe/types.ts';
+import { driversOf } from '../../universe/api.ts';
+import type { Entry, Id, StaffRole, World, WorldData, WorldDate } from '../../universe/types.ts';
 import { html, type Html } from './html.ts';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -43,3 +44,6 @@ export const chip = (colours: [string, string]) => {
   return html`<i class="chip" style="background:linear-gradient(115deg,${safe[0]} 55%,${safe[1]} 55%)"></i>`;
 };
 export const teamsOfPlayer = (world: World) => world.player.orgIds.map(id => world.orgs[id]).filter(Boolean);
+/** The number a car races with: in some series it belongs to the driver. */
+export const numberOf = ({ world, data }: { world: World; data: WorldData }, e: Entry) =>
+  (data.series.find(s => s.id === e.seriesId)?.numberOwner === 'driver' && driversOf(world, e.id)[0]?.number) || e.number;

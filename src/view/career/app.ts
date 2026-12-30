@@ -16,7 +16,7 @@ import './career.css';
 type Action = () => void;
 export function career(host: HTMLElement, store: SaveStore) {
   let world: World | undefined, saveId = '';
-  let notice: { text: string; bad?: boolean; href?: string } | undefined;
+  let notice: { text: string; bad?: boolean; href?: string; old?: boolean } | undefined;   // shown until the player moves on
   let busy: { text: string; halt: boolean } | undefined;
   let actions: Action[] = [];
   let armed = '';                                         // a button that asks once more
@@ -71,7 +71,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     render();
     ask({ type: 'advance', world, to }, ({ world: next, stopped, ticket }) => {
       commit(next);
-      if (stopped) notice = { text: reasonText(next, stopped), href: hrefFor(stopped) };
+      if (stopped && !ticket) notice = { text: reasonText(next, stopped), href: hrefFor(stopped) };
       const ended = next.history.seasons.some(s => s.year === year);
       if (ticket) go('race/' + ticket.setup.eventId);
       else if (stopped?.kind === 'season-end' || next.phase === 'winter' && ended) go('season/' + year);
@@ -183,6 +183,7 @@ export function career(host: HTMLElement, store: SaveStore) {
       view = { title: 'This page failed', body: html`<p class="empty">${error instanceof Error ? error.message : String(error)}</p>` };
     }
     header.innerHTML = String(head(world, page, known));
+    if (notice) notice.old = true;
     main.innerHTML = String(html`<h1>${view.title}</h1>${view.body}`);
     main.inert = Boolean(busy);
     document.title = view.title + ' · Motorsport World';
@@ -222,7 +223,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     uis.get(route()[0] ?? 'home')![field.dataset.ui] = field instanceof HTMLInputElement && field.type === 'checkbox' ? (field.checked ? '1' : '') : field.value;
     render();
   });
-  addEventListener('hashchange', () => { armed = ''; render(); });
+  addEventListener('hashchange', () => { armed = ''; if (notice?.old) notice = undefined; render(); });
   // Closing the tab while a save is on its way would lose the last step.
   let pending = 0;
   const write = store.write.bind(store);

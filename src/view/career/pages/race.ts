@@ -2,7 +2,7 @@
 import { calendarView, driversOf, openRace } from '../../../universe/api.ts';
 import type { Id, RaceRecord } from '../../../universe/types.ts';
 import { raceScreens } from '../../raceScreens.ts';
-import { chip, link, personLink, plural, raceTime, teamLink } from '../format.ts';
+import { numberOf, chip, link, personLink, plural, raceTime, teamLink } from '../format.ts';
 import { html, none, type Html } from '../html.ts';
 import type { Page, PageView } from '../page.ts';
 
@@ -52,8 +52,8 @@ export function result(page: Page): PageView {
     body: html`<p class="lead">${link('standings/' + e.seriesId, e.series.name)}, round ${e.round} at ${e.track.name}</p>
       ${e.week === world.date.week && e.status !== 'cancelled' && e.year === world.date.year ? html`<p>${link('race/' + e.id, 'Go to the race weekend')}</p>` : e.status === 'cancelled' ? html`<p>Cancelled.</p>`
         : html`<p>${page.advance('Skip to this race', { until: 'date', date: { year: e.year, week: e.week } }, { main: true })}</p>
-        <section><h2>Expected to race</h2><table><tbody>${Object.values(world.entries).filter(x => world.series[e.seriesId]?.entryIds.includes(x.id)).map(x => html`<tr><td class="num">${x.number}</td><td>${teamLink(world, x.orgId)}</td><td>${names(page, driversOf(world, x.id).map(p => p.id))}</td></tr>`)}</tbody></table></section>`}`,
-  } : { title: 'Result', body: html`<p class="empty">The details of this race were not kept. Its points are in the standings of that season.</p>` };
+        <section><h2>Expected to race</h2><table><tbody>${Object.values(world.entries).filter(x => world.series[e.seriesId]?.entryIds.includes(x.id)).map(x => html`<tr><td class="num">${numberOf(page, x)}</td><td>${teamLink(world, x.orgId)}</td><td>${names(page, driversOf(world, x.id).map(p => p.id))}</td></tr>`)}</tbody></table></section>`}`,
+  } : old(page, id);
   const { setup, result: r } = record;
   const def = data.series.find(s => s.id === setup.seriesId)!;
   const track = data.tracks.find(t => t.id === setup.trackId);
@@ -76,8 +76,20 @@ export function result(page: Page): PageView {
         <td class="num">${row.grid ?? ''}</td><td class="num">${row.laps}</td><td class="num">${row.stops ?? ''}</td><td class="num">${gap(row)}</td></tr>`; })}</tbody></table></div>
       <aside><section><h2>In short</h2><dl class="pairs">${r.pole ? html`<dt>Pole</dt><dd>${names(page, entry(r.pole).driverIds.slice(0, 1))}</dd>` : none}
         ${r.fastestLap ? html`<dt>Fastest lap</dt><dd>${personLink(world, r.fastestLap.driverId)}, ${raceTime(r.fastestLap.ms)}</dd>` : none}</dl></section>
-        ${r.incidents.length ? html`<section><h2>What happened</h2><ol class="news">${r.incidents.map(i => html`<li>${i.lap ? 'Lap ' + i.lap + ': ' : ''}${{ crash: 'Crash', 'big-crash': 'Huge crash', injury: 'Injury', 'safety-car': 'Safety car', 'red-flag': 'Red flag', failure: 'Mechanical failure' }[i.kind]}
-          ${i.personId ? html`, ${personLink(world, i.personId)}` : i.entryIds.length ? html`, ${i.entryIds.slice(0, 4).map((x, n) => html`${n ? ', ' : ''}no. ${entry(x)?.number}`)}` : none}${i.weeksOut ? ', out for ' + plural(i.weeksOut, 'week') : ''}</li>`)}</ol></section>` : none}
+        ${r.incidents.length ? html`<section><h2>What happened</h2><ol class="news">${[...r.incidents].sort((a, b) => (a.lap ?? 0) - (b.lap ?? 0)).map(i => html`<li>${i.lap ? 'Lap ' + i.lap + ': ' : ''}${{ crash: 'Crash', 'big-crash': 'Huge crash', injury: 'Injury', 'safety-car': 'Safety car', 'red-flag': 'Red flag', failure: 'Mechanical failure' }[i.kind]}${i.personId ? html`, ${personLink(world, i.personId)}` : i.entryIds.length ? html`, ${i.entryIds.slice(0, 4).map((x, n) => html`${n ? ', ' : ''}no. ${entry(x)?.number}`)}` : none}${i.weeksOut ? ', out for ' + plural(i.weeksOut, 'week') : ''}</li>`)}</ol></section>` : none}
         <p>${page.advance('Next event', { until: 'next-event' })}</p></aside></div>`,
+  };
+}
+
+/** Races of past seasons are kept as rows only. */
+function old(page: Page, id: Id): PageView {
+  const { world, data } = page;
+  const rows = world.history.results[id];
+  if (!rows?.length) return { title: 'Result', body: html`<p class="empty">The details of this race were not kept. Its points are in the standings of that season.</p>` };
+  const classes = new Set(rows.map(r => r.classId));
+  return {
+    title: 'Result',
+    body: html`<p class="lead">From an earlier season, so only the order is kept.</p><table><thead><tr><th class="num">Pos.</th><th>Drivers</th><th>Team</th>${classes.size > 1 ? html`<th>Class</th>` : none}<th class="num">Laps</th></tr></thead><tbody>${rows.map(r => html`<tr><td class="num">${r.position}</td><td>${names(page, r.driverIds)}</td>
+      <td>${teamLink(world, world.entries[r.entryId]?.orgId ?? r.entryId.split('/')[0])}</td>${classes.size > 1 ? html`<td>${data.classes.find(c => c.id === r.classId)?.name} ${r.classPosition}</td>` : none}<td class="num">${r.laps}</td></tr>`)}</tbody></table>`,
   };
 }

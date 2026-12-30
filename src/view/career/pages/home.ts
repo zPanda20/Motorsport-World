@@ -29,6 +29,7 @@ export function home(page: Page) {
         ${mineNow.map(e => html`<section class="now"><h2>This week: ${e.name}</h2>
           <p>${e.series.name}, round ${e.round} at ${e.track.name}${e.crown ? '. A Triple Crown race' : ''}</p>
           <p><a class="go" href="#race/${e.id}">Go to the race weekend</a></p></section>`)}
+        ${world.date.week < 9 && world.history.seasons.some(s => s.year === world.date.year - 1) ? html`<p>${link('season/' + (world.date.year - 1), 'Look back at the ' + (world.date.year - 1) + ' season: champions, promotions and moves')}</p>` : none}
         ${inbox(page)}
         ${teams.length ? html`<section><h2>Your teams</h2><table><thead><tr><th>Team</th><th>Series</th><th>Class</th><th class="num">Position</th><th class="num">Points</th><th class="num">Wins</th><th class="num">Money</th></tr></thead>
           <tbody>${teams.map(t => {

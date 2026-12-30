@@ -4,7 +4,7 @@ import { headline } from '../../universe/api.ts';
 import { cars, inboxActions, money as moneyView, sponsors, tripleCrown } from '../../universe/owner/views.ts';
 import type { CrownRow, OwnerState } from '../../universe/owner/types.ts';
 import type { Decision, Id, Inbox, Org, StopKind } from '../../universe/types.ts';
-import { chip, dateText, link, personLink, teamLink, teamsOfPlayer } from './format.ts';
+import { numberOf, chip, dateText, link, personLink, teamLink, teamsOfPlayer } from './format.ts';
 import { html, none, type Html } from './html.ts';
 import type { Page } from './page.ts';
 import type { Holder } from './pages/crown.ts';
@@ -76,10 +76,10 @@ export function reminders({ world, data }: Page, org: Org): Html[] {
   for (const e of entries) {
     const seats = data.classes.find(c => c.id === e.classId)?.driversPerCar ?? 1;
     const filled = contracts.filter(c => c.kind === 'driver' && c.entryId === e.id && c.from <= world.date.year).length;
-    if (filled < seats) out.push(html`${link('market/' + org.id + '/driver/' + e.id, 'No. ' + e.number + ' needs a driver')}`);
+    if (filled < seats) out.push(html`${link('market/' + org.id + '/driver/' + e.id, 'No. ' + numberOf({ world, data }, e) + ' needs a driver')}`);
   }
-  const { slots, signed, offers } = sponsors(world, data, org.id);
-  const open = slots.title + slots.sponsor - signed.length;
+  const { slots, offers } = sponsors(world, data, org.id);
+  const open = slots.title + slots.sponsor;
   if (open > 0 && offers.length) out.push(html`${link('sponsors/' + org.id, offers.length === 1 ? 'A sponsor has an offer' : offers.length + ' sponsors have offers')}`);
   const m = moneyView(world, data, org.id);
   if (m.endOfSeason < 0) out.push(html`${link('money/' + org.id, 'The money runs out before the season ends')}`);
