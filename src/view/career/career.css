@@ -188,8 +188,9 @@
 .career .problem { color: var(--bad); min-height: 1.5em; }
 .career .file { margin-left: 18px; color: var(--soft); }
 
-.career .race-host { position: fixed; inset: 0; z-index: 20; background: #000; }
-.career .race-host iframe { border: 0; width: 100%; height: 100%; }
+.race-host[hidden] { display: none; }
+.race-host { position: fixed; inset: 0; z-index: 20; background: #000; }
+.race-host iframe { border: 0; width: 100%; height: 100%; }
 .career .with-list { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 28px; align-items: start; }
 .career .with-list > nav { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow: auto; }
 .career .with-list nav h2 { font-size: 12.5px; color: var(--soft); margin: 14px 0 4px; }

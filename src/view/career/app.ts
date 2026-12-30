@@ -1,7 +1,7 @@
 // The career in the browser: which save is open, which page is shown, and the three ways the
 // world changes (time passes, a decision, a race). The pages themselves are in pages/.
 import { check, decide, finishRace, openRace, data } from '../../universe/api.ts';
-import type { AdvanceTo, Decision, Id, RaceTicket, StopReason, Verdict, World } from '../../universe/types.ts';
+import type { AdvanceTo, Decision, Id, RaceOrder, RaceTicket, StopReason, Verdict, World } from '../../universe/types.ts';
 import type { SaveStore } from '../../storage/careers.ts';
 import { raceScreens } from '../raceScreens.ts';
 import { dateText, money, teamsOfPlayer } from './format.ts';
@@ -25,8 +25,13 @@ export function career(host: HTMLElement, store: SaveStore) {
   let saving = Promise.resolve();
 
   host.className = 'career';
-  host.innerHTML = '<header></header><main tabindex="-1"></main><div class="race-host" hidden></div>';
-  const [header, main, raceHost] = host.children as unknown as [HTMLElement, HTMLElement, HTMLElement];
+  host.innerHTML = '<header></header><main tabindex="-1"></main>';
+  const [header, main] = host.children as unknown as [HTMLElement, HTMLElement];
+  // Outside the career's own element, so that its styles never reach a race screen.
+  const raceHost = document.createElement('div');
+  raceHost.className = 'race-host';
+  raceHost.hidden = true;
+  host.after(raceHost);
 
   const route = () => decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean);
   const go = (to: string) => { if (location.hash === '#' + to) render(); else location.hash = to; };
@@ -86,10 +91,10 @@ export function career(host: HTMLElement, store: SaveStore) {
     const ticket = openRace(before, eventId, mode === 'calls' ? 'calls' : 'watch');
     const event = before.calendar.find(e => e.id === eventId);
     const finished = (next: World) => { commit(next); notice = undefined; go('result/' + eventId); };
-    const byStaff = () => {
+    const byStaff = (orders: RaceOrder[] = []) => {
       busy = { text: 'Racing: ' + (event?.name ?? eventId), halt: false };
       render();
-      ask({ type: 'simulate', world: before, ticket }, reply => finished(reply.world));
+      ask({ type: 'simulate', world: before, ticket, orders }, reply => finished(reply.world));
     };
     if (mode === 'staff') return byStaff();
     const load = raceScreens[ticket.screen];
@@ -101,7 +106,7 @@ export function career(host: HTMLElement, store: SaveStore) {
       const exit = await (await load()).open(ticket as RaceTicket, raceHost, { data });
       close();
       if (exit.result) finished(finishRace(before, ticket, { ...exit.result, orders: exit.orders }));
-      else byStaff();
+      else byStaff(exit.orders);
     } catch (error) { close(); throw error; }
     function close() {
       busy = undefined;

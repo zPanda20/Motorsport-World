@@ -62,18 +62,20 @@ export function result(page: Page): PageView {
   const rows = r.rows.filter(x => !chosen || x.classId === chosen);
   const winner = rows[0];
   const entry = (eid: Id) => setup.entries.find(x => x.entryId === eid)!;
-  const gap = (row: typeof winner): Html | string => row.status === 'finished'
-    ? row === winner && row.timeMs !== null ? raceTime(row.timeMs) : row.laps < winner.laps ? '+' + plural(winner.laps - row.laps, 'lap')
+  // A rallycross event is many short races, so laps and gaps only say something about the final.
+  const rally = track?.kind === 'rallycross', final = rally ? 13 : Infinity;
+  const gap = (row: typeof winner): Html | string => row.status === 'finished' && rows.indexOf(row) >= final ? '' : row.status === 'finished'
+    ? row === winner && row.timeMs !== null ? raceTime(row.timeMs) : !rally && row.laps < winner.laps ? '+' + plural(winner.laps - row.laps, 'lap')
       : row.timeMs !== null && winner.timeMs !== null ? '+' + raceTime(row.timeMs - winner.timeMs) : ''
     : html`<span class="quiet">${{ retired: 'Out', dsq: 'Disqualified', dns: 'Did not start', dnq: 'Did not qualify' }[row.status]}${row.reason ? ': ' + row.reason : ''}</span>`;
   return {
     title: e?.name ?? track?.name ?? 'Result',
     body: html`<p class="lead">${link('standings/' + def.id, def.name)} at ${track?.name}, ${setup.year}. ${{ quick: '', engine: '', watched: 'You watched this one.', played: 'You made the calls.' }[r.source]}</p>
       ${classes.length > 1 ? html`<p class="tools">${page.select('class', [['', 'Every class'], ...classes.map(c => [c, data.classes.find(x => x.id === c)?.name ?? c] as const)], 'Class')}</p>` : none}
-      <div class="board"><div class="wide"><table><thead><tr><th class="num">Pos.</th><th class="num">No.</th><th>Drivers</th><th>Team</th><th>Make</th>${classes.length > 1 ? html`<th>Class</th>` : none}<th class="num">Grid</th><th class="num">Laps</th><th class="num">Stops</th><th class="num">Time</th></tr></thead>
+      <div class="board"><div class="wide"><table><thead><tr><th class="num">Pos.</th><th class="num">No.</th><th>Drivers</th><th>Team</th><th>Make</th>${classes.length > 1 ? html`<th>Class</th>` : none}${rally ? none : html`<th class="num">Grid</th><th class="num">Laps</th><th class="num">Stops</th>`}<th class="num">${rally ? 'Final' : 'Time'}</th></tr></thead>
       <tbody>${rows.map(row => { const x = entry(row.entryId); return html`<tr class="${world.player.orgIds.includes(x.orgId) ? 'mine' : ''}"><td class="num">${chosen ? row.classPosition : row.position}</td><td class="num">${x.number}</td><td>${names(page, row.driverIds)}</td>
         <td>${world.orgs[x.orgId] ? teamLink(world, x.orgId) : html`${chip(x.team.colours)}${x.team.name}`}</td><td>${data.makes.find(m => m.id === x.makeId)?.name}</td>${classes.length > 1 ? html`<td>${data.classes.find(c => c.id === row.classId)?.name} ${row.classPosition}</td>` : none}
-        <td class="num">${row.grid ?? ''}</td><td class="num">${row.laps}</td><td class="num">${row.stops ?? ''}</td><td class="num">${gap(row)}</td></tr>`; })}</tbody></table></div>
+        ${rally ? none : html`<td class="num">${row.grid ?? ''}</td><td class="num">${row.laps}</td><td class="num">${row.stops ?? ''}</td>`}<td class="num">${gap(row)}</td></tr>`; })}</tbody></table></div>
       <aside><section><h2>In short</h2><dl class="pairs">${r.pole ? html`<dt>Pole</dt><dd>${names(page, entry(r.pole).driverIds.slice(0, 1))}</dd>` : none}
         ${r.fastestLap ? html`<dt>Fastest lap</dt><dd>${personLink(world, r.fastestLap.driverId)}, ${raceTime(r.fastestLap.ms)}</dd>` : none}</dl></section>
         ${r.incidents.length ? html`<section><h2>What happened</h2><ol class="news">${[...r.incidents].sort((a, b) => (a.lap ?? 0) - (b.lap ?? 0)).map(i => html`<li>${i.lap ? 'Lap ' + i.lap + ': ' : ''}${{ crash: 'Crash', 'big-crash': 'Huge crash', injury: 'Injury', 'safety-car': 'Safety car', 'red-flag': 'Red flag', failure: 'Mechanical failure' }[i.kind]}${i.personId ? html`, ${personLink(world, i.personId)}` : i.entryIds.length ? html`, ${i.entryIds.slice(0, 4).map((x, n) => html`${n ? ', ' : ''}no. ${entry(x)?.number}`)}` : none}${i.weeksOut ? ', out for ' + plural(i.weeksOut, 'week') : ''}</li>`)}</ol></section>` : none}
