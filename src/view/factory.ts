@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { configureLiveryTexture, loadCar, RaceCar } from 'race-manager-3d-engine/render';
 import { GT1, GT1_COLOURS } from '../../content/generated/livery-garage/src/gt1.ts';
 import { LMP900, LMP900_COLOURS } from '../../content/generated/livery-garage/src/lmp900.ts';
+import { LMP1, LMP1_COLOURS } from '../../content/generated/livery-garage-endurance/src/lmp1.ts';
+import { GTE, GTE_COLOURS } from '../../content/generated/livery-garage-endurance/src/gte.ts';
 import { bodies, factorySpec } from './factorySpec.ts';
 import { customerPaint, drawCustomerPaint } from './paint.ts';
 import { setup } from '../race/grid.ts';
@@ -9,7 +11,7 @@ import type { Seat } from '../world/roster.ts';
 
 type Entry = Pick<Seat, 'classId' | 'model' | 'livery' | 'driver'>;
 
-const urls = import.meta.glob<string>('../../content/generated/livery-garage/**/*.{glb,png,webp}', {
+const urls = import.meta.glob<string>('../../content/generated/{livery-garage,livery-garage-endurance}/**/*.{glb,png,webp}', {
   eager: true, query: '?url', import: 'default',
 });
 const loader = new THREE.TextureLoader();
@@ -28,16 +30,24 @@ function vehicle({ classId, model }: Entry) {
     return { folder: 'lmp900', spec: car.spec, colours: LMP900_COLOURS[car.id],
       badges: car.badge.map(({ center, normal, width, height }) => [...center, ...normal, width, height]) };
   }
+  if (classId === 'lmp1' || classId === 'gte') {
+    // A later revision of the Garage, in a folder of its own.
+    const car = classId === 'lmp1' ? LMP1.find(c => c.id === model) : GTE.find(c => c.id === model);
+    if (!car) throw Error('Unknown ' + classId.toUpperCase() + ' model');
+    const colours = (classId === 'lmp1' ? LMP1_COLOURS : GTE_COLOURS) as Record<string, [string, string]>;
+    return { root: 'livery-garage-endurance', folder: classId, spec: car.spec, colours: colours[car.id],
+      badges: car.badge.map(({ center, normal, width, height }) => [...center, ...normal, width, height]) };
+  }
   if (classId !== 'c1' || !Object.hasOwn(bodies, model)) throw Error('Unknown car class or model');
   return { folder: 'class-1', spec: factorySpec(model), ...bodies[model] };
 }
 
 async function templateFor(entry: Entry) {
-  const { folder, spec, badges, colours } = vehicle(entry);
+  const { folder, spec, badges, colours, root = 'livery-garage' } = vehicle(entry) as ReturnType<typeof vehicle> & { root?: string };
   const { model } = entry;
   const [template, map] = await Promise.all([
-    loadCar(urls[`../../content/generated/livery-garage/assets/${folder}/${model}.glb`], spec),
-    loader.loadAsync(urls[`../../content/generated/livery-garage/assets/${folder}/badges/${model}.png`]),
+    loadCar(urls[`../../content/generated/${root}/assets/${folder}/${model}.glb`], spec),
+    loader.loadAsync(urls[`../../content/generated/${root}/assets/${folder}/badges/${model}.png`]),
   ]);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
@@ -51,7 +61,7 @@ async function templateFor(entry: Entry) {
     badge.lookAt(x + nx, y + ny, z + nz);
     template.root.add(badge);
   }
-  return { template, folder, colours };
+  return { template, folder, colours, root };
 }
 
 async function loadStockField(entries: readonly Entry[]) {
@@ -78,7 +88,7 @@ export async function loadField(entries: readonly Entry[] = setup.entries) {
     const { classId, model, livery, driver } = entry;
     const key = classId + '/' + model;
     if (!templates.has(key)) templates.set(key, templateFor(entry));
-    const { template, folder, colours } = await templates.get(key)!;
+    const { template, folder, colours, root } = await templates.get(key)!;
     if (classId === 'c1' && livery.startsWith('test-')) {
       const car = new RaceCar(template);
       const team = driver.team;
@@ -97,7 +107,14 @@ export async function loadField(entries: readonly Entry[] = setup.entries) {
       car.setNumber(driver.number, { plate: 'white' });
       return car;
     }
-    const paint = await loader.loadAsync(urls[`../../content/generated/livery-garage/liveries/${folder}/${livery}.webp`]);
+    if (!livery) {
+      // A car without a livery races in the plain colours of its model.
+      const car = new RaceCar(template);
+      car.setColours(...colours);
+      car.setNumber(driver.number, { plate: 'white' });
+      return car;
+    }
+    const paint = await loader.loadAsync(urls[`../../content/generated/${root}/liveries/${folder}/${livery}.webp`]);
     const image = paint.image as HTMLImageElement;
     if (image.width !== template.layout.width || image.height !== template.layout.height)
       throw Error('Unexpected paint dimensions on ' + livery);

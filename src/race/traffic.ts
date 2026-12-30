@@ -1,3 +1,4 @@
+import { isGtClass, isPrototypeClass } from './classes.ts';
 type TrafficSample = { progress: number; active: boolean; blue: number };
 
 // One counter per session. Feed engine frames and events once in time order.
@@ -17,8 +18,8 @@ export class TrafficCounter {
     if (!Number.isFinite(lapLength) || lapLength <= 0) throw Error('Invalid lap length');
     this.lapLength = lapLength;
     entries.forEach(({ classId }, i) => {
-      if (classId === 'lmp900') this.prototypes.add(i);
-      if (classId === 'gt1') this.gts.set(i, Array(entries.length).fill(0));
+      if (isPrototypeClass(classId)) this.prototypes.add(i);
+      if (isGtClass(classId)) this.gts.set(i, Array(entries.length).fill(0));
     });
   }
 
