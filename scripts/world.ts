@@ -30,7 +30,7 @@ function report(w: World, year: number) {
   }
   for (const item of w.news.filter(n => n.date.year === year && /^(rules|series|team\/(left|entered)|evo)/.test(n.type))) console.log('  · ' + headline(w, item).text);
   const moves = s.movements.reduce<Record<string, number>>((n, m) => ({ ...n, [m.kind]: (n[m.kind] ?? 0) + 1 }), {});
-  console.log(`  ${s.retirements.length} retired, ${s.rookies.length} rookies, ${s.transfers.length} moves in the driver market; teams: ${Object.entries(moves).map(([k, n]) => n + ' ' + k).join(', ') || 'no change'}; crowns: ${s.crowns.map(c => c.crown + ' ' + name(c.driverIds[0])).join(', ') || 'none'}`);
+  console.log(`  ${s.retirements.length} retired, ${s.rookies.length} rookies, drivers: ${['renewed', 'released', 'signed', 'debut', 'bought'].map(k => s.transfers.filter(t => t.kind === k).length + ' ' + k).join(', ')}; teams: ${Object.entries(moves).map(([k, n]) => n + ' ' + k).join(', ') || 'no change'}; crowns: ${s.crowns.map(c => c.crown + ' ' + name(c.driverIds[0])).join(', ') || 'none'}`);
 }
 
 const t0 = Date.now();

@@ -26,17 +26,28 @@ export function seasonEnd(world: World, ctx: Ctx) {
     const state = world.series[def.id];
     if (!state.cycleId) continue;
     for (const table of world.standings.filter(s => s.seriesId === def.id)) {
-      const champion = { ...(table.drivers[0] ? { driverId: table.drivers[0].id } : {}), ...(table.teams[0] ? { orgId: table.teams[0].id } : {}), ...(table.makes[0] ? { makeId: table.makes[0].id } : {}) };
+      const champion: SeasonRecord['champion'] = { ...(table.drivers[0] ? { driverId: table.drivers[0].id } : {}), ...(table.teams[0] ? { orgId: table.teams[0].id } : {}), ...(table.makes[0] ? { makeId: table.makes[0].id } : {}) };
       const record: SeasonRecord = {
         year, seriesId: def.id, classId: table.classId, cycleId: state.cycleId, drivers: table.drivers, teams: table.teams, makes: table.makes, champion,
         seats: entriesIn(world, def.id, table.classId).map(e => ({ entryId: e.id, orgId: e.orgId, makeId: e.makeId, modelId: e.modelId, number: e.number,
           driverIds: Object.values(world.contracts).filter(c => c.entryId === e.id && c.kind === 'driver' && !c.guest && c.from <= year && c.until >= year && (!c.ended || c.ended.year >= year)).map(c => c.personId) })),
       };
-      if (def.qualifies) record.seats = table.drivers.map(r => {
-        const c = Object.values(world.contracts).find(x => x.personId === r.id && x.kind === 'driver' && !x.guest && covers(x, year));
-        const e = c?.entryId ? world.entries[c.entryId] : undefined;
-        return e ? { entryId: e.id, orgId: e.orgId, makeId: e.makeId, modelId: e.modelId, number: e.number, driverIds: [r.id] } : null;
-      }).filter(x => x !== null);
+      if (def.qualifies) {
+        // Drivers qualify from other series and bring their car: one seat per car, a stand-in shares it.
+        const seats = new Map<Id, SeasonRecord['seats'][number]>();
+        for (const r of table.drivers) {
+          const c = Object.values(world.contracts).find(x => x.personId === r.id && x.kind === 'driver' && covers(x, year) && x.entryId && world.entries[x.entryId]);
+          const e = c?.entryId ? world.entries[c.entryId] : undefined;
+          if (!e) continue;
+          const seat = seats.get(e.id);
+          if (seat) seat.driverIds.push(r.id);
+          else seats.set(e.id, { entryId: e.id, orgId: e.orgId, makeId: e.makeId, modelId: e.modelId, number: e.number, driverIds: [r.id] });
+        }
+        record.seats = [...seats.values()];
+        const own = record.seats.find(x => x.driverIds.includes(champion.driverId ?? ''));
+        if (own && !champion.orgId) champion.orgId = own.orgId;
+        if (own && !champion.makeId) champion.makeId = own.makeId;
+      }
       world.history.seasons.push(record);
       summary.champions.push({ seriesId: def.id, classId: table.classId, ...champion });
       if (champion.driverId) ctx.news({ type: 'season/champion', weight: def.kind === 'junior' ? 1 : def.kind === 'regional' ? 2 : 3,
