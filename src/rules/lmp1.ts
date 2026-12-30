@@ -1,3 +1,4 @@
+import { prototypeRules } from './lmp900.ts';
 import type { RulesPlugin } from 'race-manager-3d-engine';
 import type { Seat } from '../world/roster.ts';
 import { c1Rules } from './c1/rules.ts';
@@ -41,6 +42,10 @@ export const targets: Record<Stage, Record<EnduranceClass, Record<string, [numbe
   },
 };
 
+// The lines LMP1 and GTE drive on: the prototype rules without the kerbs lines, which are
+// measured for LMP900 and GT1 only. Their pace is fitted to these.
+export const enduranceLineRules: typeof prototypeRules = { ...prototypeRules, lines: undefined };
+
 export const isEnduranceRules = (rules: { id: string; version: string }) => rules.id === 'mixed' && rules.version.startsWith('lmp1-');
 
 // The id stays `mixed`, because the tow between class rivals asks for it. The version tells them apart.
@@ -49,6 +54,8 @@ export function enduranceRules(stage: Stage, mode: ControlMode, track?: string, 
   const base = raceControl(mode, track, size);
   return {
     ...base, version: 'lmp1-' + stage + '-1-' + base.version,
+    // LMP1 and GTE keep the old lines: their pace is fitted to them, and the kerbs lines are measured for LMP900 and GT1 only.
+    lines: undefined,
     setupCar(ctx) {
       const car = c1Rules.setupCar(ctx);
       const classId = (ctx.entry as Seat).classId;
