@@ -1,21 +1,28 @@
 // A VoltX field and a race of it without the rest of the world, for the tests and the browser check.
 import type { Ctx, RaceSetup, World, WorldData } from '../../universe/types.ts';
+import { makeCtx } from '../../universe/build.ts';
+import { DATA } from '../../universe/data/index.ts';
 import { VOLTX_DATA } from './data.ts';
 import { CLASS, SERIES } from './field.ts';
 import { voltxModule } from './module.ts';
 
-export const data = { ...VOLTX_DATA, eras: [] } as WorldData;
+/** The foundation's data, with VoltX's own tracks, models, points and series in place of its stand-ins. */
+const mine = <T extends { id: string }>(theirs: T[], ours: T[]): T[] => [...theirs.filter(t => !ours.some(o => o.id === t.id)), ...ours];
+export const data: WorldData = {
+  ...DATA,
+  tracks: mine(DATA.tracks.filter(t => t.source?.catalogue !== 'voltx'), VOLTX_DATA.tracks), models: mine(DATA.models, VOLTX_DATA.models),
+  points: mine(DATA.points, VOLTX_DATA.points), series: mine(DATA.series, VOLTX_DATA.series),
+};
 
-/** A world with nothing in it but what the module touches. */
+/** A world with nothing in it but what the module touches, in the winter before VoltX's first season. */
 export function emptyWorld(): { world: World; ctx: Ctx } {
   const world = {
-    date: { year: 2013, week: 1 }, people: {}, orgs: {}, contracts: {}, entries: {},
+    seed: 7, date: { year: 2012, week: 49 }, phase: 'winter', counters: {}, news: [], inbox: [], modules: {},
+    people: {}, orgs: {}, contracts: {}, entries: {},
     series: { [SERIES]: { id: SERIES, opens: 2013, cycleId: 'voltx-car-swap', health: 60, entryIds: [] } },
     history: { seasons: [], transfers: [], crowns: [], races: {}, results: {} },
   } as unknown as World;
-  let n = 0;
-  const ctx = { data, id: (prefix: string) => `${prefix}-${++n}`, rng: () => ({ int: (k: number) => n % k, next: () => 0.5 }), news() {}, ask() {} } as unknown as Ctx;
-  return { world, ctx };
+  return { world, ctx: makeCtx(world, data) };
 }
 
 /** The race the world would make of that field. */

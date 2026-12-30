@@ -26,7 +26,8 @@ test('every VoltX circuit is in the world, and every one of the world\'s can be 
   assert.equal(keys.length, 15);
   assert.deepEqual([...keys].sort(), [...trackKeys].sort());
   const [series] = VOLTX_DATA.series;
-  for (const id of [...series!.pool, ...series!.jewels!.map(jewel => jewel.trackId)]) assert.ok(VOLTX_DATA.tracks.some(track => track.id === id), id);
+  for (const id of series!.pool) assert.ok(VOLTX_DATA.tracks.some(track => track.id === id), id);
+  assert.equal(series!.doubleHeaders, true);
   assert.deepEqual(series!.opens, { from: 2012, to: 2014 });
 });
 

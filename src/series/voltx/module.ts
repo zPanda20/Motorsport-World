@@ -1,6 +1,7 @@
 // VoltX in the world: its own field when the series opens, and the rules its races run under.
 // No engine and no fetched content in here: the world loads this file.
-import type { Contract, Ctx, Entry, Id, Org, Person, RaceSetup, World, WorldModule } from '../../universe/types.ts';
+import { addEntry, addOrg, addPerson, signDriver } from '../../universe/build.ts';
+import type { Ctx, Id, Person, RaceSetup, World, WorldModule } from '../../universe/types.ts';
 import { CLASS, DISCIPLINE, DRIVERS, SERIES, TEAMS } from './field.ts';
 
 /** What a race has switched on. The same shape as VoltX's own `series` and `conditions`. */
@@ -20,56 +21,33 @@ const find = <T>(all: Record<Id, T>, test: (item: T) => boolean): T | undefined 
 /**
  * VoltX's first season: its 12 teams of two cars and its 34 drivers, 10 of them without a seat. A team or a driver the
  * world already has (by VoltX's id, or a team by its name) is the same one, and joins with what it is there.
+ * The core calls this in the winter before the first season.
  */
 function open(world: World, ctx: Ctx): void {
-  const year = world.date.year;
-  const state = world.series[SERIES]!;
-  const rng = ctx.rng('voltx', 'field', year);
-
+  const first = world.phase === 'winter' ? world.date.year + 1 : world.date.year;
   const people = new Map<string, Person>();
-  for (const [id, name, code, country, age, gender, [pace, starts, racecraft, consistency, aggression]] of DRIVERS) {
+  for (const [id, name, code, country, age, gender, [pace]] of DRIVERS) {
     let person = find(world.people, p => p.externalIds?.voltx === id);
     if (!person) {
-      person = {
-        id: ctx.id('person'), name, code, born: year - age, country, gender, roles: ['driver'],
-        // VoltX's drivers are within a few points of each other, and its racing is tuned for that.
-        talent: pace, peak: 29, ratings: { pace, starts, racecraft, consistency, aggression },
-        experience: { [DISCIPLINE]: 50 }, debut: year, externalIds: { voltx: id },
-      };
-      world.people[person.id] = person;
+      // The world makes the other ratings from talent and age, as for everyone. VoltX's racing was tuned with its own
+      // numbers, a few points apart: docs/voltx.md has what the world's numbers do to it.
+      person = addPerson(world, ctx, { age: age - (first - world.date.year), country, gender, name, code, ratings: { pace }, externalIds: { voltx: id } });
+      person.country = country;
+      person.experience[DISCIPLINE] = 50;
     }
     people.set(id, person);
   }
 
   for (const team of TEAMS) {
-    let org = find(world.orgs, o => !o.folded && (o.externalIds?.voltx === team.id || o.name === team.name));
-    if (!org) {
-      org = {
-        id: ctx.id('org'), name: team.name, short: team.short, region: team.region, country: team.country, colours: team.colours,
-        kind: 'factory', makeId: team.makeId, owner: 'ai', money: 8000, reputation: 60, founded: year,
-      } satisfies Org;
-      world.orgs[org.id] = org;
-    }
+    const org = find(world.orgs, o => !o.folded && (o.externalIds?.voltx === team.id || o.name === team.name))
+      ?? addOrg(world, ctx, { name: team.name, short: team.short, region: team.region, country: team.country, colours: team.colours, kind: 'factory', makeId: team.makeId, reputation: 60, money: 12000 });
     org.externalIds = { ...org.externalIds, voltx: team.id };
-
-    team.cars.forEach(([number, driver], i) => {
-      const entry: Entry = {
-        id: ctx.id('entry'), orgId: org.id, seriesId: SERIES, classId: CLASS, car: i + 1, number,
-        makeId: team.makeId, modelId: `voltx-${team.chassis}`, status: 'factory', support: 0,
-        // The painted liveries are VoltX's own, by team and number.
-        liveryId: `voltx/${team.id}-${i + 1}`, since: year, development: 1,
-      };
-      world.entries[entry.id] = entry;
-      state.entryIds.push(entry.id);
-      const person = people.get(driver)!;
-      const until = year + rng.int(3);
-      const contract: Contract = {
-        id: ctx.id('contract'), kind: 'driver', personId: person.id, orgId: org.id, role: 'driver', seriesId: SERIES, entryId: entry.id, seat: 1,
-        from: year, until, salary: 150 + (person.ratings.pace - 78) * 40, buyout: 300,
-      };
-      world.contracts[contract.id] = contract;
-      world.history.transfers.push({ date: world.date, personId: person.id, role: 'driver', toOrgId: org.id, seriesId: SERIES, kind: 'signed' });
-    });
+    for (const [number, driver] of team.cars) {
+      const entry = addEntry(world, ctx, { orgId: org.id, seriesId: SERIES, classId: CLASS, makeId: team.makeId, status: 'factory', number });
+      // The painted liveries are VoltX's own, by team and number.
+      entry.liveryId = `voltx/${team.id}-${entry.car}`;
+      signDriver(world, ctx, { personId: people.get(driver)!.id, entryId: entry.id, years: 1 + ctx.rng('voltx', 'contract', driver).int(3) });
+    }
   }
 }
 
