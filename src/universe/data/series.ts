@@ -36,9 +36,9 @@ const endurance = (id: string, name: string, short: string, kind: 'world' | 'reg
 
 const gt3 = (id: string, name: string, short: string, kind: 'world' | 'regional', region: RegionId | undefined, weeks: [number, number]): SeriesDef => ({
   ...base, id, name, short, family: 'gt3', kind, region, discipline: 'gt', opens: { from: 2010, to: 2013 },
-  // GT3 is one long cycle: a first car and three evos. Its races are results only until GT3 racing lands.
+  // GT3 is one long cycle: a first car and three evos.
   cycles: [cycle('gt3-10', 'early-10s', 'GT3', [2010, 2013], 8, 'top-10-pole', { minutes: 20 }, [one('gt3', kind === 'world' ? 36 : 30, 2)])],
-  factoryTeams: false, resultsOnly: true,
+  factoryTeams: false, resultsOnly: false,
   ...(kind === 'world' ? { feeders: regions.map(r => 'gt3-' + r[0]), relegated: 3 } : {}),
   runner: 'gt3', pool: roads(region), weeks: { first: weeks[0], last: weeks[1] },
   development: 'part-spec', money: kind === 'world' ? { carCost: 5000, prizeFund: 90000 } : { carCost: 2500, prizeFund: 37000 },

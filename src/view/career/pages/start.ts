@@ -6,17 +6,19 @@ import type { Id, World } from '../../../universe/types.ts';
 import type { SaveStore } from '../../../storage/careers.ts';
 import { chip, dateText, money, regionNames } from '../format.ts';
 import { html, none } from '../html.ts';
+import { offline } from './offline.ts';
 import { tint } from '../art.ts';
 import { drawStage, PLAIN, poster, seatOf } from '../stage.ts';
 import type { Ui } from '../page.ts';
 
 type Start = { host: HTMLElement; store: SaveStore; ui: Ui; open(id: string, world: World): Promise<void>; fail(error: unknown): void };
+const YEARS = [2000, 2015];                               // 2015 is the first in which RallyX and VoltX have always opened
 let preview: { key: string; world: World } | undefined;
 
 /** The world as it is on day one, so the teams on offer are the real ones of this save. */
-function peek(seed: number) {
-  const key = String(seed);
-  if (preview?.key !== key) preview = { key, world: newWorld({ seed, name: '', mode: 'owner' }) };
+function peek(seed: number, start: number) {
+  const key = seed + '/' + start;
+  if (preview?.key !== key) preview = { key, world: newWorld({ seed, name: '', mode: 'owner', start }) };
   return preview.world;
 }
 
@@ -24,6 +26,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
   const saves = (await store.list()).sort((a, b) => b.saved.localeCompare(a.saved));
   ui.seed ??= String(Math.floor(Math.random() * 1e6));
   ui.mode ??= 'buy';
+  ui.start ??= String(YEARS[0]);
   let drawing = false;                                    // a field that is taken away fires one last change
   const draw = () => {
     if (drawing) return;
@@ -32,7 +35,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
   };
   const paint = () => {
     const seed = Number(ui.seed) || 0;
-    const world = peek(seed);
+    const world = peek(seed, Number(ui.start));
     const views = seriesViews(world, data).filter(v => v.open && v.def.ownable);
     const teams = [...new Set(views.flatMap(v => v.entries.map(e => e.orgId)))].map(id => world.orgs[id])
       .filter(o => o.kind === 'team').sort((a, b) => a.name.localeCompare(b.name));
@@ -58,10 +61,13 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
         <td><button class="link" data-open="${s.id}">${s.name}</button></td><td>${dateText(s)}</td>
         <td class="quiet">Saved ${new Date(s.saved).toLocaleString()}</td>
         <td class="end"><button data-export="${s.id}">Export</button> <button data-remove="${s.id}">${ui.remove === s.id ? 'Delete for good' : 'Delete'}</button></td></tr>`)}</tbody></table></section>` : none}
+      ${offline}
       <section><h2>New career</h2><form>
         <div class="fields"><label>Your name <input data-start="name" value="${ui.name ?? ''}" maxlength="40" required autocomplete="off"></label>
         <label>Difficulty <select data-start="difficulty">${(['easy', 'medium', 'hard'] as const).map(d => html`<option value="${d}"${(ui.difficulty ?? 'medium') === d ? html` selected` : none}>${d[0].toUpperCase() + d.slice(1)}</option>`)}</select></label>
+        <label>First season <select data-start="start">${YEARS.map(y => html`<option value="${y}"${ui.start === String(y) ? html` selected` : none}>${y}</option>`)}</select></label>
         <label>World number <input data-start="seed" value="${ui.seed}" inputmode="numeric" pattern="[0-9]+" required title="The same number gives the same world"></label></div>
+        <p class="quiet">GP1, R500, stock car, GT3, RallyX and VoltX races can be watched. The last three are running in 2015. In a career from 2000 they open between 2010 and 2014.</p>
         <fieldset><legend>You start in ${world.start} as</legend>
           ${radio('buy', 'Owner of a team that exists', 'Take over its cars, people and contracts.')}
           ${radio('found', 'Owner of a new team', 'Pick the name, colours and first series.')}
@@ -91,7 +97,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
     const key = f.dataset?.start;
     if (!key) return;
     ui[key] = f.value;
-    if (key === 'mode' || key === 'series' || key === 'team') draw();
+    if (key === 'mode' || key === 'start' || key === 'series' || key === 'team') draw();
 
   };
   host.onchange = e => {
@@ -123,7 +129,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
     try {
       const name = (ui.name ?? '').trim();
       const options: NewCareer = {
-        seed: Number(ui.seed) || 0, name, mode: ui.mode === 'watch' ? 'spectator' : 'owner',
+        seed: Number(ui.seed) || 0, start: Number(ui.start), name, mode: ui.mode === 'watch' ? 'spectator' : 'owner',
         difficulty: (ui.difficulty ?? 'medium') as NewCareer['difficulty'],
       };
       if (ui.mode === 'buy') options.buy = ui.team;

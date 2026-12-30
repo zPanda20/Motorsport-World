@@ -18,6 +18,25 @@ function fail(error: unknown) {
   send({ type: 'error', message: String(error) });
 }
 
+async function runWorld({ runner, setup }: NonNullable<Extract<WorkerRequest, { type: 'init' }>['world']>) {
+  const { formats } = await import('./formats.ts');
+  const format = formats[runner];
+  if (!format) throw Error('No race screen for ' + runner);
+  const session = await format.start(setup);
+  self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
+    try {
+      if (data.type !== 'advance') throw Error('Unexpected race request');
+      const packet = session.advance(data.tick, data.calls ?? []);
+      send(packet, packet.frames.map(f => f.frame.buffer));
+      if (packet.result) session.dispose();
+    } catch (error) {
+      session.dispose();
+      fail(error);
+    }
+  };
+  send({ type: 'ready', info: session.info, frame: session.initial() });
+}
+
 async function run(strategy: boolean, ref?: SessionRef, trial?: string) {
   if (trial && (ref || strategy)) throw Error('Conflicting race modes');
   const exhibition = trial ? parseExhibition(new URLSearchParams(trial)) : undefined;
@@ -76,5 +95,5 @@ async function run(strategy: boolean, ref?: SessionRef, trial?: string) {
 self.onmessage = ({ data }: MessageEvent<WorkerRequest>) => {
   if (data.type !== 'init') return fail('Expected session settings');
   self.onmessage = null;
-  void run(data.strategy, data.ref, data.trial).catch(fail);
+  void (data.world ? runWorld(data.world) : run(data.strategy, data.ref, data.trial)).catch(fail);
 };

@@ -40,8 +40,8 @@ function adapt(key: string, bytes: Buffer) {
       .replace("import { hasPitLane, trackDef } from './track';", '');
     return Buffer.from(source);
   }
-  // The Garage's LMP1 and GTE lists, from a later revision than the other classes'.
-  if (key.startsWith('livery-garage-endurance/')) return Buffer.from(bytes.toString()
+  // The Garage's LMP1, GTE and GT3 lists, from a later revision than the other classes'.
+  if (key.startsWith('livery-garage-endurance/') || key.startsWith('livery-garage-open/src/')) return Buffer.from(bytes.toString()
     .replace("import type { SeriesCar } from './series';", "import type { SeriesCar } from '../../../../src/view/lmp1Series.ts';"));
   return Buffer.from(bytes.toString()
     .replace("from '../../../liveries/liveries';", "from '../../../../../../src/view/stockCars.ts';")

@@ -31,9 +31,29 @@ const r500Paint: [string, string][] = [['#c8161d', '#f3f1ea'], ['#f2b71f', '#1f2
   ['#1f2328', '#d9a441'], ['#f3f1ea', '#1b4fb8'], ['#6a2c91', '#f2b71f'], ['#e2561b', '#1f2328'], ['#19a0c4', '#f3f1ea'],
   ['#8c1c2c', '#d7d9dc'], ['#d7d9dc', '#c8161d'], ['#11284a', '#7fd13b']];
 
+// GT3: the makes' early 2010s cars, two for each team, with the team's colours. In plain paint until they have liveries.
+type Gt3Team = [id: string, name: string, make: string, model: string, numbers: [number, number], colours: [string, string]];
+export const gt3Teams: Gt3Team[] = [
+  ['marc-vds-racing-team', 'Marc VDS Racing Team', 'bmw', 'bmw-z4', [3, 4], ['#6b2138', '#1f57dd']],
+  ['flying-lizard', 'Flying Lizard Motorsports', 'porsche', 'porsche-997-gt3', [44, 45], ['#c8161d', '#f3f1ea']],
+  ['iron-lynx', 'Iron Lynx', 'ferrari', 'ferrari-458-gt3', [60, 61], ['#f5d21b', '#15161a']],
+  ['minardi-motorsport', 'Minardi Motorsport', 'lamborghini', 'lamborghini-gallardo', [66, 67], ['#0c1730', '#f5c21b']],
+  ['phantom-talon', 'Phantom Talon', 'audi', 'audi-r8', [64, 65], ['#4a2c8e', '#17161d']],
+  ['monarch-works', 'Monarch Works', 'mercedes', 'mercedes-sls', [88, 89], ['#14171c', '#f8f8f5']],
+  ['manor', 'Manor', 'mclaren', 'mclaren-12c', [14, 15], ['#ff7900', '#fbf7ec']],
+  ['kingswood-motorsport', 'Kingswood Motorsport', 'jaguar', 'jaguar-xkr', [5, 6], ['#123f30', '#f3e8ce']],
+  ['midnight-pack', 'Midnight Pack', 'nissan', 'nissan-gt-r', [35, 36], ['#4b2a86', '#76b900']],
+  ['trident-racing', 'Trident Racing', 'aston-martin', 'aston-martin-v12', [97, 98], ['#1c4fa0', '#c9a24a']],
+  ['al-saqr-racing', 'Al Saqr Racing', 'bentley', 'bentley-continental', [18, 19], ['#c6ae82', '#14233c']],
+  ['extreme-speed-motorsports', 'Extreme Speed Motorsports', 'ferrari', 'ferrari-458-gt3', [56, 57], ['#15161a', '#b6e01e']],
+  ['iron-force-racing', 'Iron Force Racing', 'porsche', 'porsche-997-gt3', [69, 70], ['#2a2d31', '#e2561b']],
+  ['imperial-racing', 'Imperial Racing', 'audi', 'audi-r8', [81, 82], ['#641b35', '#d9b65a']],
+  ['sugar-rush-racing', 'Sugar Rush Racing', 'mercedes', 'mercedes-sls', [48, 49], ['#e20074', '#f6f6f7']],
+];
+
 export function parseOpen(params: URLSearchParams): OpenTrial {
   const one = (key: string) => params.getAll(key).length === 1 ? params.get(key)! : '';
-  const cls = one('class') as OpenTrial['cls'], era = (one('era') || 'early-2000s') as OpenEra, track = one('track');
+  const cls = one('class') as OpenTrial['cls'], era = (one('era') || (cls === 'gt3' ? 'early-2010s' : 'early-2000s')) as OpenEra, track = one('track');
   const laps = Number(one('laps')), seed = Number(one('seed') || 27);
   const on = (key: string) => (params.get(key) ?? 'on') === 'on';
   if (params.get('open') !== 'race' || params.get('format') !== 'open' || !Object.hasOwn(openTracks, cls) || !ERAS.includes(era)
@@ -48,7 +68,7 @@ export const openModel = (cls: OpenClass, era: OpenEra, track: string) =>
 
 export function trialSetup(trial: OpenTrial): RaceSetup {
   const { cls, era, track, laps, seed } = trial;
-  const drivers = roster(24);
+  const drivers = roster(cls === 'gt3' ? 54 : 24);
   const eraAt = ERAS.indexOf(era);
   let entries: RaceEntry[];
   const classId = classIdOf({ cls, era });
@@ -60,6 +80,12 @@ export function trialSetup(trial: OpenTrial): RaceSetup {
       modelId: e.model, liveryId: e.livery, ...person(i), pace: 1, reliability: 1,
       team: { name: e.teamName, short: e.teamName.slice(0, 3).toUpperCase(), colours: ['#888888', '#222222'] },
     }));
+  } else if (cls === 'gt3') {
+    entries = gt3Teams.flatMap(([id, name, makeId, model, numbers, colours]) => numbers.map((n, c) => ({ id, name, makeId, model, n, c, colours })))
+      .map(({ id, name, makeId, model, n, c, colours }, i) => ({
+        entryId: 'gt3-' + id + '-' + n, orgId: id, car: c + 1, classId, number: String(n), makeId, modelId: 'gt3/' + model,
+        ...person(i), pace: 1, reliability: 1, team: { name, short: name.slice(0, 3).toUpperCase(), colours },
+      }));
   } else if (cls === 'gp1') {
     entries = gp1Teams.flatMap(([id, name, number, colours, second]) => (second ? [number, second] : [number]).map(n => ({ id, name, n, colours })))
       .map(({ id, name, n, colours }, i) => ({
@@ -81,4 +107,4 @@ export function trialSetup(trial: OpenTrial): RaceSetup {
   return { id: id + '/race', eventId: id, session: 'race', seriesId: cls + '-trial', cycleId: classId, trackId: track, year: 2002 + 5 * eraAt,
     seed, laps, weather: 'dry', entries, rules: { era, cautions: trial.cautions !== false, overtime: trial.overtime !== false } };
 }
-export const openTitle = (cls: OpenKind['cls']) => cls === 'stock' ? 'Gen 4' : openClasses[cls];
+export const openTitle = (cls: OpenKind['cls']) => cls === 'stock' ? 'Gen 4' : cls === 'gt3' ? 'GT3' : openClasses[cls];

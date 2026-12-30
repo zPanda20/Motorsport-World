@@ -13,7 +13,9 @@ import { lookOf } from '../../content/generated/parc-ferme/client/src/race/track
 export function circuit(canvas: HTMLCanvasElement, id: Layout = 'hockenheim', override?: TrackDef) {
   const definitions = import.meta.glob('../../content/generated/parc-ferme/tracks/cameras/*.json', { eager: true, import: 'default' });
   const definition = override ?? tracks[id as TrackId];
-  const cameras = definitions['../../content/generated/parc-ferme/tracks/cameras/' + id + '.json'];
+  const cameras = definitions['../../content/generated/parc-ferme/tracks/cameras/' + id + '.json']
+    // A layout from another pinned revision (Monaco, for GP1) brings its cameras along.
+    ?? (override as { cameras?: unknown } | undefined)?.cameras;
   if (definition?.id !== id || !Array.isArray(cameras) || !cameras.length) throw Error('Invalid camera or layout for ' + id);
   const track = new Track({ ...definition, cameras } as unknown as TrackDef);
   const look = lookOf(track.def.id);
