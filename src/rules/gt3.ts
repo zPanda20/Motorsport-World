@@ -23,7 +23,7 @@ export type Gt3Numbers = {
 // The Garage's shared GT3 size (its scripts/car/gt3-makes/chassis.ts).
 export const gt3Size = { length: 4.66, width: 2, wheelbase: 2.72, mass: 1290 };
 // Solo laps are matched to the owner's 2012 rows: `npm run gt3` prints the table.
-export const gt3Pace: Gt3Numbers = { maxSpeed: 73.5, accel: 7.8, downforce: 0.00016, grip: 1.4, brake: 13 };
+export const gt3Pace: Gt3Numbers = { maxSpeed: 78.5, accel: 6.9, downforce: 0.00021, grip: 1.3, brake: 11.5 };
 
 export const gt3Tuning: Tuning = {
   battles: { ...BATTLES, room: 2.6, cleanRoom: 0.2, nerve: 0.018 },
