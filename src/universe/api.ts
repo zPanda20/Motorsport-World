@@ -1,9 +1,9 @@
 // The door to the world. Screens, scripts and tests call these and nothing deeper.
 // Every function is pure: it returns a new world and leaves the one it was given alone.
-import type { AdvanceTo, Decision, Id, NewsItem, RaceResult, RaceTicket, SeasonSummary, StopReason, Verdict, World, WorldData } from './types.ts';
+import type { AdvanceTo, Decision, Id, Inbox, NewsItem, RaceOrder, RaceResult, RaceTicket, SeasonSummary, StopReason, Verdict, World, WorldData } from './types.ts';
 import { DATA } from './data/index.ts';
 import { createWorld, type NewCareer } from './create.ts';
-import { advanceWorld, type AdvanceOptions, type Progress } from './time.ts';
+import { advanceWorld, advanceQuick, type AdvanceOptions, type Progress } from './time.ts';
 import { checkDecision, applyDecision } from './decisions.ts';
 import { ticketFor, applyResult, resolveInBackground } from './weekend.ts';
 import { summaryFor } from './seasonEnd.ts';
@@ -26,6 +26,8 @@ export function newWorld(options: NewCareer): World { return createWorld(options
  */
 export function advance(world: World, to: AdvanceTo, options: AdvanceOptions = {}):
   Promise<{ world: World; stopped: StopReason; ticket?: RaceTicket }> { return advanceWorld(world, to, DATA, options); }
+/** The same without waiting, with every background race from the quick model: for scripts and tests. */
+export function advanceNow(world: World, to: AdvanceTo, options: AdvanceOptions = {}): { world: World; stopped: StopReason; ticket?: RaceTicket } { return advanceQuick(world, to, DATA, options); }
 
 /** Would this decision be accepted, and what does it cost? Never changes anything. */
 export function check(world: World, decision: Decision): Verdict { return checkDecision(world, decision, DATA); }
@@ -37,9 +39,9 @@ export function openRace(world: World, eventId: Id, mode: 'watch' | 'calls'): Ra
 /** Put a finished race into the world. Refuses a ticket from an older revision, so it counts once. */
 export function finishRace(world: World, ticket: RaceTicket, result: RaceResult): World { return applyResult(world, ticket, result, DATA); }
 /** Resolve a race without a picture: the series' runner if it can, else the quick model. */
-export function simulate(world: World, ticket: RaceTicket): Promise<World> { return resolveInBackground(world, ticket, DATA); }
+export function simulate(world: World, ticket: RaceTicket, orders: RaceOrder[] = []): Promise<World> { return resolveInBackground(world, ticket, DATA, orders); }
 
 /** The summary of a finished season: champions, movements, retirements, rule news. */
 export function seasonSummary(world: World, year: number): SeasonSummary { return summaryFor(world, year); }
-/** A news item as words, with what each part links to. */
-export function headline(world: World, item: NewsItem): { text: string; links: { text: string; ref: string }[] } { return textOf(world, item, DATA); }
+/** A news or inbox item as words, with what each part links to ('person:<id>', 'org:<id>', 'series:<id>', 'event:<id>', 'make:<id>', 'partner:<id>'). */
+export function headline(world: World, item: NewsItem | Inbox): { text: string; links: { text: string; ref: string }[] } { return textOf(world, item, DATA); }

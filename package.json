@@ -26,6 +26,7 @@
     "stock": "tsx scripts/stock.ts",
     "tiers": "tsx scripts/tiers.ts",
     "cautions": "tsx scripts/cautions.ts",
+    "capture:voltx": "tsx scripts/captureVoltx.ts",
     "capture:stock": "tsx scripts/captureStock.ts",
     "tight": "tsx scripts/mixedCircuits.ts --tight",
     "c1-circuits": "tsx scripts/c1Circuits.ts",
@@ -50,6 +51,7 @@
     "capture:m3": "tsx scripts/captureM3.ts",
     "capture:m2": "tsx scripts/capture.ts --strategy",
     "sim": "tsx scripts/sim.ts",
+    "world": "tsx scripts/world.ts",
     "capture:m0": "tsx scripts/captureM0.ts",
     "capture": "tsx scripts/capture.ts"
   },
