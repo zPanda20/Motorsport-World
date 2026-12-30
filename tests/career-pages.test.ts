@@ -7,6 +7,7 @@ import type { World } from '../src/universe/types.ts';
 import type { Inbox, Decision } from '../src/universe/types.ts';
 import { canShow } from '../src/view/raceScreens.ts';
 import { answers } from '../src/view/career/owner.ts';
+import { personLink } from '../src/view/career/format.ts';
 import { html, none } from '../src/view/career/html.ts';
 import type { Page } from '../src/view/career/page.ts';
 import { drawStage } from '../src/view/career/stage.ts';
@@ -83,4 +84,19 @@ test('the race page offers only races that a screen can open', () => {
     if (series.runner === 'quick') assert.notEqual(canShow(series, track, setup, DATA), true);
   }
   for (const id of ['gp1', 'r500', 'stock', 'gt3', 'rallyx', 'voltx']) assert.ok(seen.has(id), id + ' can be watched');
+});
+
+test('the Triple Crown emblem goes to those who have won all three races, and to nobody else', () => {
+  const world = newWorld({ seed: 5, name: 'Test', mode: 'owner', buy: 'kingswood-motorsport' });
+  const show = () => { const v = pages.crown(pageOf(world, [])); return String(drawStage(world, v.title, v.stage)) + String(v.body); };
+  const other = Object.values(world.orgs).find(o => o.owner !== 'player')!, driver = Object.values(world.people).find(p => p.roles.includes('driver'))!;
+  const win = (crown: 'monaco' | 'indy-500' | 'le-mans', orgId: string, year: number) => world.history.crowns.push({ year, crown, eventId: `${orgId}-${crown}`, entryId: 'x', orgId, makeId: 'ferrari', driverIds: [driver.id], classId: 'gp1' });
+  win('monaco', other.id, 1996); win('indy-500', other.id, 1997);
+  assert.doesNotMatch(show(), /triple-crown/);
+  win('le-mans', other.id, 1998);
+  assert.match(show(), /triple-crown-mini/);
+  assert.doesNotMatch(show(), /triple-crown\.svg/, 'another team won it, not the player');
+  assert.match(String(personLink(world, driver.id)), /triple-crown-mini/);
+  for (const c of ['monaco', 'indy-500', 'le-mans'] as const) win(c, 'kingswood-motorsport', 1999);
+  assert.match(show(), /triple-crown\.svg/);
 });

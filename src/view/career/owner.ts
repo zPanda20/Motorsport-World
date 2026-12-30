@@ -4,6 +4,7 @@ import { headline } from '../../universe/api.ts';
 import { cars, inboxActions, money as moneyView, sponsors, tripleCrown } from '../../universe/owner/views.ts';
 import type { CrownRow, OwnerState } from '../../universe/owner/types.ts';
 import type { Decision, Id, Inbox, Org, StopKind } from '../../universe/types.ts';
+import { crownMini } from './art.ts';
 import { numberOf, chip, dateText, link, personLink, teamLink, teamsOfPlayer } from './format.ts';
 import { html, none, type Html } from './html.ts';
 import type { Page } from './page.ts';
@@ -34,7 +35,7 @@ export function crownBoards(page: Page): Record<string, Holder[]> {
   const { world } = page;
   const { rows } = tripleCrown(world, page.data);
   const name = (r: CrownRow): Html | string => r.kind === 'driver' || r.kind === 'engineer' ? (world.people[r.id] ? personLink(world, r.id) : r.name)
-    : r.kind === 'team' ? (world.orgs[r.id] ? teamLink(world, r.id) : r.name) : r.name;
+    : r.kind === 'team' ? (world.orgs[r.id] ? teamLink(world, r.id) : r.name) : html`${r.name}${r.complete ? crownMini : none}`;
   const own = (r: CrownRow) => r.kind === 'owner' ? r.id === 'player' : r.kind === 'team' && world.player.orgIds.includes(r.id);
   const of = (kind: CrownRow['kind']) => rows.filter(r => r.kind === kind).map(r => ({ id: r.id, name: name(r), own: own(r), wins: r.won }));
   return { Drivers: of('driver'), Teams: of('team'), Owners: of('owner'), Engineers: of('engineer'), Makes: of('make') };

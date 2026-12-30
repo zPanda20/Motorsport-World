@@ -78,6 +78,10 @@ export function logo(world: World, orgId: Id | undefined, on: 'dark' | 'light'):
 /** One of the three trophies, cut out. */
 export const trophy = (jewel: CrownJewel): Html => html`<img class="trophy" alt="" src="career/trophies/${jewel}.webp">`;
 
+/** The emblem of the Triple Crown, for whoever has won all three races, and its small version, which stands beside a name. */
+export const crownEmblem = html`<img class="emblem" alt="Triple Crown winner" src="career/triple-crown.svg">`;
+export const crownMini = html`<img class="crown-mini" alt="Triple Crown winner" title="Won the Triple Crown" src="career/triple-crown-mini.svg">`;
+
 /** The track from above, as one line. */
 export function trackMap(trackId: Id | undefined): Html {
   const points = (outlines as Record<string, string>)[trackId ?? ''];
