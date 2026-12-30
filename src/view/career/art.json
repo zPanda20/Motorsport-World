@@ -1,0 +1,287 @@
+{
+ "logos": ["23xi-racing", "al-saqr-racing", "artemis-racing", "aston-martin-amr", "audi-sport", "backpocket", "cadillac-racing", "chaparral", "chromapunk-racing", "ctic-racing", "danseker-racing", "dragon-racing", "escuderia-grifo", "extreme-speed-motorsports", "flying-lizard", "hesketh", "hf-squadra-corse", "hornet-sports", "huber-motorsport", "hyundai-n-motorsport", "ice-watch", "imperial-racing", "insurgent-motorsport", "iron-dames", "iron-force-racing", "iron-lynx", "ironmile-racing", "jagermeister-racing", "joest-racing", "kingswood-motorsport", "manor", "manthey-racing", "marc-vds", "martini-racing", "minardi-motorsport", "mitsubishi-motorsports", "mobil-1-racing", "monarch-works", "monster-energy", "mugen-power", "mustang-cobra-jet", "nio-racing", "nismo", "oakspeed", "palanca-negra-racing", "phantom-talon", "proton-competition", "raven-shadows", "red-bull", "red-lantern-racing", "shadow-racing", "silver-bullet-racing", "starbucks", "strakka-racing", "street-breed", "sugar-rush-racing", "toyota-gazoo-racing", "trident-racing"],
+ "badges": ["alfa-romeo", "alpine", "aston-martin", "audi", "bmw", "byd", "citroen", "cupra", "dacia", "dodge-viper", "ferrari", "ford", "honda", "hyundai", "jaguar", "kia", "lamborghini", "lancia", "lexus", "lotus", "lynk-co", "maserati", "mazda", "mclaren", "mercedes", "mg", "mitsubishi", "nissan", "peugeot", "polestar", "porsche", "renault", "subaru", "toyota", "volkswagen", "volvo", "wuling"],
+ "cars": {
+  "lmp900": {
+   "audi": {
+    "Danseker Racing": ["klm-jumbo-1", "klm-jumbo-2"],
+    "Street Breed": ["street-breed-1", "street-breed-2", "street-breed-3"],
+    "Joest Racing": ["joest-racing-1", "joest-racing-2", "joest-racing-3"],
+    "Audi Sport": ["audi-sport-1", "audi-sport-2", "audi-sport-3"]
+   },
+   "toyota": {
+    "Toyota Gazoo Racing": ["toyota-gazoo-racing-1", "toyota-gazoo-racing-2", "toyota-gazoo-racing-3"]
+   },
+   "porsche": {
+    "Porsche Motorsport": ["porsche-motorsport-1", "porsche-motorsport-2", "porsche-motorsport-3"]
+   },
+   "panoz": {
+    "Sugar Rush Racing": ["ici-paris-xl-1", "ici-paris-xl-2", "ici-paris-xl-3"],
+    "Al Saqr Racing": ["gulfstream-1", "gulfstream-2"]
+   },
+   "acura": {
+    "Strakka Racing": ["strakka-racing-1", "strakka-racing-2", "strakka-racing-3", "strakka-racing-4"],
+    "Extreme Speed Motorsports": ["extreme-speed-lmp900-1", "extreme-speed-lmp900-2"]
+   },
+   "bmw": {
+    "BMW Works Racing": ["bmw-works-lmp900-1", "bmw-works-lmp900-2", "bmw-works-lmp900-3"],
+    "Ice Watch": ["ice-watch-1", "ice-watch-2"]
+   },
+   "bentley": {
+    "Phantom Talon": ["talon-1", "talon-2", "talon-3"],
+    "Starbucks": ["starbucks-1", "starbucks-2"]
+   },
+   "chrysler": {
+    "Silver Bullet Racing": ["silver-bullet-1", "silver-bullet-2", "silver-bullet-3"]
+   },
+   "cadillac": {
+    "Hornet Sports": ["hornet-sports-1", "hornet-sports-2", "hornet-sports-3"],
+    "Palanca Negra Racing": ["blackwing-1", "blackwing-2"],
+    "Ironmile Racing": ["ironmile-racing-1", "ironmile-racing-2"],
+    "Cadillac Racing": ["cadillac-racing-lmp-02-1", "cadillac-racing-lmp-02-2", "cadillac-racing-lmp-02-3"]
+   },
+   "nissan": {
+    "Nismo": ["nismo-1", "nismo-2", "nismo-3"]
+   }
+  },
+  "lmp1": {
+   "porsche-919": {
+    "Porsche Motorsport": ["porsche-motorsport-919-1", "porsche-motorsport-919-2", "porsche-motorsport-919-3"]
+   },
+   "nissan-gt-r-lm": {
+    "Nismo": ["nismo-gt-r-lm-1", "nismo-gt-r-lm-2", "nismo-gt-r-lm-3"]
+   },
+   "cadillac-lmp-12": {
+    "Cadillac Racing": ["cadillac-racing-lmp-12-1", "cadillac-racing-lmp-12-2", "cadillac-racing-lmp-12-3"]
+   },
+   "porsche-919-mk2": {
+    "Porsche Motorsport": ["porsche-motorsport-919-mk2-1", "porsche-motorsport-919-mk2-2", "porsche-motorsport-919-mk2-3"]
+   },
+   "nissan-r392": {
+    "Nismo": ["nismo-r392-1", "nismo-r392-2", "nismo-r392-3"]
+   },
+   "cadillac-lmp-12-evo": {
+    "Cadillac Racing": ["cadillac-racing-lmp-12-evo-1", "cadillac-racing-lmp-12-evo-2", "cadillac-racing-lmp-12-evo-3"]
+   },
+   "audi-r18": {
+    "Audi Sport": ["audi-sport-r18-1", "audi-sport-r18-2", "audi-sport-r18-3"]
+   },
+   "toyota-ts030": {
+    "Toyota Gazoo Racing": ["toyota-gazoo-ts030-1", "toyota-gazoo-ts030-2", "toyota-gazoo-ts030-3"]
+   },
+   "peugeot-908": {
+    "Peugeot Sport": ["peugeot-sport-908-1", "peugeot-sport-908-2", "peugeot-sport-908-3"]
+   },
+   "acura-arx-lm": {
+    "Strakka Racing": ["strakka-racing-arx-lm-1", "strakka-racing-arx-lm-2", "strakka-racing-arx-lm-3"]
+   },
+   "audi-r18-evo": {
+    "Audi Sport": ["audi-sport-r18-evo-1", "audi-sport-r18-evo-2", "audi-sport-r18-evo-3"]
+   },
+   "toyota-ts050": {
+    "Toyota Gazoo Racing": ["toyota-gazoo-ts050-1", "toyota-gazoo-ts050-2", "toyota-gazoo-ts050-3"]
+   },
+   "peugeot-908-evo": {
+    "Peugeot Sport": ["peugeot-sport-908-evo-1", "peugeot-sport-908-evo-2", "peugeot-sport-908-evo-3"]
+   },
+   "acura-arx-lm-evo": {
+    "Strakka Racing": ["strakka-racing-arx-lm-evo-1", "strakka-racing-arx-lm-evo-2", "strakka-racing-arx-lm-evo-3"]
+   }
+  },
+  "gt1": {
+   "viper": {
+    "Dodge Motorsports": ["dodge-motorsports-1", "dodge-motorsports-2", "dodge-motorsports-3"]
+   },
+   "lister": {
+    "Kingswood Motorsport": ["kingswood-motorsport-gt1-1", "kingswood-motorsport-gt1-2"]
+   },
+   "koenigsegg": {
+    "Phantom Talon": ["talon-koenigsegg-1", "talon-koenigsegg-2", "talon-koenigsegg-3"]
+   },
+   "maserati": {
+    "Maserati Corse": ["maserati-corse-1", "maserati-corse-2", "maserati-corse-3"]
+   },
+   "nissan": {
+    "Nismo": ["nismo-gt1-1", "nismo-gt1-2", "nismo-gt1-3"]
+   },
+   "saleen": {
+    "Hornet Sports": ["hornet-sports-gt1-1", "hornet-sports-gt1-2", "hornet-sports-gt1-3"]
+   },
+   "porsche": {
+    "Porsche Motorsport": ["porsche-motorsport-gt1-1", "porsche-motorsport-gt1-2", "porsche-motorsport-gt1-3"],
+    "Iron Lynx": ["iron-lynx-gt1-porsche"],
+    "Iron Dames": ["iron-dames-gt1-porsche"]
+   },
+   "ford": {
+    "Ford Performance Racing": ["ford-performance-gt1-1", "ford-performance-gt1-2", "ford-performance-gt1-3"]
+   },
+   "ferrari": {
+    "Scuderia Ferrari Works Racing": ["scuderia-ferrari-gt1-1", "scuderia-ferrari-gt1-2", "scuderia-ferrari-gt1-3"],
+    "Extreme Speed Motorsports": ["extreme-speed-gt1-1", "extreme-speed-gt1-2"],
+    "Iron Lynx": ["iron-lynx-gt1-ferrari"],
+    "Iron Dames": ["iron-dames-gt1-ferrari"]
+   },
+   "lamborghini": {
+    "Lamborghini Squadra Corse": ["lamborghini-squadra-corse-1", "lamborghini-squadra-corse-2", "lamborghini-squadra-corse-3"],
+    "Iron Lynx": ["iron-lynx-gt1-lamborghini"],
+    "Iron Dames": ["iron-dames-gt1-lamborghini"]
+   }
+  },
+  "gte": {
+   "corvette-c6r": {
+    "Hornet Sports": ["hornet-sports-c6r-1", "hornet-sports-c6r-2", "hornet-sports-c6r-3"]
+   },
+   "ford-gt-early": {
+    "Ford Performance Racing": ["ford-performance-gt-early-1", "ford-performance-gt-early-2", "ford-performance-gt-early-3"]
+   },
+   "bmw-m3": {
+    "BMW Works Racing": ["bmw-works-racing-m3-1", "bmw-works-racing-m3-2", "bmw-works-racing-m3-3"]
+   },
+   "corvette-c7r": {
+    "Hornet Sports": ["hornet-sports-c7r-1", "hornet-sports-c7r-2", "hornet-sports-c7r-3"]
+   },
+   "ford-gt-late": {
+    "Ford Performance Racing": ["ford-performance-gt-late-1", "ford-performance-gt-late-2", "ford-performance-gt-late-3"]
+   },
+   "bmw-m8": {
+    "BMW Works Racing": ["bmw-works-racing-m8-1", "bmw-works-racing-m8-2", "bmw-works-racing-m8-3"]
+   },
+   "ferrari-458": {
+    "Scuderia Ferrari Works Racing": ["scuderia-ferrari-458-1", "scuderia-ferrari-458-2", "scuderia-ferrari-458-3"]
+   },
+   "porsche-997": {
+    "Porsche Motorsport": ["porsche-motorsport-997-1", "porsche-motorsport-997-2", "porsche-motorsport-997-3"]
+   },
+   "aston-martin-v8": {
+    "Aston Martin AMR": ["aston-martin-amr-v8-1", "aston-martin-amr-v8-2", "aston-martin-amr-v8-3"]
+   },
+   "ferrari-488": {
+    "Scuderia Ferrari Works Racing": ["scuderia-ferrari-488-1", "scuderia-ferrari-488-2", "scuderia-ferrari-488-3"]
+   },
+   "porsche-911-rsr": {
+    "Porsche Motorsport": ["porsche-motorsport-911-rsr-1", "porsche-motorsport-911-rsr-2", "porsche-motorsport-911-rsr-3"]
+   },
+   "aston-martin-amr": {
+    "Aston Martin AMR": ["aston-martin-amr-late-1", "aston-martin-amr-late-2", "aston-martin-amr-late-3"]
+   }
+  },
+  "single-seater": {
+   "early-2010s": {
+    "Phantom Talon": ["phantom-talon-early-2010s"],
+    "Kingswood Motorsport": ["kingswood-motorsport-early-2010s"],
+    "Insurgent Motorsport": ["insurgent-motorsport-early-2010s"],
+    "Imperial Racing": ["imperial-racing-early-2010s"],
+    "Sugar Rush Racing": ["sugar-rush-racing-early-2010s"],
+    "Al Saqr Racing": ["al-saqr-racing-early-2010s"],
+    "Minardi Motorsport": ["minardi-motorsport-early-2010s"],
+    "Manor": ["manor-early-2010s"],
+    "Monarch Works": ["monarch-works-early-2010s"],
+    "Marc VDS Racing Team": ["marc-vds-racing-team-early-2010s"],
+    "Dragon Racing": ["dragon-racing-red-early-2010s", "dragon-racing-white-early-2010s"]
+   },
+   "early-2010s-fin": {
+    "Phantom Talon": ["phantom-talon-early-2010s-fin"],
+    "Kingswood Motorsport": ["kingswood-motorsport-early-2010s-fin"],
+    "Insurgent Motorsport": ["insurgent-motorsport-early-2010s-fin"],
+    "Imperial Racing": ["imperial-racing-early-2010s-fin"],
+    "Sugar Rush Racing": ["sugar-rush-racing-early-2010s-fin"],
+    "Al Saqr Racing": ["al-saqr-racing-early-2010s-fin"],
+    "Minardi Motorsport": ["minardi-motorsport-early-2010s-fin"],
+    "Manor": ["manor-early-2010s-fin"],
+    "Monarch Works": ["monarch-works-early-2010s-fin"],
+    "Marc VDS Racing Team": ["marc-vds-racing-team-early-2010s-fin"],
+    "Dragon Racing": ["dragon-racing-red-early-2010s-fin", "dragon-racing-white-early-2010s-fin"]
+   },
+   "early-2000s": {
+    "Phantom Talon": ["phantom-talon-early-2000s"],
+    "Kingswood Motorsport": ["kingswood-motorsport-early-2000s"],
+    "Insurgent Motorsport": ["insurgent-motorsport-early-2000s"],
+    "Imperial Racing": ["imperial-racing-early-2000s"],
+    "Sugar Rush Racing": ["sugar-rush-racing-early-2000s"],
+    "Al Saqr Racing": ["al-saqr-racing-early-2000s"],
+    "Minardi Motorsport": ["minardi-motorsport-early-2000s"],
+    "Manor": ["manor-early-2000s"],
+    "Monarch Works": ["monarch-works-early-2000s"],
+    "Marc VDS Racing Team": ["marc-vds-racing-team-early-2000s"],
+    "Dragon Racing": ["dragon-racing-red-early-2000s", "dragon-racing-white-early-2000s"]
+   },
+   "late-2000s": {
+    "Phantom Talon": ["phantom-talon-late-2000s"],
+    "Kingswood Motorsport": ["kingswood-motorsport-late-2000s"],
+    "Insurgent Motorsport": ["insurgent-motorsport-late-2000s"],
+    "Imperial Racing": ["imperial-racing-late-2000s"],
+    "Sugar Rush Racing": ["sugar-rush-racing-late-2000s"],
+    "Al Saqr Racing": ["al-saqr-racing-late-2000s"],
+    "Minardi Motorsport": ["minardi-motorsport-late-2000s"],
+    "Manor": ["manor-late-2000s"],
+    "Monarch Works": ["monarch-works-late-2000s"],
+    "Marc VDS Racing Team": ["marc-vds-racing-team-late-2000s"],
+    "Dragon Racing": ["dragon-racing-red-late-2000s", "dragon-racing-white-late-2000s"]
+   }
+  },
+  "stock-car": {
+   "chevrolet": {
+    "Hornet Sports": ["hornet-sports-stock-car-1", "hornet-sports-stock-car-2", "hornet-sports-stock-car-3", "hornet-sports-stock-car-4"],
+    "Chaparral": ["chaparral-stock-car-1", "chaparral-stock-car-2", "chaparral-stock-car-3", "chaparral-stock-car-4"],
+    "Ironmile Racing": ["ironmile-stock-car-1", "ironmile-stock-car-2"]
+   },
+   "honda": {
+    "Mugen Power": ["mugen-power-stock-car-1", "mugen-power-stock-car-2", "mugen-power-stock-car-3", "mugen-power-stock-car-4"],
+    "Copperline Racing": ["copperline-stock-car-1", "copperline-stock-car-2"]
+   },
+   "cadillac": {
+    "Cadillac Racing": ["cadillac-racing-1", "cadillac-racing-2", "cadillac-racing-3", "cadillac-racing-4"],
+    "Escudería Grifo": ["escuderia-grifo-stock-car-1", "escuderia-grifo-stock-car-2"]
+   },
+   "ford": {
+    "Ford Performance Racing": ["ford-performance-stock-car-1", "ford-performance-stock-car-2", "ford-performance-stock-car-3", "ford-performance-stock-car-4"],
+    "Mobil 1 Racing": ["mobil-1-racing-1", "mobil-1-racing-2"],
+    "Mustang Cobra Jet": ["mustang-cobra-jet-stock-car-1", "mustang-cobra-jet-stock-car-2"]
+   },
+   "nissan": {
+    "Nismo": ["nismo-stock-car-1", "nismo-stock-car-2", "nismo-stock-car-3", "nismo-stock-car-4"],
+    "Raven Shadows": ["raven-shadows-stock-car-1", "raven-shadows-stock-car-2"]
+   },
+   "lexus": {
+    "Lexus Racing": ["lexus-racing-stock-car-1", "lexus-racing-stock-car-2", "lexus-racing-stock-car-3", "lexus-racing-stock-car-4"],
+    "Oakspeed": ["oakspeed-stock-car-1", "oakspeed-stock-car-2"]
+   },
+   "dodge": {
+    "Dodge Motorsports": ["dodge-motorsports-1", "dodge-motorsports-2", "dodge-motorsports-3", "dodge-motorsports-4"],
+    "Silver Bullet Racing": ["silver-bullet-stock-car-1", "silver-bullet-stock-car-2", "silver-bullet-stock-car-3", "silver-bullet-stock-car-4"]
+   },
+   "hyundai": {
+    "Hyundai N Motorsport": ["hyundai-n-stock-car-1", "hyundai-n-stock-car-2", "hyundai-n-stock-car-3", "hyundai-n-stock-car-4"],
+    "Shadow Racing": ["shadow-racing-stock-car-1", "shadow-racing-stock-car-2"]
+   },
+   "toyota": {
+    "Toyota Gazoo Racing": ["toyota-gazoo-racing-1", "toyota-gazoo-racing-2", "toyota-gazoo-racing-3", "toyota-gazoo-racing-4"],
+    "23XI Racing": ["23xi-racing-stock-car-1", "23xi-racing-stock-car-2", "23xi-racing-stock-car-3", "23xi-racing-stock-car-4", "23xi-racing-stock-car-5", "23xi-racing-stock-car-6"]
+   },
+   "bmw": {
+    "BMW Works Racing": ["bmw-works-stock-car-1", "bmw-works-stock-car-2", "bmw-works-stock-car-3", "bmw-works-stock-car-4"],
+    "Jägermeister Racing": ["jagermeister-racing-stock-car-1", "jagermeister-racing-stock-car-2"]
+   }
+  },
+  "voltx": {
+   "delta": {
+    "Audi Sport": ["audi-sport-voltx-1", "audi-sport-voltx-2"],
+    "BMW Works Racing": ["bmw-works-racing-voltx-1", "bmw-works-racing-voltx-2"]
+   },
+   "arrow": {
+    "Renault Racing": ["renault-racing-voltx-1", "renault-racing-voltx-2"]
+   },
+   "bruiser": {
+    "Jaguar Racing": ["jaguar-racing-voltx-1", "jaguar-racing-voltx-2"],
+    "NIO Racing": ["nio-racing-voltx-1", "nio-racing-voltx-2"],
+    "Faraday Future Dragon Racing": ["faraday-future-dragon-racing-voltx-1", "faraday-future-dragon-racing-voltx-2"]
+   }
+  },
+  "gt3": {
+   "aston-martin-vantage": {
+    "Aston Martin AMR": ["aston-martin-amr-gt3-1", "aston-martin-amr-gt3-2", "aston-martin-amr-gt3-3"]
+   }
+  }
+ },
+ "blank": ["gt1/ferrari", "gt1/ford", "gt1/koenigsegg", "gt1/lamborghini", "gt1/lister", "gt1/maserati", "gt1/nissan", "gt1/porsche", "gt1/saleen", "gt1/viper", "gt3/aston-martin-v12-gt3", "gt3/aston-martin-vantage", "gt3/audi-r8-gt3", "gt3/bentley-continental", "gt3/bmw-z4", "gt3/ferrari-458-gt3", "gt3/jaguar-xkr", "gt3/lamborghini-gallardo-gt3", "gt3/mclaren-12c-gt3", "gt3/mercedes-sls", "gt3/nissan-gtr-gt3", "gt3/porsche-997-gt3", "gte/aston-martin-amr", "gte/aston-martin-v8", "gte/bmw-m3", "gte/bmw-m8", "gte/corvette-c6r", "gte/corvette-c7r", "gte/ferrari-458", "gte/ferrari-488", "gte/ford-gt-early", "gte/ford-gt-late", "gte/porsche-911-rsr", "gte/porsche-997", "lmp1/acura-arx-lm", "lmp1/acura-arx-lm-evo", "lmp1/audi-r18", "lmp1/audi-r18-evo", "lmp1/cadillac-lmp-12", "lmp1/cadillac-lmp-12-evo", "lmp1/nissan-gt-r-lm", "lmp1/nissan-r392", "lmp1/peugeot-908", "lmp1/peugeot-908-evo", "lmp1/porsche-919", "lmp1/porsche-919-mk2", "lmp1/toyota-ts030", "lmp1/toyota-ts050", "lmp900/acura", "lmp900/audi", "lmp900/bentley", "lmp900/bmw", "lmp900/cadillac", "lmp900/chrysler", "lmp900/nissan", "lmp900/panoz", "lmp900/porsche", "lmp900/toyota", "r500/early-2000s-oval", "r500/early-2000s-road", "r500/early-2010s-oval", "r500/early-2010s-road", "r500/late-2000s-oval", "r500/late-2000s-road", "single-seater/early-2000s", "single-seater/early-2010s", "single-seater/early-2010s-fin", "single-seater/late-2000s", "stock-car/bmw", "stock-car/cadillac", "stock-car/chevrolet", "stock-car/dodge", "stock-car/ford", "stock-car/honda", "stock-car/hyundai", "stock-car/lexus", "stock-car/nissan", "stock-car/toyota", "voltx/arrow", "voltx/bruiser", "voltx/delta"]
+}

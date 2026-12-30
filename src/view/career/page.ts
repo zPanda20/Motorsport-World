@@ -2,6 +2,7 @@
 // it reads the world, and sends decisions that the world checks.
 import type { AdvanceTo, Decision, Id, Verdict, World, WorldData } from '../../universe/types.ts';
 import type { Html } from './html.ts';
+import type { Stage } from './stage.ts';
 
 export type Ui = Record<string, string>;
 export type Page = {
@@ -15,11 +16,12 @@ export type Page = {
   /** The answer to a decision that isn't on a button yet. */
   check(decision: Decision): Verdict;
   /** A button that lets time pass. */
-  advance(label: string, to: AdvanceTo, options?: { main?: boolean; title?: string }): Html;
+  advance(label: string | Html, to: AdvanceTo, options?: { main?: boolean; title?: string }): Html;
   /** A button for a race of this week. */
   race(label: string, eventId: Id, mode: 'calls' | 'watch' | 'staff', options?: { main?: boolean }): Html;
   /** A field that remembers its value in `ui`. */
   select(name: string, options: readonly (readonly [value: string, label: string])[], label: string): Html;
 };
-export type PageView = { title: string; body: Html };
+/** `stage` is the poster at the top. Without one the page gets the player's colours and car. */
+export type PageView = { title: string; body: Html; stage?: Stage };
 export type Render = (page: Page) => PageView;

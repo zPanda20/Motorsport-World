@@ -19,7 +19,7 @@ export function mine(page: Page): PageView {
   const org = orgOf(page);
   if (!org) return noTeam;
   const view = team({ ...page, args: [org.id] }, true);
-  return { title: view.title, body: html`${ownerNav(page, org, 'mine')}${view.body}` };
+  return { ...view, body: html`${ownerNav(page, org, 'mine')}${view.body}` };
 }
 
 // ───────────────────────── contracts ─────────────────────────
