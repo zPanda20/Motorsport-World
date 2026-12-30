@@ -45,4 +45,4 @@ A push to `dev/quick-repasses` publishes the current game alone and so takes the
 
 `npm run build:alpha` makes the same build (`.env.alpha`). Only there, the first page and Settings offer **Play without internet** (`src/offline/`): the page saves every file listed in `offline.json`, checked by its hash, and from then on `sw.js` runs the game from that copy, also when there is internet. A newer alpha is offered as an update that fetches only changed files. Careers are not part of the copy and stay. New files in the build need nothing: `scripts/offline.ts` lists whatever is in `dist/`. A page may not load anything from another address, or it is missing offline.
 
-`npm run capture:offline` tests all that in Chrome with the server stopped, RallyX and VoltX races included.
+`npm run capture:offline` tests all that in Chrome with the server stopped, one race of each race screen included.
