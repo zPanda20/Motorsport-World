@@ -11,14 +11,15 @@ import { gridOf } from './open.ts';
 import { raceControl } from '../rules/control.ts';
 import { prototypeRules } from '../rules/lmp900.ts';
 import { enduranceRules, type Stage } from '../rules/lmp1.ts';
+import { withPits, type StopPlan } from '../rules/endurancePits.ts';
 import { gteCars, lmp1Cars } from './lmp1.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. */
-export const ENDURANCE_RULES = 1;
+export const ENDURANCE_RULES = 2;
 
 export type EnduranceEra = 'lmp900' | Stage;
-export type EndurancePlan = { era: EnduranceEra; layout: string; laps: number; cars: number };
+export type EndurancePlan = { era: EnduranceEra; layout: string; laps: number; cars: number; minutes: number };
 
 const CLASSES: Record<string, 'lmp900' | 'lmp1'> = { lmp900: 'lmp900', gt1: 'lmp900', lmp1: 'lmp1', gte: 'lmp1' };
 /** The car's id in the Garage: the world's model id without its class. */
@@ -50,7 +51,9 @@ export function planOf(setup: RaceSetup): EndurancePlan | string {
   const measured = (lapTimes as Record<string, { lap: number }>)[layout]?.lap ?? 100;
   const laps = setup.laps ?? (setup.minutes ? Math.max(3, Math.round(setup.minutes * 60 / (measured * LAP[era][quickest] * TRAFFIC))) : 0);
   if (!Number.isInteger(laps) || laps < 2 || laps > 400) return 'no race distance';
-  return { era, layout, laps, cars: entries.length };
+  // How long the race is, to plan the stops, when the setup gives laps.
+  const minutes = setup.minutes ?? Math.round(laps * measured * LAP[era][quickest] * TRAFFIC / 6) / 10;
+  return { era, layout, laps, cars: entries.length, minutes };
 }
 
 export async function loadEnduranceLayout(id: string, cars: number): Promise<TrackDef> {
@@ -79,7 +82,8 @@ function engineSetup(setup: RaceSetup, laps: number) {
     teamName: entry.team.name, org: entry.orgId, organisationId: entry.orgId, car: entry.car, colours: entry.team.colours,
     driver: { id: entry.driverIds[0], name: entry.drivers[0].name, code: entry.drivers[0].code, number: numberOf(entry, i),
       team: entry.orgId, ratings: { ...entry.ratings[0] } },
-    calls: {},
+    // The team's calls reach only the player's own cars.
+    calls: { managed: entry.player === true },
   }));
   return { seed: setup.seed, laps, weather: 'dry', entries };
 }
@@ -91,11 +95,29 @@ export function enduranceFieldOf(setup: RaceSetup) {
   return { plan, ...engineSetup(setup, plan.laps) };
 }
 
-/** The class rules of the year, with each car's own development on top. */
-function rulesFor(plan: EndurancePlan): RulesPlugin {
+/**
+ * When the crews stop. A race of about twenty minutes has one stop, an hour three. The stops of a team's
+ * cars fall on different laps, and the teams are spread over three laps so that the lane is never full.
+ */
+export function stopPlan(plan: EndurancePlan, minutes: number, teams: string[]): StopPlan {
+  const count = plan.laps < 4 ? 0 : Math.min(Math.floor(plan.laps / 2) - 1, Math.max(1, Math.round(minutes / 22)));
+  const stint = plan.laps / (count + 1);
+  return {
+    tank: Math.ceil(stint) + 3, tyres: (Math.ceil(stint) + 3) * 1.15,
+    stops(entry, index) {
+      const team = teams.indexOf(teams[index]), car = teams.slice(0, index).filter(t => t === teams[index]).length;
+      // On a long lap the stints are only a few laps, so the stops spread over two laps, not three.
+      const shift = stint >= 4 ? (team + 2 * car) % 3 - 1 : (team + car) % 2;
+      return Array.from({ length: count }, (_, i) => Math.min(plan.laps - 1, Math.max(1, Math.round(stint * (i + 1)) + shift)));
+    },
+  };
+}
+
+/** The class rules of the year, with each car's own development on top, and pit stops. */
+function rulesFor(plan: EndurancePlan, minutes: number, teams: string[]): RulesPlugin {
   const size = plan.cars > 30 ? 40 : 20;
   const base = (plan.era === 'lmp900' ? raceControl('auto', plan.layout, size) : enduranceRules(plan.era, 'auto', plan.layout, size)) as RulesPlugin;
-  return {
+  return withPits({
     ...base, version: 'world-' + ENDURANCE_RULES + '-' + base.version,
     setupCar(ctx) {
       const car = base.setupCar(ctx) as ReturnType<RulesPlugin['setupCar']> & { ext: { base: number } };
@@ -104,10 +126,7 @@ function rulesFor(plan: EndurancePlan): RulesPlugin {
       car.pace.asphalt = car.ext.base;
       return car;
     },
-    // The viewer's timing reads a count of stops from every race of the world. There are none here yet.
-    channels: [...base.channels ?? [], 'stops'],
-    channelValues: (race, car) => [...base.channelValues?.(race, car) ?? [], 0],
-  } as RulesPlugin;
+  } as RulesPlugin, stopPlan(plan, minutes, teams));
 }
 
 const STATUS = { finished: 'finished', dnf: 'retired' } as const;
@@ -115,16 +134,23 @@ const STATUS = { finished: 'finished', dnf: 'retired' } as const;
 export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: boolean } = {}) {
   const plan = planOf(setup);
   if (typeof plan === 'string') throw Error('Cannot run ' + setup.id + ': ' + plan);
-  const ctx = { ...await prepareContext(prototypeRules, await loadEnduranceLayout(plan.layout, plan.cars)), rules: rulesFor(plan) };
   const es = engineSetup(setup, plan.laps);
+  const rules = rulesFor(plan, plan.minutes, es.entries.map(e => e.org));
+  const ctx = { ...await prepareContext(prototypeRules, await loadEnduranceLayout(plan.layout, plan.cars)), rules };
   const race: Race = createRace(ctx, es, { frames: opts.frames ? 'latest' : 'none' });
   const led = es.entries.map(() => 0);
   const events: RaceEvent[] = [];
   let leaderLap = 0;
   const limit = (plan.layout === 'le-mans' ? 460 : 270) * plan.laps * TICK_RATE;
 
-  function advance() {
-    const result = step(race, []);
+  const index = new Map(es.entries.map((e, i) => [e.entryId, i]));
+  const taken: RaceOrder[] = [];
+  /** One tick. The calls take effect on it. Those the rules accept are kept with their tick. */
+  function advance(orders: RaceOrder[] = []) {
+    const commands = orders.map(order => ({ car: index.get(order.entryId) ?? -1, type: order.kind, value: order.value }));
+    const result = step(race, commands);
+    for (const [i, order] of orders.entries())
+      if (!result.rejected.some(r => r.command.car === commands[i].car && r.command.type === order.kind && r.command.value === order.value)) taken.push({ ...order, tick: race.tick });
     for (const event of result.events) events.push(event);
     const leader = race.cars[race.order[0]];
     if (leader && leader.lap > leaderLap) {
@@ -135,7 +161,8 @@ export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: bool
     return result;
   }
 
-  function result(orders: RaceOrder[] = [], source: RaceResult['source'] = 'engine'): RaceResult {
+  function result(source: RaceResult['source'] = 'engine'): RaceResult {
+    const orders = taken;
     if (!race.finished) throw Error('Race is still running');
     const table = raceResults(race);
     const retired = new Map<number, RaceEvent>();
@@ -155,7 +182,7 @@ export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: bool
         timeMs: out === 'finished' && row.totalTime !== null ? Math.round(row.totalTime * 1000) : null,
         grid: row.gridPosition, ...(row.bestLap !== null && { bestLapMs: Math.round(row.bestLap * 1000) }),
         ...(row.penalty > 0 && { penaltyMs: Math.round(row.penalty * 1000) }),
-        stops: 0,
+        stops: Number((row.extra as { stops?: number } | undefined)?.stops ?? 0),
         ...(out === 'retired' && { reason: hurt ? 'crash' : 'mechanical' }),
         led: led[row.car],
       };
@@ -188,11 +215,18 @@ export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: bool
   return { plan, race, entries: es.entries, events, advance, result, dispose: () => race.dispose() };
 }
 
-/** The whole race at once. There are no calls to make in these races yet. */
-export async function runEnduranceRace(setup: RaceSetup): Promise<RaceResult> {
+/** The whole race at once, with the player's calls at their ticks. */
+export async function runEnduranceRace(setup: RaceSetup, orders: RaceOrder[] = []): Promise<RaceResult> {
   const session = await startEnduranceRace(setup);
   try {
-    while (!session.race.finished) session.advance();
+    const due = [...orders].sort((a, b) => a.tick - b.tick);
+    let next = 0;
+    while (!session.race.finished) {
+      const now: RaceOrder[] = [];
+      // An order carries the tick it took effect on, which is the one this step makes.
+      while (next < due.length && due[next].tick <= session.race.tick + 1) now.push(due[next++]);
+      session.advance(now);
+    }
     return session.result();
   } finally { session.dispose(); }
 }
@@ -202,28 +236,37 @@ export async function startEnduranceSession(setup: RaceSetup) {
   const session = await startEnduranceRace(setup, { frames: true });
   const { race } = session;
   const info = race.info();
+  let played = false;
   return {
     info,
     initial: () => writeFrame(race),
     dispose: () => session.dispose(),
     advance(target: number, calls: RaceOrder[]) {
       if (!Number.isSafeInteger(target) || target < race.tick) throw Error('Invalid race tick');
-      if (calls.length) throw Error('These races take no calls yet');
-      const frames = [], events = [];
+      const frames = [], events = [], refused: { entryId: string; kind: string; reason: string }[] = [];
+      let now = calls;
+      played ||= calls.length > 0;
       while (!race.finished && race.tick < target) {
-        events.push(...session.advance().events);
+        const stepped = session.advance(now);
+        for (const r of stepped.rejected) {
+          const call = now.find(c => c.kind === r.command.type && c.value === r.command.value && session.entries[r.command.car]?.entryId === c.entryId);
+          refused.push({ entryId: call?.entryId ?? '', kind: r.command.type, reason: r.reason });
+        }
+        now = [];
+        events.push(...stepped.events);
         if (race.tick % info.frameTicks) continue;
         const frame = writeFrame(race);
         if (!frame.every(Number.isFinite)) throw Error('Invalid car pose');
         frames.push({ tick: race.tick, frame });
       }
-      if (!race.finished) return { type: 'frames' as const, frames, events, receipts: [] };
+      const packet = { type: 'frames' as const, frames, events, receipts: [], ...(refused.length && { refused }) };
+      if (!race.finished) return { ...packet, result: undefined };
       const classification = raceResults(race).map(row => {
         const entry = session.entries[row.car];
         return { ...row, entryId: entry.entryId, driverId: entry.driver.id };
       });
-      return { type: 'frames' as const, frames, events, receipts: [],
-        result: { seed: setup.seed, ticks: race.tick, checksum: raceChecksum(race), classification, world: session.result([], 'watched') } };
+      return { ...packet,
+        result: { seed: setup.seed, ticks: race.tick, checksum: raceChecksum(race), classification, world: session.result(played ? 'played' : 'watched') } };
     },
   };
 }
@@ -231,5 +274,5 @@ export async function startEnduranceSession(setup: RaceSetup) {
 export const enduranceRunner: Runner = {
   id: 'endurance', rules: ENDURANCE_RULES, engine: ENGINE_VERSION,
   canRun: setup => typeof planOf(setup) !== 'string',
-  run: setup => runEnduranceRace(setup),
+  run: (setup, orders) => runEnduranceRace(setup, orders),
 };
