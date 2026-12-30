@@ -1,0 +1,81 @@
+import type { RulesPlugin, TrackDef } from 'race-manager-3d-engine';
+import { openWheel, type OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
+import { bestStrategies, planRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/pits.ts';
+import type { Tuning } from '../../content/generated/parc-ferme-gen4/rules/openwheel/tuning.ts';
+import { OVAL_GRIP } from '../../content/generated/parc-ferme-gen4/config/ovals.ts';
+import { BATTLES } from '../../content/generated/parc-ferme-gen4/config/battles.ts';
+import { CONTACT } from '../../content/generated/parc-ferme-gen4/config/contact.ts';
+import { SLIPSTREAM } from '../../content/generated/parc-ferme-gen4/config/overtaking.ts';
+import { SPACING } from '../../content/generated/parc-ferme-gen4/config/spacing.ts';
+import { HIP, hipChecks, newHip, type HipCar, type HipNumbers } from './hipCheck.ts';
+import { wearScale } from './open.ts';
+
+// GT3 on Parc Fermé's race rules (tyres, stops, damage, dives) and the 0.7 engine: heavy cars with covered wheels that
+// run close, rub, and lean on each other. Every car of the class is equal; an entry's `pace` is the only difference.
+const VERSION = 1;
+
+export type Gt3Numbers = {
+  /** m/s with no tow, m/s², and grip gained per (m/s)². */
+  maxSpeed: number; accel: number; downforce: number;
+  /** Tyre grip (g) and braking (m/s²) on a dry road. */
+  grip: number; brake: number;
+};
+// The Garage's shared GT3 size (its scripts/car/gt3-makes/chassis.ts).
+export const gt3Size = { length: 4.66, width: 2, wheelbase: 2.72, mass: 1290 };
+// Solo laps are matched to the owner's 2012 rows: `npm run gt3` prints the table.
+export const gt3Pace: Gt3Numbers = { maxSpeed: 73.5, accel: 7.8, downforce: 0.00016, grip: 1.4, brake: 13 };
+
+export const gt3Tuning: Tuning = {
+  battles: { ...BATTLES, room: 2.6, cleanRoom: 0.2, nerve: 0.018 },
+  contact: { ...CONTACT,
+    // Rubbing is part of it. There are no front wings to lose, only a splitter and a rear wing that hang on well.
+    minSpeed: 3, frontWing: [9, 16], rearWing: [10, 18], suspension: [10, 20],
+    puncture: 0.012, punctureMost: 0.2, speedLoss: 0.08, spin: 0.45, spinElsewhere: 0.12 },
+  ovalGrip: OVAL_GRIP,
+  slipstream: { ...SLIPSTREAM, strength: 0.13 },
+  spacing: { ...SPACING, tail: 0.5, side: 0.18, brake: 10, yield: 1.5 },
+};
+
+export type Gt3Rules = RulesPlugin<HipCar, OpenWheelRace> & { tuning: Tuning };
+
+export function gt3Rules(_track: Pick<TrackDef, 'id'>, override: Partial<Gt3Numbers> = {}, hip: HipNumbers = HIP): Gt3Rules {
+  const n = { ...gt3Pace, ...override };
+  const base = openWheel as unknown as RulesPlugin<HipCar, OpenWheelRace>;
+  const lean = hipChecks(hip);
+  return {
+    ...base, id: 'gt3', version: 'early-2010s.' + VERSION,
+    vehicle: { ...gt3Size, accel: n.accel, downforce: n.downforce, maxSpeed: n.maxSpeed, followGap: gt3Size.length + 0.9 },
+    surfaces: { ...base.surfaces, asphalt: { ...base.surfaces.asphalt!, grip: n.grip, brake: n.brake } },
+    tuning: gt3Tuning,
+    channels: [...base.channels!, 'lean'],
+    channelValues: (race, car) => [...base.channelValues!(race, car), car.ext.hip.leaning && !car.ext.hip.leaning.done ? 1 : car.ext.hip.slide ? -1 : 0],
+    setupCar(ctx) {
+      const car = base.setupCar(ctx);
+      const { ext } = car;
+      const { laps } = ctx.setup;
+      const scale = wearScale(laps);
+      ext.wearing *= scale;
+      if (!ctx.entry.calls) {
+        const [best, ...more] = bestStrategies(ctx.track, laps, 3, undefined, scale);
+        const plans = [best!, ...more.filter(p => p.stops.length === best!.stops.length)];
+        Object.assign(ext, planRace(ctx.track, ctx.setup, plans[Math.floor(ctx.rng() * ctx.rng() * plans.length)] ?? best!, ctx.rng, ext.wearing));
+      }
+      const pace = (ctx.entry as { pace?: number }).pace ?? 1;
+      if (pace !== 1) {
+        car.pace.asphalt *= pace;
+        ext.overtaking.pace.asphalt *= pace;
+        ext.car.top *= pace;
+      }
+      ext.hip = newHip();
+      return car;
+    },
+    beforeTick(race, dt) {
+      base.beforeTick!(race, dt);
+      lean.tick(race);
+    },
+    drive(race, car, target) {
+      base.drive!(race, car, target);
+      lean.drive(race, car, target);
+    },
+  };
+}

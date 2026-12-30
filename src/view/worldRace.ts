@@ -33,13 +33,13 @@ function open(setup: RaceSetup): WorldView {
   // The picture's own names: the class decides the loader, the model the file.
   const entries: ViewEntry[] = field.entries.map(e => ({
     ...e, classId: kind.cls,
-    model: kind.cls === 'stock' ? e.model.split('/').pop()! : kind.era + (kind.cls === 'r500' ? (oval ? '-oval' : '-road') : ''),
+    model: kind.cls === 'stock' || kind.cls === 'gt3' ? e.model.split('/').pop()! : kind.era + (kind.cls === 'r500' ? (oval ? '-oval' : '-road') : ''),
     make: e.make[0].toUpperCase() + e.make.slice(1),
   }));
   return {
     trial: kind.cls === 'stock' ? { format: 'stock', track: layout, laps, seed: setup.seed, cautions, overtime }
       : { format: 'open', track: layout, laps, seed: setup.seed },
-    title: kind.cls === 'stock' ? 'Gen 4' : openClasses[kind.cls] + ' · ' + openEras[kind.era],
+    title: kind.cls === 'stock' ? 'Gen 4' : kind.cls === 'gt3' ? 'GT3' : openClasses[kind.cls] + ' · ' + openEras[kind.era],
     trackName: (stockTracks as Record<string, string>)[layout] ?? (layouts as Record<string, readonly [string, string]>)[layout]?.[0] ?? NAMES[layout] ?? layout,
     credit: (layouts as Record<string, readonly [string, string]>)[layout]?.[1] ?? 'USGS',
     field: { seed: setup.seed, laps, weather: 'dry', entries },
@@ -48,10 +48,11 @@ function open(setup: RaceSetup): WorldView {
       // Monaco comes from a later revision of Parc Fermé than the other circuits, with its cameras beside it.
       return layout === 'monaco' ? { ...def, cameras: (await import('../../content/generated/parc-ferme-gen4/tracks/cameras/monaco.json')).default } as unknown as TrackDef : def;
     },
-    cars: async () => (await import('./openCars.ts')).loadOpenField(entries, kind.cls === 'stock' ? null : kind.era),
+    cars: async () => kind.cls === 'gt3' ? (await import('./gt3Cars.ts')).loadGt3Field(entries)
+      : (await import('./openCars.ts')).loadOpenField(entries, kind.cls === 'stock' ? null : kind.era),
   };
 }
 
 export const worldViews: Record<string, (setup: RaceSetup) => WorldView> = {
-  gp1: open, r500: open, stock: open,
+  gp1: open, r500: open, stock: open, gt3: open,
 };
