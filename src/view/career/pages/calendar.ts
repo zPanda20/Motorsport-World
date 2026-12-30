@@ -28,7 +28,9 @@ export function calendar(page: Page) {
   const past = ui.past ? shown : shown.filter(e => e.week >= world.date.week);
   const weeks = Array.from({ length: 52 }, (_, i) => i + 1);
   const months = weeks.map(w => dateText({ year: 2001, week: w }, false).split(' ')[1]).reduce<[string, number][]>((all, m) => { if (all.at(-1)?.[0] === m) all.at(-1)![1]++; else all.push([m, 1]); return all; }, []);
+  const next = events.find(e => e.status === 'ahead' && (!owner || e.mine));
   return {
+    stage: { kicker: next ? html`Next up: ${link('result/' + next.id, next.name)} on ${dateText({ year: next.year, week: next.week }, false)}` : 'The season is over', title: (events[0]?.year ?? world.date.year) + ' season', map: next?.trackId },
     title: 'Calendar ' + (events[0]?.year ?? world.date.year),
     body: html`<section class="season-map" aria-label="The season at a glance"><table><thead><tr><th></th>${months.map(([m, n]) => html`<th colspan="${n}">${m}</th>`)}</tr></thead><tbody>${families.flatMap(f => views.filter(v => v.def.family === f)).map(v => {
       const own = events.filter(e => e.seriesId === v.def.id);

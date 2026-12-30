@@ -3,6 +3,7 @@ import { seasonSummary } from '../../../universe/api.ts';
 import type { Movement } from '../../../universe/types.ts';
 import { link, personLink, teamLink } from '../format.ts';
 import { html, none } from '../html.ts';
+import { seatOf } from '../stage.ts';
 import type { Page, PageView } from '../page.ts';
 import { crownNames } from './calendar.ts';
 import { moveText } from './people.ts';
@@ -19,8 +20,11 @@ export function season(page: Page): PageView {
   // The player's own team in full; elsewhere only new signings in the main series.
   const own = (t: (typeof s.transfers)[number]) => [t.fromOrgId, t.toOrgId].some(id => id && world.player.orgIds.includes(id));
   const moves = s.transfers.filter(t => own(t) || ['signed', 'bought-out'].includes(t.kind) && t.role === 'driver' && t.fromOrgId !== t.toOrgId && !data.series.find(x => x.id === t.seriesId)?.resultsOnly);
+  const hero = s.champions.find(c => world.player.orgIds.includes(c.orgId ?? '')) ?? s.champions[0], champion = world.orgs[hero?.orgId ?? ''];
   return {
     title: 'The ' + year + ' season',
+    stage: champion && { colours: champion.colours, car: seatOf(world, champion.id, hero.seriesId), logo: champion.id, kicker: 'Season review',
+      body: html`<p>${hero.driverId ? html`${personLink(world, hero.driverId)} and ` : none}${teamLink(world, champion.id)} won ${series(hero.seriesId)}</p>` },
     body: html`${years.length > 1 ? html`<p class="tabs">${years.map(y => html`<a href="#season/${y}"${y === year ? html` aria-current="page"` : none}>${y}</a>`)}</p>` : none}
       ${winter ? html`<p class="notice">The winter has just begun. Promotions, moves, retirements and new faces are added here until the new year. ${page.advance('To the new season', { until: 'date', date: { year: year + 1, week: 1 } })}</p>` : none}
       <section><h2>Champions</h2><table><thead><tr><th>Series</th><th>Class</th><th>Drivers’ champion</th><th>Teams’ champion</th><th>Makes’ champion</th></tr></thead><tbody>${s.champions.map(c => html`<tr class="${world.player.orgIds.includes(c.orgId ?? '') ? 'mine' : ''}"><td>${link('standings/' + c.seriesId + '/' + c.classId, series(c.seriesId))}</td><td>${data.classes.find(x => x.id === c.classId)?.name}</td>
