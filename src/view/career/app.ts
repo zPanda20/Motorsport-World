@@ -1,0 +1,254 @@
+// The career in the browser: which save is open, which page is shown, and the three ways the
+// world changes (time passes, a decision, a race). The pages themselves are in pages/.
+import { check, decide, finishRace, openRace, data } from '../../universe/api.ts';
+import type { AdvanceTo, Decision, Id, RaceOrder, RaceTicket, StopReason, Verdict, World } from '../../universe/types.ts';
+import type { SaveStore } from '../../storage/careers.ts';
+import { raceScreens } from '../raceScreens.ts';
+import { dateText, money, teamsOfPlayer } from './format.ts';
+import { html, none, type Html } from './html.ts';
+import type { ClockReply, ClockRequest } from './clock.worker.ts';
+import type { Page, Render, Ui } from './page.ts';
+import { waitingFor } from './owner.ts';
+import { pages, tabs } from './pages/index.ts';
+import { startPage } from './pages/start.ts';
+import './career.css';
+
+type Action = () => void;
+export function career(host: HTMLElement, store: SaveStore) {
+  let world: World | undefined, saveId = '';
+  let notice: { text: string; bad?: boolean; href?: string; old?: boolean } | undefined;   // shown until the player moves on
+  let busy: { text: string; halt: boolean } | undefined;
+  let actions: Action[] = [];
+  let armed = '';                                         // a button that asks once more
+  const uis = new Map<string, Ui>();
+  let clock: Worker | undefined;
+  let saving = Promise.resolve();
+
+  host.className = 'career';
+  host.innerHTML = '<header></header><main tabindex="-1"></main>';
+  const [header, main] = host.children as unknown as [HTMLElement, HTMLElement];
+  // Outside the career's own element, so that its styles never reach a race screen.
+  const raceHost = document.createElement('div');
+  raceHost.className = 'race-host';
+  raceHost.hidden = true;
+  host.after(raceHost);
+
+  const route = () => decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean);
+  const go = (to: string) => { if (location.hash === '#' + to) render(); else location.hash = to; };
+  const act = (action: Action) => actions.push(action) - 1;
+  const fail = (error: unknown) => {
+    busy = undefined;
+    notice = { text: error instanceof Error ? error.message : String(error), bad: true };
+    console.error(error);
+    render();
+  };
+
+  /** Everything that changes the world ends here: show it and save it, in that order. */
+  function commit(next: World) {
+    world = next;
+    const id = saveId;
+    saving = saving.then(async () => { if (id) await store.write(id, next); })
+      .catch(error => fail(Error('Not saved: ' + (error instanceof Error ? error.message : error))));
+  }
+
+  // ── time ──
+  function ask(request: ClockRequest, done: (reply: Extract<ClockReply, { type: 'done' }>) => void) {
+    clock ??= new Worker(new URL('./clock.worker.ts', import.meta.url), { type: 'module' });
+    clock.onerror = e => { clock?.terminate(); clock = undefined; fail(Error(e.message || 'Time could not pass')); };
+    clock.onmessage = ({ data: reply }: MessageEvent<ClockReply>) => {
+      if (reply.type === 'error') return fail(Error(reply.message));
+      if (reply.type === 'progress') {
+        if (busy) busy.text = dateText(reply.date);
+        const text = header.querySelector('.busy output');
+        if (text) text.textContent = busy?.text ?? '';
+        return;
+      }
+      busy = undefined;
+      done(reply);
+    };
+    clock.postMessage(request);
+  }
+  function pass(to: AdvanceTo) {
+    if (!world || busy) return;
+    const year = world.date.year;
+    notice = undefined;
+    busy = { text: dateText(world.date), halt: to.until !== 'next-event' };
+    render();
+    ask({ type: 'advance', world, to }, ({ world: next, stopped, ticket }) => {
+      commit(next);
+      if (stopped && !ticket) notice = { text: reasonText(next, stopped), href: hrefFor(stopped) };
+      const ended = next.history.seasons.some(s => s.year === year);
+      if (ticket) go('race/' + ticket.setup.eventId);
+      else if (stopped?.kind === 'season-end' || next.phase === 'winter' && ended) go('season/' + (next.phase === 'winter' ? next.date.year : year));
+      else render();
+    });
+  }
+
+  // ── races ──
+  async function race(eventId: Id, mode: 'calls' | 'watch' | 'staff') {
+    if (!world || busy) return;
+    const before = world;
+    const ticket = openRace(before, eventId, mode === 'calls' ? 'calls' : 'watch');
+    const event = before.calendar.find(e => e.id === eventId);
+    const finished = (next: World) => { commit(next); notice = undefined; go('result/' + eventId); };
+    const byStaff = (orders: RaceOrder[] = []) => {
+      busy = { text: 'Racing: ' + (event?.name ?? eventId), halt: false };
+      render();
+      ask({ type: 'simulate', world: before, ticket, orders }, reply => finished(reply.world));
+    };
+    if (mode === 'staff') return byStaff();
+    const load = raceScreens[ticket.screen];
+    if (!load) throw Error('This series has no race to watch yet. Let your staff run it.');
+    busy = { text: 'Race open', halt: false };
+    raceHost.hidden = false;
+    header.hidden = main.hidden = true;
+    try {
+      const exit = await (await load()).open(ticket as RaceTicket, raceHost, { data });
+      close();
+      if (exit.result) finished(finishRace(before, ticket, { ...exit.result, orders: exit.orders }));
+      else byStaff(exit.orders);
+    } catch (error) { close(); throw error; }
+    function close() {
+      busy = undefined;
+      raceHost.replaceChildren();
+      raceHost.hidden = true;
+      header.hidden = main.hidden = false;
+    }
+  }
+
+  // ── what a page may use ──
+  function button(label: string | Html, action: Action, { main: big = false, title = '', disabled = false } = {}) {
+    return html`<button data-act="${act(action)}" class="${big ? 'main' : ''}" title="${title}"${disabled || busy ? html` disabled` : none}>${label}</button>`;
+  }
+  function pageFor(w: World, name: string, args: string[]): Page {
+    const key = name;
+    if (!uis.has(key)) uis.set(key, {});
+    const ui = uis.get(key)!;
+    return {
+      world: w, data, args, ui,
+      check: decision => check(w, decision),
+      decide(label, decision: Decision, { quiet, then, confirm } = {}) {
+        // The player's own switches are always allowed.
+        const verdict: Verdict = decision.type.startsWith('player/') ? { ok: true } : check(w, decision);
+        if (!verdict.ok) return html`<span class="decision"><button disabled>${label}</button>${quiet ? none : html`<small>${verdict.reason}</small>`}</span>`;
+        const id = JSON.stringify(decision), sure = confirm && armed !== id;
+        return html`<span class="decision">${button(confirm && !sure ? confirm : label, () => {
+          if (sure) { armed = id; return render(); }
+          armed = '';
+          commit(decide(w, decision));
+          notice = { text: 'Done: ' + label };
+          if (then) go(then); else render();
+        }, { main: Boolean(confirm && !sure) })}${quiet ? none : html`<small>${[verdict.cost ? money(verdict.cost) : '', verdict.note ?? ''].filter(Boolean).join(' · ')}</small>`}</span>`;
+      },
+      advance: (label, to, options) => button(label, () => pass(to), options),
+      race: (label, id, mode, options) => button(label, () => void race(id, mode).catch(fail), options),
+      select(name, options, label) {
+        const chosen = options.some(([v]) => v === ui[name]) ? ui[name] : options[0]?.[0];
+        return html`<label class="pick"><span>${label}</span><select data-ui="${name}">${options.map(([v, text]) =>
+          html`<option value="${v}"${v === chosen ? html` selected` : none}>${text}</option>`)}</select></label>`;
+      },
+    };
+  }
+
+  // ── drawing ──
+  function head(w: World, page: Page, name: string) {
+    const teams = teamsOfPlayer(w);
+    const waiting = waitingFor(w).length;
+    const own = name === 'team' && w.player.orgIds.includes(page.args[0]);
+    const group = own ? 'mine' : tabs.find(t => t.also?.includes(name))?.id ?? name;
+    return html`<div class="bar">
+      <a class="date" href="#home"><strong>${dateText(w.date, false)}</strong><span>${w.date.year}${w.phase === 'winter' ? ' · off-season' : ''}</span></a>
+      ${teams.length ? html`<a class="purse" href="#money"><strong>${money(teams.reduce((sum, t) => sum + t.money, 0))}</strong><span>${teams.length > 1 ? teams.length + ' teams' : teams[0].name}</span></a>` : none}
+      <nav aria-label="Career">${tabs.filter(t => !t.owner || teams.length).map(t =>
+        html`<a href="#${t.id}"${group === t.id ? html` aria-current="page"` : none}>${t.name}${t.id === 'home' && waiting ? html`<b>${waiting}</b>` : none}</a>`)}</nav>
+      <div class="time">${busy ? html`<span class="busy"><output>${busy.text}</output>${busy.halt ? html`<button data-halt>Stop here</button>` : none}</span>` : html`
+        ${page.advance('Next event', { until: 'next-event' }, { main: true, title: 'Go to the next race weekend or thing that needs you' })}
+        ${page.advance('Skip ahead', { until: 'stop' }, { title: 'Let time pass until something you chose stops it' })}`}
+      </div></div>
+      ${notice ? html`<p class="notice${notice.bad ? ' bad' : ''}" role="status">${notice.text} ${notice.href ? html`<a href="#${notice.href}">Open</a>` : none}<button data-dismiss aria-label="Dismiss">×</button></p>` : none}`;
+  }
+  let shown = '';
+  function render() {
+    const [name = world ? 'home' : 'saves', ...args] = route();
+    actions = [];
+    const focus = (document.activeElement as HTMLElement | null)?.dataset?.ui;
+    if (!world || name === 'saves') {
+      header.innerHTML = notice ? String(html`<p class="notice${notice.bad ? ' bad' : ''}" role="status">${notice.text}</p>`) : '';
+      if (!uis.has('saves')) uis.set('saves', {});
+      void startPage({ host: main, store, ui: uis.get('saves')!, open, fail }).catch(fail);
+      document.title = 'Motorsport World';
+      shown = 'saves';
+      return;
+    }
+    const known = Object.hasOwn(pages, name) ? name : 'home';
+    const page = pageFor(world, known, args);
+    let view;
+    try { view = (pages[known] as Render)(page); }
+    catch (error) {
+      console.error(error);
+      view = { title: 'This page failed', body: html`<p class="empty">${error instanceof Error ? error.message : String(error)}</p>` };
+    }
+    header.innerHTML = String(head(world, page, known));
+    if (notice) notice.old = true;
+    main.innerHTML = String(html`<h1>${view.title}</h1>${view.body}`);
+    main.inert = Boolean(busy);
+    document.title = view.title + ' · Motorsport World';
+    const now = known + '/' + args.join('/');
+    if (now !== shown) { scrollTo(0, 0); shown = now; }
+    else if (focus) {
+      const field = main.querySelector<HTMLInputElement>('[data-ui="' + CSS.escape(focus) + '"]');
+      field?.focus();
+      if (field instanceof HTMLInputElement && (field.type === 'text' || field.type === 'search')) field.setSelectionRange?.(field.value.length, field.value.length);
+    }
+  }
+  async function open(id: string, loaded?: World) {
+    await saving;
+    world = loaded ?? await store.load(id);
+    saveId = id;
+    notice = undefined;
+    uis.clear();
+    go('home');
+  }
+
+  host.addEventListener('click', e => {
+    const target = (e.target as HTMLElement).closest<HTMLElement>('button,tr[data-set]');
+    if (!target || (e.target as HTMLElement).closest('a')) return;
+    if (target.dataset.halt !== undefined) return clock?.postMessage({ type: 'halt' } satisfies ClockRequest);
+    if (target.dataset.dismiss !== undefined) { notice = undefined; return render(); }
+    if (target.dataset.set) {
+      const [key, ...value] = target.dataset.set.split('=');
+      uis.get(route()[0] ?? 'home')![key] = value.join('=');
+      return render();
+    }
+    const action = target.dataset.act;
+    if (action !== undefined) try { actions[Number(action)]?.(); } catch (error) { fail(error); }
+  });
+  host.addEventListener('input', e => {
+    const field = e.target as HTMLInputElement | HTMLSelectElement;
+    if (!field.dataset.ui || !world || shown === 'saves') return;
+    uis.get(route()[0] ?? 'home')![field.dataset.ui] = field instanceof HTMLInputElement && field.type === 'checkbox' ? (field.checked ? '1' : '') : field.value;
+    render();
+  });
+  addEventListener('hashchange', () => { armed = ''; if (notice?.old) notice = undefined; render(); });
+  // Closing the tab while a save is on its way would lose the last step.
+  let pending = 0;
+  const write = store.write.bind(store);
+  store.write = async (...args) => { pending++; try { return await write(...args); } finally { pending--; } };
+  addEventListener('beforeunload', e => { if (pending) e.preventDefault(); });
+  render();
+}
+
+export function reasonText(world: World, stop: StopReason): string {
+  if (stop.text) return stop.text;
+  const event = stop.eventId && world.calendar.find(e => e.id === stop.eventId);
+  const names: Record<StopReason['kind'], string> = {
+    'my-race': 'Your team races this week', 'crown-jewel': 'A crown jewel race is up', 'contract-expiring': 'A contract is about to end',
+    offer: 'You have an offer', injury: 'A driver is injured', 'rule-change': 'A series changes its rules', 'season-end': 'The season is over',
+    'money-low': 'A team is running out of money', promotion: 'Promotion is on offer', date: 'Here is the date you picked', event: 'Next event', decision: 'A decision is waiting',
+  };
+  return names[stop.kind] + (event ? ': ' + event.name : '');
+}
+function hrefFor(stop: StopReason) {
+  return stop.kind === 'my-race' || stop.kind === 'crown-jewel' || stop.kind === 'event' ? stop.eventId && 'result/' + stop.eventId
+    : stop.kind === 'season-end' ? 'season/' + stop.date.year : stop.kind === 'date' ? undefined : 'home';
+}
