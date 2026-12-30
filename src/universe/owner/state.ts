@@ -18,7 +18,9 @@ export function peek(w: World): OwnerState {
 /** The season a decision made now is for: in the winter that is the coming one. */
 export const season = (w: World) => w.phase === 'winter' ? w.date.year + 1 : w.date.year;
 export const thousands = (n: number) => Math.round(n);
-export const money = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(n % 1000 ? 1 : 0)}m` : `${Math.round(n)}k`;
+/** Money as the screens write it: $850k, $1.25m, $17.5m, $120m. `n` is in thousands. */
+export const money = (n: number) => { const a = Math.abs(Math.round(n)), sign = n < 0 ? '-' : '';
+  return a < 1000 ? `${sign}$${a}k` : `${sign}$${(a / 1000).toFixed(a < 10000 ? 2 : a < 100000 ? 1 : 0)}m`; };
 export const weeksOn = (d: WorldDate, n: number): WorldDate => { const w = d.week + n; return w > 52 ? { year: d.year + 1, week: w - 52 } : { year: d.year, week: w }; };
 export const reached = (now: WorldDate, d: WorldDate) => now.year > d.year || (now.year === d.year && now.week >= d.week);
 

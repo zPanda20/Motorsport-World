@@ -1,7 +1,7 @@
 // The team's books: what a season brings in and costs, and the budget under three headings.
 import type { Id, World, WorldData } from '../types.ts';
 import type { Heading, MoneyLine, MoneyView } from './types.ts';
-import { contractsOf, def, entriesOf, peek, season } from './state.ts';
+import { contractsOf, def, entriesOf, money, peek, season } from './state.ts';
 import { effectsOn } from '../effects.ts';
 
 const HEADING: Partial<Record<MoneyLine['key'], Heading>> = { 'driver-pay': 'drivers', buyouts: 'drivers', 'staff-pay': 'staff', cars: 'car', upgrades: 'car', fees: 'car' };
@@ -62,7 +62,7 @@ export function overBudget(w: World, d: WorldData, orgId: Id, heading: Heading, 
   if (!b || b.year !== year || amount <= 0) return null;
   const left = books(w, d, orgId, year).budget[heading].left;
   const name = { drivers: 'drivers', car: 'car', staff: 'staff' }[heading];
-  return amount > left ? `That is ${Math.round(amount - left).toLocaleString('en')}k over the ${name} budget for ${year}. Move money in the budget first.` : null;
+  return amount > left ? `That is ${money(amount - left)} over the ${name} budget for ${year}. Move money in the budget first.` : null;
 }
 /** What the team can expect to have to spend in a season: money now plus what is still to come in. */
 export function spendable(w: World, d: WorldData, orgId: Id, year = season(w)): number {

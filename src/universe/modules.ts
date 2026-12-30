@@ -3,8 +3,10 @@
 import type { WorldModule } from './types.ts';
 import { tiers } from './tiers/index.ts';
 import { ownerModule } from './owner/index.ts';
+import { rallyxModule } from '../series/rallyx/module.ts';
 
 export const modules: WorldModule[] = [
   tiers,
   ownerModule,   // after tiers
+  rallyxModule,  // RallyX's own teams and drivers when it opens, and what its races need to know
 ];
