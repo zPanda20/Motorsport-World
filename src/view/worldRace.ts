@@ -1,0 +1,57 @@
+// What the viewer shows for a race of the alpha world, by SeriesDef.runner. Each racing lane adds its own line.
+// `trial` is what src/view/race.ts reads in place of a trial from the address bar; `field` is the cars in start order.
+import type { TrackDef } from 'race-manager-3d-engine';
+import type { RaceSetup } from '../universe/types.ts';
+import { fieldOf, loadOpenLayout } from '../race/open.ts';
+import { openClasses, openEras } from '../rules/open.ts';
+import { stockTracks } from '../race/stockTracks.ts';
+import { layouts } from '../race/catalogue.ts';
+import type { RaceCar } from 'race-manager-3d-engine/render';
+
+export type WorldView = {
+  /** `format` picks the viewer's branch: 'stock' is its Gen 4 one, 'open' the plain single-class one. */
+  trial: { format: 'stock' | 'open'; track: string; laps: number; seed: number; cautions?: boolean; overtime?: boolean };
+  title: string; trackName: string;
+  /** Who the heights of the circuit come from. */
+  credit: string;
+  field: { seed: number; laps: number; weather: string; entries: ViewEntry[] };
+  layout(): Promise<TrackDef>;
+  cars(): Promise<RaceCar[]>;
+};
+export type ViewEntry = {
+  entryId: string; classId: string; model: string; make: string; teamName: string; livery?: string;
+  org: string; car: number; colours: [string, string];
+  driver: { id: string; name: string; code: string; number: number; team: string };
+};
+
+const NAMES: Record<string, string> = { monaco: 'Monaco', hockenheim: 'Hockenheim' };
+
+function open(setup: RaceSetup): WorldView {
+  const field = fieldOf(setup);
+  const { kind, layout, laps, cautions, overtime } = field.plan;
+  const oval = layout.endsWith('-oval');
+  // The picture's own names: the class decides the loader, the model the file.
+  const entries: ViewEntry[] = field.entries.map(e => ({
+    ...e, classId: kind.cls,
+    model: kind.cls === 'stock' ? e.model.split('/').pop()! : kind.era + (kind.cls === 'r500' ? (oval ? '-oval' : '-road') : ''),
+    make: e.make[0].toUpperCase() + e.make.slice(1),
+  }));
+  return {
+    trial: kind.cls === 'stock' ? { format: 'stock', track: layout, laps, seed: setup.seed, cautions, overtime }
+      : { format: 'open', track: layout, laps, seed: setup.seed },
+    title: kind.cls === 'stock' ? 'Gen 4' : openClasses[kind.cls] + ' · ' + openEras[kind.era],
+    trackName: (stockTracks as Record<string, string>)[layout] ?? (layouts as Record<string, readonly [string, string]>)[layout]?.[0] ?? NAMES[layout] ?? layout,
+    credit: (layouts as Record<string, readonly [string, string]>)[layout]?.[1] ?? 'USGS',
+    field: { seed: setup.seed, laps, weather: 'dry', entries },
+    layout: async () => {
+      const def = await loadOpenLayout(layout);
+      // Monaco comes from a later revision of Parc Fermé than the other circuits, with its cameras beside it.
+      return layout === 'monaco' ? { ...def, cameras: (await import('../../content/generated/parc-ferme-gen4/tracks/cameras/monaco.json')).default } as unknown as TrackDef : def;
+    },
+    cars: async () => (await import('./openCars.ts')).loadOpenField(entries, kind.cls === 'stock' ? null : kind.era),
+  };
+}
+
+export const worldViews: Record<string, (setup: RaceSetup) => WorldView> = {
+  gp1: open, r500: open, stock: open,
+};

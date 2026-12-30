@@ -17,13 +17,15 @@ export type RaceSummary = {
   checksum: string;
   traffic?: TrafficStats;
   classification: (CarResult & { entryId: string; driverId: string })[];
+  /** A race of the alpha world: its result as the world takes it. */
+  world?: import('../universe/types.ts').RaceResult;
 };
 
 // The worker never receives camera or playback controls. Tick demand is absolute.
 export type WorkerRequest =
-  | { type: 'init'; strategy: boolean; ref?: SessionRef; trial?: string; overlap?: RoundRef }
+  | { type: 'init'; strategy: boolean; ref?: SessionRef; trial?: string; overlap?: RoundRef; world?: { runner: string; setup: import('../universe/types.ts').RaceSetup } }
   | { type: 'start'; team: Model | null }
-  | { type: 'advance'; tick: number; orders: Order[] };
+  | { type: 'advance'; tick: number; orders: Order[]; calls?: import('../universe/types.ts').RaceOrder[] };
 export type WorkerReply =
   | { type: 'ready'; info: TimelineInfo; frame: Float32Array }
   | { type: 'frames'; frames: { tick: number; frame: Float32Array }[]; events: RaceEvent[];
