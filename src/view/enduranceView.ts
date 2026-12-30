@@ -28,6 +28,7 @@ export function enduranceView(setup: RaceSetup): WorldView {
     trial: { format: 'open', track: layout, laps, seed: setup.seed },
     title: (mixed ? TITLE[era === 'lmp900' ? 'lmp900' : 'lmp1'] : TITLE[classes[0] as keyof typeof TITLE]) + (era === 'lmp900' ? '' : ' · ' + stages[era]),
     trackName: name, credit,
+    classes,
     field: { seed: setup.seed, laps, weather: 'dry', entries },
     layout: () => loadEnduranceLayout(layout, cars),
     cars: async () => {

@@ -13,6 +13,8 @@ export type WorldView = {
   /** `format` picks the viewer's branch: 'stock' is its Gen 4 one, 'open' the plain single-class one. */
   trial: { format: 'stock' | 'open'; track: string; laps: number; seed: number; cautions?: boolean; overtime?: boolean };
   title: string; trackName: string;
+  /** The classes of a race with more than one, quickest first: the timing can then show one of them. */
+  classes?: string[];
   /** Who the heights of the circuit come from. */
   credit: string;
   field: { seed: number; laps: number; weather: string; entries: ViewEntry[] };
