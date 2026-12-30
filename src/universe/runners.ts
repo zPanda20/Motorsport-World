@@ -1,8 +1,10 @@
 // Background race runners by id (SeriesDef.runner). Each racing lane adds its own, one line each.
 // A series whose runner is missing or says it cannot run a setup falls back to `quick`.
 import type { Runner } from './types.ts';
+import { rallyxRunner } from '../series/rallyx/runner.ts';
 import { voltxRunner } from '../series/voltx/runner.ts';
 
 export const runners: Runner[] = [
+  rallyxRunner,
   voltxRunner,
 ];
