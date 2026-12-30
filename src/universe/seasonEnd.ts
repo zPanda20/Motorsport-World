@@ -3,7 +3,7 @@
 import type { Ctx, Entry, Id, Org, RulesCycleDef, SeasonRecord, SeasonSummary, SeriesDef, World, WorldData } from './types.ts';
 import { addEntry, addOrg, addPerson, covers, cycleOf, endContract, makesIn, modelFor, planOf, removeEntry, salaryFor, seriesDef } from './build.ts';
 import { backing, byPrestige, carCosts, coreOf, entriesIn, entriesOfOrg, fillClass, fillSeats, fillStaff, isPlayers, setSupport, supportFor } from './core.ts';
-import { effectsOn } from './effects.ts';
+import { activeEffects, effectsOn } from './effects.ts';
 import { refreshRatings, valueOf } from './people.ts';
 import { factoryNames } from './data/teams.ts';
 import { buildCalendar } from './calendar.ts';
@@ -55,21 +55,26 @@ function settle(world: World, ctx: Ctx) {
   const data = ctx.data, year = world.date.year;
   const place = (orgId: Id, seriesId: Id) => { const p = world.standings.filter(s => s.seriesId === seriesId).map(s => s.teams.findIndex(t => t.id === orgId) + 1).filter(n => n > 0); return p.length ? Math.min(...p) : 0; };
   const wins = (orgId: Id, seriesId: Id) => world.standings.filter(s => s.seriesId === seriesId).reduce((n, s) => n + (s.teams.find(t => t.id === orgId)?.wins ?? 0), 0);
+  const effects = activeEffects(world);
+  const dealsOf = new Map<Id, typeof world.deals[string][]>(), paid = new Map<Id, number>();
+  for (const deal of Object.values(world.deals)) {
+    const holder = deal.holder.kind === 'org' ? deal.holder.id : deal.holder.kind === 'entry' ? world.entries[deal.holder.id]?.orgId : undefined;
+    if (holder && deal.from <= year && deal.until >= year) dealsOf.set(holder, [...(dealsOf.get(holder) ?? []), deal]);
+  }
+  for (const c of Object.values(world.contracts)) if (!c.guest && c.from <= year && c.until >= year && (!c.ended || c.ended.year >= year)) paid.set(c.orgId, (paid.get(c.orgId) ?? 0) + c.salary);
   for (const org of Object.values(world.orgs)) {
     if (org.folded) continue;
-    const income = effectsOn(world, { kind: 'org', id: org.id }, 'income').mul, cost = effectsOn(world, { kind: 'org', id: org.id }, 'cost').mul;
+    const income = effectsOn(world, { kind: 'org', id: org.id }, 'income', effects).mul, cost = effectsOn(world, { kind: 'org', id: org.id }, 'cost', effects).mul;
     let delta = 0;
-    for (const deal of Object.values(world.deals)) {
-      const holder = deal.holder.kind === 'org' ? deal.holder.id : deal.holder.kind === 'entry' ? world.entries[deal.holder.id]?.orgId : undefined;
-      if (holder !== org.id || deal.from > year || deal.until < year) continue;
+    for (const deal of dealsOf.get(org.id) ?? []) {
       delta += deal.pay > 0 ? deal.pay * income : deal.pay * cost;
       for (const g of deal.goals ?? []) {
         const met = g.kind === 'wins' ? wins(org.id, g.seriesId) >= g.value : g.kind === 'title' ? place(org.id, g.seriesId) === 1 : (place(org.id, g.seriesId) || 999) <= g.value;
         if (met) delta += g.bonus * income;
       }
     }
-    for (const c of Object.values(world.contracts)) if (c.orgId === org.id && !c.guest && c.from <= year && c.until >= year && (!c.ended || c.ended.year >= year)) delta -= c.salary * cost;
-    for (const e of entriesOfOrg(world, org.id)) delta -= seriesDef(data, e.seriesId).money.carCost * effectsOn(world, { kind: 'entry', id: e.id }, 'carCost').mul * effectsOn(world, { kind: 'org', id: org.id }, 'carCost').mul * cost;
+    delta -= (paid.get(org.id) ?? 0) * cost;
+    for (const e of entriesOfOrg(world, org.id)) delta -= seriesDef(data, e.seriesId).money.carCost * effectsOn(world, { kind: 'entry', id: e.id }, 'carCost', effects).mul * effectsOn(world, { kind: 'org', id: org.id }, 'carCost', effects).mul * cost;
     org.money = Math.round(org.money + delta);
   }
 }
@@ -397,6 +402,9 @@ export function rollover(world: World, ctx: Ctx) {
     if (event?.crown || race.setup.entries.some(e => e.player) || race.result.orders.length) world.history.races[id] = race;
   }
   world.races = {}; world.standings = [];
+  // Contracts that ended before this season are history now: the transfer list keeps who went where.
+  for (const c of Object.values(world.contracts)) if ((c.ended && c.ended.year < year) || c.until < year - 1) delete world.contracts[c.id];
+  for (const d of Object.values(world.deals)) if (d.until < year - 1) delete world.deals[d.id];
   world.news = world.news.filter(n => n.weight > 1 || n.date.year >= year);
   world.inbox = world.inbox.filter(i => !i.answered && (!i.expires || i.expires.year >= next));
   core.asked = []; core.oneOffs = {};
