@@ -209,7 +209,7 @@ export function winterRules(world: World, ctx: Ctx) {
         summary.rules.push({ seriesId: def.id, cycleId: def.cycles[0].id, year: next, kind: 'opens' });
         openSeries(world, ctx, def, summary);
         ctx.news({ type: 'series/opens', weight: 3, refs: { seriesId: def.id }, values: { year: next } });
-        if (world.player.follows.length && !def.resultsOnly && (def.kind === 'single' || def.kind === 'world') && !world.player.follows.includes(def.id)) world.player.follows.push(def.id);
+        if (world.player.mode !== 'owner' && world.player.follows.length && !def.resultsOnly && (def.kind === 'single' || def.kind === 'world') && !world.player.follows.includes(def.id)) world.player.follows.push(def.id);
         core.pending.push({ kind: 'rule-change', date: { ...world.date }, text: def.name + ' starts in ' + next });
       } else if (opens - next === 2 && !told.has(key)) {
         told.add(key);
@@ -400,9 +400,13 @@ export function rollover(world: World, ctx: Ctx) {
   }
   // Put the season away: every race keeps its rows, crown jewels and the player's races stay whole.
   for (const [id, race] of Object.entries(world.races)) {
-    world.history.results[id] = race.result.rows;
     const event = world.calendar.find(e => e.id === race.setup.eventId);
     if (event?.crown || race.setup.entries.some(e => e.player) || race.result.orders.length) world.history.races[id] = race;
+    // The rest keep short rows: who finished where, with whom, how far. That is most of a save's size.
+    else world.history.results[id] = race.result.rows.map(r => ({
+      entryId: r.entryId, classId: r.classId, driverIds: r.driverIds, position: r.position, classPosition: r.classPosition,
+      status: r.status, laps: r.laps, timeMs: r.timeMs, ...(r.reason ? { reason: r.reason } : {}),
+    }));
   }
   world.races = {}; world.standings = [];
   // Contracts that ended before this season are history now: the transfer list keeps who went where.

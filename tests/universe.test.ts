@@ -12,6 +12,8 @@ const watcher = (seed: number): World => {
   for (const k of Object.keys(w.player.stops) as (keyof World['player']['stops'])[]) w.player.stops[k] = false;
   return w;
 };
+// A save is JSON, so worlds are compared as JSON: keys without a value don't count.
+const plain = (w: World): World => JSON.parse(JSON.stringify(w));
 const to = (w: World, year: number, week: number) => advanceNow(w, { until: 'date', date: { year, week } }).world;
 
 test('a new world has every early 2000s series with a full grid, drivers in every seat and a calendar', () => {
@@ -72,15 +74,17 @@ test('the same seed gives the same world, and a save reloads and carries on iden
   const mid = to(watcher(3), 2000, 26);
   const info = await store.create('Halfway', mid);
   const loaded = await store.load(info.id);
-  assert.deepEqual(loaded, mid);
-  assert.deepEqual(to(loaded, 2001, 30), a);
+  assert.deepEqual(plain(loaded), plain(mid));
+  // Only the count of steps differs: two advances against one.
+  assert.deepEqual({ ...plain(to(loaded, 2001, 30)), revision: 0 }, { ...plain(a), revision: 0 });
   // A stale tab can't overwrite a newer save, and a save from a newer game is refused.
-  await store.write(info.id, a);
+  const later = to(a, 2001, 31);
+  await store.write(info.id, later);
   await assert.rejects(store.write(info.id, mid), /newer state/);
   assert.throws(() => upgrade({ ...toSave('x', mid), version: 99 }), /newer version/);
   assert.equal((await store.list())[0].year, 2001);
   const file = await store.exportFile(info.id);
-  assert.equal((await store.importFile(JSON.parse(JSON.stringify(file)))).revision, a.revision);
+  assert.equal((await store.importFile(JSON.parse(JSON.stringify(file)))).revision, later.revision);
 });
 
 test('a season ends with champions, records, money, retirements and rookies, and the next one starts', () => {
@@ -109,6 +113,7 @@ test('an owner is stopped at their race, can make calls or let staff run it, and
   let w = sampleWorld('new');
   assert.deepEqual(w.player.orgIds, ['kingswood-motorsport']);
   assert.ok(calendarView(w, data).some(e => e.mine));
+  assert.deepEqual([...w.player.follows].sort(), ['endurance-world', 'gp1']);
   const first = await advance(w, { until: 'next-event' });
   assert.equal(first.stopped.kind, 'my-race');
   const ticket = first.ticket!;
@@ -144,6 +149,9 @@ test('decisions go through one door', () => {
   assert.equal(w.player.stops['my-race'], true);
   assert.equal(off.revision, w.revision + 1);
   assert.equal(check(w, { type: 'no/such-thing' }).ok, false);
+  // A check never writes: it works on a frozen world.
+  const frozen = structuredClone(w); (function freeze(o: unknown): void { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(freeze); } })(frozen);
+  assert.deepEqual(check(frozen, { type: 'player/follow', seriesId: 'trucks', on: true }), { ok: true });
   assert.throws(() => decide(w, { type: 'no/such-thing' }));
   assert.ok(decide(w, { type: 'player/follow', seriesId: 'trucks', on: true }).player.follows.includes('trucks'));
 });

@@ -171,3 +171,9 @@ export function signStaff(world: World, ctx: Ctx, o: { personId: Id; orgId: Id; 
   world.history.transfers.push({ date: { ...world.date }, personId: person.id, role: o.role, ...(before ? { fromOrgId: before.orgId } : {}), toOrgId: o.orgId, kind: 'signed' });
   return contract;
 }
+
+/** An owner follows every series a team of theirs races in: called after anything that can add one. */
+export function followOwn(world: World): void {
+  if (!world.player.orgIds.length) return;
+  for (const e of Object.values(world.entries)) if (world.player.orgIds.includes(e.orgId) && !world.player.follows.includes(e.seriesId)) world.player.follows.push(e.seriesId);
+}
