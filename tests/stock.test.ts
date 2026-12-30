@@ -10,7 +10,8 @@ import { FUEL } from '../content/generated/parc-ferme-gen4/config/ovals.ts';
 test('only Gen 4 trials admit the oval catalogue, each with matched cameras', () => {
   const query = 'stock=race&format=stock&seed=27&laps=12&track=';
   const parse = (s: string) => parseExhibition(new URLSearchParams(s));
-  const pins = Object.keys(sources.sha256).filter(k => /^parc-ferme-gen4\/tracks\/[^/]+\.json$/.test(k));
+  const pins = Object.keys(sources.sha256).filter(k => /^parc-ferme-gen4\/tracks\/[^/]+\.json$/.test(k))
+    .filter(k => !k.endsWith('/monaco.json')); // Monaco is pinned from the same commit for GP1, not for the stock cars
   assert.equal(pins.length, 14);
   for (const id of Object.keys(stockTracks)) {
     assert.equal(parse(query + id).track, id);

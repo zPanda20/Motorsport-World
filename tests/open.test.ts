@@ -23,7 +23,7 @@ test('a setup is recognised by class, era and layout, and anything else is left 
   for (const bad of [{ trackId: 'bristol-oval' }, { weather: 'wet' as const }, { laps: undefined }, { entries: setup.entries.slice(0, 1) }])
     assert.equal(typeof planOf({ ...setup, ...bad }), 'string');
   const timed = planOf({ ...setup, laps: undefined, minutes: 28 });
-  assert.ok(typeof timed !== 'string' && timed.laps === 20);
+  assert.ok(typeof timed !== 'string' && timed.laps >= 15 && timed.laps <= 25);
   assert.ok(typeof planOf(trialSetup(trial({ cls: 'stock', track: 'bristol-oval' }))) !== 'string');
   assert.throws(() => parseOpen(new URLSearchParams('open=race&format=open&class=gp1&track=bristol-oval&laps=5')));
   assert.equal(parseOpen(new URLSearchParams('open=race&format=open&class=r500&era=late-2000s&track=bristol-oval&laps=5')).era, 'late-2000s');

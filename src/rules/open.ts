@@ -1,6 +1,7 @@
 import type { RulesPlugin, TrackDef } from 'race-manager-3d-engine';
 import { openWheel, type OpenWheelCar, type OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
-import { planRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/pits.ts';
+import { bestStrategies, planRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/pits.ts';
+import { range } from '../../content/generated/parc-ferme-gen4/rules/openwheel/ovals.ts';
 import type { Tuning } from '../../content/generated/parc-ferme-gen4/rules/openwheel/tuning.ts';
 import { OVAL_GRIP } from '../../content/generated/parc-ferme-gen4/config/ovals.ts';
 import { BATTLES } from '../../content/generated/parc-ferme-gen4/config/battles.ts';
@@ -67,6 +68,24 @@ export function trimFor(track: Pick<TrackDef, 'id'>, lapMetres: number): Trim {
 const TYRE_RACE = 20;
 export const wearScale = (laps: number) => Math.min(1, TYRE_RACE / laps);
 
+/** On an oval a stint is no longer than this, so that the tank lasts with laps to spare. */
+const OVAL_STINT = 24;
+
+/** Every stop of a race: one of the three best plans, or on an oval even stints that the tank allows. */
+function crewPlan(track: Parameters<typeof planRace>[0], laps: number, wear: number, rng: () => number) {
+  const best = bestStrategies(track, laps, 3, undefined, wear);
+  const pick = best[Math.floor(rng() * rng() * best.length)] ?? best[0]!;
+  const shift = Math.floor(rng() * 3) - 1;
+  if (range(track) === Infinity) return pick;
+  const stints = Math.max(pick.stops.length + 1, Math.ceil(laps / OVAL_STINT));
+  const tyres = [...pick.stops.map(stop => stop.tyre), pick.start];
+  const stops = Array.from({ length: stints - 1 }, (_, i) => ({
+    lap: Math.max(1, Math.min(laps - 1, Math.round(((i + 1) * laps) / stints) + shift)),
+    tyre: tyres[Math.min(i, tyres.length - 1)]!,
+  }));
+  return { start: pick.start, stops };
+}
+
 export type OpenRules = RulesPlugin<OpenWheelCar, OpenWheelRace> & { tuning: Tuning };
 
 export function openRules(cls: OpenClass, era: OpenEra, trim: Trim, override: Partial<Numbers> = {}): OpenRules {
@@ -83,12 +102,12 @@ export function openRules(cls: OpenClass, era: OpenEra, trim: Trim, override: Pa
     setupCar(ctx) {
       const car = openWheel.setupCar(ctx);
       const { ext } = car;
-      const scale = wearScale(ctx.setup.laps);
-      if (scale < 1) {
-        ext.wearing *= scale;
-        // The crew's plan was made for tyres that wear faster. Make it again.
-        if (!ctx.entry.calls) Object.assign(ext, planRace(ctx.track, ctx.setup, null, ctx.rng, ext.wearing));
-      }
+      const { laps } = ctx.setup;
+      const scale = wearScale(laps);
+      ext.wearing *= scale;
+      // The crew fixes every stop before the start, as a player would. Parc Fermé's crews plan one stop
+      // at a time and bring it forward for worn tyres, which in a long race means a stop every few laps.
+      if (!ctx.entry.calls) Object.assign(ext, planRace(ctx.track, ctx.setup, crewPlan(ctx.track, laps, scale, ctx.rng), ctx.rng, ext.wearing));
       const pace = (ctx.entry as { pace?: number }).pace ?? 1;
       if (pace !== 1) {
         car.pace.asphalt *= pace;
