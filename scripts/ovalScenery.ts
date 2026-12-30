@@ -38,7 +38,7 @@ export async function prepareOvalScenery() {
   ].join('\n'));
   await adapt('scenery', source => [
     "import * as THREE from 'three';",
-    "import { roadLift, type Track } from 'stock-engine';",
+    "import { roadLift, type Track } from 'race-manager-3d-engine';",
     part(source, 'const KERB_LENGTH', '/** Stretches'),
     part(source, 'const ROAD =', 'export interface Scenery'),
     part(source, 'type Edge =').replace('function band(', 'export function band(')

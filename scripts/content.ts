@@ -23,10 +23,12 @@ const upstream = (repo: string) => repo === 'parc-ferme-gen4' ? 'parc-ferme' : r
 // Retain Imola and Surfers Paradise maps. Monaco is outside this catalogue.
 function adapt(key: string, bytes: Buffer) {
   if (!key.endsWith('.ts')) return bytes;
-  // Gen 4 uses the matching v0.7 engine in isolation. Keep strategy types
+  // VoltX's files are used as they are: it is built on engine 0.6 and runs the same on 0.7 (docs/voltx.md).
+  if (key.startsWith('voltx/')) return bytes;
+  // Gen 4 sources are a second copy of the rules, at their own revision. Keep strategy types
   // and constants, omitting the validator that eagerly imports the full PF calendar.
   if (key.startsWith('parc-ferme-gen4/')) {
-    let source = bytes.toString().replaceAll("'race-manager-3d-engine", "'stock-engine");
+    let source = bytes.toString();
     // These are 5–25 lap sprints. Use one consistent stock tank for starting
     // fuel, cornering load, range checks and repairs, including a push lap.
     if (key.endsWith('/config/ovals.ts')) {

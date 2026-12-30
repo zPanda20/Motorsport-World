@@ -1,3 +1,4 @@
+import type { DriveTarget } from 'race-manager-3d-engine';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TICK_RATE } from 'race-manager-3d-engine';
@@ -35,7 +36,7 @@ test('only cars approaching or passing a hazard slow under local yellows, includ
   assert.equal(cars[1].passSide, 0);
   assert.equal(cars[1].ext.blue, 0);
   assert.equal(cars[2].passSide, 1);
-  const target = { v: 77, d: 1, follow: true };
+  const target = { v: 77, d: 1, follow: true } as DriveTarget;
   rules.drive!(race, race.cars[1], target);
   assert.equal(target.v, 120 / 3.6);
   cars[0].off = 0;
@@ -53,7 +54,7 @@ test('an obstruction escalates to full yellow then a safety car and a controlled
   assert.equal(at(13), 3);
   assert.equal(race.state.signals[2], 3);
   const rules = raceControl('auto');
-  const target = { v: 70, d: 1, follow: true };
+  const target = { v: 70, d: 1, follow: true } as DriveTarget;
   rules.drive!(race, race.cars[2], target);
   assert.equal(target.v, 80 / 3.6);
   assert.equal(at(17), 4);
@@ -89,7 +90,7 @@ test('a pile-up at rest across the timing line deploys immediately and lapped ca
   assert.equal(race.state.leader, 2);
   const gt = race.cars[2];
   race.state.distance = race.lapLength * 2 + gt.s + 18;
-  const target = { v: 80, d: 0, follow: true };
+  const target = { v: 80, d: 0, follow: true } as DriveTarget;
   raceControl('auto').drive!(race, gt, target);
   assert.equal(target.v, 26);
 });
@@ -103,7 +104,7 @@ test('local warning leaves battles beyond the approach unaffected', () => {
   cars[1].s = 600;
   at(11);
   assert.equal(race.state.signals[1], 6);
-  const target = { v: 90, d: 0, follow: true };
+  const target = { v: 90, d: 0, follow: true } as DriveTarget;
   raceControl('auto').drive!(race, race.cars[1], target);
   assert.ok(target.v < 90 && target.v > 120 / 3.6);
 });

@@ -2,7 +2,8 @@
 // uses the same decisions. One line in ../modules.ts adds it to the world.
 import type { Ctx, Decision, Verdict, World, WorldModule } from '../types.ts';
 import { OWNER, type OwnerDecision, type SetBudget } from './types.ts';
-import { st, season, isPlayers } from './state.ts';
+import { st, season, isPlayers, money } from './state.ts';
+import { aiDevelopPlans } from './policy.ts';
 import { books, spendable } from './books.ts';
 import { buyTeam, enterSeries, foundTeam, leaveNow, leaveSeries, no, setCars, type Step } from './teams.ts';
 import { moveDriver, offerDriver, offerStaff, release, renew, syncStaff } from './contracts.ts';
@@ -17,10 +18,10 @@ function setBudget(w: World, d: Ctx['data'], x: SetBudget): Step {
   if (parts.some(n => !Number.isFinite(n) || n < 0)) return no('Each heading needs an amount of 0 or more');
   const year = season(w), v = books(w, d, org.id, year);
   for (const h of ['drivers', 'car', 'staff'] as const) if (x[h] < v.budget[h].committed)
-    return no(`${v.budget[h].committed.toLocaleString('en')}k is already committed to ${h === 'car' ? 'the car' : h} in ${year}`);
+    return no(`${money(v.budget[h].committed)} is already committed to ${h === 'car' ? 'the car' : h} in ${year}`);
   const spent = -v.lines.reduce((n, l) => n + Math.min(0, l.soFar), 0), can = spendable(w, d, org.id, year) + spent, total = parts.reduce((a, b) => a + b, 0);
-  if (total > can) return no(`That is ${Math.round(total - can).toLocaleString('en')}k more than the team can expect to have in ${year} (${Math.round(can).toLocaleString('en')}k)`);
-  return { verdict: { ok: true, cost: 0, note: `${Math.round(can - total).toLocaleString('en')}k is left unplanned` }, run: () => {
+  if (total > can) return no(`That is ${money(total - can)} more than the team can expect to have in ${year} (${money(can)})`);
+  return { verdict: { ok: true, cost: 0, note: `${money(can - total)} is left unplanned` }, run: () => {
     st(w).budgets[org.id] = { year, drivers: Math.round(x.drivers), car: Math.round(x.car), staff: Math.round(x.staff) };
   } };
 }
@@ -57,6 +58,15 @@ for (const type of TYPES) {
   };
 }
 
+/** Every AI team with cars develops them where its series allows, three times a season and once in the winter. */
+function aiDevelop(w: World, ctx: Ctx) {
+  for (const x of aiDevelopPlans(w, ctx.data)) {
+    if (x.type !== 'owner/develop') continue;
+    const step = develop(w, ctx.data, x);
+    if (step.verdict.ok) step.run?.(ctx);
+  }
+}
+
 export const ownerModule: WorldModule = {
   id: OWNER,
   init(w, ctx) { st(w); syncStaff(w); for (const id of w.player.orgIds) makeOffers(w, ctx.data, id, ctx); },
@@ -78,11 +88,13 @@ export const ownerModule: WorldModule = {
     }
     creditCrown(w, event, result);
   },
-  week(w, ctx) { fitUpgrades(w, ctx.data, ctx); expireOffers(w); },
+  week(w, ctx) { fitUpgrades(w, ctx.data, ctx); expireOffers(w); if (w.phase !== 'winter' && [8, 20, 32].includes(w.date.week)) aiDevelop(w, ctx); },
   seasonEnd(w, summary) { judge(w, summary.year); },
-  winter(w, _summary, ctx) { leaveNow(w, ctx); for (const id of w.player.orgIds) makeOffers(w, ctx.data, id, ctx); },
+  winter(w, _summary, ctx) { leaveNow(w, ctx); for (const id of w.player.orgIds) makeOffers(w, ctx.data, id, ctx); aiDevelop(w, ctx); },
   check, apply,
 };
 
 export * from './types.ts';
 export * as ownerViews from './views.ts';
+export { ownerText } from './text.ts';
+export { plan as ownerPlan, aiDevelopPlans } from './policy.ts';

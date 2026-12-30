@@ -18,7 +18,9 @@ export function peek(w: World): OwnerState {
 /** The season a decision made now is for: in the winter that is the coming one. */
 export const season = (w: World) => w.phase === 'winter' ? w.date.year + 1 : w.date.year;
 export const thousands = (n: number) => Math.round(n);
-export const money = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(n % 1000 ? 1 : 0)}m` : `${Math.round(n)}k`;
+/** Money as the screens write it: $850k, $1.25m, $17.5m, $120m. `n` is in thousands. */
+export const money = (n: number) => { const a = Math.abs(Math.round(n)), sign = n < 0 ? '-' : '';
+  return a < 1000 ? `${sign}$${a}k` : `${sign}$${(a / 1000).toFixed(a < 10000 ? 2 : a < 100000 ? 1 : 0)}m`; };
 export const weeksOn = (d: WorldDate, n: number): WorldDate => { const w = d.week + n; return w > 52 ? { year: d.year + 1, week: w - 52 } : { year: d.year, week: w }; };
 export const reached = (now: WorldDate, d: WorldDate) => now.year > d.year || (now.year === d.year && now.week >= d.week);
 
@@ -33,7 +35,7 @@ export function cycleFor(w: World, d: WorldData, seriesId: Id, year: number): Ru
 }
 export const entriesIn = (w: World, seriesId: Id, classId?: Id): Entry[] =>
   (w.series[seriesId]?.entryIds ?? []).map(id => w.entries[id]).filter(e => e && (!classId || e.classId === classId));
-export const entriesOf = (w: World, orgId: Id, seriesId?: Id, classId?: Id): Entry[] =>
+export const entriesOf = (w: World, orgId: Id, seriesId?: Id, classId?: Id): Entry[] => seriesId ? entriesIn(w, seriesId, classId).filter(e => e.orgId === orgId) :
   Object.values(w.series).filter(s => !seriesId || s.id === seriesId).flatMap(s => entriesIn(w, s.id, classId)).filter(e => e.orgId === orgId);
 export const seriesOf = (w: World, orgId: Id): Id[] => Object.values(w.series).filter(s => entriesIn(w, s.id).some(e => e.orgId === orgId)).map(s => s.id);
 /** Families of series the player's teams race in, leaving one team out. */
