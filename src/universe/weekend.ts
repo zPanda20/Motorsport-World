@@ -2,7 +2,7 @@
 import type { CalendarEvent, Ctx, Id, RaceOrder, RaceResult, RaceSetup, RaceTicket, World, WorldData } from './types.ts';
 import { cycleOf, makeCtx, seriesDef } from './build.ts';
 import { addOneOffs, coreOf, isPlayers, removeOneOffs, weeksOn } from './core.ts';
-import { effectsOn } from './effects.ts';
+import { activeEffects, effectsOn } from './effects.ts';
 import { gain, refreshRatings } from './people.ts';
 import { quickRace, setupFor, tidy } from './race.ts';
 import { credit, rowIn, sortRows, tableFor } from './standings.ts';
@@ -44,6 +44,7 @@ export function score(world: World, data: WorldData, ctx: Ctx, event: CalendarEv
   const entryOf = new Map(setup.entries.map(e => [e.entryId, e]));
   const classes = [...new Set(setup.entries.map(e => e.classId))];
   const perEvent = def.money.prizeFund / Math.max(1, cycle.rounds);
+  const effects = activeEffects(world);
   for (const classId of classes) {
     const rows = result.rows.filter(r => r.classId === classId);
     const standings = tableFor(world, def.id, classId, event.year);
@@ -69,7 +70,7 @@ export function score(world: World, data: WorldData, ctx: Ctx, event: CalendarEv
       }
       // Prize money by class position, and what the race taught its drivers.
       const org = world.orgs[e.orgId];
-      if (org && started) org.money += Math.round(fund * weights[i] / total * effectsOn(world, { kind: 'org', id: org.id }, 'income').mul);
+      if (org && started) org.money += Math.round(fund * weights[i] / total * effectsOn(world, { kind: 'org', id: org.id }, 'income', effects).mul);
       const discipline = data.classes.find(c => c.id === classId)!.discipline;
       if (started) for (const id of row.driverIds) { const p = world.people[id]; if (p) gain(p, discipline, row.driverIds.length > 1 ? 3 : 2.2); }
     });
