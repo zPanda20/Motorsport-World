@@ -73,7 +73,7 @@
 .career .stage a { color: inherit; }
 .career .huge { display: block; margin: 0; line-height: 1.04; letter-spacing: 0; white-space: nowrap; }
 .career .huge span { display: block; }
-.career h1.huge { font-size: min(calc(158px - 42px * var(--lines)), calc(54cqw / (var(--n) * .47))); }
+.career h1.huge { font-size: min(calc(158px - 42px * var(--lines)), calc(41cqw / (var(--n) * .47))); }
 .career .drive { position: absolute; right: calc(var(--edge) - 10px); bottom: -46px; width: min(600px, 44cqw); pointer-events: none; }
 .career .drive .car { display: block; width: 100%; }
 .career .scene > .map { position: absolute; right: min(610px, 46cqw); top: 24px; height: 190px; opacity: .5; }
@@ -84,14 +84,17 @@
 .career .stage .facts { position: absolute; left: 0; bottom: 0; isolation: isolate; margin: 0; padding: 12px 34px 12px var(--edge); color: #fff; }
 .career .stage .facts::before { content: ""; position: absolute; inset: 0 0 0 -20px; z-index: -1; transform: skewX(-12deg); background: #0d1013; }
 .career .stage .facts dt { color: inherit; opacity: .8; }
-.career .stage .words > p:not(.kicker) { margin: 12px 0 0; font-size: 16px; }
+.career .stage .words > p { margin: 14px 0 0; }
+.career .stage .words > p.kicker { margin: 0; }
+.career .stage .words > p:not(.kicker, :has(.go)) { position: relative; isolation: isolate; width: fit-content; margin: 12px 0 0 calc(var(--edge) * -1); padding: 7px 22px 7px var(--edge); font-size: 15px; color: #fff; }
+.career .stage .words > p:not(.kicker, :has(.go))::before { content: ""; position: absolute; inset: 0 0 0 -20px; z-index: -1; transform: skewX(-12deg); background: #0d1013; }
 .career .stage .words a:not(.go) { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .career .stage .quiet { color: inherit; opacity: .8; }
 .career .stage.big .scene { height: clamp(430px, 58vh, 620px); }
 .career .big .words { padding-top: 34px; }
 .career .big h1.huge { font-size: min(calc(300px - 92px * var(--lines)), calc(72cqw / (var(--n) * .47))); }
 .career .big .drive { width: min(980px, 62cqw); bottom: -52px; }
-.career .big .map { right: var(--edge); top: 26px; height: 46%; opacity: .55; }
+.career .big .map { right: var(--edge); top: 26px; height: 36%; opacity: .55; }
 .career .big .stripes { background: linear-gradient(171deg, transparent 58%, var(--b) 58.1% 67%, var(--c) 67.1% 75%, transparent 75.1%); }
 .career .side { display: flex; flex-direction: column; gap: 10px; width: 27%; min-width: 300px; }
 .career .side .poster { flex: 1; min-height: 0; }
@@ -334,14 +337,17 @@
   .career .enter .scene > .stripes { animation: career-sweep .55s var(--out) both; }
   .career .enter .drive { animation: career-drive .8s .08s var(--out) both; }
   .career .enter .words { animation: career-words .45s var(--out) both; }
-  .career .enter .scene > .map polygon { stroke-dasharray: 1400; animation: career-lap 1.6s .15s ease-out both; }
+  .career .enter .scene > .map polygon { animation: career-lap 2s .15s linear both; }
   .career .enter .side .poster, .career .enter .content { animation: career-rise .5s .1s var(--out) both; }
 }
 @keyframes career-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes career-drive { from { transform: translateX(70%); } }
 @keyframes career-words { from { transform: translateX(-40px); opacity: .2; } }
-@keyframes career-lap { from { stroke-dashoffset: 1400; } to { stroke-dashoffset: 0; } }
+@keyframes career-lap { from { stroke-dasharray: 0 2400; } to { stroke-dasharray: 2400 0; } }
 @keyframes career-rise { from { transform: translateY(24px); opacity: .2; } }
 
 @media (max-width: 1320px) { .career .bar nav a { padding: 0 8px; font-size: 14px; } .career .state { padding: 0 10px; } .career .badge { width: 104px; padding: 0 24px 0 12px; } .career kbd { display: none; } }
+@media (max-width: 1420px) { .career .board:has(> .wide) { grid-template-columns: minmax(0, 1fr) 270px; gap: 14px; } .career .wide :is(td, th) { padding-left: 6px; padding-right: 6px; } }
 @media (max-width: 1100px) { .career .board, .career .halves, .career .desk-grid { grid-template-columns: minmax(0, 1fr); } .career .bar { height: auto; min-height: 64px; flex-wrap: wrap; } .career .bar nav { overflow-x: auto; } }
+
+.career .huge { padding-top: var(--dots, 0); }

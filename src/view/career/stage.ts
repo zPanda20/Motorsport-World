@@ -25,7 +25,7 @@ export function huge(text: string, tag: 'h1' | 'h2' | 'h3' | 'strong' = 'h1') {
     const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
     lines = splits.reduce((best, s) => Math.max(...s.map(x => x.length)) < Math.max(...best.map(x => x.length)) ? s : best);
   }
-  const style = `--n:${Math.max(6, ...lines.map(l => l.length))};--lines:${lines.length}`;
+  const style = `--n:${Math.max(6, ...lines.map(l => l.length))};--lines:${lines.length}${/[\u0300-\u030c]/.test(lines[0]!.normalize('NFD')) ? ';--dots:.14em' : ''}`; // an Ü reaches into the line above
   const inside = lines.map((l, i) => html`${i ? ' ' : ''}<span>${l}</span>`);
   return tag === 'h1' ? html`<h1 class="huge" style="${style}">${inside}</h1>` : tag === 'h2' ? html`<h2 class="huge" style="${style}">${inside}</h2>`
     : tag === 'h3' ? html`<h3 class="huge" style="${style}">${inside}</h3>` : html`<strong class="huge" style="${style}">${inside}</strong>`;

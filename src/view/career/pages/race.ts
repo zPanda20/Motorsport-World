@@ -81,7 +81,7 @@ export function result(page: Page): PageView {
   return {
     title: e?.name ?? track?.name ?? 'Result',
     stage: {
-      big: true, map: setup.trackId, colours: won.team.colours, car: won, logo: won.orgId,
+      big: true, map: setup.trackId, colours: won.team.colours, car: won,
       title: winner.driverIds.length === 1 ? surname(world.people[winner.driverIds[0]]?.name ?? won.drivers[0]?.name ?? won.team.name) + ' wins' : won.team.name + ' win',
       kicker: html`${e?.name ?? track?.name}, ${setup.year}. ${link('standings/' + def.id, def.name)}${chosen ? ', ' + data.classes.find(c => c.id === chosen)?.name : ''}. ${{ quick: '', engine: '', watched: 'You watched this one.', played: 'You made the calls.' }[r.source]}`,
       body: html`<p>${winner.driverIds.length > 1 ? names(page, winner.driverIds) : teamLink(world, won.orgId)}</p>`,
