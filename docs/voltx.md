@@ -32,7 +32,28 @@ The pinned commit is on VoltX's branch `claude/project-thread-nqhgwn`, not yet o
 
 The circuits' credits are in VoltX's `docs/tracks.md` (pinned) and in each track file, and VoltX's race screen shows them as it does in VoltX. A credits screen of Motorsport World should list them from there.
 
+## The racing with the world's drivers
+
+VoltX was tuned for drivers with pace 78 to 85. `npx tsx scripts/voltxDrama.ts` takes a VoltX race out of a real world and races it with other seeds, beside the same race with VoltX's own ratings. Measured on 2026-12-30, 20 laps, background races:
+
+| Circuit, world seed | Ratings | Pace | Win by | 10th at | Places moved per car | Out | Winners |
+|---|---|---|---|---|---|---|---|
+| Monaco, 7 (10 races) | VoltX's own | 78-85 | 1.9 s | 13.7 s | 6.6 | 0.6 | 9 |
+| | the world's, first season | 75-82 | 1.3 s | 12.1 s | 6.2 | 0.3 | 8 |
+| | the world's, five seasons on | 79-87 | 1.3 s | 12.3 s | 6.9 | 1.0 | 8 |
+| Hong Kong, 8 (10 races) | VoltX's own | 78-85 | 2.2 s | 11.2 s | 6.1 | 0.8 | 6 |
+| | the world's, first season | 75-82 | 2.0 s | 11.3 s | 6.5 | 0.6 | 5 |
+| | the world's, five seasons on | 79-86 | 1.1 s | 11.8 s | 5.9 | 0.6 | 5 |
+| Bern, 8 (6 races, car swaps) | VoltX's own | 78-85 | 1.0 s | 9.8 s | 7.7 | 1.5 | 6 |
+| | the world's, first season | 75-82 | 0.7 s | 9.2 s | 7.0 | 1.0 | 4 |
+
+- **Nothing needs retuning.** The racing is the same within what ten races can show. Few races: read it as "no clear change", not as exact numbers.
+- In the first season every driver is about 3 points slower than in VoltX, all alike: the world takes pace off a driver who is new to electric racing. The gaps between them are VoltX's own, so the racing doesn't change, and it wears off with experience.
+- Five seasons on, 9 or 10 of VoltX's 24 first drivers still race there, and the field is a little closer in pace (spread 1.6 to 1.8 points against 2.3).
+- The car's pace (1.000 to 1.006 between teams) is folded into the driver's pace, about 1 point for every 0.0006.
+- The finishing order follows pace only weakly (0.0 to 0.2), with VoltX's own ratings too. That is VoltX: a pack, where the tow, energy and contact decide more than a few points of pace.
+
 ## Open
 
-- **The racing with the world's drivers.** VoltX was tuned for drivers with pace 78 to 85. The world gives VoltX's 34 drivers their own pace, and makes the other ratings itself. Measure again once the world runs whole seasons.
 - Replays: not built. A result keeps the seed, the grid and every order, which is all a replay needs.
+- A credits screen of Motorsport World should list VoltX's track credits.
