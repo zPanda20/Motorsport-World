@@ -14,6 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test \"tests/*.test.ts\"",
     "build": "vite build",
+    "build:alpha": "vite build --mode alpha --base /Motorsport-World/alpha/ && tsx scripts/offline.ts",
+    "capture:offline": "tsx scripts/captureOffline.ts",
     "preview": "vite preview",
     "race": "tsx scripts/race.ts",
     "strategy": "tsx scripts/strategy.ts",

@@ -351,3 +351,8 @@
 @media (max-width: 1100px) { .career .board, .career .halves, .career .desk-grid { grid-template-columns: minmax(0, 1fr); } .career .bar { height: auto; min-height: 64px; flex-wrap: wrap; } .career .bar nav { overflow-x: auto; } }
 
 .career .huge { padding-top: var(--dots, 0); }
+/* A tablet held upright: the pages of the bar slide sideways. */
+@media (max-width: 1100px) { .career .bar nav { overflow-x: auto; scrollbar-width: none; } .career .bar nav a { flex: none; } }
+/* The alpha's offline copy (src/offline/save.ts). */
+.career offline-copy p { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 0; }
+.career offline-copy progress { width: 220px; height: 12px; accent-color: var(--hot); }
