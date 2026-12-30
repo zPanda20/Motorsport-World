@@ -3,7 +3,7 @@
 import type { Ctx, Entry, Id, Org, RulesCycleDef, SeasonRecord, SeasonSummary, SeriesDef, World, WorldData } from './types.ts';
 import { addEntry, addOrg, addPerson, covers, cycleOf, endContract, makesIn, modelFor, planOf, removeEntry, salaryFor, seriesDef } from './build.ts';
 import { backing, byPrestige, carCosts, coreOf, entriesIn, entriesOfOrg, fillClass, fillSeats, fillStaff, isPlayers, setSupport, supportFor } from './core.ts';
-import { effectsOn } from './effects.ts';
+import { activeEffects, effectsOn } from './effects.ts';
 import { refreshRatings, valueOf } from './people.ts';
 import { factoryNames } from './data/teams.ts';
 import { buildCalendar } from './calendar.ts';
@@ -26,17 +26,28 @@ export function seasonEnd(world: World, ctx: Ctx) {
     const state = world.series[def.id];
     if (!state.cycleId) continue;
     for (const table of world.standings.filter(s => s.seriesId === def.id)) {
-      const champion = { ...(table.drivers[0] ? { driverId: table.drivers[0].id } : {}), ...(table.teams[0] ? { orgId: table.teams[0].id } : {}), ...(table.makes[0] ? { makeId: table.makes[0].id } : {}) };
+      const champion: SeasonRecord['champion'] = { ...(table.drivers[0] ? { driverId: table.drivers[0].id } : {}), ...(table.teams[0] ? { orgId: table.teams[0].id } : {}), ...(table.makes[0] ? { makeId: table.makes[0].id } : {}) };
       const record: SeasonRecord = {
         year, seriesId: def.id, classId: table.classId, cycleId: state.cycleId, drivers: table.drivers, teams: table.teams, makes: table.makes, champion,
         seats: entriesIn(world, def.id, table.classId).map(e => ({ entryId: e.id, orgId: e.orgId, makeId: e.makeId, modelId: e.modelId, number: e.number,
           driverIds: Object.values(world.contracts).filter(c => c.entryId === e.id && c.kind === 'driver' && !c.guest && c.from <= year && c.until >= year && (!c.ended || c.ended.year >= year)).map(c => c.personId) })),
       };
-      if (def.qualifies) record.seats = table.drivers.map(r => {
-        const c = Object.values(world.contracts).find(x => x.personId === r.id && x.kind === 'driver' && !x.guest && covers(x, year));
-        const e = c?.entryId ? world.entries[c.entryId] : undefined;
-        return e ? { entryId: e.id, orgId: e.orgId, makeId: e.makeId, modelId: e.modelId, number: e.number, driverIds: [r.id] } : null;
-      }).filter(x => x !== null);
+      if (def.qualifies) {
+        // Drivers qualify from other series and bring their car: one seat per car, a stand-in shares it.
+        const seats = new Map<Id, SeasonRecord['seats'][number]>();
+        for (const r of table.drivers) {
+          const c = Object.values(world.contracts).find(x => x.personId === r.id && x.kind === 'driver' && covers(x, year) && x.entryId && world.entries[x.entryId]);
+          const e = c?.entryId ? world.entries[c.entryId] : undefined;
+          if (!e) continue;
+          const seat = seats.get(e.id);
+          if (seat) seat.driverIds.push(r.id);
+          else seats.set(e.id, { entryId: e.id, orgId: e.orgId, makeId: e.makeId, modelId: e.modelId, number: e.number, driverIds: [r.id] });
+        }
+        record.seats = [...seats.values()];
+        const own = record.seats.find(x => x.driverIds.includes(champion.driverId ?? ''));
+        if (own && !champion.orgId) champion.orgId = own.orgId;
+        if (own && !champion.makeId) champion.makeId = own.makeId;
+      }
       world.history.seasons.push(record);
       summary.champions.push({ seriesId: def.id, classId: table.classId, ...champion });
       if (champion.driverId) ctx.news({ type: 'season/champion', weight: def.kind === 'junior' ? 1 : def.kind === 'regional' ? 2 : 3,
@@ -55,21 +66,26 @@ function settle(world: World, ctx: Ctx) {
   const data = ctx.data, year = world.date.year;
   const place = (orgId: Id, seriesId: Id) => { const p = world.standings.filter(s => s.seriesId === seriesId).map(s => s.teams.findIndex(t => t.id === orgId) + 1).filter(n => n > 0); return p.length ? Math.min(...p) : 0; };
   const wins = (orgId: Id, seriesId: Id) => world.standings.filter(s => s.seriesId === seriesId).reduce((n, s) => n + (s.teams.find(t => t.id === orgId)?.wins ?? 0), 0);
+  const effects = activeEffects(world);
+  const dealsOf = new Map<Id, typeof world.deals[string][]>(), paid = new Map<Id, number>();
+  for (const deal of Object.values(world.deals)) {
+    const holder = deal.holder.kind === 'org' ? deal.holder.id : deal.holder.kind === 'entry' ? world.entries[deal.holder.id]?.orgId : undefined;
+    if (holder && deal.from <= year && deal.until >= year) dealsOf.set(holder, [...(dealsOf.get(holder) ?? []), deal]);
+  }
+  for (const c of Object.values(world.contracts)) if (!c.guest && c.from <= year && c.until >= year && (!c.ended || c.ended.year >= year)) paid.set(c.orgId, (paid.get(c.orgId) ?? 0) + c.salary);
   for (const org of Object.values(world.orgs)) {
     if (org.folded) continue;
-    const income = effectsOn(world, { kind: 'org', id: org.id }, 'income').mul, cost = effectsOn(world, { kind: 'org', id: org.id }, 'cost').mul;
+    const income = effectsOn(world, { kind: 'org', id: org.id }, 'income', effects).mul, cost = effectsOn(world, { kind: 'org', id: org.id }, 'cost', effects).mul;
     let delta = 0;
-    for (const deal of Object.values(world.deals)) {
-      const holder = deal.holder.kind === 'org' ? deal.holder.id : deal.holder.kind === 'entry' ? world.entries[deal.holder.id]?.orgId : undefined;
-      if (holder !== org.id || deal.from > year || deal.until < year) continue;
+    for (const deal of dealsOf.get(org.id) ?? []) {
       delta += deal.pay > 0 ? deal.pay * income : deal.pay * cost;
       for (const g of deal.goals ?? []) {
         const met = g.kind === 'wins' ? wins(org.id, g.seriesId) >= g.value : g.kind === 'title' ? place(org.id, g.seriesId) === 1 : (place(org.id, g.seriesId) || 999) <= g.value;
         if (met) delta += g.bonus * income;
       }
     }
-    for (const c of Object.values(world.contracts)) if (c.orgId === org.id && !c.guest && c.from <= year && c.until >= year && (!c.ended || c.ended.year >= year)) delta -= c.salary * cost;
-    for (const e of entriesOfOrg(world, org.id)) delta -= seriesDef(data, e.seriesId).money.carCost * effectsOn(world, { kind: 'entry', id: e.id }, 'carCost').mul * effectsOn(world, { kind: 'org', id: org.id }, 'carCost').mul * cost;
+    delta -= (paid.get(org.id) ?? 0) * cost;
+    for (const e of entriesOfOrg(world, org.id)) delta -= seriesDef(data, e.seriesId).money.carCost * effectsOn(world, { kind: 'entry', id: e.id }, 'carCost', effects).mul * effectsOn(world, { kind: 'org', id: org.id }, 'carCost', effects).mul * cost;
     org.money = Math.round(org.money + delta);
   }
 }
@@ -204,7 +220,7 @@ export function winterRules(world: World, ctx: Ctx) {
         summary.rules.push({ seriesId: def.id, cycleId: def.cycles[0].id, year: next, kind: 'opens' });
         openSeries(world, ctx, def, summary);
         ctx.news({ type: 'series/opens', weight: 3, refs: { seriesId: def.id }, values: { year: next } });
-        if (world.player.follows.length && !def.resultsOnly && (def.kind === 'single' || def.kind === 'world') && !world.player.follows.includes(def.id)) world.player.follows.push(def.id);
+        if (world.player.mode !== 'owner' && world.player.follows.length && !def.resultsOnly && (def.kind === 'single' || def.kind === 'world') && !world.player.follows.includes(def.id)) world.player.follows.push(def.id);
         core.pending.push({ kind: 'rule-change', date: { ...world.date }, text: def.name + ' starts in ' + next });
       } else if (opens - next === 2 && !told.has(key)) {
         told.add(key);
@@ -350,7 +366,10 @@ export function rollover(world: World, ctx: Ctx) {
     const entries = entriesOfOrg(world, org.id);
     if (!entries.length) continue;
     const costs = carCosts(world, data, org.id);
-    if (org.kind !== 'factory' && org.money < -costs * 0.9 && ctx.rng('fold', org.id, year).next() < 0.7) {
+    // Deep in debt, a team closes, or finds someone to pay its bills and starts again from nothing.
+    const broke = org.kind !== 'factory' && org.money < -costs * 0.9;
+    if (broke && ctx.rng('fold', org.id, year).next() >= 0.4) org.money = 0;
+    else if (broke) {
       const classes = [...new Set(entries.map(e => e.seriesId + '|' + e.classId))];
       for (const e of entries) removeEntry(world, e.id, 'folded');
       for (const c of Object.values(world.contracts)) if (c.orgId === org.id && !c.ended) endContract(world, c.id, 'folded');
@@ -392,11 +411,18 @@ export function rollover(world: World, ctx: Ctx) {
   }
   // Put the season away: every race keeps its rows, crown jewels and the player's races stay whole.
   for (const [id, race] of Object.entries(world.races)) {
-    world.history.results[id] = race.result.rows;
     const event = world.calendar.find(e => e.id === race.setup.eventId);
     if (event?.crown || race.setup.entries.some(e => e.player) || race.result.orders.length) world.history.races[id] = race;
+    // The rest keep short rows: who finished where, with whom, how far. That is most of a save's size.
+    else world.history.results[id] = race.result.rows.map(r => ({
+      entryId: r.entryId, classId: r.classId, driverIds: r.driverIds, position: r.position, classPosition: r.classPosition,
+      status: r.status, laps: r.laps, timeMs: r.timeMs, ...(r.reason ? { reason: r.reason } : {}),
+    }));
   }
   world.races = {}; world.standings = [];
+  // Contracts that ended before this season are history now: the transfer list keeps who went where.
+  for (const c of Object.values(world.contracts)) if ((c.ended && c.ended.year < year) || c.until < year - 1) delete world.contracts[c.id];
+  for (const d of Object.values(world.deals)) if (d.until < year - 1) delete world.deals[d.id];
   world.news = world.news.filter(n => n.weight > 1 || n.date.year >= year);
   world.inbox = world.inbox.filter(i => !i.answered && (!i.expires || i.expires.year >= next));
   core.asked = []; core.oneOffs = {};

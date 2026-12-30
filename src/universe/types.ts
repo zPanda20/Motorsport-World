@@ -305,7 +305,7 @@ export type World = {
   standings: Standings[];                                         // the current season
   races: Record<Id, RaceRecord>;                                  // by setup id, current season in full
   // history.races: crown jewels and the player's races in full, for good. history.results: every other
-  // race of past seasons, rows only.
+  // race of past seasons, short rows only (no grid, best lap or stops). A past race is in one of the two.
   history: { seasons: SeasonRecord[]; transfers: Transfer[]; crowns: CrownWin[]; races: Record<Id, RaceRecord>; results: Record<Id, ResultRow[]> };
   news: NewsItem[]; inbox: Inbox[];
   phase: 'season' | 'winter';

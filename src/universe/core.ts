@@ -1,7 +1,7 @@
 // The core's own state and the pieces several of its files share: the hidden plan of the save,
 // who is in a series, and how grids, seats and staff get filled.
 import type { CalendarEvent, Ctx, Deal, Entry, Id, Org, Person, RegionId, SeasonSummary, SeriesDef, StopReason, World, WorldData, WorldDate } from './types.ts';
-import { addEntry, addOrg, addPerson, covers, cycleOf, driversOfEntry, endContract, freeOf, makesIn, salaryFor, seasonOf, seatsOf, seriesDef, signDriver, signStaff, type CorePlan } from './build.ts';
+import { addEntry, addOrg, addPerson, covers, cycleOf, endContract, freeOf, makesIn, salaryFor, seasonOf, seriesDef, signDriver, signStaff, type CorePlan } from './build.ts';
 import { valueOf } from './people.ts';
 import { teamWords } from './data/names.ts';
 import { drawCountry } from './people.ts';
@@ -104,7 +104,7 @@ export function backing(world: World, ctx: Ctx, org: Org) {
   if (!live.some(d => d.role === 'sponsor' || d.role === 'title')) {
     const rest = entries.filter(e => e.status !== 'factory').reduce((n, e) => n + seriesDef(data, e.seriesId).money.carCost, 0);
     if (rest <= 0) return;
-    const pay = Math.round(rest * (0.68 + org.reputation / 100 * 0.55) * rng.range(0.88, 1.12));
+    const pay = Math.round(rest * (0.74 + org.reputation / 100 * 0.5) * rng.range(0.9, 1.1));
     const partnerId = sponsorFor(world, ctx, rng.int(1e6));
     addDeal(world, ctx, { partnerId, holder: { kind: 'org', id: org.id }, role: 'title', from: year, until: year + rng.int(3), pay, effects: [] });
   }
@@ -148,7 +148,12 @@ export function seedDriver(world: World, ctx: Ctx, entry: Entry, org: Org, def: 
   return person;
 }
 
-const need = (world: World, data: WorldData, entry: Entry) => (data.classes.find(c => c.id === entry.classId)?.driversPerCar ?? 1) - seatsOf(world, entry.id).length;
+/** How many main drivers each car has for a season, in one pass over the contracts. */
+export function seatCount(world: World, year: number): Map<Id, number> {
+  const count = new Map<Id, number>();
+  for (const c of Object.values(world.contracts)) if (c.entryId && c.kind === 'driver' && !c.guest && covers(c, year)) count.set(c.entryId, (count.get(c.entryId) ?? 0) + 1);
+  return count;
+}
 
 /**
  * The drivers' market for teams the computer runs, and the safety net for everyone: series by
@@ -161,6 +166,8 @@ export function fillSeats(world: World, ctx: Ctx, mode: 'seed' | 'market', only?
   for (const def of byPrestige(data)) {
     if (only && !only.includes(def.id)) continue;
     if (!world.series[def.id]?.cycleId || def.qualifies) continue;
+    const seated = seatCount(world, year);
+    const need = (_w: World, _d: WorldData, e: Entry) => (data.classes.find(c => c.id === e.classId)?.driversPerCar ?? 1) - (seated.get(e.id) ?? 0);
     const entries = entriesIn(world, def.id).filter(e => need(world, data, e) > 0)
       .sort((a, b) => world.orgs[b.orgId].reputation - world.orgs[a.orgId].reputation || a.id.localeCompare(b.id));
     if (!entries.length) continue;
@@ -272,10 +279,13 @@ export function fieldOf(world: World, data: WorldData, event: CalendarEvent, ctx
   const out: { entry: Entry; drivers: Person[] }[] = [];
   const guests = Object.values(world.contracts).filter(c => c.kind === 'driver' && !c.ended && c.guest?.includes(event.id));
   const busy = new Set(guests.map(c => c.personId));
+  const seats = new Map<Id, typeof guests>();
+  for (const c of Object.values(world.contracts)) if (c.entryId && c.seriesId === event.seriesId && c.kind === 'driver' && !c.guest && covers(c, event.year)) seats.set(c.entryId, [...(seats.get(c.entryId) ?? []), c]);
   let free: Person[] | undefined;
   for (const entry of entriesIn(world, event.seriesId)) {
     const perCar = data.classes.find(c => c.id === entry.classId)?.driversPerCar ?? 1;
-    let drivers = [...driversOfEntry(world, entry.id, event.year), ...guests.filter(c => c.entryId === entry.id).map(c => world.people[c.personId])]
+    const main = (seats.get(entry.id) ?? []).sort((a, b) => (a.seat ?? 0) - (b.seat ?? 0)).map(c => world.people[c.personId]);
+    let drivers = [...main, ...guests.filter(c => c.entryId === entry.id).map(c => world.people[c.personId])]
       .filter(p => p && !p.retired && !isInjured(world, p));
     if (!drivers.length && ctx) {
       // Everyone who drives this car is out: the best free driver stands in for the weekend.

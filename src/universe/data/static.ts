@@ -57,6 +57,9 @@ export const makes: MakeDef[] = [
   mk('arclight', 'Arclight', 'USA', '#6a2c91'), mk('dragon', 'Dragon', 'USA', '#f06a2a'), mk('cobre', 'Cobre', 'CHI', '#b5623a'),
   mk('lancia', 'Lancia', 'ITA', '#1c3f8f'), mk('subaru', 'Subaru', 'JPN', '#1b4f9c'), mk('citroen', 'Citroën', 'FRA', '#c8102e'),
   mk('volkswagen', 'Volkswagen', 'GER', '#1f4fa3'), mk('mitsubishi', 'Mitsubishi', 'JPN', '#d8232a'), mk('dacia', 'Dacia', 'ROU', '#5e6b4c'),
+  mk('alpine', 'Alpine', 'FRA', '#1f4fa3'), mk('mg', 'MG', 'GBR', '#c8102e'), mk('wuling', 'Wuling', 'CHN', '#d8232a'), mk('cupra', 'Cupra', 'ESP', '#b5623a'),
+  mk('lynk-co', 'Lynk & Co', 'CHN', '#111111'), mk('volvo', 'Volvo', 'SWE', '#14213d'), mk('polestar', 'Polestar', 'SWE', '#f4f4f1'), mk('mazda', 'Mazda', 'JPN', '#7a1f2b'),
+  mk('alfa-romeo', 'Alfa Romeo', 'ITA', '#a3112e'), mk('byd', 'BYD', 'CHN', '#d8232a'), mk('spark', 'Spark', 'FRA', '#b9bcc0'), mk('lola', 'Lola', 'GBR', '#0f5132'), mk('dallara', 'Dallara', 'ITA', '#1c3f8f'),
 ];
 
 // Models by class. `key` is the car's id where it lives (Livery Garage unless said). A make's later
@@ -101,8 +104,12 @@ export const models: CarModelDef[] = [
   ...[['renault', 'arrow'], ['ds', 'arrow'], ['venturi', 'arrow'], ['arclight', 'arrow'], ['jaguar', 'bruiser'], ['mahindra', 'bruiser'], ['nio', 'bruiser'], ['dragon', 'bruiser'],
     ['audi', 'delta'], ['bmw', 'delta'], ['norrsken', 'delta'], ['cobre', 'delta']].map(([makeId, chassis]): CarModelDef =>
     ({ id: 'voltx/' + makeId, name: chassis[0].toUpperCase() + chassis.slice(1), makeId, classId: 'voltx', asset: { source: 'voltx', key: chassis } })),
-  ...[['lancia', 'lancia-delta', 'Lancia Delta'], ['peugeot', 'peugeot-205', 'Peugeot 205'], ['subaru', 'subaru-impreza', 'Subaru Impreza'], ['citroen', 'citroen-visa', 'Citroën Visa'],
-    ['volkswagen', 'volkswagen-polo', 'Volkswagen Polo'], ['nissan', 'nissan-micra', 'Nissan Micra'], ['ford', 'ford-fiesta', 'Ford Fiesta'], ['mitsubishi', 'mitsubishi-lancer', 'Mitsubishi Lancer'],
-    ['dacia', 'dacia-sandero', 'Dacia Sandero'], ['renault', 'renault-5', 'Renault 5 Turbo'], ['audi', 'audi-s1', 'Audi S1'], ['hyundai', 'hyundai-i20', 'Hyundai i20']].map(([makeId, key, name]): CarModelDef =>
-    ({ id: 'rallyx/' + makeId, name, makeId, classId: 'rallyx', asset: { source: 'rallyx', key } })),
+  // RallyX's own 26 cars: `key` is the car's id in RallyX.
+  ...[['lancia', 'lancia-delta', 'Lancia Delta'], ['renault', 'renault-5', 'Renault 5'], ['alpine', 'alpine-a290', 'Alpine A290'], ['audi', 'audi-quattro', 'Audi Quattro'],
+    ['ford', 'ford-rs200', 'Ford RS200'], ['toyota', 'toyota-celica', 'Toyota Celica'], ['subaru', 'subaru-impreza', 'Subaru Impreza'], ['mg', 'mg-metro', 'MG Metro'], ['wuling', 'wuling', 'Wuling'],
+    ['peugeot', 'peugeot-205', 'Peugeot 205'], ['hyundai', 'hyundai-pony', 'Hyundai Pony'], ['citroen', 'citroen-visa', 'Citroën Visa'], ['dacia', 'dacia-1300', 'Dacia 1300'],
+    ['cupra', 'cupra-ibiza', 'Cupra Ibiza'], ['bmw', 'bmw-m3', 'BMW M3'], ['volkswagen', 'vw-golf', 'Volkswagen Golf'], ['honda', 'honda-civic', 'Honda Civic'], ['lynk-co', 'lynk-co', 'Lynk & Co'],
+    ['volvo', 'volvo-480', 'Volvo 480'], ['polestar', 'polestar', 'Polestar'], ['nissan', 'nissan-z', 'Nissan Z'], ['mitsubishi', 'mitsubishi-lancer', 'Mitsubishi Lancer'], ['mazda', 'mazda-3', 'Mazda 3'],
+    ['mercedes', 'mercedes-190e', 'Mercedes 190E'], ['alfa-romeo', 'alfa-giulietta', 'Alfa Romeo Giulietta'], ['byd', 'byd-flyer', 'BYD Flyer']].map(([makeId, key, name]): CarModelDef =>
+    ({ id: 'rallyx/' + key, name, makeId, classId: 'rallyx', asset: { source: 'rallyx', key } })),
 ];

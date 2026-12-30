@@ -161,10 +161,19 @@ export function signStaff(world: World, ctx: Ctx, o: { personId: Id; orgId: Id; 
   const year = seasonOf(world);
   const before = Object.values(world.contracts).find(c => c.personId === person.id && c.kind === 'staff' && covers(c, year));
   if (before) endContract(world, before.id, 'released');
-  const salary = o.salary ?? Math.round(60 + (person.skill ?? 50) * 6);
+  // Staff are paid by the size of the job: a share of what the cars they look after cost to run.
+  const cars = o.entryId && world.entries[o.entryId] ? seriesDef(ctx.data, world.entries[o.entryId].seriesId).money.carCost
+    : Object.values(world.entries).filter(e => e.orgId === o.orgId).reduce((n, e) => n + (ctx.data.series.find(s => s.id === e.seriesId)?.money.carCost ?? 0), 0) * 0.5;
+  const salary = o.salary ?? Math.max(15, Math.round(cars * (0.008 + 0.022 * (person.skill ?? 50) / 100)));
   const contract: Contract = { id: ctx.id('c'), kind: 'staff', personId: person.id, orgId: o.orgId, role: o.role, ...(o.seriesId ? { seriesId: o.seriesId } : {}), ...(o.entryId ? { entryId: o.entryId } : {}),
     from: year, until: year + (o.years ?? 2) - 1, salary, buyout: salary * 2 };
   world.contracts[contract.id] = contract;
   world.history.transfers.push({ date: { ...world.date }, personId: person.id, role: o.role, ...(before ? { fromOrgId: before.orgId } : {}), toOrgId: o.orgId, kind: 'signed' });
   return contract;
+}
+
+/** An owner follows every series a team of theirs races in: called after anything that can add one. */
+export function followOwn(world: World): void {
+  if (!world.player.orgIds.length) return;
+  for (const e of Object.values(world.entries)) if (world.player.orgIds.includes(e.orgId) && !world.player.follows.includes(e.seriesId)) world.player.follows.push(e.seriesId);
 }
