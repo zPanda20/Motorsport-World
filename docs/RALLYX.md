@@ -54,7 +54,7 @@ When a regional series opens, `seriesOpens` in `module.ts` draws that region's 2
 
 ## Not done, and things to know
 
-- Not tried inside a real career yet: `createWorld` was not on `alpha` when this was written. The hook is tested on a small hand-made world (`tests/rallyx.test.ts`).
+- Tried in real careers (seeds 7, 8, 9 from 2010): RallyX opens in 2014, 2012 and 2014, the field joins the winter before (72 teams, 288 cars, nine of the teams also race elsewhere in the world), and every season ends with three regional champions and a world champion. As the owner of Audi Sport, round 1 ran through this lane's runner in 16 s: 96 entered, 75 started, 60 points to the winner. Not tried: opening the event from the career's own screens in the browser.
 - The world's list of RallyX car models (12, in `src/universe/data/static.ts`) is not RallyX's (26 in `data/cars.json`). Until it is, a team whose car is missing there is shown with a car of the same make, or any rallycross car. In a race RallyX uses its own car for each of its teams either way.
 - A whole season of all three regions and the World Championship in full takes 5.3 minutes without a picture (21 events), so only events with the player's car run in full by default (`rules.background`); the others need the world's quick model.
 
