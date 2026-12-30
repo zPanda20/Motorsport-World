@@ -2,7 +2,7 @@
 import type { Id, World, WorldData } from '../types.ts';
 import type { Heading, MoneyLine, MoneyView } from './types.ts';
 import { contractsOf, def, entriesOf, money, peek, season } from './state.ts';
-import { effectsOn } from '../effects.ts';
+import { activeEffects, effectsOn } from '../effects.ts';
 
 const HEADING: Partial<Record<MoneyLine['key'], Heading>> = { 'driver-pay': 'drivers', buyouts: 'drivers', 'staff-pay': 'staff', cars: 'car', upgrades: 'car', fees: 'car' };
 
@@ -28,10 +28,11 @@ export function books(w: World, d: WorldData, orgId: Id, year = season(w)): Mone
   const settled = year < w.date.year || (year === w.date.year && w.phase === 'winter');
   const contracts = contractsOf(w, orgId, year);
   const pay = (kind: 'driver' | 'staff') => -contracts.filter(c => c.kind === kind).reduce((n, c) => n + c.salary, 0);
-  const income = effectsOn(w, { kind: 'org', id: orgId }, 'income').mul, cost = effectsOn(w, { kind: 'org', id: orgId }, 'cost').mul;
+  const fx = activeEffects(w);
+  const income = effectsOn(w, { kind: 'org', id: orgId }, 'income', fx).mul, cost = effectsOn(w, { kind: 'org', id: orgId }, 'cost', fx).mul;
   const deals = Object.values(w.deals).filter(x => x.holder.kind === 'org' && x.holder.id === orgId && x.from <= year && x.until >= year);
   const dealPay = (roles: string[]) => deals.filter(x => roles.includes(x.role)).reduce((n, x) => n + x.pay, 0) * income;
-  const running = -entriesOf(w, orgId).reduce((n, e) => n + (def(d, e.seriesId)?.money.carCost ?? 0) * effectsOn(w, { kind: 'entry', id: e.id }, 'carCost').mul, 0) * cost;
+  const running = -entriesOf(w, orgId).reduce((n, e) => n + (def(d, e.seriesId)?.money.carCost ?? 0) * effectsOn(w, { kind: 'entry', id: e.id }, 'carCost', fx).mul, 0) * cost;
   const prize = booked('prize');
 
   const line = (key: MoneyLine['key'], soFar: number, forecast: number): MoneyLine => ({ key, heading: HEADING[key], soFar: Math.round(soFar), forecast: Math.round(forecast) });
