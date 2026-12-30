@@ -34,6 +34,8 @@ Three regional series (`rallyx-europe`, `rallyx-americas`, `rallyx-asia-pacific`
 
 `seed.ts` is RallyX's field for the world: 72 teams (name, region, colours, car) and 288 + 44 drivers. Sauber Racing is Alfa Corse and Ralliart is Mitsubishi Motorsports in the world (`WORLD_NAME`). The world's `Org.externalIds.rallyx` is RallyX's team id, which finds the car and the livery.
 
+When a regional series opens, `seriesOpens` in `module.ts` draws that region's 24 teams, their 96 cars and drivers and its free agents into the world (`rallyx-world` gets no field of its own). A team the world already has under the same name becomes the same team. A driver is born so that their RallyX age is their age that year, keeps RallyX's pace and race number, and gets the world's own other ratings. Gravel, tarmac and jump skill stay in `world.modules.rallyx.surfaces` and go into every RallyX race through the `setup` hook. From the second season on, seats change through the world's shared market.
+
 ## Reference checksums
 
 `npm run rallyx:check`, seed 1001, round 1, dry, RallyX's own field, empty standing:
@@ -51,6 +53,10 @@ Three regional series (`rallyx-europe`, `rallyx-americas`, `rallyx-asia-pacific`
 `npm run dev`, then `/src/series/rallyx/demo.html?region=europe&team=audi-sport&mode=calls` (or `mode=watch`, `weather=wet`, `seed=`, `skip`). At the end it compares the result with the same event without a picture.
 
 ## Not done, and things to know
+
+- Not tried inside a real career yet: `createWorld` was not on `alpha` when this was written. The hook is tested on a small hand-made world (`tests/rallyx.test.ts`).
+- The world's list of RallyX car models (12, in `src/universe/data/static.ts`) is not RallyX's (26 in `data/cars.json`). Until it is, a team whose car is missing there is shown with a car of the same make, or any rallycross car. In a race RallyX uses its own car for each of its teams either way.
+- A whole season of all three regions and the World Championship in full takes 5.3 minutes without a picture (21 events), so only events with the player's car run in full by default (`rules.background`); the others need the world's quick model.
 
 - A team RallyX never had (a new team in the world) has no livery or badge in RallyX's broadcast. It races and is shown in plain colours where RallyX has a fallback; this was not tried.
 - One-off liveries and manufacturer changes of a team are not passed on yet (`liveries` and `cars` of RallyX's spec).

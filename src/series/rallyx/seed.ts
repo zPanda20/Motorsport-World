@@ -15,6 +15,10 @@ export const WORLD_NAME: Record<string, string> = {
   ralliart: 'Mitsubishi Motorsports',
 };
 
+// RallyX writes a country out; the world uses three letters, as on a timing screen.
+const CODES: Record<string, string> = Object.fromEntries(`Algeria ALG|Angola ANG|Argentina ARG|Australia AUS|Austria AUT|Bangladesh BAN|Barbados BAR|Belgium BEL|Bhutan BHU|Bolivia BOL|Botswana BOT|Brazil BRA|Bulgaria BUL|Canada CAN|Cape Verde CPV|Chile CHI|China CHN|Colombia COL|Costa Rica CRC|Croatia CRO|Cyprus CYP|Czechia CZE|DR Congo COD|Denmark DEN|Dominican Republic DOM|Ecuador ECU|Egypt EGY|Estonia EST|Ethiopia ETH|Fiji FIJ|Finland FIN|France FRA|Georgia GEO|Germany GER|Ghana GHA|Greece GRE|Greenland GRL|Guatemala GUA|Haiti HAI|Hungary HUN|Iceland ISL|India IND|Indonesia INA|Ireland IRL|Italy ITA|Jamaica JAM|Japan JPN|Jordan JOR|Kazakhstan KAZ|Kenya KEN|Latvia LAT|Lebanon LBN|Liechtenstein LIE|Lithuania LTU|Luxembourg LUX|Macau MAC|Malaysia MAS|Malta MLT|Mauritius MRI|Mexico MEX|Monaco MON|Mongolia MGL|Morocco MAR|Mozambique MOZ|Namibia NAM|Nepal NEP|Netherlands NED|New Zealand NZL|Nigeria NGR|Norway NOR|Pakistan PAK|Panama PAN|Paraguay PAR|Peru PER|Philippines PHI|Poland POL|Portugal POR|Romania ROU|Samoa SAM|San Marino SMR|Saudi Arabia KSA|Senegal SEN|Serbia SRB|Singapore SGP|Slovakia SVK|Slovenia SLO|South Africa RSA|South Korea KOR|Spain ESP|Sri Lanka SRI|Suriname SUR|Sweden SWE|Switzerland SUI|Thailand THA|Trinidad and Tobago TTO|Tunisia TUN|Turkey TUR|Ukraine UKR|United Arab Emirates UAE|United Kingdom GBR|United States USA|Uruguay URU|Uzbekistan UZB|Venezuela VEN|Vietnam VIE|Zambia ZAM|Zimbabwe ZIM`.split('|').map(row => [row.slice(0, -4), row.slice(-3)]));
+export const countryCode = (name: string) => CODES[name] ?? name.slice(0, 3).toUpperCase();
+
 export type SeedTeam = {
   rallyx: string; name: string; short: string; region: RegionId; colours: [string, string];
   car: { id: string; make: string; name: string };
@@ -40,11 +44,11 @@ export function rallyxSeed(): { teams: SeedTeam[]; drivers: SeedDriver[] } {
   });
   const drivers = [
     ...rx.DRIVERS.map((d): SeedDriver => ({
-      rallyx: d.id, name: d.name, code: d.code, country: d.nationality, age: d.age ?? 27, number: String(d.number), region: regionOf(d.team),
+      rallyx: d.id, name: d.name, code: d.code, country: countryCode(d.nationality), age: d.age ?? 27, number: String(d.number), region: regionOf(d.team),
       team: d.team, seat: d.seat, ratings: five(d.ratings), surfaces: offsets(d.ratings),
     })),
     ...rx.FREE_AGENTS.map((d): SeedDriver => ({
-      rallyx: d.id, name: d.name, code: d.code, country: d.nationality, age: d.age ?? 27, number: String(d.number), region: worldRegion(d.region),
+      rallyx: d.id, name: d.name, code: d.code, country: countryCode(d.nationality), age: d.age ?? 27, number: String(d.number), region: worldRegion(d.region),
       ratings: five(d.ratings), surfaces: offsets(d.ratings),
     })),
   ];
