@@ -3,7 +3,7 @@
 import type { AdvanceTo, Decision, Id, NewsItem, RaceResult, RaceTicket, SeasonSummary, StopReason, Verdict, World, WorldData } from './types.ts';
 import { DATA } from './data/index.ts';
 import { createWorld, type NewCareer } from './create.ts';
-import { advanceWorld, type Progress } from './time.ts';
+import { advanceWorld, type AdvanceOptions, type Progress } from './time.ts';
 import { checkDecision, applyDecision } from './decisions.ts';
 import { ticketFor, applyResult, resolveInBackground } from './weekend.ts';
 import { summaryFor } from './seasonEnd.ts';
@@ -14,7 +14,7 @@ export { runners } from './runners.ts';
 export * from './view.ts';
 export { sampleWorld } from './sample.ts';
 
-export type { NewCareer, Progress };
+export type { NewCareer, Progress, AdvanceOptions };
 export const data: WorldData = DATA;
 
 /** A new career. The same options and seed always give the same world. */
@@ -24,8 +24,8 @@ export function newWorld(options: NewCareer): World { return createWorld(options
  * Let time pass. Background races are resolved on the way. Stops at the first thing the player
  * switched on in `world.player.stops`, at a race of theirs (with a ticket to open it), or at `to`.
  */
-export function advance(world: World, to: AdvanceTo, onProgress?: (p: Progress) => void):
-  { world: World; stopped: StopReason; ticket?: RaceTicket } { return advanceWorld(world, to, DATA, onProgress); }
+export function advance(world: World, to: AdvanceTo, options: AdvanceOptions = {}):
+  Promise<{ world: World; stopped: StopReason; ticket?: RaceTicket }> { return advanceWorld(world, to, DATA, options); }
 
 /** Would this decision be accepted, and what does it cost? Never changes anything. */
 export function check(world: World, decision: Decision): Verdict { return checkDecision(world, decision, DATA); }

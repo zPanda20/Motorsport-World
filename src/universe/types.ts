@@ -45,7 +45,8 @@ export type RulesCycleDef = {
   id: Id; eraId: Id; name: string;
   window: { from: number; to: number };
   notice: number;
-  classes: { classId: Id; cars: number; carsPerTeam: number; factoryCarsPerTeam?: number }[];
+  // cars: the full grid. factoryLocked: factory teams of this class are never relegated (LMP1).
+  classes: { classId: Id; cars: number; carsPerTeam: number; factoryCarsPerTeam?: number; factoryLocked?: boolean }[];
   rounds: number; pointsId: Id;
   // Race length in the full engine and the watch time it aims at. Crown jewels override per round.
   race: { laps?: number; minutes?: number };
@@ -65,11 +66,20 @@ export type SeriesDef = {
   // Tiers. A world series names its feeders; movement is per class.
   feeders?: Id[]; relegated?: number; promotionOff?: Id[] /* class ids */;
   feedsDriversTo?: Id[];        // junior ladders
+  // A championship of drivers, not teams: after `from` have finished, the best `drivers` of each
+  // race it from zero points in their own cars (RallyX's World Championship).
+  qualifies?: { from: Id[]; drivers: number };
+  // Luke's four upgrade modes: nothing, some parts, between seasons only, projects during a season.
+  development: 'spec' | 'part-spec' | 'winter' | 'season';
+  // Thousands per season. carCost is what running one car costs; prizeFund is shared out by results.
+  money: { carCost: number; prizeFund: number };
   // Which screen plays its races and which rules run them in the background.
   screen: Id; runner: Id;
   // Fixed rounds. The rest of the calendar is drawn from `pool` each season.
-  jewels?: { round: number; trackId: Id; name: string; crown?: CrownJewel; race?: { laps?: number; minutes?: number }; cars?: number }[];
+  // `week` pins the weekend (Monaco and the Indy 500 share one). `cars` widens the grid (Le Mans, Indy).
+  jewels?: { round: number; trackId: Id; name: string; week?: number; crown?: CrownJewel; race?: { laps?: number; minutes?: number }; cars?: number }[];
   pool: Id[];
+  doubleHeaders?: boolean;      // rounds come in pairs on one weekend and track (VoltX)
   weeks: { first: number; last: number };
 };
 export type CrownJewel = 'le-mans' | 'indy-500' | 'monaco';
@@ -181,7 +191,7 @@ export type CalendarEvent = {
 
 // What goes into a race. With `orders` and `engine` it is all that is needed to run it again exactly.
 export type RaceEntry = {
-  entryId: Id; orgId: Id; classId: Id; number: string; makeId: Id; modelId: Id; liveryId?: Id;
+  entryId: Id; orgId: Id; classId: Id; car: number; number: string; makeId: Id; modelId: Id; liveryId?: Id;
   driverIds: Id[];                              // in stint order; the first one starts
   ratings: Ratings[];                           // as raced: experience, age and injuries applied
   pace: number;                                 // car factor from effects, 1 = the class's base car
@@ -198,7 +208,9 @@ export type RaceSetup = {
   weather: 'dry' | 'damp' | 'wet' | 'changing'; night?: boolean;
   grid?: Id[];                                  // entry ids in start order, when qualifying set it
   entries: RaceEntry[];
-  rules: Record<string, unknown>;               // series switches: overtime, attack mode, joker ...
+  // Series switches (overtime, attack mode, joker ...). The core always sets `standing`: entry ids in
+  // championship order before this event. Modules add their own keys in the `setup` hook.
+  rules: Record<string, unknown>;
 };
 // A call the player made, at the engine tick it took effect. The payload belongs to the runner.
 export type RaceOrder = { tick: number; entryId: Id; kind: string; value?: unknown };
@@ -292,7 +304,9 @@ export type World = {
   calendar: CalendarEvent[];                                      // the current season
   standings: Standings[];                                         // the current season
   races: Record<Id, RaceRecord>;                                  // by setup id, current season in full
-  history: { seasons: SeasonRecord[]; transfers: Transfer[]; crowns: CrownWin[]; races: Record<Id, RaceRecord> };
+  // history.races: crown jewels and the player's races in full, for good. history.results: every other
+  // race of past seasons, rows only.
+  history: { seasons: SeasonRecord[]; transfers: Transfer[]; crowns: CrownWin[]; races: Record<Id, RaceRecord>; results: Record<Id, ResultRow[]> };
   news: NewsItem[]; inbox: Inbox[];
   phase: 'season' | 'winter';
   // Room for the other lanes. A module keeps its own state under its id and nowhere else.
@@ -335,7 +349,11 @@ export type WorldModule = {
   id: Id;
   init?(world: World, ctx: Ctx): void;                            // a new career, and old saves that lack this module
   seasonStart?(world: World, ctx: Ctx): void;                     // after entries and the calendar are set
+  // A series opens for its first season. Return true if this module built its field (teams, entries,
+  // drivers); otherwise the core fills it with generated teams.
+  seriesOpens?(world: World, seriesId: Id, ctx: Ctx): boolean | void;
   beforeEvent?(world: World, event: CalendarEvent, ctx: Ctx): void;
+  setup?(world: World, setup: RaceSetup, ctx: Ctx): void;         // add to setup.rules, change nothing else
   afterEvent?(world: World, event: CalendarEvent, result: RaceResult, ctx: Ctx): void;
   week?(world: World, ctx: Ctx): void;                            // every week, season and winter
   seasonEnd?(world: World, summary: SeasonSummary, ctx: Ctx): void; // after standings are final

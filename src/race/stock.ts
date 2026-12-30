@@ -1,4 +1,4 @@
-import type { TrackDef } from 'stock-engine';
+import type { TrackDef } from 'race-manager-3d-engine';
 import { stockTracks, type StockTrack } from './stockTracks.ts';
 
 export type StockTrial = { format: 'stock'; track: StockTrack; seed: 27 | 51 | 83; laps: 5 | 12 | 25; cautions?: boolean;
