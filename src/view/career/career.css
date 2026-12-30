@@ -152,7 +152,7 @@
 
 .career .news, .career .inbox { list-style: none; margin: 0; padding: 0; }
 .career .news li { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
-.career .news time { color: var(--soft); flex: none; width: 48px; }
+.career .news time { color: var(--soft); flex: none; width: 54px; white-space: nowrap; }
 .career .news .w3 { font-size: 15.5px; font-weight: 600; }
 .career .news .w3 time { font-size: 14px; font-weight: 400; }
 .career .news .w1 { color: var(--soft); }

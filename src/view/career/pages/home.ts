@@ -18,7 +18,7 @@ export function home(page: Page) {
   const next = (world.player.mode === 'owner' ? ahead.filter(e => e.mine) : ahead).slice(0, 6);
   const views = seriesViews(world, data);
   const teams = teamsOfPlayer(world);
-  const news = world.news.slice(-60).reverse().filter(n => n.weight > 1).slice(0, 9);
+  const news = world.news.filter(n => n.weight > 1).slice(-9).reverse();
   const leaders = views.filter(v => v.open && (v.def.kind === 'world' || v.def.kind === 'single'))
     .flatMap(v => v.classes.map(classId => ({ v, classId, table: standingsOf(world, v.def.id, classId) })));
   const first = (rows: StandingRow[] | undefined) => rows?.[0]?.points ? rows[0] : undefined;
@@ -39,7 +39,7 @@ export function home(page: Page) {
           })}</tbody></table></section>` : none}
         <section><h2>${world.player.mode === 'owner' ? 'Your next races' : 'Next races'}</h2>${next.length ? html`<table><tbody>${next.map(e => eventLine(e, events))}</tbody></table>`
           : html`<p class="empty">No more races this season.</p>`}</section>
-        <section><h2>${world.phase === 'winter' ? 'How the championships ended' : 'Leading the championships'}</h2><table><thead><tr><th>Series</th><th>Class</th><th>Driver</th><th>Team</th></tr></thead><tbody>${leaders.map(({ v, classId, table }) =>
+        <section><h2>${world.phase === 'winter' ? 'How the championships ended' : 'Leading the championships'}</h2><table><thead><tr><th>Series</th><th>Class</th><th>Best driver</th><th>Best team</th></tr></thead><tbody>${leaders.map(({ v, classId, table }) =>
           html`<tr><td>${link('standings/' + v.def.id + '/' + classId, v.def.name)}</td><td>${data.classes.find(c => c.id === classId)?.name}</td>
           <td>${first(table?.drivers) ? personLink(world, first(table?.drivers)!.id) : html`<span class="quiet">Not started</span>`}</td><td>${first(table?.teams) ? teamLink(world, first(table?.teams)!.id) : none}</td></tr>`)}</tbody></table></section>
       </div>

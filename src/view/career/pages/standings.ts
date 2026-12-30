@@ -56,7 +56,7 @@ export function standings(page: Page): PageView {
         ${up ? html`<p class="key"><i class="up"></i>First to be offered a place in ${parent!.def.name}</p>` : none}${down < Infinity ? html`<p class="key"><i class="down"></i>Goes down to its home region</p>` : none}`
         : html`<p class="empty">${view.open ? 'No points yet.' : def.name + ' opens in ' + (view.announced ? view.state.opens : 'a later season') + '.'}</p>`}
       ${rules(view)}
-      ${past.length ? html`<section><h2>Champions</h2><table><thead><tr><th>Season</th><th>Class</th><th>Driver</th><th>Team</th><th>Make</th></tr></thead><tbody>${[...past].sort((a, b) => b.year - a.year).map(s => html`<tr><td>${s.year}</td><td>${data.classes.find(c => c.id === s.classId)?.name}</td>
+      ${past.length ? html`<section><h2>Champions</h2><table><thead><tr><th>Season</th><th>Class</th><th>Best driver</th><th>Best team</th><th>Best make</th></tr></thead><tbody>${[...past].sort((a, b) => b.year - a.year).map(s => html`<tr><td>${s.year}</td><td>${data.classes.find(c => c.id === s.classId)?.name}</td>
         <td>${s.champion.driverId ? personLink(world, s.champion.driverId) : none}</td><td>${s.champion.orgId ? teamLink(world, s.champion.orgId) : none}</td><td>${data.makes.find(m => m.id === s.champion.makeId)?.name}</td></tr>`)}</tbody></table></section>` : none}
       </div></div>`,
   };
@@ -64,7 +64,7 @@ export function standings(page: Page): PageView {
 function teamsOf({ world }: Page, view: SeriesView, driverId: Id, year: number | undefined, classId: Id): Html[] | string {
   const record = world.history.seasons.find(s => s.seriesId === view.def.id && s.year === year && s.classId === classId);
   const ids = record ? record.seats.filter(s => s.driverIds.includes(driverId)).map(s => s.orgId)
-    : Object.values(world.contracts).filter(c => c.personId === driverId && !c.ended && c.from <= world.date.year && c.until >= world.date.year && (c.entryId ? view.entries.some(e => e.id === c.entryId) : c.seriesId === view.def.id)).map(c => c.orgId);
+    : Object.values(world.contracts).filter(c => c.personId === driverId && !c.ended && !c.guest && c.from <= world.date.year && c.until >= world.date.year && (c.entryId ? view.entries.some(e => e.id === c.entryId) : c.seriesId === view.def.id)).map(c => c.orgId);
   if (!ids.length && !record) for (const r of Object.values(world.races)) if (r.setup.seriesId === view.def.id)
     ids.push(...r.setup.entries.filter(e => e.driverIds.includes(driverId)).map(e => e.orgId));
   return ids.length ? [...new Set(ids)].map(id => teamLink(world, id)) : '';
