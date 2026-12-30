@@ -21,6 +21,7 @@ import { modes, type Model, type Order, type Telemetry } from '../race/strategy.
 import { strategyControls } from './strategy.ts';
 import { battlesAt } from 'race-manager-3d-engine/director';
 import { paceDistance, classOrder, mixedOrder, fight, interval } from './broadcast.ts';
+import { SteadyCamera } from './steady.ts';
 
 const params = new URLSearchParams(location.search);
 const championship = params.has('watch') ? await (await import('./seasonRace.ts')).openRace(params) : undefined;
@@ -497,7 +498,7 @@ async function watch() {
   stage.scene.add(effects.object);
   const paceCar = caution ? createSafetyCar(stage.scene, track, yellows ? 'Pace car' : undefined) : undefined;
   const field = new CarField(stage.scene, effects, track);
-  const rig = new CameraRig(stage, track, spots, effects, { chase: 8, rear: 7 });
+  const rig = new SteadyCamera(new CameraRig(stage, track, spots, effects, { chase: 8, rear: 7 }), stage.camera);
   try { field.setCars(await loadField(setup.entries)); } catch (error) { return fail(error); }
   let director: LiveDirector | undefined;
   let previous: Shot | undefined;
