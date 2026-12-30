@@ -14,11 +14,21 @@ export const flags = ['Green', 'Local yellow elsewhere', 'Local yellow · Slow, 
   'Full-course yellow · 80 km/h', 'Safety car · Form a queue', 'Safety car leaving · Hold position', 'Local yellow ahead · Slow down'] as const;
 const green = 0, elsewhere = 1, local = 2, full = 3, safety = 4, restart = 5;
 const approaching = 6, pace = 26;
-type Zone = { s: number; expires: number; blockedSince?: number };
+// `born` is when the hazard began. `shown` is set once the marshals wave.
+type Zone = { s: number; expires: number; blockedSince?: number; born: number; shown?: boolean };
 type Control = {
   zones: Record<number, Zone>; phase: number; until: number; distance: number; leader: number;
   signals: number[];
+  // What each driver is shown. Drivers lift for a crash they can see
+  // (`signals`) before the marshals wave at it.
+  flags: number[];
+  // A call that waits for the crash to play out: its level, when it was
+  // first wanted and when a car last spun at speed.
+  wanted: number; asked: number; moving: number;
 };
+// The flag comes this long after the last car has stopped spinning, and at
+// the latest this long after race control first wanted it.
+const settle = 1.5 * TICK_RATE, patience = 16 * TICK_RATE;
 type Field = Race<Traffic, Control>;
 
 export function inZone(s: number, incident: number, length: number) {
@@ -33,9 +43,11 @@ function hazards(race: Field, demo: boolean) {
   const spins: number[] = [];
   // The drill places a stationary marshal zone ahead of the leader.
   if (demo && tick === 30 * TICK_RATE)
-    zones[-1] = { s: (cars[state.leader].s + 380) % race.lapLength, expires: 48 * TICK_RATE };
+    zones[-1] = { s: (cars[state.leader].s + 380) % race.lapLength, expires: 48 * TICK_RATE, born: tick, shown: true };
   for (const car of cars) {
-    if (car.finished || car.path !== 'main') continue;
+    if (car.finished) continue;
+    if (car.state === 'spin' && car.v > 1.5) state.moving = tick;
+    if (car.path !== 'main') continue;
     const recovering = car.state === 'spin' || car.state === 'recover';
     if (!recovering && !car.off) continue;
     if (car.state === 'spin' && !car.off) spins.push(car.s);
@@ -46,9 +58,16 @@ function hazards(race: Field, demo: boolean) {
       blocked++;
       longest = Math.max(longest, tick - blockedSince);
     }
-    zones[car.idx] = { s: car.s, expires: tick + 4 * TICK_RATE, blockedSince };
+    zones[car.idx] = { s: car.s, expires: tick + 4 * TICK_RATE, blockedSince, born: prev?.born ?? tick, shown: prev?.shown };
   }
-  for (const key in zones) if (zones[key].expires <= tick) delete zones[key];
+  // The marshals wave once the crash has played out, like the calls below.
+  // Drivers who can see it slow down before that.
+  const calm = tick - state.moving >= settle;
+  for (const key in zones) {
+    const zone = zones[key];
+    if (zone.expires <= tick) delete zones[key];
+    else if (calm || tick - zone.born >= patience) zone.shown = true;
+  }
   if (demo && tick === 90 * TICK_RATE) return safety;
   // Several drivers spinning at one location need a neutralised field
   // even if the wrecks have not yet slowed to a stop.
@@ -65,7 +84,15 @@ export function marshal(race: Field, demo: boolean) {
   const { state, cars, tick } = race;
   state.leader = race.order.find(i => !cars[i].finished && cars[i].state === 'drive' && !cars[i].off) ?? race.order[0];
   const lead = cars[state.leader];
-  const request = hazards(race, demo);
+  const seen = hazards(race, demo);
+  if (seen > state.wanted) {
+    if (!state.wanted) state.asked = tick;
+    state.wanted = seen;
+  }
+  // Neutralise once the crash is over, never while cars are still spinning.
+  const settled = tick - state.moving >= settle || tick - state.asked >= patience;
+  const request = state.wanted && settled ? state.wanted : green;
+  if (request) state.wanted = green;
   if (request === safety && state.phase !== safety) {
     state.phase = safety;
     state.until = tick + 55 * TICK_RATE;
@@ -75,7 +102,7 @@ export function marshal(race: Field, demo: boolean) {
     state.phase = full;
     state.until = tick + 20 * TICK_RATE;
   }
-  if (request !== green) state.until = Math.max(state.until, tick + 5 * TICK_RATE);
+  if (seen !== green) state.until = Math.max(state.until, tick + 5 * TICK_RATE);
   if (state.phase !== green && tick >= state.until) {
     if (state.phase === safety) {
       state.phase = restart;
@@ -94,6 +121,13 @@ export function marshal(race: Field, demo: boolean) {
       }
     }
     state.signals[car.idx] = signal;
+    let flag = state.phase;
+    if (!flag) for (const zone of zones) {
+      if (!zone.shown) continue;
+      if (inZone(car.s, zone.s, race.lapLength)) { flag = local; break; }
+      flag = (zone.s - car.s + race.lapLength) % race.lapLength <= 620 ? approaching : flag || elsewhere;
+    }
+    state.flags[car.idx] = flag;
     if (signal < local) continue;
     car.ext.blue = 0;
     car.passSide = 0;
@@ -136,11 +170,11 @@ export function raceControl(mode: ControlMode, track?: string, size?: 20 | 40): 
   const street = track === 'surfers-paradise';
   const tight = street || track === 'laguna-seca' || track === 'long-beach';
   return {
-    ...mixedRules, version: (tight ? '7' : mixedRules.version) + '-' + mode,
+    ...mixedRules, version: (tight ? '7' : mixedRules.version) + '-' + mode + '-settled',
     // Dense lapping and the heavy braking zones at Le Mans produce more hard
     // rear-quarter hits. Keep the engine's collision severity and angle model.
     knobs: track === 'le-mans' || size === 40 ? { ...mixedRules.knobs, spinChance: 0.1 } : mixedRules.knobs,
-    createState: () => ({ zones: {}, phase: green, until: 0, distance: 0, leader: 0, signals: [] }),
+    createState: () => ({ zones: {}, phase: green, until: 0, distance: 0, leader: 0, signals: [], flags: [], wanted: green, asked: 0, moving: -settle }),
     beforeTick(race, dt) {
       mixedRules.beforeTick!(race, dt);
       marshal(race, mode === 'demo');
@@ -161,7 +195,7 @@ export function raceControl(mode: ControlMode, track?: string, size?: 20 | 40): 
     channels: [...mixedRules.channels!, 'caution', 'paceCar', 'paceLeader'],
     channelValues(race, car) {
       const { state } = race;
-      return [...mixedRules.channelValues!(race, car), state.signals[car.idx] ?? green,
+      return [...mixedRules.channelValues!(race, car), state.flags[car.idx] ?? green,
         state.phase >= safety ? state.distance : 0, state.leader];
     },
   };
