@@ -16,6 +16,7 @@ export type RallyxRules = {
   playerMinimum?: number; // the player's team gets at least this many of its cars in (2)
   standing?: string[];   // entry ids in championship order before the event; empty for a first round
   scored?: number;       // how many of them have points; default: all of them
+  background?: 'mine' | 'full' | 'quick'; // which skipped events are raced in full (runner.ts); default 'mine'
   // Gravel, tarmac and jump skill as offsets from pace, by person id (module.ts keeps them for RallyX's own drivers).
   surfaces?: Record<string, { gravel: number; tarmac: number; jumps: number }>;
 };
