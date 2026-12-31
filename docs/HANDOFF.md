@@ -355,4 +355,4 @@ From Luke's marked team pages. The facts are lines in `src/universe/data/stories
 - Older saves get homes, rivals and Papa Fox when they load. A series that is already running keeps its teams where they race.
 
 Claude's choices, not Luke's: Monarch Works is German (Luke: "German or Swiss"); Raven Shadows, Imperial and Halcyon change RallyX region to keep the grids even; the size of the budgets in money; Papa Fox is born in 1941.
-Not decided: Strakka's rival. Later: rivalries that grow in play (Luke: "others could develop").
+Later: rivalries that grow in play (Luke: "others could develop").

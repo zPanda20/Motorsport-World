@@ -19,6 +19,7 @@ export const rivals: RivalSeed[] = [
   ['artemis-racing', 'riftline-motorsport'],
   ['copperline-racing', 'escuderia-grifo'],
   ['joest-racing', 'manthey-racing'],
+  ['strakka-racing', 'danseker-racing'],
 ];
 export const familyNames: Record<string, string> = { r500: 'in R500', endurance: 'at Le Mans' };
 
