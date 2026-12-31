@@ -5,6 +5,7 @@ import { enduranceFieldOf, loadEnduranceLayout } from '../race/endurance.ts';
 import { layouts } from '../race/catalogue.ts';
 import { stages } from '../rules/lmp1.ts';
 import type { ViewEntry, WorldView } from './worldRace.ts';
+import type { CallSpec } from './calls.ts';
 
 const TITLE = { lmp900: 'LMP900 + GT1', gt1: 'GT1', lmp1: 'LMP1 + GTE', gte: 'GTE' } as const;
 const paints = import.meta.glob('../../content/generated/{livery-garage,livery-garage-endurance}/liveries/{lmp900,gt1,lmp1,gte}/*.webp');
@@ -16,6 +17,19 @@ async function garage(classId: string): Promise<readonly { id: string; liveries:
   if (classId === 'lmp1') return (await import('../../content/generated/livery-garage-endurance/src/lmp1.ts')).LMP1;
   return (await import('../../content/generated/livery-garage-endurance/src/gte.ts')).GTE;
 }
+
+// The team's calls (src/rules/endurancePits.ts): the pace, and when to stop and for what.
+const mode = (label: string, value: string, index: number) => ({ kind: 'mode', value, label, lit: { channel: 'mode', value: index } });
+const calls: CallSpec = {
+  buttons: [mode('Push', 'push', 0), mode('Balanced', 'balanced', 1), mode('Save', 'save', 2),
+    { kind: 'pit', value: 'both', label: 'Box', lit: { channel: 'box', value: 1 } }, { kind: 'pit', value: 'fuel', label: 'Box fuel only' },
+    { kind: 'pit', value: 'stay', label: 'Stay out' }],
+  info(read) {
+    const stop = Math.round(read('stop'));
+    return 'Fuel ' + Math.round(read('fuel') * 100) + '% · Tyres ' + Math.round((1 - read('wear')) * 100) + '% · Stops ' + Math.round(read('stops')) +
+      (Math.round(read('phase')) ? ' · In the pits' : stop ? ' · Box lap ' + stop : '');
+  },
+};
 
 export function enduranceView(setup: RaceSetup): WorldView {
   const field = enduranceFieldOf(setup);
@@ -29,6 +43,8 @@ export function enduranceView(setup: RaceSetup): WorldView {
     title: (mixed ? TITLE[era === 'lmp900' ? 'lmp900' : 'lmp1'] : TITLE[classes[0] as keyof typeof TITLE]) + (era === 'lmp900' ? '' : ' · ' + stages[era]),
     trackName: name, credit,
     classes,
+    // A race too short for a stop still takes the pace calls.
+    calls,
     field: { seed: setup.seed, laps, weather: 'dry', entries },
     layout: () => loadEnduranceLayout(layout, cars),
     cars: async () => {
