@@ -6,6 +6,7 @@ import { valueOf } from './people.ts';
 import { teamWords } from './data/names.ts';
 import { drawCountry } from './people.ts';
 import { shuffled } from './rng.ts';
+import { seatOwners } from './stories.ts';
 
 export type CoreState = {
   plan: CorePlan;
@@ -230,6 +231,7 @@ export function fitsRule(p: Person, entry: Entry, year: number): boolean {
 
 /** A principal and a technical boss per team and an engineer per car, for teams the computer runs. */
 export function fillStaff(world: World, ctx: Ctx, orgIds?: Id[], everyone = false) {
+  seatOwners(world, ctx);
   const year = seasonOf(world);
   const staff = Object.values(world.contracts).filter(c => c.kind === 'staff' && covers(c, year));
   const has = new Set(staff.map(c => c.orgId + '|' + c.role + '|' + (c.entryId ?? '')));

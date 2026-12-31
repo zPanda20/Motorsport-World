@@ -20,7 +20,7 @@ Module `tiers` (`world.modules.tiers`). Promotion and relegation, and what the o
 - Movements are in `summary.movements` and, for every season, in `world.modules.tiers.log` (`Movement` plus `year`). `entered`, `left` and `folded` use an empty string for the missing side.
 - News types: `tiers/promoted`, `tiers/relegated`, `tiers/refused`, `tiers/left`, `tiers/folded`, `tiers/comeback`, `tiers/factory-enters`, `tiers/entered`, `tiers/new-team`, `tiers/series-struggles`, `tiers/bought-out`.
 - `tiers/rescued`: a team out of money found a backer and carries on (refs orgId).
-- `tiers/challenge`: a rival spends to catch a team that won twice running (refs orgId, otherOrgId, seriesId; values classId, cost).
+- `tiers/challenge`: a team spends to catch one that won twice running, a named rival (`../stories.ts`) already after one title (refs orgId, otherOrgId, seriesId; values classId, cost).
 - `gridRange(world, data, def, classId)` gives a class's smallest and largest grid for next season.
 
 ## Measuring
