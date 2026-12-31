@@ -108,7 +108,7 @@ export function career(host: HTMLElement, store: SaveStore) {
       return ahead.run(ticket.setup, orders).then(result => { busy = undefined; finished(finishRace(before, ticket, result)); });
     };
     if (mode === 'staff') return byStaff();
-    const exit = await show(ticket);
+    const exit = await show(ticket, before);
     if (exit.result) finished(finishRace(before, ticket, { ...exit.result, orders: exit.orders }));
     else await byStaff(exit.orders);
   }
@@ -118,14 +118,14 @@ export function career(host: HTMLElement, store: SaveStore) {
     notice = undefined;
     // Every start is another race, with the same cars and drivers.
     const fresh = { ...ticket, setup: { ...ticket.setup, seed: Math.floor(Math.random() * 2 ** 31) } };
-    const exit = await show(fresh);
+    const exit = await show(fresh, own);
     one = exit.result && { world: finishRace(own, fresh, { ...exit.result, orders: exit.orders }), ticket: fresh };
     if (!one) notice = { text: 'You left before the end, so there is no result.' };
     render();
     scrollTo(0, 0);
   }
   /** Open the race screen of a ticket, and wait until it is over or the player leaves. */
-  async function show(ticket: RaceTicket) {
+  async function show(ticket: RaceTicket, from: World) {
     ahead.rest();
     const load = raceScreens[ticket.screen];
     if (!load) throw Error('This series has no race to watch yet. Let your staff run it.');
@@ -133,7 +133,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     raceHost.hidden = false;
     header.hidden = main.hidden = true;
     try {
-      return await (await load()).open(ticket, raceHost, { data });
+      return await (await load()).open(ticket, raceHost, { data, world: from });
     } finally {
       busy = undefined;
       raceHost.replaceChildren();

@@ -32,6 +32,7 @@
     "stock": "tsx scripts/stock.ts",
     "open": "tsx scripts/open.ts",
     "gt3": "tsx scripts/gt3.ts",
+    "capture:hud": "tsx scripts/captureHud.ts",
     "capture:viewer": "tsx scripts/captureViewer.ts",
     "capture:endurance": "tsx scripts/captureEndurance.ts",
     "tiers": "tsx scripts/tiers.ts",
@@ -75,6 +76,7 @@
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
+    "@fontsource/silkscreen": "^6.0.0",
     "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/8966868da119b201716cef58a563be08e77546cd",
     "three": "0.188.0"
   },

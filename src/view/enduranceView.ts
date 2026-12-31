@@ -4,7 +4,7 @@ import type { RaceSetup } from '../universe/types.ts';
 import { enduranceFieldOf, loadEnduranceLayout } from '../race/endurance.ts';
 import { layouts } from '../race/catalogue.ts';
 import { stages } from '../rules/lmp1.ts';
-import type { ViewEntry, WorldView } from './worldRace.ts';
+import type { CarState, ViewEntry, WorldView } from './worldRace.ts';
 import type { CallSpec } from './calls.ts';
 
 const TITLE = { lmp900: 'LMP900 + GT1', gt1: 'GT1', lmp1: 'LMP1 + GTE', gte: 'GTE' } as const;
@@ -21,7 +21,6 @@ async function garage(classId: string): Promise<readonly { id: string; liveries:
 // The team's calls (src/rules/endurancePits.ts, src/rules/strategy.ts): how the driver drives, what the engine burns, and when to stop and for what.
 const style = (label: string, value: string, index: number) => ({ kind: 'style', value, label, lit: { channel: 'style', value: index } });
 const engine = (label: string, value: string, index: number) => ({ kind: 'engine', value, label, lit: { channel: 'engine', value: index } });
-const TYRES = ['slicks', 'inters', 'wets'];
 const calls = (rain: boolean): CallSpec => ({
   buttons: [style('Push', 'push', 0), style('Balanced', 'balanced', 1), style('Gentle', 'gentle', 2), style('Lift and coast', 'coast', 3),
     engine('Rich', 'rich', 0), engine('Lean', 'lean', 2),
@@ -29,12 +28,15 @@ const calls = (rain: boolean): CallSpec => ({
     ...(rain ? [{ kind: 'pit', value: 'slick', label: 'Box slicks' }, { kind: 'pit', value: 'intermediate', label: 'Box inters' }, { kind: 'pit', value: 'wet', label: 'Box wets' }]
       : [{ kind: 'pit', value: 'both', label: 'Box', lit: { channel: 'box', value: 1 } }, { kind: 'pit', value: 'fuel', label: 'Box fuel only' }]),
     { kind: 'pit', value: 'stay', label: 'Stay out' }],
-  info(read) {
-    const stop = Math.round(read('stop'));
-    return (read('rolling') > 0.5 ? 'Lifting · ' : '') + 'Fuel ' + Math.round(read('fuel') * 100) + '% · Tyres ' + (rain ? TYRES[Math.round(read('tyre'))] + ' ' : '') + Math.round((1 - read('wear')) * 100) + '% · Stops ' + Math.round(read('stops')) +
-      (Math.round(read('phase')) ? ' · In the pits' : stop ? ' · Box lap ' + stop : '');
-  },
 });
+// Slicks are the only tyres on a dry road, so they get no letter.
+const state = (read: (channel: string) => number): CarState => {
+  const stop = Math.round(read('stop')), tyre = Math.round(read('tyre'));
+  return {
+    ...(tyre > 0 ? { tyre: tyre + 2 } : {}), wear: read('wear'), fuel: { tank: read('fuel') }, stops: Math.round(read('stops')),
+    ...(stop ? { plan: 'Box lap ' + stop } : {}), ...(read('rolling') > 0.5 ? { note: 'Lifting' } : {}),
+  };
+};
 
 export function enduranceView(setup: RaceSetup): WorldView {
   const field = enduranceFieldOf(setup);
@@ -48,6 +50,7 @@ export function enduranceView(setup: RaceSetup): WorldView {
     title: (mixed ? TITLE[era === 'lmp900' ? 'lmp900' : 'lmp1'] : TITLE[classes[0] as keyof typeof TITLE]) + (era === 'lmp900' ? '' : ' · ' + stages[era]),
     trackName: name, credit,
     classes,
+    state,
     // A race too short for a stop still takes the pace calls.
     calls: calls(field.plan.weather !== 'dry'),
     field: { seed: setup.seed, laps, weather: field.plan.weather, entries },

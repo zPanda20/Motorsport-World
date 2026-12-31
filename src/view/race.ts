@@ -27,7 +27,8 @@ import { SteadyCamera } from './steady.ts';
 import { leadFirst } from './tv.ts';
 import { worldViews } from './worldRace.ts';
 import type { ViewerHandover } from './viewerScreen.ts';
-import { callsPanel, type CallsPanel } from './calls.ts';
+import { KEY_ROWS, callsPanel, type CallsPanel } from './calls.ts';
+import { createHud, hudMarkup, hudRow, type Hud, type HudOptions } from './hud.ts';
 import type { RaceOrder, RaceResult } from '../universe/types.ts';
 
 const params = new URLSearchParams(location.search);
@@ -81,27 +82,44 @@ const credit = open ? world!.credit : stock ? (trackId === 'homestead-oval'
 const trackName = world ? world.trackName : stock ? stockTracks[exhibition.track] : layouts[exhibition?.track ?? event?.track ?? 'hockenheim'][0];
 const back = new URLSearchParams(params);
 back.set(stock ? 'stock' : endurance ? 'lmp1' : mixed ? 'mixed' : prototypes ? 'lmp900' : 'm6', 'setup');
-document.body.innerHTML = `
+// From a career the player's own cars; in a trial (`calls=1`) the first team's.
+const callOrgs = handover ? (handover.ticket.mode === 'calls' ? handover.ticket.orgIds : []) : world && params.has('calls') ? [world.field.entries[0].org] : [];
+const callCars = world?.calls ? world.field.entries.flatMap((e, index) => callOrgs.includes(e.org) ? [{ entryId: e.entryId, index, label: '#' + e.driver.number + ' ' + e.driver.code }] : []).slice(0, KEY_ROWS.length) : [];
+const loading = `Loading ${setup.entries.length} cars and circuit…`;
+const footer = `Shape © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+    (ODbL) via Protomaps · Heights ${credit} via Mapterhorn`;
+const classFilter = `<label>Timing <select id="classification">
+      <option value="">Overall</option>${classIds.map(id => `<option value="${id}">${id.toUpperCase()}</option>`).join('')}
+    </select></label>`;
+const cautionLine = control !== 'off' || yellows ? '<div id="caution" role="status"></div><button id="follow-queue" hidden>Follow ' +
+  (yellows ? 'the leader' : 'safety car queue') + '</button>' : '';
+const cautionJumps = yellows ? '<button id="to-restart" hidden>Skip to the restart</button><button id="next-caution" disabled>Next caution</button>' : '';
+const bumpJumps = (bumpEvent ? '<button id="bump" disabled>Next ' + bumpName + '</button>' : '') +
+  (bumpEvent === 'bump-draft' ? '<button id="bad-bump" disabled>Next bad bump</button>' : '');
+// A race of the world has the race screen of hud.ts; the trials and the first championship keep this plain one.
+const hudOptions: HudOptions | undefined = world && {
+  world, mine: callCars.map(c => c.index), people: handover?.world, leaves: !!handover,
+  parts: { flags: cautionLine, jumps: cautionJumps + bumpJumps, filter: worldClasses ? classFilter : '', footer },
+};
+document.body.innerHTML = hudOptions ? hudMarkup(hudOptions, loading) : `
 <main>
   <canvas aria-label="${trackName} race"></canvas>
   <aside aria-label="Race controls and timing">
-    <strong>${trackName} · ${world ? world.title : stock ? 'Gen 4' : endurance ? 'LMP1 + GTE · ' + stages[exhibition.stage] : mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · ${rainy ? world!.field.weather[0].toUpperCase() + world!.field.weather.slice(1) : 'Dry'}</strong>
-    ${rainy ? '<div id="weather" role="status"></div>' : ''}
+    <strong>${trackName} · ${stock ? 'Gen 4' : endurance ? 'LMP1 + GTE · ' + stages[exhibition.stage] : mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · Dry</strong>
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
       ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
     ${overlap ? '<div>' + (overlap.replay ? 'Replay · ' : '') +
       (overlap.ref.series === 'cup' ? 'Cup' : 'Trophy') +
       ' · <a href="?overlap" id="both">Both competitions</a></div><div id="parallel"></div>' : ''}
-    ${handover ? '<button id="leave">Back to the career</button>' : exhibition && !world ? '<a id="setup">Change trial</a>' : ''}
-    <output aria-live="off">Loading ${setup.entries.length} cars and circuit…</output>
+    ${exhibition ? '<a id="setup">Change trial</a>' : ''}
+    <output aria-live="off">${loading}</output>
     <nav aria-label="Playback">
       <button id="play" aria-keyshortcuts="Shift+Space" disabled>Start race</button>
       <select aria-label="Playback speed">${[1, 3, 6, 12, 30].map(n => '<option value="'+n+'">'+n+'×</option>').join('')}</select>
       <button id="restart">Restart</button>
     </nav>
     <div id="management"></div>
-    <div id="calls"></div>
     <button id="tv" aria-keyshortcuts="Escape">Auto TV</button>
     <button id="gap" title="Switch between gap to leader and interval to car ahead">Gap to leader</button>
     <details id="keys"><summary>Race controls</summary>
@@ -110,29 +128,21 @@ document.body.innerHTML = `
       Select a battle to follow the chasing car. Select the gap button to switch timing.
       With reduced motion the race starts at 1× following a single car.
     </details>
-    ${control !== 'off' || yellows ? '<div id="caution" role="status"></div><button id="follow-queue" hidden>Follow ' +
-      (yellows ? 'the leader' : 'safety car queue') + '</button>' : ''}
-    ${yellows ? '<button id="to-restart" hidden>Skip to the restart</button><button id="next-caution" disabled>Next caution</button>' : ''}
+    ${cautionLine}
+    ${cautionJumps}
     <div id="focus"></div>
     <button id="battle" disabled>No close battle</button>
-    ${bumpEvent ? '<button id="bump" disabled>Next ' + bumpName + '</button>' : ''}
-    ${bumpEvent === 'bump-draft' ? '<button id="bad-bump" disabled>Next bad bump</button>' : ''}
-    ${mixed ? `<label>Timing <select id="classification">
-      <option value="">Overall</option>${classIds.map(id => `<option value="${id}">${id.toUpperCase()}</option>`).join('')}
-    </select></label>
+    ${bumpJumps}
+    ${mixed ? `${classFilter}
     <div id="class-timing"></div>
     <button id="blue" hidden></button>
     ${setup.laps === 12 ? '<button id="jump" disabled>Jump to first blue flag</button>' : ''}
     <button id="class-pass" disabled>Next class pass</button>
-    <small id="traffic"></small>` : worldClasses ? `<label>Timing <select id="classification">
-      <option value="">Overall</option>${classIds.map(id => `<option value="${id}">${id.toUpperCase()}</option>`).join('')}
-    </select></label>
-    <div id="class-timing"></div>` : ''}
+    <small id="traffic"></small>` : ''}
     <div id="rows" role="group" aria-label="Select a driver to follow"></div>
     <small id="proof" role="status"></small>
   </aside>
-  <footer>Shape © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
-    (ODbL) via Protomaps · Heights ${credit} via Mapterhorn</footer>
+  <footer>${footer}</footer>
 </main>`;
 if (exhibition && !world) document.querySelector<HTMLAnchorElement>('#setup')!.href = '?' + back;
 // Leaving early hands the race back to the world, which finishes it in the background.
@@ -145,10 +155,6 @@ let wetNow: 'dry' | 'damp' | 'wet' = 'dry';
 let skyNow = { rain: 0, water: 0 };
 const calls: RaceOrder[] = [];
 const made: RaceOrder[] = [];
-// From a career the player's own cars; in a trial (`calls=1`) the first team's.
-const callOrgs = handover ? (handover.ticket.mode === 'calls' ? handover.ticket.orgIds : []) : world && params.has('calls') ? [world.field.entries[0].org] : [];
-const callCars = world?.calls ? world.field.entries.flatMap((e, index) => callOrgs.includes(e.org) ? [{ entryId: e.entryId, index, label: '#' + e.driver.number + ' ' + e.driver.code }] : []) : [];
-const panel: CallsPanel | undefined = callCars.length ? callsPanel(document.querySelector('#calls')!, callCars, world!.calls!, order => calls.push({ ...order, tick: 0 })) : undefined;
 // Leaving early hands back the calls made so far: the world finishes the race with them.
 if (leave && handover) leave.onclick = () => handover.done(worldResult ? { result: worldResult, orders: worldResult.orders } : { orders: made });
 const status = document.querySelector('output')!;
@@ -253,10 +259,14 @@ const rows = setup.entries.map(({ driver, model }, i) => {
   button.title = practiceGrid?.entries[i].teamName ?? event?.field.entries[i].teamName ?? teams[model as Model].name;
   button.innerHTML = `<span></span><span>#${driver.number}</span><span>${driver.name}<small>${modelLabel(i)}</small></span><span></span>`;
   button.onclick = () => { follow = i; dirty = true; };
+  if (world) hudRow(button, world.field.entries[i], worldClasses);
   tower.append(button);
   return button;
 });
-tower.classList.toggle('compact', rows.length > 12);
+tower.classList.toggle('compact', !world && rows.length > 12);
+const hud: Hud | undefined = hudOptions && createHud(document.querySelector('main')!, hudOptions, car => { follow = car; dirty = true; });
+const panel: CallsPanel | undefined = callCars.length ? callsPanel([...document.querySelectorAll<HTMLElement>('.card .keys')], document.querySelector('#called')!,
+  callCars, world!.calls!, order => calls.push({ ...order, tick: 0 })) : undefined;
 // Style order follows the race. DOM order remains stable for driver identity.
 tower.onkeydown = e => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -317,8 +327,8 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     : 'Lap ' + leaderLap(tl, clock.t) + ' / ' + (extra ?? setup.laps) + (extra ? ' · Overtime' : '');
   // The simple safety car that follows a huge crash in the classes without race control (src/rules/crashes.ts).
   const safety = !result && tl.channels.includes('safetyCar') ? Math.round(sampleChannel(tl, clock.t, 0, 'safetyCar')) : 0;
-  status.textContent = state + ' · ' + time(clock.t) + (safety ? ' · Safety car' : '');
-  status.style.color = safety ? '#ffdc4c' : '';
+  status.textContent = world ? state + ' · ' + time(clock.t).slice(0, -4) : state + ' · ' + time(clock.t) + (safety ? ' · Safety car' : '');
+  status.style.color = safety && !world ? '#ffdc4c' : '';
   if (caution && queue) {
     const signal = result ? 0 : Math.round(sampleChannel(tl, clock.t, car, 'caution'));
     caution.textContent = result ? 'Chequered flag' :
@@ -329,6 +339,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
       if (pass?.type === 'free-pass') caution.textContent += ' · Free pass #' + setup.entries[pass.cars[0]].driver.number;
     }
     if (toRestart) toRestart.hidden = !signal || signal === 5;
+    caution.dataset.signal = String(signal);
     caution.style.color = signal ? '#ffdc4c' : '';
     queue.hidden = yellows ? signal < 2 : signal !== 4 && signal !== 5;
     if (!queue.hidden) queue.onclick = () => {
@@ -370,8 +381,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     wetNow = now.water >= 0.45 ? 'wet' : now.water >= 0.12 ? 'damp' : 'dry';
   }
   if (panel) {
-    const places = standingsAt(tl, clock.t);
-    panel.update((i, name) => sampleChannel(tl, clock.t, i, name), i => places.findIndex(row => row.car === i) + 1);
+    panel.update((i, name) => sampleChannel(tl, clock.t, i, name));
     if (result) panel.end();
   }
   const driver = setup.entries[car].driver;
@@ -407,6 +417,8 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
   }
   const order = result ? [] : standingsAt(tl, clock.t);
   const live = mixed || stock || worldClasses ? mixedOrder(order) : order;
+  // At the flag the timeline's own order is the result's, so the panels can keep reading it.
+  const hudOrder = result ? standingsAt(tl, clock.t) : live;
   const crossed = new Set(live.filter(r => sampleCar(tl, clock.t, r.car).progress >= 0).map(r => r.car));
   const included = (i: number) => !filter?.value || setup.entries[i].classId === filter.value;
   const visible = filter?.value ? classOrder(live, included) : live;
@@ -502,6 +514,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     if (mixed || worldClasses) row.querySelector('small')!.textContent = (filter?.value ? '' : classId.toUpperCase() + ' · ') + modelLabel(r.car);
     row.setAttribute('aria-label', ['P' + position, '#' + driver.number, driver.name, row.title, classId, modelLabel(r.car), value].join(', '));
   }
+  hud?.update({ tl, t: clock.t, car, order: hudOrder, crossed, result, safety: safety > 0 });
 }
 
 async function watch() {
@@ -577,6 +590,7 @@ async function watch() {
   const { track, stage, solids, horizon } = (stock || open) && trackId.endsWith('-oval')
     ? (await import('./oval.ts')).ovalCircuit(canvas, trackId, layout!)
     : circuit(canvas, stock ? 'watkins-glen-short' : exhibition?.track ?? event?.track, mixed ? mixedLayout(layout!, exhibition.size) : layout);
+  hud?.drawMap(track);
   stage.renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   const look = rainy ? (await import('./rainLook.ts')).rainLook(stage.scene, horizon) : undefined;
   const spots = buildCameraSpots(track, trackWorld(track, solids));
@@ -711,14 +725,18 @@ async function watch() {
       look?.set(skyNow.rain, skyNow.water, elapsed);
       field.update(tl, clock.t, elapsed);
       if ((stock || open) && trackId.endsWith('-oval')) bankField(field, track, tl, clock.t);
+      let paceAt: { x: number; z: number } | undefined;
       if (paceCar) {
         const signal = Math.round(sampleChannel(tl, clock.t, car, 'caution'));
         if (yellows && !final && (signal === 1 || signal === 5)) {
           // It waits at the end of pit road for the leader, and leaves the track by the pit entry.
-          paceCar.update(paceDistance(tl, clock.t, 'pacePit') || undefined, clock.t, 'pit');
+          const distance = paceDistance(tl, clock.t, 'pacePit') || undefined;
+          paceCar.update(distance, clock.t, 'pit');
+          if (distance) paceAt = track.paths.pit.sample(track.paths.pit.wrap(distance));
         } else {
           const distance = !final && (yellows ? signal > 1 : signal === 4 || signal === 5) ? paceDistance(tl, clock.t) : 0;
           paceCar.update(distance > 0 ? distance : undefined, clock.t);
+          if (distance > 0) paceAt = track.paths.main.sample(track.paths.main.wrap(distance));
         }
       }
       // The result shot can remain on screen indefinitely. Do not freeze
@@ -739,6 +757,7 @@ async function watch() {
         timing(tl, car, follow === null ? 'TV · ' + (lostSpot ? 'chase' : shot.cam) : 'Follow', final);
         lastTiming = now;
       }
+      hud?.frame(tl, clock.t, stage.camera, field.cars, paceAt);
       dirty = false;
       if (final && !play.disabled) {
         clock.paused = true;
@@ -748,8 +767,9 @@ async function watch() {
         if (handover && final.world) {
           worldResult = final.world;
           leave!.textContent = 'Back to the career with the result';
-          leave!.focus();
         }
+        hud?.finish(final);
+        if (worldResult) leave!.focus();
         if (overlap || championship) {
           if (overlap && !reports) throw Error('Missing second result');
           status.textContent = 'Verifying result…';
