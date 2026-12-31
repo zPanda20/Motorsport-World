@@ -33,6 +33,9 @@ export const ownsTeam = (world: World, personId: Id): Org | undefined => {
   return org?.owner === 'ai' ? org : undefined;
 };
 
+/** Which of the people in data/stories.ts this is, whoever owns their team now. */
+export const storyOf = (world: World, personId: Id): string | undefined => Object.entries(peek(world).owners).find(([, id]) => id === personId)?.[0];
+
 /** Put every owner in charge of their team: when the team first appears, and again if the job is ever open. */
 export function seatOwners(world: World, ctx: Ctx): void {
   const state = (world.modules.stories ??= { owners: {} }) as StoriesState;

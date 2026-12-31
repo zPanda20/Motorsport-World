@@ -4,6 +4,7 @@ import type { Id } from '../../../universe/types.ts';
 import { crownMark, numberOf, link, money, personLink, plural, regionNames, roleNames, teamLink, teamsOfPlayer } from '../format.ts';
 import { html, none } from '../html.ts';
 import { carPicture } from '../art.ts';
+import { faceOf } from '../portraits/faces.ts';
 import { poster, seatOf } from '../stage.ts';
 import type { Page, PageView } from '../page.ts';
 import { placeOf } from './standings.ts';
@@ -18,6 +19,12 @@ export function team(page: Page, inside = false): PageView {
   const views = seriesViews(world, data);
   const own = org.owner === 'player';
   const home = countryName(org.country), boss = ownerOf(world, org.id), rivals = rivalsOf(world, org.id);
+  // Everybody who works here, the boss first, once each.
+  const crew = new Map<Id, string>();
+  if (boss) crew.set(boss.id, 'Owner and team boss');
+  for (const { contract, person } of staff) if (contract.role === 'principal' && !crew.has(person.id)) crew.set(person.id, roleNames.principal);
+  for (const e of entries) for (const d of e.drivers) if (!crew.has(d.id)) crew.set(d.id, [data.series.find(s => s.id === e.seriesId)?.short, numberOf(page, e)].join(', no. '));
+  for (const { contract, person } of staff) if (!crew.has(person.id)) crew.set(person.id, roleNames[contract.role]);
   const deals = Object.values(world.deals).filter(d => d.until >= world.date.year && d.from <= world.date.year
     && (d.holder.kind === 'org' && d.holder.id === org.id || d.holder.kind === 'entry' && entries.some(e => e.id === d.holder.id)));
   const series = [...new Set(entries.map(e => e.seriesId))];
@@ -31,6 +38,7 @@ export function team(page: Page, inside = false): PageView {
     },
     body: html`${own && !inside ? html`<p><a class="go" href="#mine/${org.id}">Run this team</a></p>` : none}
       ${boss || rivals.length ? html`<p class="lead">${boss ? html`Owner and team boss: ${personLink(world, boss.id)}${rivals.length ? '. ' : ''}` : none}${rivals.length ? html`${rivals.length > 1 ? 'Rivals' : 'Rival'}: ${rivals.map((r, i) => html`${i ? ', ' : ''}${teamLink(world, r.org.id)}${r.where ? ' ' + r.where : ''}`)}` : none}</p>` : none}
+      ${crew.size ? html`<section><h2>The people</h2><ul class="crew">${[...crew].map(([id, job]) => html`<li><a href="#person/${id}" tabindex="-1" aria-hidden="true">${faceOf(world, id, org.id)}</a>${personLink(world, id)}<small>${job}</small></li>`)}</ul></section>` : none}
       ${series.map(id => {
         const v = views.find(x => x.def.id === id)!;
         const cars = entries.filter(e => e.seriesId === id);

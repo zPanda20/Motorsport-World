@@ -9,6 +9,7 @@ import { buyTeam, enterSeries, foundTeam, leaveNow, leaveSeries, no, setCars, ty
 import { moveDriver, offerDriver, offerStaff, release, renew, syncStaff } from './contracts.ts';
 import { expireOffers, judge, makeOffers, signSponsor } from './sponsors.ts';
 import { develop, fitUpgrades } from './upgrades.ts';
+import { judgeDebt } from './debt.ts';
 import { creditCrown } from './crown.ts';
 
 function setBudget(w: World, d: Ctx['data'], x: SetBudget): Step {
@@ -89,7 +90,7 @@ export const ownerModule: WorldModule = {
     creditCrown(w, event, result);
   },
   week(w, ctx) { fitUpgrades(w, ctx.data, ctx); expireOffers(w); if (w.phase !== 'winter' && [8, 20, 32].includes(w.date.week)) aiDevelop(w, ctx); },
-  seasonEnd(w, summary) { judge(w, summary.year); },
+  seasonEnd(w, summary, ctx) { judge(w, summary.year); judgeDebt(w, ctx, summary.year); },
   winter(w, _summary, ctx) { leaveNow(w, ctx); for (const id of w.player.orgIds) makeOffers(w, ctx.data, id, ctx); aiDevelop(w, ctx); },
   check, apply,
 };

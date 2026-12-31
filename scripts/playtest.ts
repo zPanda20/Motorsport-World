@@ -58,6 +58,14 @@ function fuzz() {
 }
 let lastBuild = 0;
 function act() {
+  // A backer took the last team over: go on with a new one, as a player would.
+  if (mode === 'owner' && !world.player.orgIds.length) {
+    console.log('  ' + when() + ' no team left');
+    const free = teamsForSale(world, data).filter(t => !t.blocked && t.series.some(s => data.series.find(d => d.id === s.seriesId)?.ownable));
+    if (!free.length) return fault('no team to go on with', when());
+    send({ type: 'owner/buy-team', orgId: pick(free).orgId });
+    console.log('  ' + free.length + ' teams on offer, picked ' + world.orgs[world.player.orgIds[0]]?.name);
+  }
   for (const i of world.inbox.filter(x => !x.answered)) {
     if (i.type === 'tiers/promotion-offer') send({ type: 'tiers/answer-promotion', orgId: i.refs.orgId, seriesId: i.refs.seriesId, classId: i.values?.classId, accept: style === 'fuzz' ? random() < 0.5 : true });
     else for (const a of inboxActions(world, data, i)) if (a.decision) check(world, a.decision);

@@ -18,6 +18,18 @@ Luke chose it on 30 December 2026: a race poster in the team's colours on every 
 - Keys: Space is the next event, 1 to 9 open the pages of the bar, Backspace goes back.
 - Animations play only when the page changes, and not for players who ask their computer for less motion.
 
+## The portraits
+
+`src/view/career/portraits/` draws everybody: drivers, staff and team bosses. Luke chose the look on 31 December 2026 (soft shading, big heads, ink outlines).
+
+- `draw.ts` draws a person as an SVG out of data only, in one or two milliseconds. `faces.ts` turns a person of the world into that data.
+- **Nothing is saved.** The face follows from the person's id, country and gender, so it is the same for a whole career and in careers from before the portraits. Don't change the order in which `draw.ts` takes its random numbers, or everybody gets another face.
+- **Age** changes with the calendar: softer faces before 29, then lines, grey hair, thinner hair, a beard once they are old enough, and for some another haircut.
+- **The suit** has the team's colours, letters and logo. Its cut is in `cuts` for the teams Luke saw, every other team gets one by its id. Staff wear a jacket, race engineers a headset. Without a team it is grey.
+- **People with a look of their own** are in `known`, by their id in `src/universe/data/stories.ts`. The first is Papa Fox.
+- `figure()` is the large one on a person's page (one on a page, because its outline filter has an id). `faceOf()` is the small one beside names. The page only names it, and `showFaces` draws it when it comes into sight.
+- What each country's people look like is a rough mix, Claude's choice.
+
 ## The pictures
 
 `src/view/career/art.ts` finds them. Nothing here is drawn live, so a page opens at once.
@@ -55,3 +67,11 @@ A push to `dev/quick-repasses` publishes the current game alone and so takes the
 - A spectator picks what to watch there: one race, a whole series, every race, only the Triple Crown, or none. The choice is the decision `player/watch`; single picks are in `Player.picks`, and `toWatch` in `src/universe/core.ts` puts them together with the series followed and the Triple Crown stop. Time stops only for picked races.
 - `#single` is one race outside a career: series, cars, track, weather and distance. `singleRace` in `src/universe/single.ts` makes a small world for it, which is never saved. It works without a career and from inside one. Weather is offered only where the race screen can show it, distance only where the screen can change it.
 - The track maps are in `src/view/career/outlines.json`. After adding a track, run `npx tsx scripts/outlines.ts`: it draws only those that are missing.
+
+## Debt
+
+Luke's choice (31 December 2026): a debt limit, then a rescue. The rule is in `src/universe/owner/debt.ts`, its numbers in `TUNE.debt`.
+
+- A team may owe three quarters of what its cars cost in a season, and always $5m. Past that it can't hire, buy or upgrade. Signing sponsors, renewing, releasing people, handing cars back and leaving a series still work.
+- When a season ends past the limit, the player is warned. When the next one ends past it too, a backer pays the debts and the team is no longer the player's. With no team left, the player picks a free one with a reputation of 45 or less, or founds one.
+- Sponsors pay small teams nearly the same share of their costs as big ones (`TUNE.sponsor.level`), or a well-run new team went broke within a few seasons.

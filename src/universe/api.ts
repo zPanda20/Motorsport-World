@@ -13,7 +13,7 @@ export { effectsOn, activeEffects } from './effects.ts';
 export { modules } from './modules.ts';
 export { runners } from './runners.ts';
 export * from './view.ts';
-export { rivalsOf, ownerOf, ownsTeam } from './stories.ts';
+export { rivalsOf, ownerOf, ownsTeam, storyOf } from './stories.ts';
 export { countryName } from './data/countries.ts';
 export { sampleWorld } from './sample.ts';
 

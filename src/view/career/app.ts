@@ -13,6 +13,7 @@ import { pages, tabs } from './pages/index.ts';
 import { startPage } from './pages/start.ts';
 import { setUp, single, type Single } from './pages/single.ts';
 import { logo, pageStyle, posterStyle, ground, tint } from './art.ts';
+import { showFaces } from './portraits/faces.ts';
 import { drawStage, PLAIN } from './stage.ts';
 import { raceAhead } from './ahead.ts';
 import '@fontsource/anton/latin.css';
@@ -225,6 +226,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     const aside = main.querySelector('.wider')?.scrollLeft ?? 0;
     main.innerHTML = String(html`${drawStage(world, view.title, view.stage)}<div class="content">${view.body}</div>`);
     tint(host);
+    showFaces(host, world);
     host.style.cssText = pageStyle(teamsOfPlayer(world)[0]?.colours ?? PLAIN);
     main.inert = Boolean(busy);
     document.title = view.title + ' · Motorsport World';

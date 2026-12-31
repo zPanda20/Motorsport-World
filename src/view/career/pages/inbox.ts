@@ -8,6 +8,7 @@ import { answers, inboxText, reminders, waitingFor } from '../owner.ts';
 export function inbox(page: Page): Html {
   const waiting = waitingFor(page.world);
   const desk = teamsOfPlayer(page.world).flatMap(o => reminders(page, o));
+  if (page.world.player.mode === 'owner' && !page.world.player.orgIds.length) desk.push(html`${link('buy', 'You have no team. Pick a new one')}`);
   if (!waiting.length && !desk.length) return none;
   return html`<section><h2>Waiting for you</h2>${waiting.length ? html`<ul class="inbox">${waiting.map(i => item(page, i))}</ul>` : none}${desk.length ? html`<ul class="desk">${desk.map(d => html`<li>${d}</li>`)}</ul>` : none}</section>`;
 }

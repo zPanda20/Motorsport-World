@@ -2,9 +2,10 @@
 import type { CarModelDef, Ctx, Entry, Id, Org, SeriesDef, Verdict, World, WorldData } from '../types.ts';
 import type { BuyTeam, EnterSeries, FoundTeam, LeaveSeries, SeriesOption, SetCars, TeamForSale } from './types.ts';
 import { TUNE } from './config.ts';
-import { charge, covers, cycleFor, def, entriesIn, entriesOf, isPlayers, money, playerFamilies, season, seriesOf, st } from './state.ts';
+import { charge, covers, cycleFor, def, entriesIn, entriesOf, isPlayers, money, peek, playerFamilies, season, seriesOf, st } from './state.ts';
 import { activeEffects, effectsOn } from '../effects.ts';
 import { overBudget } from './books.ts';
+import { debtBlock, trustBlock } from './debt.ts';
 
 export type Step = { verdict: Verdict; run?: (ctx: Ctx) => void };
 export const no = (reason: string): Step => ({ verdict: { ok: false, reason } });
@@ -24,7 +25,7 @@ function buyBlock(w: World, d: WorldData, target: Org, payerId?: Id): string | n
   const mine = playerFamilies(w, d);
   const clash = seriesOf(w, target.id).map(s => def(d, s)).find(s => s && mine.has(s.family));
   if (clash) return `You already own a team in ${clash.name}. One team per series.`;
-  if (!w.player.orgIds.length) return null;
+  if (!w.player.orgIds.length) return trustBlock(w, target);
   const payer = payerId ? w.orgs[payerId] : undefined;
   if (!payer || !isPlayers(w, payer)) return 'Pick which of your teams pays';
   const price = priceOf(w, d, target);
@@ -36,7 +37,7 @@ export function buyTeam(w: World, d: WorldData, x: BuyTeam): Step {
   const blocked = buyBlock(w, d, target, x.payerId);
   if (blocked) return no(blocked);
   const first = !w.player.orgIds.length, price = first ? 0 : priceOf(w, d, target);
-  return { verdict: { ok: true, cost: price, note: first ? 'Your first team' : undefined }, run: ctx => {
+  return { verdict: { ok: true, cost: price, note: !first ? undefined : peek(w).lost.length ? 'Costs nothing' : 'Your first team' }, run: ctx => {
     if (price) charge(w, x.payerId!, 'teams', price);
     const t = w.orgs[x.orgId]; t.owner = 'player'; w.player.orgIds.push(t.id);
     st(w).mood[t.id] ??= 40 + t.reputation * 0.3;
@@ -142,7 +143,8 @@ function addCars(w: World, d: WorldData, org: Org, sd: SeriesDef, classId: Id, m
   if (!room) return no(`The ${sd.short} grid is full (${cc.cars} cars) and no team will sell its places`);
   const price = carPrice(w, sd, model, org.id) * cars, fee = Math.round(sd.money.carCost * TUNE.entryFee) * cars;
   const places = Math.round(sd.money.carCost * TUNE.gridPlace) * room.cars;
-  const cost = price + fee + places;
+  const cost = price + fee + places, owes = debtBlock(w, d, org);
+  if (owes) return no(owes);
   if (cost > org.money) return no(`That costs ${money(cost)} and ${org.short} has ${money(org.money)}`);
   const over = overBudget(w, d, org.id, 'car', cost + sd.money.carCost * cars, year);
   if (over) return no(over);
@@ -198,7 +200,7 @@ export function setCars(w: World, d: WorldData, x: SetCars): Step {
   }
   const gone = mine.slice(x.cars), ids = new Set(gone.map(e => e.id));
   const cost = Object.values(w.contracts).filter(c => c.entryId && ids.has(c.entryId) && !c.ended && c.until >= w.date.year).reduce((n, c) => n + payoffOf(w, c.salary, c.from, c.until), 0);
-  if (cost > org.money) return no(`Paying off their contracts costs ${money(cost)} and ${org.short} has ${money(org.money)}`);
+  // Cutting costs is always allowed, also by a team without money: it is the way out of debt.
   return { verdict: { ok: true, cost, note: cost ? 'The cost is paying off the contracts tied to those cars' : undefined }, run: () => dropEntries(w, gone, 'released', org.id) };
 }
 

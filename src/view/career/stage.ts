@@ -14,6 +14,8 @@ export type Stage = {
   big?: boolean;
   /** Stands where the car would. */
   hero?: Html;
+  /** A person, standing in front of the car. */
+  person?: Html;
   /** Smaller posters beside it. */
   side?: Html;
 };
@@ -36,8 +38,8 @@ export function huge(text: string, tag: 'h1' | 'h2' | 'h3' | 'strong' = 'h1') {
 export function drawStage(world: World, title: string, given: Stage = {}) {
   const org = teamsOfPlayer(world)[0] ?? leading(world);
   const s = { colours: org?.colours ?? PLAIN, car: given.colours ? undefined : org && seatOf(world, org.id), ...given };
-  return html`<div class="stage${s.big ? ' big' : ''}${s.side ? ' sided' : ''}" style="${posterStyle(s.colours)}"><div class="scene">
-    <div class="stripes"></div>${trackMap(s.map)}<div class="drive">${s.hero ?? carPicture(world, s.car, 'front')}</div>${s.trophy ? trophy(s.trophy) : none}
+  return html`<div class="stage${s.big ? ' big' : ''}${s.side ? ' sided' : ''}${s.person ? ' peopled' : ''}" style="${posterStyle(s.colours)}"><div class="scene">
+    <div class="stripes"></div>${trackMap(s.map)}<div class="drive">${s.hero ?? carPicture(world, s.car, 'front')}</div>${s.person ? html`<div class="figure">${s.person}</div>` : none}${s.trophy ? trophy(s.trophy) : none}
     <div class="words">${s.kicker ? html`<p class="kicker">${s.kicker}</p>` : none}${huge(s.title ?? title)}${s.body ?? none}</div>
     ${logo(world, s.logo, ground(s.colours))}</div>${s.side ? html`<div class="side">${s.side}</div>` : none}</div>`;
 }

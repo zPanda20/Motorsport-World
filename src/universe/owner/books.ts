@@ -2,6 +2,7 @@
 import type { Id, World, WorldData } from '../types.ts';
 import type { Heading, MoneyLine, MoneyView } from './types.ts';
 import { contractsOf, def, entriesOf, money, peek, season } from './state.ts';
+import { debtOf } from './debt.ts';
 import { activeEffects, effectsOn } from '../effects.ts';
 
 const HEADING: Partial<Record<MoneyLine['key'], Heading>> = { 'driver-pay': 'drivers', buyouts: 'drivers', 'staff-pay': 'staff', cars: 'car', upgrades: 'car', fees: 'car' };
@@ -54,7 +55,7 @@ export function books(w: World, d: WorldData, orgId: Id, year = season(w)): Mone
   const b = state.budgets[orgId], set = b && b.year === year ? b : null;
   const head = (h: Heading) => ({ set: set ? set[h] : 0, committed: Math.round(committed[h]), left: set ? Math.round(set[h] - committed[h]) : 0 });
   const endOfSeason = org.money + lines.reduce((n, l) => n + l.forecast - l.soFar, 0);
-  return { orgId, year, money: org.money, lines, endOfSeason: Math.round(endOfSeason), budget: { drivers: head('drivers'), car: head('car'), staff: head('staff') }, budgetSet: !!set };
+  return { orgId, year, money: org.money, lines, endOfSeason: Math.round(endOfSeason), budget: { drivers: head('drivers'), car: head('car'), staff: head('staff') }, budgetSet: !!set, debt: debtOf(w, d, orgId) };
 }
 
 /** Why a new cost does not fit the budget, or null when it does or no budget is set for that season. */
