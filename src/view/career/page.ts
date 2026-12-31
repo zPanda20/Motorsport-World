@@ -13,6 +13,8 @@ export type Page = {
   ui: Ui;
   /** A button that makes a decision. It shows the price, or why it can't be done. */
   decide(label: string, decision: Decision, options?: { quiet?: boolean; then?: string; confirm?: string }): Html;
+  /** A switch of the player's own, on or off, that needs no message. */
+  toggle(label: string | Html, on: boolean, decision: Decision, options?: { className?: string; title?: string }): Html;
   /** The answer to a decision that isn't on a button yet. */
   check(decision: Decision): Verdict;
   /** A button that lets time pass. */
