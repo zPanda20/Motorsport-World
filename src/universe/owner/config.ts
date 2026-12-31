@@ -26,8 +26,14 @@ export const TUNE = {
   technical: { none: 0.5, low: 0.6, high: 1.4 },   // factor on what an upgrade brings
   flop: { none: 0.3, best: 0.05, keeps: 0.2 },     // chance an upgrade disappoints, and what it still brings
   wearOff: 40, leadCost: 150,                                     // how fast later gains shrink inside one rules cycle
+  debt: {
+    limit: 0.75, least: 5000,  // a team may owe this share of its cars' season, and never less than `least`
+    backer: 0.4,               // what a backer leaves in the bank, as a share of the same
+    trust: 45,                 // the best reputation of a free team after losing one
+  },
   sponsor: {
-    cover: 0.7,                // sponsors of an average team cover this share of its running costs, times the factors below
+    cover: 0.7,                // sponsors cover this share of a team's running costs, times the factors below
+    level: 1.25, reputation: 0.06,   // nearly the same share for small teams as for big ones: a well-run small team can live
     title: 0.6, minor: 0.2,    // split of that between the title sponsor and each of two others
     steadyBonus: 0.1, ambitiousPay: 0.7, ambitiousBonus: 0.6, winBonus: 0.2,
     moodUp: 8, moodDown: 6, offerWeeks: 6,

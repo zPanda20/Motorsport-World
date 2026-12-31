@@ -6,6 +6,7 @@ import { MODE_TEXT, TUNE, UPGRADES } from './config.ts';
 import { charge, def, entriesIn, entriesOf, isPlayers, money, peek, reached, season, skillOf, st, staffOf, weeksOn } from './state.ts';
 import { activeEffects, effectsOn } from '../effects.ts';
 import { overBudget } from './books.ts';
+import { debtBlock } from './debt.ts';
 import { no, type Step } from './teams.ts';
 
 const devOf = (w: World, orgId: Id, seriesId: Id, classId: Id) => { const e = entriesOf(w, orgId, seriesId, classId); return e.length ? e.reduce((n, x) => n + x.development, 0) / e.length : 1; };
@@ -26,12 +27,13 @@ const usedThisSeason = (w: World, orgId: Id, seriesId: Id, classId: Id, upgradeI
 export function upgradeOffers(w: World, d: WorldData, orgId: Id, seriesId: Id, classId: Id, known?: { boss: number | undefined }): UpgradeOffer[] {
   const sd = def(d, seriesId), cars = entriesOf(w, orgId, seriesId, classId).length;
   if (!sd || !cars) return [];
-  const y = yieldOf(w, orgId, seriesId, classId, known);
+  const y = yieldOf(w, orgId, seriesId, classId, known), owes = isPlayers(w, orgId) ? debtBlock(w, d, w.orgs[orgId]) : null;
   return UPGRADES[sd.development].map(u => {
     const k = y[u.stat];
     const cost = Math.round(sd.money.carCost * u.cost * cars / 5) * 5;
     const left = u.perSeason - usedThisSeason(w, orgId, seriesId, classId, u.id);
     const blocked = left <= 0 ? (u.perSeason === 1 ? 'Already done this season' : `Only ${u.perSeason} a season`)
+      : owes ? owes
       : cost > w.orgs[orgId].money ? `Costs ${money(cost)} and the team has ${money(w.orgs[orgId].money)}`
       : overBudget(w, d, orgId, 'car', cost, w.date.year) ?? undefined;
     return { id: u.id, seriesId, classId, name: u.name, area: u.area, cost, gain: { stat: u.stat, low: u.low * k, high: u.high * k },

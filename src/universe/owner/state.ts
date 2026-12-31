@@ -5,14 +5,14 @@ import { OWNER, type Heading, type MoneyLine, type OwnerState } from './types.ts
 export function st(w: World): OwnerState {
   const s = (w.modules[OWNER] ??= {}) as Partial<OwnerState>;
   s.budgets ??= {}; s.ledger ??= []; s.offers ??= []; s.mood ??= {}; s.upgrades ??= [];
-  s.answers ??= []; s.crowns ??= []; s.seen ??= {}; s.leaving ??= [];
+  s.answers ??= []; s.crowns ??= []; s.seen ??= {}; s.leaving ??= []; s.debt ??= {}; s.lost ??= [];
   return s as OwnerState;
 }
 /** Read the state without creating it, for views of a world that must not change. */
 export function peek(w: World): OwnerState {
   const s = (w.modules[OWNER] ?? {}) as Partial<OwnerState>;
   return { budgets: s.budgets ?? {}, ledger: s.ledger ?? [], offers: s.offers ?? [], mood: s.mood ?? {}, upgrades: s.upgrades ?? [],
-    answers: s.answers ?? [], crowns: s.crowns ?? [], seen: s.seen ?? {}, leaving: s.leaving ?? [] };
+    answers: s.answers ?? [], crowns: s.crowns ?? [], seen: s.seen ?? {}, leaving: s.leaving ?? [], debt: s.debt ?? {}, lost: s.lost ?? [] };
 }
 
 /** The season a decision made now is for: in the winter that is the coming one. */
