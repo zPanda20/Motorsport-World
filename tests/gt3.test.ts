@@ -67,3 +67,25 @@ test('a car’s pace counts in the corners and on the way out of them, not only 
   const lost = await lap(0.99) / await lap(1) - 1;
   assert.ok(lost > 0.006 && lost < 0.013, String(lost));
 });
+
+test('GT3 races in the rain: slower, on rain tyres, with hip checks, the same twice, and it takes calls', async () => {
+  const setupIn = (weather: string) => trialSetup(parseOpen(new URLSearchParams('open=race&format=open&class=gt3&track=mount-panorama&laps=5&seed=3&weather=' + weather))!);
+  const wet = setupIn('wet'), plan = planOf(wet);
+  assert.ok(typeof plan !== 'string' && plan.weather === 'wet');
+  const run = async () => {
+    const session = await startOpenRace(wet);
+    try {
+      while (!session.race.finished) session.advance();
+      return { result: session.result(), hips: session.events.filter(e => e.type === 'hip-check').length, tyres: session.race.cars.map(c => (c.ext as { tyre: { compound: string } }).tyre.compound) };
+    } finally { session.dispose(); }
+  };
+  const { result, hips, tyres } = await run(), dry = await runOpenRace(setupIn('dry'));
+  assert.ok(result.rows.filter(r => r.status === 'finished').length >= 27);
+  assert.ok(hips > 5, hips + ' hip checks');
+  assert.ok(tyres.every(t => t === 'wet' || t === 'intermediate'), tyres.join());
+  assert.ok(result.fastestLap!.ms > dry.fastestLap!.ms * 1.08, 'a wet lap is clearly slower');
+  assert.equal((await run()).result.checksum, result.checksum);
+  const entryId = result.rows[14].entryId, stops = (r: typeof result) => r.rows.find(x => x.entryId === entryId)!.stops!;
+  const called = await runOpenRace(wet, [{ tick: 1200, entryId, kind: 'pit', value: 'intermediate' }]);
+  assert.ok(stops(called) > stops(result), 'the stop the player asked for');
+});
