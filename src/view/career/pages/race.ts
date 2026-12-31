@@ -1,7 +1,7 @@
 // A race weekend before it runs, and the result after it.
 import { calendarView, driversOf, openRace } from '../../../universe/api.ts';
 import type { Id, RaceRecord } from '../../../universe/types.ts';
-import { canShow, takesCalls } from '../../raceScreens.ts';
+import { canShow, skyOf, takesCalls } from '../../raceScreens.ts';
 import { dateText, numberOf, chip, link, personLink, plural, raceTime, teamLink } from '../format.ts';
 import { html, none, type Html } from '../html.ts';
 import { carPicture } from '../art.ts';
@@ -33,7 +33,7 @@ export function race(page: Page): PageView {
       big: true, map: e.trackId, colours: look.colours, car: mine[0] ?? look.car,
       kicker: html`${link('standings/' + e.seriesId, roundText(page, e))}${e.track.name === e.name ? '' : ', at ' + e.track.name}${e.crown ? html` <span class="tag crown">Triple Crown</span>` : none}`,
       body: html`<dl class="facts"><div><dt>Distance</dt><dd>${length || 'Set by the series'}</dd></div><div><dt>Track</dt><dd>${e.track.lapKm.toFixed(2)} km ${e.track.kind}</dd></div>
-        <div><dt>Weather</dt><dd>${weather[setup.weather]}${setup.night ? ', into the night' : ''}</dd></div><div><dt>Cars</dt><dd>${setup.entries.length}</dd></div>${ballast ? html`<div><dt>Success ballast</dt><dd>${!weighed ? 'None at a crown jewel' : loads.length ? plural(loads.length, 'car') + ', up to ' + Math.max(...loads) + ' kg' : 'Nobody yet'}</dd></div>` : none}</dl>`,
+        <div><dt>Weather</dt><dd>${weather[skyOf(e.series, setup)]}${setup.night ? ', into the night' : ''}</dd></div><div><dt>Cars</dt><dd>${setup.entries.length}</dd></div>${ballast ? html`<div><dt>Success ballast</dt><dd>${!weighed ? 'None at a crown jewel' : loads.length ? plural(loads.length, 'car') + ', up to ' + Math.max(...loads) + ' kg' : 'Nobody yet'}</dd></div>` : none}</dl>`,
     },
     body: html`<section class="choices">
         ${calls ? html`<div>${page.race('Make the calls', e.id, 'calls', { main: true })}<p>You decide when your cars stop and how hard they push. Your staff handle what you leave.</p></div>` : none}
