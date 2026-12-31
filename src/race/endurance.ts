@@ -300,4 +300,10 @@ export const enduranceRunner: Runner = {
   id: 'endurance', rules: ENDURANCE_RULES, engine: ENGINE_VERSION,
   canRun: setup => typeof planOf(setup) !== 'string',
   run: (setup, orders) => runEnduranceRace(setup, orders),
+  lapMs(setup, classId) {
+    const plan = planOf(setup);
+    if (typeof plan === 'string') return undefined;
+    const measured = (lapTimes as Record<string, { lap: number }>)[plan.layout]?.lap;
+    return measured && measured * LAP[plan.era][isPrototypeClass(classId) ? 0 : 1] * 1000;
+  },
 };

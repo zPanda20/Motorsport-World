@@ -4,6 +4,7 @@ import type { Id, RaceSetup, RaceTicket, World, WorldData } from './types.ts';
 import { makeCtx, seriesDef } from './build.ts';
 import { createWorld, drawPlan, plannedCycle } from './create.ts';
 import { openWeek, ticketFor } from './weekend.ts';
+import { formatOf, setGrid, type QualifyingFormat } from './qualifying.ts';
 
 export type SingleRace = {
   seed: number; seriesId: Id; cycleId: Id; trackId: Id;
@@ -12,6 +13,8 @@ export type SingleRace = {
   weather?: RaceSetup['weather'];
   /** Times the usual distance. */
   length?: number;
+  /** Another qualifying format than the series' own. */
+  qualifying?: QualifyingFormat;
 };
 
 const worlds = new Map<string, World>();
@@ -47,5 +50,8 @@ export function singleRace(o: SingleRace, data: WorldData): { world: World; tick
   setup.weather = o.weather ?? 'dry';
   if (o.length && setup.laps) setup.laps = Math.max(2, Math.round(setup.laps * o.length));
   else if (o.length && setup.minutes) setup.minutes = Math.max(2, setup.minutes * o.length);
+  // The weather may have changed, and with it the laps.
+  const own = formatOf(def, setup.year, track);
+  if (own) setGrid(setup, data, o.qualifying ?? own);
   return { world, ticket };
 }

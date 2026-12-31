@@ -1,6 +1,7 @@
 // A race weekend before it runs, and the result after it.
 import { calendarView, driversOf, openRace, raceRows } from '../../../universe/api.ts';
-import type { Id, RaceRecord } from '../../../universe/types.ts';
+import type { Id, RaceRecord, RaceSetup } from '../../../universe/types.ts';
+import { qualifyingFormats, qualifyingOf } from '../../../universe/qualifying.ts';
 import { canShow, skyOf, takesCalls } from '../../raceScreens.ts';
 import { dateText, numberOf, chip, link, personLink, plural, raceTime, teamLink } from '../format.ts';
 import { html, none, type Html } from '../html.ts';
@@ -41,11 +42,28 @@ export function race(page: Page): PageView {
         <div>${page.race(mine.length ? 'Let your staff run it' : 'See the result', e.id, 'staff', { main: !canWatch })}<p>Straight to the result.${canWatch ? '' : ' ' + show}</p></div>
       </section>
       ${others.length ? html`<p class="notice">You also race in ${others.map((o, i) => html`${i ? ' and ' : ''}${link('race/' + o.id, o.name)}`)} this week. You can watch one after the other.</p>` : none}
+      ${qualifying(page, setup)}
       ${classes.map(c => html`<section><h2>${classes.length > 1 ? data.classes.find(x => x.id === c)?.name : 'Entries'}</h2><table><thead><tr><th class="num">No.</th><th>Team</th>${weighed ? html`<th class="num">Ballast</th>` : none}<th>${data.classes.find(x => x.id === c)!.driversPerCar > 1 ? 'Drivers' : 'Driver'}</th><th>Make</th><th></th></tr></thead>
         <tbody>${setup.entries.filter(x => x.classId === c).sort((a, b) => Number(b.player ?? 0) - Number(a.player ?? 0) || (ballast?.[b.entryId] ?? 0) - (ballast?.[a.entryId] ?? 0)).map(x => html`<tr class="${x.player ? 'mine' : ''}"><td class="pos">${x.number}</td><td>${teamLink(world, x.orgId)}</td>${weighed ? html`<td class="num">${ballast![x.entryId] ? ballast![x.entryId] + ' kg' : ''}</td>` : none}
         <td>${names(page, x.driverIds)}</td><td>${data.makes.find(m => m.id === x.makeId)?.name}</td><td class="ride">${carPicture(world, x, 'side')}</td></tr>`)}</tbody></table></section>`)}`,
   };
 }
+/** How the grid was set: every part of qualifying, the last one first and open. */
+export function qualifying(page: Page, setup: RaceSetup, links = true): Html {
+  const { world, data } = page, q = qualifyingOf(setup, data);
+  if (!q) return none;
+  const entry = (id: Id) => setup.entries.find(x => x.entryId === id)!;
+  const many = q.classes.length > 1;
+  return html`<section><h2>Qualifying</h2><p class="quiet">${qualifyingFormats[q.format]}.</p>
+    ${q.classes.map(c => { const last = c.stages.length - 1; return [...c.stages].reverse().map((stage, n) => { const best = stage.rows[0]?.ms, at = last - n;
+      // The grid place is only known from the last part, and from the laps of those who went no further.
+      return html`<details${n === 0 ? html` open` : none}><summary>${many ? data.classes.find(x => x.id === c.classId)?.name + ': ' : ''}${stage.name}</summary>
+      <table><thead><tr><th class="num">${stage.duels ? '' : 'Pos.'}</th><th class="num">No.</th><th>Driver</th><th>Team</th><th class="num">Lap</th><th class="num">${stage.duels ? '' : 'Gap'}</th><th>${at < last ? 'Goes on' : ''}</th></tr></thead>
+      <tbody>${stage.rows.map((row, i) => { const x = entry(row.entryId); return html`<tr class="${x.player ? 'mine' : ''}"><td class="pos">${stage.duels ? '' : i + 1}</td><td class="num">${x.number}</td><td>${links ? names(page, x.driverIds.slice(0, 1)) : x.drivers[0]?.name}</td><td>${links && world.orgs[x.orgId] ? teamLink(world, x.orgId) : html`${chip(x.team.colours)}${x.team.name}`}</td>
+        <td class="num">${row.ms === null ? html`<span class="quiet">No time</span>` : raceTime(row.ms)}</td><td class="num">${stage.duels || row.ms === null || best == null || i === 0 ? '' : '+' + ((row.ms - best) / 1000).toFixed(3)}</td><td>${row.through ? (stage.duels ? 'Won' : 'Yes') : ''}</td></tr>`; })}</tbody></table></details>`; }); })}
+  </section>`;
+}
+
 const names = ({ world }: Page, ids: Id[]) => ids.length ? ids.map((id, i) => html`${i ? ', ' : ''}${personLink(world, id)}`) : html`<span class="quiet">No driver</span>`;
 
 function recordOf({ world }: Page, eventId: Id): RaceRecord | undefined {

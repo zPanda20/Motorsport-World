@@ -6,6 +6,7 @@ import { activeEffects, effectsOn } from './effects.ts';
 import { asRaced } from './people.ts';
 import { rngOf } from './rng.ts';
 import { modules } from './modules.ts';
+import { formatOf, setGrid } from './qualifying.ts';
 
 const SPREAD = { spec: 0.0015, 'part-spec': 0.004, winter: 0.008, season: 0.012 } as const;
 function seedOf(seed: number, id: string): number { let h = seed >>> 0; for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -53,6 +54,7 @@ export function setupFor(world: World, data: WorldData, event: CalendarEvent, ct
     entries,
     rules: { standing: standingOrder(world, def.id, entries.map(e => e.entryId), new Map(entries.map(e => [e.entryId, e.driverIds]))) },
   };
+  setGrid(setup, data, formatOf(def, event.year, track));
   for (const m of modules) m.setup?.(world, setup, ctx);
   return setup;
 }
