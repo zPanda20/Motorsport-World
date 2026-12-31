@@ -27,7 +27,7 @@ Luke chose it on 30 December 2026: a race poster in the team's colours on every 
 - **Trophies** (`public/career/trophies/`) are drawn from the garage's `assets/trophies/` with `trophy.html`, `trophy.cjs` and `trophy.py`. On the Triple Crown page they stay dark until the player has won them, and a crown race shows its trophy beside the winner.
 - **The Triple Crown's emblem** is drawn after Luke's sketch. The big one (`public/career/triple-crown.svg`) stands on the Triple Crown page once the player, or a team of theirs, has won all three races. The small one (`triple-crown-mini.svg`) stands beside the name of every person, team and make that has: `personLink` and `teamLink` add it by themselves, and `crownMark` does it anywhere else. Its lap is Monaco's, so keep that recognizable in any new version.
 - **Track maps** (`outlines.json`) are the centre lines of the tracks.
-- `art.json` lists what there is. After a new livery or car in the garage, draw the pictures again: the scripts are `pack.ts` and `logos.ts` (run in a copy of the garage) and `outl.ts` (run here), kept in the project's files under `career-look/source/`.
+- `art.json` lists what there is. After a new livery or car in the garage, draw the pictures again: the scripts are `pack.ts` and `logos.ts` (run in a copy of the garage), kept in the project's files under `career-look/source/`. A new track: `npx tsx scripts/outlines.ts`.
 
 ## Races
 
