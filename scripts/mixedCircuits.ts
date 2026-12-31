@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { initPhysics, Track, TICK_RATE, type RaceEvent } from 'race-manager-3d-engine';
-import { linesFromJson, unpack } from '../content/generated/parc-ferme/server/src/sim/packedLines.ts';
+import { initPhysics, TICK_RATE, type RaceEvent } from 'race-manager-3d-engine';
+import { prepareContext } from '../src/race/context.ts';
+import { prototypeRules } from '../src/rules/lmp900.ts';
 import { mixedField, mixedLayout, mixedTracks, isMixedTrack, type MixedTrack } from '../src/race/multiclass.ts';
 import { startSession } from '../src/race/session.ts';
 import { cleanPasses } from '../src/race/cleanPasses.ts';
@@ -13,11 +14,10 @@ await mkdir('captures/circuits', { recursive: true });
 
 async function run(id: MixedTrack, size: 20 | 40, seed: 27 | 51 | 83 = 27) {
   const file = id === 'hockenheim' ? 'content/hockenheim.json' : 'content/generated/parc-ferme/tracks/' + id + '.json';
-  const track = new Track(mixedLayout(JSON.parse(await readFile(file, 'utf8')), size));
+  const ready = await prepareContext(prototypeRules, mixedLayout(JSON.parse(await readFile(file, 'utf8')), size)), { track } = ready;
   assert.equal(track.def.id, id);
-  const lines = linesFromJson(await readFile('content/generated/lmp900-' + id + '.lines', 'utf8'));
   const rules = raceControl('auto', id, size);
-  const ctx = { track, rules, slower: new Map(), ...unpack(lines, track) };
+  const ctx = { ...ready, rules };
   const laps = size === 40 ? 12 : 5;
   const field = mixedField({ track: id, format: 'mixed', model: 'audi', gt: 'viper', size, laps, seed });
   const session = startSession(ctx, false, undefined, field);

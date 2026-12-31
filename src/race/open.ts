@@ -9,6 +9,7 @@ import { drawWeather, type WeatherPlan } from '../../content/generated/parc-ferm
 import { gt3Rules } from '../rules/gt3.ts';
 import { cautionRules } from '../rules/caution.ts';
 import { stockTracks, type StockTrack } from './stockTracks.ts';
+import { lineBook } from './lineBook.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. The class rules carry their own version too. */
@@ -16,7 +17,7 @@ export const OPEN_RULES = 2;
 
 export type OpenKind = { cls: OpenClass | 'stock' | 'gt3'; era: OpenEra };
 // The world's class ids (src/universe/data/static.ts): gp1-00, gp1-05, gp1-10, r500-00, r500-05, r500-10 and stock-gen4.
-const ERA_OF: Record<string, OpenEra> = { '00': 'early-2000s', '05': 'late-2000s', '10': 'early-2010s' };
+export const ERA_OF: Record<string, OpenEra> = { '00': 'early-2000s', '05': 'late-2000s', '10': 'early-2010s' };
 
 /** Which of our classes and eras a setup is, from its class id. Null: not ours (the second tier and trucks too). */
 export function kindOf(setup: RaceSetup): OpenKind | null {
@@ -171,7 +172,7 @@ function lapsFor(kind: OpenKind, layout: string, minutes: number) {
   return oval ? Math.min(OVAL_LAPS, laps) : laps;
 }
 
-function rulesFor(plan: OpenPlan, def: TrackDef, lapMetres: number) {
+export function rulesFor(plan: Pick<OpenPlan, 'kind' | 'layout' | 'cautions' | 'overtime'>, def: TrackDef, lapMetres: number) {
   const { kind, layout } = plan;
   if (kind.cls === 'gt3') return gt3Rules(def);
   if (kind.cls !== 'stock') return openRules(kind.cls, kind.era, trimFor(def, lapMetres));
@@ -197,7 +198,7 @@ export async function startOpenRace(setup: RaceSetup, opts: { frames?: boolean; 
   await initPhysics();
   const rules = rulesFor(plan, def, track.paths.main.length);
   const es = engineSetup(setup, plan.kind, plan.laps, plan.cautions, plan.weather);
-  const race: Race = createRace(createRaceContext(track, rules), es, { frames: opts.frames ? 'latest' : 'none' });
+  const race: Race = createRace(createRaceContext(track, rules, await lineBook()), es, { frames: opts.frames ? 'latest' : 'none' });
   const index = new Map(es.entries.map((e, i) => [e.entryId, i]));
   const led = es.entries.map(() => 0);
   const events: RaceEvent[] = [];

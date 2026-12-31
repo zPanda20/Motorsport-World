@@ -1,22 +1,20 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { initPhysics, Track } from 'race-manager-3d-engine';
-import { linesFromJson, unpack } from '../content/generated/parc-ferme/server/src/sim/packedLines.ts';
+import { initPhysics } from 'race-manager-3d-engine';
+import { prepareContext } from '../src/race/context.ts';
 import { circuits, models, type Layout } from '../src/race/catalogue.ts';
 import { trialContext, trialField, type Trial } from '../src/race/trial.ts';
-import { c1Rules } from '../src/rules/c1/rules.ts';
 import { startSession } from '../src/race/session.ts';
 
 await initPhysics();
 await mkdir('captures', { recursive: true });
 async function check(id: Layout, format: Trial['format']) {
   const file = id === 'hockenheim' ? 'content/hockenheim.json' : 'content/generated/parc-ferme/tracks/' + id + '.json';
-  const track = new Track(JSON.parse(await readFile(file, 'utf8')));
+  const ready = await prepareContext(undefined, JSON.parse(await readFile(file, 'utf8'))), { track } = ready;
   assert.equal(track.def.id, id);
   assert.equal(track.def.grid?.slots, 24);
-  const packed = linesFromJson(await readFile('content/generated/' + id + '.lines', 'utf8'));
   const trial = { track: id, model: 'lexus', format } as const;
-  const ctx = trialContext({ track, rules: c1Rules, slower: new Map(), ...unpack(packed, track) }, trial);
+  const ctx = trialContext(ready, trial);
   const field = trialField(trial);
   const session = startSession(ctx, false, undefined, field);
   const events = [];

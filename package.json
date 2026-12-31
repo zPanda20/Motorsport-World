@@ -8,6 +8,8 @@
   },
   "scripts": {
     "content": "tsx scripts/content.ts && tsx scripts/rallyx.ts",
+    "lines": "tsx scripts/lines.ts",
+    "race-speed": "tsx scripts/raceSpeed.ts",
     "rallyx": "tsx scripts/rallyx.ts",
     "rallyx:check": "tsx scripts/rallyxCheck.ts",
     "dev": "vite",

@@ -5,23 +5,24 @@ import { qualify, type QualifyingLap, type StreetCalls, type StreetSetup } from 
 import { street } from '../../../content/generated/voltx/rules/street/index.ts';
 import { bern, monaco, tempelhof, tempelhofClockwise } from '../../../content/generated/voltx/tracks/index.ts';
 import { PARC } from '../../../content/generated/voltx/tracks/parc.ts';
+import { lineBook } from '../../race/lineBook.ts';
 import type { RaceOrder, RaceResult, RaceSetup, Runner, WorldData } from '../../universe/types.ts';
 import { PLAN, resultOf, RULES_VERSION, RUNNER, weekendOf, type Outcome } from './event.ts';
 import { SERIES } from './field.ts';
 
-const DEFS: Record<string, TrackDef> = {
+export const DEFS: Record<string, TrackDef> = {
   monaco, bern, tempelhof, 'tempelhof-clockwise': tempelhofClockwise,
   ...Object.fromEntries(Object.entries(PARC).map(([key, { def }]) => [key, def])),
 };
 export const trackKeys = Object.keys(DEFS);
 
-/** A circuit's racing lines take a few seconds to work out, and a double-header runs the same one twice. */
+/** A double-header runs the same circuit twice. */
 const built = new Map<string, { track: Track; race: RaceContext }>();
-function circuit(key: string) {
+async function circuit(key: string) {
   let found = built.get(key);
   if (!found) {
     const track = new Track(DEFS[key]!);
-    found = { track, race: createRaceContext(track, street) };
+    found = { track, race: createRaceContext(track, street, await lineBook()) };
     if (built.size >= 2) built.delete(built.keys().next().value!);
     built.set(key, found);
   }
@@ -36,7 +37,7 @@ export const trackKeyOf = (setup: RaceSetup, data: WorldData): string | null => 
 /** The whole weekend. `orders` are the player's: a plan at tick 0 and live calls at their ticks. */
 export async function runWeekend(setup: RaceSetup, orders: readonly RaceOrder[], trackKey: string): Promise<Outcome> {
   await initPhysics();
-  const { track, race: context } = circuit(trackKey);
+  const { track, race: context } = await circuit(trackKey);
   const { event, series } = weekendOf(setup, trackKey);
   const place = new Map(setup.entries.map((entry, i) => [entry.entryId, i]));
   for (const order of orders) if (order.kind === PLAN) event.entries[place.get(order.entryId)!]!.calls = order.value as StreetCalls;
