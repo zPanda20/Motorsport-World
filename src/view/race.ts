@@ -46,6 +46,8 @@ const told = world ? world.trial as unknown as Told : params.get('stock') === 'r
 const exhibition = told;
 const open = !!world && world.trial.format === 'open';
 const stock = exhibition?.format === 'stock';
+// A race of the world in the rain: Parc Fermé's rules report it in 'weather' events.
+const rainy = !!world && world.field.weather !== 'dry';
 const endurance = exhibition?.format === 'lmp1';
 const mixed = exhibition?.format === 'mixed' || endurance;
 // A race of the world with more than one class has the timing by class, without the trial's traffic counters.
@@ -83,7 +85,8 @@ document.body.innerHTML = `
 <main>
   <canvas aria-label="${trackName} race"></canvas>
   <aside aria-label="Race controls and timing">
-    <strong>${trackName} · ${world ? world.title : stock ? 'Gen 4' : endurance ? 'LMP1 + GTE · ' + stages[exhibition.stage] : mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · Dry</strong>
+    <strong>${trackName} · ${world ? world.title : stock ? 'Gen 4' : endurance ? 'LMP1 + GTE · ' + stages[exhibition.stage] : mixed ? 'LMP900 + GT1' : prototypes ? 'LMP900' : 'C1'} · ${rainy ? world!.field.weather[0].toUpperCase() + world!.field.weather.slice(1) : 'Dry'}</strong>
+    ${rainy ? '<div id="weather" role="status"></div>' : ''}
     ${championship ? '<div>' + (championship.replay ? 'Replay · ' : '') +
       ({ a: 'Heat A', b: 'Heat B', feature: 'Feature', practice: '', qualifying: '' })[championship.event.stage] +
       ' · <a href="' + ({ trial: '?m3', career: '?m4', years: './' }[championship.ref.slot]) + '">Championship</a></div>' : ''}
@@ -136,6 +139,9 @@ if (exhibition && !world) document.querySelector<HTMLAnchorElement>('#setup')!.h
 let worldResult: RaceResult | undefined;
 const leave = document.querySelector<HTMLButtonElement>('#leave');
 // The player's calls in a race of the world: waiting for the next packet, and those the race took so far.
+const weatherLine = document.querySelector<HTMLElement>('#weather');
+// How wet the road on screen is, for the cars' spray.
+let wetNow: 'dry' | 'damp' | 'wet' = 'dry';
 const calls: RaceOrder[] = [];
 const made: RaceOrder[] = [];
 // From a career the player's own cars; in a trial (`calls=1`) the first team's.
@@ -350,6 +356,13 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
       });
     }
     controls.update(telemetry, result);
+  }
+  if (rainy && weatherLine) {
+    const told = tl.events.filter(e => e.type === 'weather' && e.t <= clock.t).at(-1)?.note;
+    const now = told ? JSON.parse(told) as { rain: number; water: number } : { rain: 0, water: 0 };
+    weatherLine.textContent = (now.rain > 0.02 ? 'Rain ' + Math.round(now.rain * 100) + '%' : 'No rain') + ' · Road ' +
+      (now.water < 0.03 ? 'dry' : now.water < 0.12 ? 'drying' : Math.round(now.water * 100) + '% wet');
+    wetNow = now.water >= 0.45 ? 'wet' : now.water >= 0.12 ? 'damp' : 'dry';
   }
   if (panel) {
     const places = standingsAt(tl, clock.t);
@@ -687,6 +700,7 @@ async function watch() {
       // snapping also prevents the fixed rigs from interpolating at dt=0.
       const chasing = follow !== null || lostSpot || shot.cam === 'chase';
       if (elapsed === 0 || elapsed > 0.18 || (chasing && clock.speed > 1)) rig.snap();
+      if (rainy) field.wetness = wetNow;
       field.update(tl, clock.t, elapsed);
       if ((stock || open) && trackId.endsWith('-oval')) bankField(field, track, tl, clock.t);
       if (paceCar) {

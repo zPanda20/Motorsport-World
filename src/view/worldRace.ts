@@ -33,15 +33,16 @@ export type ViewEntry = {
 // Parc Fermé's rules take these: a driving mode, and a stop on the next lap past the pit entry or not at all.
 const TYRES = ['Soft', 'Medium', 'Hard', 'Inter', 'Wet'];
 const mode = (label: string, value: string, index: number) => ({ kind: 'mode', value, label, lit: { channel: 'mode', value: index } });
-function openCalls(stock: boolean): CallSpec {
+function openCalls(stock: boolean, rain: boolean): CallSpec {
   return {
     buttons: [mode('Push', 'push', 0), mode('Balanced', 'balanced', 1), mode('Save', 'save', 2),
       ...(stock ? [{ kind: 'pit', value: 'medium', label: 'Box' }]
-        : [{ kind: 'pit', value: 'soft', label: 'Box soft' }, { kind: 'pit', value: 'medium', label: 'Box medium' }, { kind: 'pit', value: 'hard', label: 'Box hard' }]),
+        : [{ kind: 'pit', value: 'soft', label: 'Box soft' }, { kind: 'pit', value: 'medium', label: 'Box medium' }, { kind: 'pit', value: 'hard', label: 'Box hard' },
+          ...(rain ? [{ kind: 'pit', value: 'intermediate', label: 'Box inter' }, { kind: 'pit', value: 'wet', label: 'Box wet' }] : [])]),
       { kind: 'pit', value: 'stay', label: 'Stay out' }],
     info(read) {
       const plan = Math.round(read('plan')), fuel = read('fuel');
-      return (stock ? 'Tyres ' : TYRES[Math.round(read('tyre'))] + ' ') + Math.round(read('wear') * 100) + '%' +
+      return 'Tyres ' + (stock ? '' : TYRES[Math.round(read('tyre'))].toLowerCase() + ', ') + Math.round(read('wear') * 100) + '% worn' +
         (fuel >= 0 ? ' · Fuel ' + fuel.toFixed(1) + ' laps' : '') +
         ' · Stops ' + Math.round(read('stops')) +
         (plan ? ' · Box lap ' + Math.floor(plan / 16) + (stock ? '' : ' ' + TYRES[Math.floor((plan % 16) / 2)].toLowerCase()) : '');
@@ -68,13 +69,13 @@ function open(setup: RaceSetup): WorldView {
     title: kind.cls === 'stock' ? 'Gen 4' : kind.cls === 'gt3' ? 'GT3' : openClasses[kind.cls] + ' · ' + openEras[kind.era],
     trackName: (stockTracks as Record<string, string>)[layout] ?? (layouts as Record<string, readonly [string, string]>)[layout]?.[0] ?? NAMES[layout] ?? layout,
     credit: (layouts as Record<string, readonly [string, string]>)[layout]?.[1] ?? 'USGS',
-    field: { seed: setup.seed, laps, weather: 'dry', entries },
+    field: { seed: setup.seed, laps, weather: field.plan.weather, entries },
     layout: async () => {
       const def = await loadOpenLayout(layout);
       // Monaco comes from a later revision of Parc Fermé than the other circuits, with its cameras beside it.
       return layout === 'monaco' ? { ...def, cameras: (await import('../../content/generated/parc-ferme-gen4/tracks/cameras/monaco.json')).default } as unknown as TrackDef : def;
     },
-    calls: kind.cls === 'gt3' ? undefined : openCalls(kind.cls === 'stock'),
+    calls: kind.cls === 'gt3' ? undefined : openCalls(kind.cls === 'stock', field.plan.weather !== 'dry'),
     cars: async () => kind.cls === 'gt3' ? (await import('./gt3Cars.ts')).loadGt3Field(entries)
       : (await import('./openCars.ts')).loadOpenField(entries, kind.cls === 'stock' ? null : kind.era),
   };

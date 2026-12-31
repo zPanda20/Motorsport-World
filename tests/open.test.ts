@@ -20,7 +20,7 @@ test('a setup is recognised by class, era and layout, and anything else is left 
   assert.equal(r500Runner.canRun(setup, undefined as never), false);
   assert.ok(openRunner.canRun(setup, undefined as never));
   assert.ok(openRunner.canRun({ ...setup, trackId: 'suzuka' }, undefined as never));
-  for (const bad of [{ trackId: 'bristol-oval' }, { weather: 'wet' as const }, { laps: undefined }, { entries: setup.entries.slice(0, 1) }])
+  for (const bad of [{ trackId: 'bristol-oval' }, { laps: undefined }, { entries: setup.entries.slice(0, 1) }])
     assert.equal(typeof planOf({ ...setup, ...bad }), 'string');
   const timed = planOf({ ...setup, laps: undefined, minutes: 28 });
   assert.ok(typeof timed !== 'string' && timed.laps >= 15 && timed.laps <= 25);
@@ -86,4 +86,23 @@ test('R500 on an oval and stock cars with cautions finish through the same door'
   assert.ok(stock.incidents.some(i => i.kind === 'safety-car'));
   const green = await runOpenRace({ ...trialSetup(trial({ cls: 'stock', track: 'bristol-oval', laps: 12, seed: 27 })), rules: { cautions: false } });
   assert.equal(green.incidents.filter(i => i.kind === 'safety-car').length, 0);
+});
+
+test('rain falls on GP1 and R500 road races only, and a wet race finishes on rain tyres the same way twice', async () => {
+  const setup = trialSetup(trial({ weather: 'wet' }));
+  const plan = planOf(setup);
+  assert.ok(typeof plan !== 'string' && plan.weather === 'wet');
+  const oval = planOf(trialSetup(trial({ cls: 'r500', track: 'milwaukee-oval', laps: 6, weather: 'wet' })));
+  assert.ok(typeof oval !== 'string' && oval.weather === 'dry');
+  const stock = planOf(trialSetup(trial({ cls: 'stock', track: 'watkins-glen-short', weather: 'changing' })));
+  assert.ok(typeof stock !== 'string' && stock.weather === 'dry');
+  const dry = await runOpenRace(trialSetup(trial({})));
+  const wet = await runOpenRace(setup);
+  assert.equal(wet.rows.length, 22);
+  assert.ok(wet.rows.filter(r => r.status === 'finished').length >= 18);
+  const best = (r: typeof wet) => Math.min(...r.rows.map(row => row.bestLapMs ?? Infinity));
+  assert.ok(best(wet) > best(dry) * 1.08, 'a wet lap is clearly slower');
+  assert.equal((await runOpenRace(setup)).checksum, wet.checksum);
+  for (const weather of ['damp', 'changing'] as const)
+    assert.ok((await runOpenRace(trialSetup(trial({ weather })))).rows.some(r => r.status === 'finished'));
 });

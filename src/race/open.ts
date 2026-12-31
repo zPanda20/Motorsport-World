@@ -5,6 +5,7 @@ import { createRace, createRaceContext, ENGINE_VERSION, initPhysics, raceChecksu
 import type { Incident, RaceEntry, RaceOrder, RaceResult, RaceSetup, ResultRow, Runner } from '../universe/types.ts';
 import { applyPace, openClasses, openRules, trimFor, type OpenClass, type OpenEra } from '../rules/open.ts';
 import { stockRules } from '../rules/stock.ts';
+import { drawWeather, type WeatherPlan } from '../../content/generated/parc-ferme-gen4/shared/weather.ts';
 import { gt3Rules } from '../rules/gt3.ts';
 import { cautionRules } from '../rules/caution.ts';
 import { stockTracks, type StockTrack } from './stockTracks.ts';
@@ -97,7 +98,20 @@ export function gridOf(setup: RaceSetup): RaceEntry[] {
 
 const numberOf = (entry: RaceEntry, i: number) => Number.parseInt(entry.number, 10) || i + 1;
 
-function engineSetup(setup: RaceSetup, kind: OpenKind, laps: number, cautions: boolean) {
+/**
+ * The world says dry, damp, wet or changing; Parc Fermé's rules want the rain over the race. Damp is a wet
+ * road that dries, wet is rain all the way, changing is showers. Drawn from the race's seed.
+ */
+function weatherPlanOf(setup: RaceSetup, weather: OpenPlan['weather']): WeatherPlan | null {
+  if (weather === 'dry') return null;
+  const draw = rng(setup.seed ^ 0x7a1e);
+  if (weather === 'wet') return drawWeather('wet', draw);
+  if (weather === 'changing') return drawWeather('showers', draw);
+  const stops = 0.04 + draw() * 0.1;
+  return { rain: [[0, 0.2], [stops, 0.1], [stops + 0.05, 0]], water: 0.3 + draw() * 0.2, drift: (draw() - 0.5) * 0.3 };
+}
+
+function engineSetup(setup: RaceSetup, kind: OpenKind, laps: number, cautions: boolean, weather: OpenPlan['weather'] = 'dry') {
   const entries = gridOf(setup).map((entry, i) => ({
     entryId: entry.entryId, classId: entry.classId, pace: entry.pace, model: entry.modelId, make: entry.makeId,
     teamName: entry.team.name, livery: entry.liveryId, org: entry.orgId, car: entry.car, colours: entry.team.colours,
@@ -109,20 +123,22 @@ function engineSetup(setup: RaceSetup, kind: OpenKind, laps: number, cautions: b
     },
     calls: kind.cls === 'stock' ? {} : null,
   }));
-  return { seed: setup.seed, laps, weather: setup.weather === 'dry' ? 'dry' : 'dry', entries };
+  return { seed: setup.seed, laps, weather, weatherPlan: weatherPlanOf(setup, weather), entries };
 }
 
 /** The cars of a race in start order, as the picture needs them, without running it. */
 export function fieldOf(setup: RaceSetup) {
   const plan = planOf(setup);
   if (typeof plan === 'string') throw Error('Cannot show ' + setup.id + ': ' + plan);
-  return { plan, ...engineSetup(setup, plan.kind, plan.laps, plan.cautions) };
+  return { plan, ...engineSetup(setup, plan.kind, plan.laps, plan.cautions, plan.weather) };
 }
 export type OpenField = ReturnType<typeof fieldOf>;
 
 // ───────────────────────── a race ─────────────────────────
 
-export type OpenPlan = { kind: OpenKind; layout: string; laps: number; cautions: boolean; overtime: boolean };
+export type OpenPlan = { kind: OpenKind; layout: string; laps: number; cautions: boolean; overtime: boolean;
+  /** Rain in this race. Never on an oval or for stock cars and GT3: those run when it is dry. */
+  weather: 'dry' | 'damp' | 'wet' | 'changing' };
 
 /** What we would run for this setup, or why not. */
 export function planOf(setup: RaceSetup): OpenPlan | string {
@@ -133,11 +149,12 @@ export function planOf(setup: RaceSetup): OpenPlan | string {
   if (setup.entries.length < 2 || setup.entries.length > 43) return 'field of ' + setup.entries.length;
   if (setup.entries.some(e => !e.driverIds.length || !e.ratings.length || !e.drivers.length)) return 'an entry without a driver';
   if (new Set(setup.entries.map(e => e.entryId)).size !== setup.entries.length) return 'an entry twice';
-  if (setup.weather !== 'dry') return 'only dry races so far';
+  if (kind.cls === 'gt3' && setup.weather !== 'dry') return 'only dry races so far';
   const laps = setup.laps ?? (setup.minutes ? lapsFor(kind, layout, setup.minutes) : 0);
   if (!Number.isInteger(laps) || laps < 2 || laps > 500) return 'no race distance';
   const cautions = kind.cls === 'stock' && setup.rules.cautions !== false;
-  return { kind, layout, laps, cautions, overtime: cautions && setup.rules.overtime !== false };
+  const rain = (kind.cls === 'gp1' || kind.cls === 'r500') && !layout.endsWith('-oval');
+  return { kind, layout, laps, cautions, overtime: cautions && setup.rules.overtime !== false, weather: rain ? setup.weather : 'dry' };
 }
 
 // Minutes into laps: Parc Fermé's measured lap for its own open-wheel car, how much slower or quicker
@@ -180,7 +197,7 @@ export async function startOpenRace(setup: RaceSetup, opts: { frames?: boolean; 
   const track = new Track(field > def.grid.slots ? { ...def, grid: { ...def.grid, slots: field } } : def);
   await initPhysics();
   const rules = rulesFor(plan, def, track.paths.main.length);
-  const es = engineSetup(setup, plan.kind, plan.laps, plan.cautions);
+  const es = engineSetup(setup, plan.kind, plan.laps, plan.cautions, plan.weather);
   const race: Race = createRace(createRaceContext(track, rules), es, { frames: opts.frames ? 'latest' : 'none' });
   const index = new Map(es.entries.map((e, i) => [e.entryId, i]));
   const led = es.entries.map(() => 0);
