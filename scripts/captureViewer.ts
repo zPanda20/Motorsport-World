@@ -74,12 +74,15 @@ try {
     }
     if (playing) {
       assert.ok(await frame.locator('#calls button').count() >= 5, 'no calls panel');
-      // First car: save, then a stop, then push. Second car, if the team has one: push.
+      // First car: gentle, then a rich engine, lifting and a stop, then push. Second car, if the team has one: push.
       await page.waitForTimeout(4000);
       await frame.locator('body').press('e');
       await frame.locator('body').press('a');
       await page.waitForTimeout(5000);
+      // A rich engine, lift and coast, and a stop: Box is the seventh key.
+      await frame.locator('body').press('t');
       await frame.locator('body').press('r');
+      await frame.locator('body').press('u');
       await page.waitForTimeout(3000);
       await page.screenshot({ path: `captures/calls-${seriesId}.png` });
       await frame.locator('body').press('q');

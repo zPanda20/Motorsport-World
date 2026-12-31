@@ -28,9 +28,9 @@ test('the world finds the endurance runner, which leaves what it cannot run to t
   assert.ok(DATA.series.some(s => s.runner === enduranceRunner.id && s.screen === 'viewer'));
   const setup = regional();
   const timedLap = (era: string) => (planOf(era === 'lmp900' ? setup : later(setup, era === 'late')) as { lap: number }).lap;
-  assert.deepEqual(planOf(setup), { era: 'lmp900', layout: 'fuji', laps: 3, cars: 24, minutes: 4.7, weather: 'dry', lap: timedLap('lmp900') });
-  assert.deepEqual(planOf(later(setup, false)), { era: 'early', layout: 'fuji', laps: 3, cars: 24, minutes: 4.5, weather: 'dry', lap: timedLap('early') });
-  assert.deepEqual(planOf(later(setup, true)), { era: 'late', layout: 'fuji', laps: 3, cars: 24, minutes: 4.3, weather: 'dry', lap: timedLap('late') });
+  assert.deepEqual(planOf(setup), { era: 'lmp900', layout: 'fuji', laps: 3, cars: 24, minutes: 4.7, weather: 'dry', lap: timedLap('lmp900'), crashes: true });
+  assert.deepEqual(planOf(later(setup, false)), { era: 'early', layout: 'fuji', laps: 3, cars: 24, minutes: 4.5, weather: 'dry', lap: timedLap('early'), crashes: true });
+  assert.deepEqual(planOf(later(setup, true)), { era: 'late', layout: 'fuji', laps: 3, cars: 24, minutes: 4.3, weather: 'dry', lap: timedLap('late'), crashes: true });
   const gte = later(setup, false);
   assert.ok(enduranceRunner.canRun({ ...gte, entries: gte.entries.filter(e => e.classId === 'gte') }, DATA));
   for (const bad of [{ trackId: 'bristol-oval' }, { laps: undefined }, { entries: setup.entries.slice(0, 1) },

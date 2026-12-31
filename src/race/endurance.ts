@@ -19,13 +19,15 @@ import { gteCars, lmp1Cars } from './lmp1.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. */
-export const ENDURANCE_RULES = 3;
+export const ENDURANCE_RULES = 5;
 
 export type EnduranceEra = 'lmp900' | Stage;
 export type EndurancePlan = { era: EnduranceEra; layout: string; laps: number; cars: number; minutes: number;
   weather: RaceSetup['weather'];
   /** About what a lap of the quickest class takes in a race in this weather, in seconds. */
-  lap: number };
+  lap: number;
+  /** The rare huge crashes; `rules.crashes: false` in a setup turns them off. */
+  crashes: boolean };
 
 const CLASSES: Record<string, 'lmp900' | 'lmp1'> = { lmp900: 'lmp900', gt1: 'lmp900', lmp1: 'lmp1', gte: 'lmp1' };
 /** The car's id in the Garage: the world's model id without its class. */
@@ -75,7 +77,7 @@ export function planOf(setup: RaceSetup): EndurancePlan | string {
   if (!Number.isInteger(laps) || laps < 2 || laps > 400) return 'no race distance';
   // How long the race is, to plan the stops, when the setup gives laps.
   const minutes = setup.minutes ?? Math.round(laps * lap / 6) / 10;
-  return { era, layout, laps, cars: entries.length, minutes, weather: setup.weather, lap };
+  return { era, layout, laps, cars: entries.length, minutes, weather: setup.weather, lap, crashes: setup.rules.crashes !== false };
 }
 
 export async function loadEnduranceLayout(id: string, cars: number): Promise<TrackDef> {
@@ -140,7 +142,7 @@ function rulesFor(plan: EndurancePlan, minutes: number, teams: string[], rain: R
   const size = plan.cars > 30 ? 40 : 20;
   // Tyre barriers and the rare huge crash. Race control brings out its own safety car for one.
   const base = withCrashes((plan.era === 'lmp900' ? raceControl('auto', plan.layout, size) : enduranceRules(plan.era, 'auto', plan.layout, size)) as RulesPlugin,
-    { perRace: crashRate('endurance', plan.layout) });
+    { perRace: plan.crashes ? crashRate('endurance', plan.layout) : 0 });
   return withPits({
     ...base, version: 'world-' + ENDURANCE_RULES + '-' + base.version,
     setupCar(ctx) {
@@ -313,4 +315,10 @@ export const enduranceRunner: Runner = {
   id: 'endurance', rules: ENDURANCE_RULES, engine: ENGINE_VERSION,
   canRun: setup => typeof planOf(setup) !== 'string',
   run: (setup, orders) => runEnduranceRace(setup, orders),
+  lapMs(setup, classId) {
+    const plan = planOf(setup);
+    if (typeof plan === 'string') return undefined;
+    const measured = (lapTimes as Record<string, { lap: number }>)[plan.layout]?.lap;
+    return measured && measured * LAP[plan.era][isPrototypeClass(classId) ? 0 : 1] * 1000;
+  },
 };

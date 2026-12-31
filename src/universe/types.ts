@@ -75,6 +75,8 @@ export type SeriesDef = {
   money: { carCost: number; prizeFund: number };
   // Which screen plays its races and which rules run them in the background.
   screen: Id; runner: Id;
+  // How its grids are set (src/universe/qualifying.ts). Left out: by the kind of series and the year.
+  qualifying?: 'session' | 'one-shot' | 'knockout' | 'groups-shootout' | 'groups-duels';
   // Fixed rounds. The rest of the calendar is drawn from `pool` each season.
   // `week` pins the weekend (Monaco is two weeks before the Indy 500, so a driver can try both). `cars` widens the grid (Le Mans, Indy).
   jewels?: { round: number; trackId: Id; name: string; week?: number; crown?: CrownJewel; race?: { laps?: number; minutes?: number }; cars?: number }[];
@@ -246,6 +248,8 @@ export type Runner = {
   id: Id; rules: number; engine: string;
   canRun(setup: RaceSetup, data: WorldData): boolean;
   run(setup: RaceSetup, orders: RaceOrder[], data: WorldData): RaceResult | Promise<RaceResult>;
+  /** A good lap of this class's car here, alone on a dry road (ms): what qualifying times are built on. */
+  lapMs?(setup: RaceSetup, classId: Id): number | undefined;
 };
 
 // ───────────────────────── history and news ─────────────────────────

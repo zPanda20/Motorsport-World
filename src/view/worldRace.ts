@@ -30,19 +30,23 @@ export type ViewEntry = {
   driver: { id: string; name: string; code: string; number: number; team: string };
 };
 
-// Parc Fermé's rules take these: a driving mode, and a stop on the next lap past the pit entry or not at all.
+// The team's calls: how the driver drives and what the engine burns (src/rules/strategy.ts), and Parc Fermé's stop on the next lap past the pit entry or not at all.
 const TYRES = ['Soft', 'Medium', 'Hard', 'Inter', 'Wet'];
-const mode = (label: string, value: string, index: number) => ({ kind: 'mode', value, label, lit: { channel: 'mode', value: index } });
+const style = (label: string, value: string, index: number) => ({ kind: 'style', value, label, lit: { channel: 'style', value: index } });
+const engine = (label: string, value: string, index: number) => ({ kind: 'engine', value, label, lit: { channel: 'engine', value: index } });
 function openCalls(stock: boolean, rain: boolean): CallSpec {
   return {
-    buttons: [mode('Push', 'push', 0), mode('Balanced', 'balanced', 1), mode('Save', 'save', 2),
+    buttons: [style('Push', 'push', 0), style('Balanced', 'balanced', 1), style('Gentle', 'gentle', 2), style('Lift and coast', 'coast', 3),
+      engine('Rich', 'rich', 0), engine('Lean', 'lean', 2),
+      // A row has ten keys: in the rain the soft and hard slicks make way for the rain tyres.
       ...(stock ? [{ kind: 'pit', value: 'medium', label: 'Box' }]
-        : [{ kind: 'pit', value: 'soft', label: 'Box soft' }, { kind: 'pit', value: 'medium', label: 'Box medium' }, { kind: 'pit', value: 'hard', label: 'Box hard' },
-          ...(rain ? [{ kind: 'pit', value: 'intermediate', label: 'Box inter' }, { kind: 'pit', value: 'wet', label: 'Box wet' }] : [])]),
+        : rain ? [{ kind: 'pit', value: 'medium', label: 'Box slicks' }, { kind: 'pit', value: 'intermediate', label: 'Box inter' }, { kind: 'pit', value: 'wet', label: 'Box wet' }]
+          : [{ kind: 'pit', value: 'soft', label: 'Box soft' }, { kind: 'pit', value: 'medium', label: 'Box medium' }, { kind: 'pit', value: 'hard', label: 'Box hard' }]),
       { kind: 'pit', value: 'stay', label: 'Stay out' }],
     info(read) {
       const plan = Math.round(read('plan')), fuel = read('fuel');
-      return 'Tyres ' + (stock ? '' : TYRES[Math.round(read('tyre'))].toLowerCase() + ', ') + Math.round(read('wear') * 100) + '% worn' +
+      const lifting = Math.round(read('rolling'));
+      return (lifting >= 2 ? 'Saving fuel · ' : lifting ? 'Lifting · ' : '') + 'Tyres ' + (stock ? '' : TYRES[Math.round(read('tyre'))].toLowerCase() + ', ') + Math.round(read('wear') * 100) + '% worn' +
         (fuel >= 0 ? ' · Fuel ' + fuel.toFixed(1) + ' laps' : '') +
         ' · Stops ' + Math.round(read('stops')) +
         (plan ? ' · Box lap ' + Math.floor(plan / 16) + (stock ? '' : ' ' + TYRES[Math.floor((plan % 16) / 2)].toLowerCase()) : '');

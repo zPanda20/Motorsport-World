@@ -18,18 +18,20 @@ async function garage(classId: string): Promise<readonly { id: string; liveries:
   return (await import('../../content/generated/livery-garage-endurance/src/gte.ts')).GTE;
 }
 
-// The team's calls (src/rules/endurancePits.ts): the pace, and when to stop and for what.
-const mode = (label: string, value: string, index: number) => ({ kind: 'mode', value, label, lit: { channel: 'mode', value: index } });
+// The team's calls (src/rules/endurancePits.ts, src/rules/strategy.ts): how the driver drives, what the engine burns, and when to stop and for what.
+const style = (label: string, value: string, index: number) => ({ kind: 'style', value, label, lit: { channel: 'style', value: index } });
+const engine = (label: string, value: string, index: number) => ({ kind: 'engine', value, label, lit: { channel: 'engine', value: index } });
 const TYRES = ['slicks', 'inters', 'wets'];
 const calls = (rain: boolean): CallSpec => ({
-  buttons: [mode('Push', 'push', 0), mode('Balanced', 'balanced', 1), mode('Save', 'save', 2),
-    { kind: 'pit', value: 'both', label: 'Box', lit: { channel: 'box', value: 1 } }, { kind: 'pit', value: 'fuel', label: 'Box fuel only' },
-    // In the rain Box leaves the tyres to the crew. These name the set.
-    ...(rain ? [{ kind: 'pit', value: 'slick', label: 'Box slicks' }, { kind: 'pit', value: 'intermediate', label: 'Box inters' }, { kind: 'pit', value: 'wet', label: 'Box wets' }] : []),
+  buttons: [style('Push', 'push', 0), style('Balanced', 'balanced', 1), style('Gentle', 'gentle', 2), style('Lift and coast', 'coast', 3),
+    engine('Rich', 'rich', 0), engine('Lean', 'lean', 2),
+    // A row has ten keys. In the rain a stop names its tyres, so the two plain stops make way.
+    ...(rain ? [{ kind: 'pit', value: 'slick', label: 'Box slicks' }, { kind: 'pit', value: 'intermediate', label: 'Box inters' }, { kind: 'pit', value: 'wet', label: 'Box wets' }]
+      : [{ kind: 'pit', value: 'both', label: 'Box', lit: { channel: 'box', value: 1 } }, { kind: 'pit', value: 'fuel', label: 'Box fuel only' }]),
     { kind: 'pit', value: 'stay', label: 'Stay out' }],
   info(read) {
     const stop = Math.round(read('stop'));
-    return 'Fuel ' + Math.round(read('fuel') * 100) + '% · Tyres ' + (rain ? TYRES[Math.round(read('tyre'))] + ' ' : '') + Math.round((1 - read('wear')) * 100) + '% · Stops ' + Math.round(read('stops')) +
+    return (read('rolling') > 0.5 ? 'Lifting · ' : '') + 'Fuel ' + Math.round(read('fuel') * 100) + '% · Tyres ' + (rain ? TYRES[Math.round(read('tyre'))] + ' ' : '') + Math.round((1 - read('wear')) * 100) + '% · Stops ' + Math.round(read('stops')) +
       (Math.round(read('phase')) ? ' · In the pits' : stop ? ' · Box lap ' + stop : '');
   },
 });
