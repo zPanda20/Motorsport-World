@@ -1,11 +1,14 @@
-// The GT3 cars: Garage models after real makes, in plain paint with the team's colours, the maker's badge and a number.
+// The GT3 cars: Garage models after real makes, with the maker's badge and a number. A team wears the Garage's painting
+// with its name on this model; a team without one has plain paint in its colours.
 import * as THREE from 'three';
-import { loadCar, RaceCar } from 'race-manager-3d-engine/render';
+import { configureLiveryTexture, loadCar, RaceCar } from 'race-manager-3d-engine/render';
 import { GT3_CARS, GT3_COLOURS } from '../../content/generated/livery-garage-open/src/gt3.ts';
 import type { ViewEntry } from './worldRace.ts';
 
 const files = import.meta.glob<string>('../../content/generated/livery-garage-open/assets/gt3/**/*.{glb,png}', { eager: true, query: '?url', import: 'default' });
 const root = '../../content/generated/livery-garage-open/assets/gt3/';
+const paintings = import.meta.glob<string>('../../content/generated/livery-garage-open/liveries/gt3/*.webp', { eager: true, query: '?url', import: 'default' });
+const paintingOf = (id: string) => paintings['../../content/generated/livery-garage-open/liveries/gt3/' + id + '.webp'];
 const loader = new THREE.TextureLoader();
 
 // The world's names for the cars, where the Garage's differ.
@@ -39,6 +42,13 @@ async function template(id: string) {
   return car;
 }
 
+/** What a car wears: the special its team brought for this race, else the team's own pair. */
+function liveryFor(id: string, entry: ViewEntry) {
+  const all = GT3_CARS.find(c => c.id === id)!.liveries.filter(l => l.name === entry.teamName && paintingOf(l.id));
+  const own = all.filter(l => !l.oneOff);
+  return all.find(l => l.id === entry.livery) ?? own[(entry.car - 1) % (own.length || 1)];
+}
+
 export async function loadGt3Field(entries: readonly ViewEntry[]) {
   const templates = new Map<string, ReturnType<typeof template>>();
   return Promise.all(entries.map(async entry => {
@@ -46,8 +56,10 @@ export async function loadGt3Field(entries: readonly ViewEntry[]) {
     if (!id) throw Error('No GT3 model for ' + entry.model);
     if (!templates.has(id)) templates.set(id, template(id));
     const car = new RaceCar(await templates.get(id)!);
-    car.setColours(...(entry.colours ?? GT3_COLOURS[id as keyof typeof GT3_COLOURS]));
-    car.setNumber(entry.driver.number, { plate: 'white' });
+    const livery = liveryFor(id, entry);
+    car.setColours(...(livery?.colours ?? entry.colours ?? GT3_COLOURS[id as keyof typeof GT3_COLOURS]));
+    if (livery) car.setLiveryTexture(configureLiveryTexture(await loader.loadAsync(paintingOf(livery.id))));
+    car.setNumber(entry.driver.number, livery?.plate ?? { plate: 'white' });
     return car;
   }));
 }

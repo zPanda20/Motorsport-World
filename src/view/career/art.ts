@@ -24,13 +24,16 @@ function garageCar(modelId: Id): [folder: string, model: string] | undefined {
   return ['lmp900', 'gt1', 'lmp1', 'gte'].includes(classId) ? [classId, model] : undefined;
 }
 
-export type Seat = { orgId: Id; modelId: Id; car: number; team?: { name: string; colours: Colours } };
+export type Seat = { orgId: Id; modelId: Id; car: number; liveryId?: Id; oneOff?: Id; team?: { name: string; colours: Colours } };
 /** A car in its team's own livery. A team without one gets the same car in its two colours (see `tint`). */
 export function carPicture(world: World, seat: Seat | undefined, view: 'front' | 'side'): Html {
   const where = seat && garageCar(seat.modelId);
   const team = seat && (world.orgs[seat.orgId] ?? seat.team);
   if (!where || !team) return none;
   const [folder, model] = where;
+  // A special comes out for one race, and that race's pages show it.
+  const special = seat.oneOff ?? seat.liveryId;
+  if (special && art.specials.includes(special)) return html`<img class="car" alt="" src="career/cars/${folder}/${special}-${view}.webp">`;
   const teams = cars[folder]?.[model];
   const own = teams?.[team.name] ?? teams?.[also[team.name] ?? ''] ?? teams?.[also[team.name + '/' + folder] ?? ''];
   if (own) return html`<img class="car" alt="" src="career/cars/${folder}/${own[(seat.car - 1) % own.length]}-${view}.webp">`;

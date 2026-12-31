@@ -1,5 +1,6 @@
 // Trial races for GP1, R500 and stock cars outside a career: a made-up RaceSetup with the Garage's
 // teams, so the trial takes the same road as a career race.
+import { GT3_JEWELS, GT3_NEWCOMERS, specialFor } from '../universe/data/gt3Teams.ts';
 import type { RaceEntry, RaceSetup } from '../universe/types.ts';
 import { openClasses, openEras, type OpenClass, type OpenEra } from '../rules/open.ts';
 import { roster } from '../world/roster.ts';
@@ -54,8 +55,14 @@ export const gt3Teams: Gt3Team[] = [
 // The same teams in the late 2010s: those whose make has a new car race it, and two have moved to a make that is new to GT3.
 const GT3_NEW: Record<string, string> = { porsche: 'porsche-991-gt3', mercedes: 'mercedes-amg-gt3', lamborghini: 'lamborghini-huracan-gt3', audi: 'audi-r8-2015-gt3',
   nissan: 'nissan-gtr-nismo-gt3', jaguar: 'emil-frey-jaguar' };
-const GT3_MOVED: Record<string, [make: string, model: string]> = { 'imperial-racing': ['cadillac', 'cadillac-ats-v-gt3'], 'extreme-speed-motorsports': ['acura', 'acura-nsx'] };
-const lateTeams = gt3Teams.map(([id, name, make, model, ...rest]): Gt3Team => [id, name, ...(GT3_MOVED[id] ?? [make, GT3_NEW[make] ?? model]), ...rest] as Gt3Team);
+const GT3_MOVED: Record<string, [make: string, model: string]> = { 'extreme-speed-motorsports': ['acura', 'acura-nsx'] };
+// The Garage's painted teams take the places of four of them.
+const PLACES = ['minardi-motorsport', 'phantom-talon', 'imperial-racing', 'sugar-rush-racing'];
+const lateTeams = gt3Teams.map(([id, name, make, model, ...rest]): Gt3Team => {
+  const team = GT3_NEWCOMERS[PLACES.indexOf(id)];
+  if (team) return [team.id, team.name, team.makeId, team.modelId.split('/')[1], team.numbers.map(Number) as [number, number], team.colours];
+  return [id, name, ...(GT3_MOVED[id] ?? [make, GT3_NEW[make] ?? model]), ...rest] as Gt3Team;
+});
 
 export function parseOpen(params: URLSearchParams): OpenTrial {
   const one = (key: string) => params.getAll(key).length === 1 ? params.get(key)! : '';
@@ -91,6 +98,7 @@ export function trialSetup(trial: OpenTrial): RaceSetup {
     entries = (late ? lateTeams : gt3Teams).flatMap(([id, name, makeId, model, numbers, colours]) => numbers.map((n, c) => ({ id, name, makeId, model, n, c, colours })))
       .map(({ id, name, makeId, model, n, c, colours }, i) => ({
         entryId: 'gt3-' + id + '-' + n, orgId: id, car: c + 1, classId, number: String(n), makeId, modelId: 'gt3/' + model,
+        ...(GT3_JEWELS.includes(track) && specialFor(id, 'gt3/' + model, c + 1) ? { liveryId: specialFor(id, 'gt3/' + model, c + 1) } : {}),
         ...person(i), pace: 1, reliability: 1, team: { name, short: name.slice(0, 3).toUpperCase(), colours },
       }));
   } else if (cls === 'gp1') {
