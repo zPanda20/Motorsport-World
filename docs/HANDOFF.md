@@ -341,3 +341,16 @@ Not built, with room left: replays (a race record keeps its setup, seed and call
 Choices that are easy to change later (Claude's, not Luke's): every number in src/rules/open.ts; tyres wear more slowly in races over 20 laps; crews fix every stop before the start, on ovals in even stints of at most 24 laps; a grid without qualifying is drawn from driver pace, car pace and seeded luck; minutes become laps from Parc Fermé's measured laps, and an oval race has at most 80 laps; a stock team without a painting of its own takes a free one of its make; an R500 car has plain paint in its team's colours.
 
 Known limits: watch only, no live calls yet. Dry races only (the quick model takes the wet ones). After an accident a crew plans one stop at a time again.
+
+### Rivals, owners and homes (31 December 2026)
+
+From Luke's marked team pages. The facts are lines in `src/universe/data/stories.ts` (rivals, owners) and `src/universe/data/teams.ts` (homes); `src/universe/stories.ts` works out what they mean and is the module `stories`.
+
+- **Rivals:** shown on the team page. A rival of the champion spends to catch it after one title, others after two; a person thinks twice about moving between rivals; rivals who finish near the front, or against the player, make the news. Dragon and Chaparral are rivals in R500 only, Ferrari and Ford at Le Mans only.
+- **Papa Fox** owns Palanca Negra Racing and is its team principal. He doesn't retire and can't be hired away while the computer has the team. When the player buys it he stays on as ordinary staff.
+- **RallyX:** `src/series/rallyx/seed.ts` has the regions and budgets that differ from RallyX's own game (`HOME`, `BUDGET`). RallyX's repository is unchanged. Every region keeps 24 teams. A team that closed before RallyX opens comes back as itself.
+- A career that starts in 2015 now has RallyX's and VoltX's own teams and drivers; before, made-up teams filled those grids.
+- Older saves get homes, rivals and Papa Fox when they load. A series that is already running keeps its teams where they race.
+
+Claude's choices, not Luke's: Monarch Works is German (Luke: "German or Swiss"); Raven Shadows, Imperial and Halcyon change RallyX region to keep the grids even; the size of the budgets in money; Papa Fox is born in 1941.
+Not decided: Strakka's rival. Later: rivalries that grow in play (Luke: "others could develop").
