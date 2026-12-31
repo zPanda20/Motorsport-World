@@ -58,3 +58,23 @@ export function rainLook(scene: THREE.Scene, horizon: THREE.Object3D): RainLook 
     },
   };
 }
+
+/** Spray this close to the camera (m) keeps only `left` of itself, and all of it from `far` on. */
+export const NEAR_SPRAY = { near: 8, far: 34, left: 0.16 };
+
+/**
+ * A camera close behind or ahead of a car looks through the spray of every car around it, and what drifts past the
+ * lens covers the most of the picture. Thin it there, so that the cars can be told apart, and leave the plumes further
+ * away as they are. For the particles of a wet race of any class: the engine's own material, patched.
+ */
+export function thinNearSpray(particles: THREE.Points): void {
+  const material = particles.material as THREE.ShaderMaterial, line = 'vAlpha = alpha;', place = 'gl_Position = projectionMatrix * mv;';
+  if (!material.vertexShader?.includes(line) || !material.vertexShader.includes(place)) {
+    console.warn('The engine draws its particles differently now: the spray near the camera is not thinned');
+    return;
+  }
+  material.uniforms.nearSpray = { value: new THREE.Vector3(NEAR_SPRAY.near, NEAR_SPRAY.far, NEAR_SPRAY.left) };
+  material.vertexShader = material.vertexShader.replace('void main() {', 'uniform vec3 nearSpray;\nvoid main() {')
+    .replace(place, place + '\n  vAlpha *= mix(nearSpray.z, 1.0, smoothstep(nearSpray.x, nearSpray.y, -mv.z));');
+  material.needsUpdate = true;
+}
