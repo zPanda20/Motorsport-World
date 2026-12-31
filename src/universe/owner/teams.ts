@@ -19,6 +19,8 @@ function buyBlock(w: World, d: WorldData, target: Org, payerId?: Id): string | n
   if (target.folded) return `${target.name} has folded`;
   if (target.owner === 'player') return `${target.name} is already yours`;
   if (target.kind === 'factory') return `${target.name} is run by its make and is not for sale`;
+  const racing = seriesOf(w, target.id).map(s => def(d, s));
+  if (racing.length && racing.every(s => s && !s.ownable)) return `${target.name} only races in ${racing[0]!.name}, which runs as results only`;
   const mine = playerFamilies(w, d);
   const clash = seriesOf(w, target.id).map(s => def(d, s)).find(s => s && mine.has(s.family));
   if (clash) return `You already own a team in ${clash.name}. One team per series.`;
@@ -98,6 +100,7 @@ function seriesBlock(w: World, d: WorldData, org: Org, sd: SeriesDef): string | 
   if (!state || !cycleFor(w, d, sd.id, year)) return state && state.opens > year ? `${sd.name} has not started yet` : `${sd.name} is not running`;
   if (sd.closes && sd.closes < year) return `${sd.name} has closed`;
   if (started(w, sd.id)) return `Entries for ${sd.name} open again in the winter`;
+  if (sd.qualifies) return `Nobody enters ${sd.name}: drivers qualify for it in the regional series`;
   if (sd.kind === 'world' && sd.feeders?.length) return `New teams start in a regional series and are promoted into ${sd.name}`;
   if (sd.region && sd.region !== org.region) return `${sd.name} is for teams from its own region`;
   if (isPlayers(w, org) && playerFamilies(w, d, org.id).has(sd.family)) return `Another team of yours already races in ${sd.name}. One team per series.`;
@@ -124,7 +127,11 @@ export function dropEntries(w: World, entries: Entry[], how: 'released' | 'folde
     c.ended = { ...w.date }; c.endedBy = how;
     w.history.transfers.push({ date: { ...w.date }, personId: c.personId, role: c.role, fromOrgId: c.orgId, seriesId: c.seriesId, kind: 'released' });
   }
-  for (const e of entries) { const s = w.series[e.seriesId]; if (s) s.entryIds = s.entryIds.filter(id => id !== e.id); }
+  // The car itself goes too, with the make's support for it: one left behind would go on costing its team money.
+  for (const e of entries) {
+    const s = w.series[e.seriesId]; if (s) s.entryIds = s.entryIds.filter(id => id !== e.id);
+    delete w.entries[e.id]; delete w.deals['support/' + e.id];
+  }
 }
 export const payoffOf = (w: World, salary: number, from: number, until: number) => Math.round(salary * TUNE.payoff * Math.max(1, until - Math.max(from, season(w)) + 1));
 

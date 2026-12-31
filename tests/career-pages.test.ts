@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DATA } from '../src/universe/data/index.ts';
-import { advanceNow, calendarView, check, newWorld, openRace } from '../src/universe/api.ts';
+import { advanceNow, calendarView, check, headline, newWorld, openRace } from '../src/universe/api.ts';
 import type { World } from '../src/universe/types.ts';
 import type { Inbox, Decision } from '../src/universe/types.ts';
 import { canShow } from '../src/view/raceScreens.ts';
@@ -51,6 +51,10 @@ test('career pages draw for an owner and a spectator', () => {
 test('career pages draw in the winter after a season', () => {
   let world = newWorld({ seed: 6, name: 'Test', mode: 'spectator' });
   world = advanceNow(world, { until: 'season-end' }).world;
+  world = advanceNow(world, { until: 'date', date: { year: 2000, week: 51 } }).world;
+  const raw = [...world.news, ...world.inbox].filter(n => headline(world, n as typeof world.news[number]).text === n.type.replace(/[/-]/g, ' '));
+  assert.deepEqual([...new Set(raw.map(n => n.type))], [], 'news without words');
+  assert.ok(world.news.some(n => n.type === 'tiers/promoted'));
   const seen = tour(world);
   assert.match(seen.get('season')!, /Champions/);
   assert.ok([...seen.keys()].some(k => k.startsWith('result/')));
@@ -64,6 +68,7 @@ test('a promotion offer can be answered from the inbox', () => {
   world = advanceNow(world, { until: 'date', date: { year: 2000, week: 49 } }).world;
   const item = world.inbox.find((i: Inbox) => i.type === 'tiers/promotion-offer');
   assert.ok(item, 'the champion got no offer');
+  assert.match(headline(world, { ...item, weight: 2 }).text, /earned a place in/);
   const sent: Decision[] = [];
   answers({ ...pageOf(world, []), decide: (_label, d) => { sent.push(d); return html``; } }, item);
   assert.equal(sent.length, 2);

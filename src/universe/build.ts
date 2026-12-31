@@ -92,7 +92,7 @@ export function removeEntry(world: World, entryId: Id, by: NonNullable<Contract[
   for (const c of Object.values(world.contracts)) if (c.entryId === entryId && !c.ended) endContract(world, c.id, by);
   const state = world.series[entry.seriesId];
   state.entryIds = state.entryIds.filter(e => e !== entryId);
-  delete world.entries[entryId];
+  delete world.entries[entryId]; delete world.deals['support/' + entryId];
 }
 
 /** The season a thing done now is for: in the winter that is the coming one. */

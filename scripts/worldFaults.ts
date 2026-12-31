@@ -95,5 +95,5 @@ export function* faultsIn(w: World, data: WorldData): Generator<[string, string]
     slots.add(e.id);
   }
   for (const r of Object.values(w.races)) if (r.setup.entries.length < 2) yield ['tiny field', r.setup.id + ' ' + r.setup.entries.length];
-  for (const def of data.series) if (w.series[def.id]?.cycleId && w.calendar.length && !w.calendar.some(e => e.seriesId === def.id)) yield ['series without races', def.id];
+  for (const def of data.series) if (w.phase === 'season' && w.series[def.id]?.cycleId && w.calendar.length && !w.calendar.some(e => e.seriesId === def.id)) yield ['series without races', def.id];
 }

@@ -127,7 +127,7 @@ function factories(world: World, data: WorldData, summary: SeasonSummary, ctx: C
   }
   // New factory programmes, where a series allows them and a make has a car but no team there.
   for (const def of data.series) {
-    if (!def.factoryTeams || def.kind === 'junior' || !cycleOf(world, data, def.id)) continue;
+    if (!def.factoryTeams || def.qualifies || def.kind === 'junior' || !cycleOf(world, data, def.id)) continue;
     for (const spec of cycleOf(world, data, def.id)!.classes) {
       const cars = spec.factoryCarsPerTeam ?? spec.carsPerTeam;
       const locked = spec.factoryLocked ?? TUNING.lockedFactories.includes(spec.classId);
@@ -172,7 +172,7 @@ function expansion(world: World, data: WorldData, summary: SeasonSummary, ctx: C
     type Option = { def: SeriesDef; classId: Id; makeId: Id; added: boolean };
     const options: Option[] = [];
     for (const def of data.series) {
-      if (def.kind === 'junior' || def.resultsOnly || !cycleOf(world, data, def.id) || (def.region && def.region !== org.region)) continue;
+      if (def.kind === 'junior' || def.resultsOnly || def.qualifies || !cycleOf(world, data, def.id) || (def.region && def.region !== org.region)) continue;
       if ((world.series[def.id]?.health ?? 60) < 35 || def.closes === year + 1) continue;
       for (const spec of cycleOf(world, data, def.id)!.classes) {
         if (roomIn(world, data, def.id, spec.classId) < 1 || org.money < 2.2 * (cost + carCost(def))) continue;
@@ -210,7 +210,7 @@ function balance(world: World, data: WorldData, summary: SeasonSummary, ctx: Ctx
   const year = summary.year;
   for (const def of data.series) {
     const cycle = cycleOf(world, data, def.id);
-    if (!cycle || def.closes === year + 1) continue;
+    if (!cycle || def.qualifies || def.closes === year + 1) continue;   // who qualifies brings their own car
     for (const spec of cycle.classes) {
       const { low, high } = gridRange(world, data, def, spec.classId);
       const rng = ctx.rng('tiers', 'balance', year, def.id, spec.classId);

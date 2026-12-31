@@ -12,6 +12,13 @@ const termsOk = (salary: number, years: number) => !Number.isFinite(salary) || s
 const seatHolder = (w: World, entryId: Id, seat: number, year: number, except?: Id) =>
   Object.values(w.contracts).find(c => c.kind === 'driver' && !c.guest && c.entryId === entryId && (c.seat ?? 1) === seat && covers(c, year) && c.personId !== except);
 const seatsOf = (w: World, d: WorldData, entryId: Id) => { const e = w.entries[entryId]; return d.classes.find(c => c.id === e?.classId)?.driversPerCar ?? 1; };
+/** Someone else's contract for this job that shares a season with `from` to `until`: two people in one seat can't be. */
+const taken = (w: World, except: Id, from: number, until: number, same: (c: Contract) => boolean) =>
+  Object.values(w.contracts).find(c => c.personId !== except && !c.ended && !c.guest && c.from <= until && c.until >= from && same(c));
+/** A deal of this person that starts later than the one they are in now: they have already said yes to somebody. */
+const promised = (w: World, p: Person, kind: Contract['kind'], from: number, current?: Contract) =>
+  Object.values(w.contracts).find(c => c.personId === p.id && c.kind === kind && !c.guest && !c.ended && c.id !== current?.id && c.until >= from);
+const spoken = (w: World, p: Person, c: Contract) => `${p.name} has already signed with ${w.orgs[c.orgId]?.short ?? 'another team'} for ${c.from}`;
 function freeSeat(w: World, d: WorldData, entryId: Id, year: number, except?: Id) {
   for (let s = 1; s <= seatsOf(w, d, entryId); s++) if (!seatHolder(w, entryId, s, year, except)) return s;
   return 0;
@@ -45,11 +52,15 @@ export function offerDriver(w: World, d: WorldData, x: OfferDriver): Step {
   if (bad) return no(bad);
   const s = stance(w, d, p, { orgId: org.id, role: 'driver', salary: x.salary, years: x.years, seriesId: e.seriesId, entryId: e.id });
   if (s.current?.orgId === org.id) return no(`${p.name} already drives for ${org.short}. Renew the contract or move them to this car.`);
+  const other = promised(w, p, 'driver', s.from, s.current);
+  if (other) return no(spoken(w, p, other));
   if (!cycleFor(w, d, e.seriesId, s.from)) return no('That series is not running then');
   const seat = x.seat ?? freeSeat(w, d, e.id, s.from);
   if (seat < 1 || seat > seatsOf(w, d, e.id)) return no(x.seat ? 'That car has no such seat' : `Car ${e.number} is full for ${s.from}. Release or move a driver first.`);
   const holder = seatHolder(w, e.id, seat, s.from);
   if (holder) return no(`${w.people[holder.personId]?.name} has that seat until ${holder.until}. Release or move them first.`);
+  const next = taken(w, p.id, s.from, s.from + x.years - 1, c => c.kind === 'driver' && c.entryId === e.id && (c.seat ?? 1) === seat);
+  if (next) return no(`${w.people[next.personId]?.name} has that seat from ${next.from}. Offer a shorter contract or another car.`);
   const wait = askedLately(w, org.id, p.id);
   if (wait) return no(`${p.name} said no a short while ago. Ask again in ${wait} week${wait > 1 ? 's' : ''}.`);
   if (s.fee > org.money) return no(`The buyout is ${money(s.fee)} and ${org.short} has ${money(org.money)}`);
@@ -72,8 +83,12 @@ export function offerStaff(w: World, d: WorldData, x: OfferStaff): Step {
   if (x.role === 'engineer' && (!e || e.orgId !== org.id)) return no('Pick which of your cars the engineer runs');
   const s = stance(w, d, p, { orgId: org.id, role: x.role, salary: x.salary, years: x.years, seriesId: e?.seriesId });
   if (s.current?.orgId === org.id) return no(`${p.name} already works for ${org.short}`);
+  const other = promised(w, p, 'staff', s.from, s.current);
+  if (other) return no(spoken(w, p, other));
   const holder = Object.values(w.contracts).find(c => c.orgId === org.id && c.kind === 'staff' && c.role === x.role && covers(c, s.from) && (x.role !== 'engineer' || c.entryId === e!.id));
   if (holder) return no(`${w.people[holder.personId]?.name} is your ${ROLE[x.role]}${x.role === 'engineer' ? ' on that car' : ''} until ${holder.until}. Release them first.`);
+  const next = taken(w, p.id, s.from, s.from + x.years - 1, c => c.orgId === org.id && c.kind === 'staff' && c.role === x.role && (x.role !== 'engineer' || c.entryId === e!.id));
+  if (next) return no(`${w.people[next.personId]?.name} has that job from ${next.from}. Offer a shorter contract.`);
   const wait = askedLately(w, org.id, p.id);
   if (wait) return no(`${p.name} said no a short while ago. Ask again in ${wait} week${wait > 1 ? 's' : ''}.`);
   if (s.fee > org.money) return no(`The buyout is ${money(s.fee)} and ${org.short} has ${money(org.money)}`);
@@ -95,7 +110,11 @@ export function renew(w: World, d: WorldData, x: Renew): Step {
   if (bad) return no(bad);
   const p = w.people[c.personId], org = w.orgs[x.orgId];
   if (p.retired) return no(`${p.name} has retired`);
-  const from = Math.max(c.until + 1, season(w));
+  const from = Math.max(c.until + 1, season(w)), until = from + x.years - 1;
+  const other = promised(w, p, c.kind, from, c);
+  if (other) return no(other.orgId === org.id ? `${p.name} has already signed on until ${other.until}` : spoken(w, p, other));
+  const next = taken(w, p.id, from, until, k => k.orgId === org.id && k.kind === c.kind && k.role === c.role && k.entryId === c.entryId && (c.kind === 'staff' || (k.seat ?? 1) === (c.seat ?? 1)));
+  if (next) return no(`${w.people[next.personId]?.name} already has that ${c.kind === 'driver' ? 'seat' : 'job'} from ${next.from}`);
   if (c.until - w.date.year + x.years > TUNE.maxYears) return no(`That would tie ${p.name} down for more than ${TUNE.maxYears} seasons`);
   const s = stance(w, d, p, { orgId: org.id, role: c.role, salary: x.salary, years: x.years, seriesId: c.seriesId, entryId: c.entryId, renew: true });
   const wait = askedLately(w, org.id, p.id);
@@ -143,6 +162,10 @@ export function moveDriver(w: World, d: WorldData, x: MoveDriver): Step {
   if (seat < 1 || seat > seatsOf(w, d, e.id)) return no(`Car ${e.number} has no free seat. Release or move a driver first.`);
   const holder = seatHolder(w, e.id, seat, year, p.id);
   if (holder) return no(`${w.people[holder.personId]?.name} has that seat until ${holder.until}`);
+  // The move takes any later deal of this driver along, so the seat has to be free for all of it.
+  const last = Math.max(...Object.values(w.contracts).filter(k => k.personId === p.id && k.orgId === x.orgId && k.kind === 'driver' && !k.ended).map(k => k.until));
+  const next = taken(w, p.id, year, last, k => k.kind === 'driver' && k.entryId === e.id && (k.seat ?? 1) === seat);
+  if (next) return no(`${w.people[next.personId]?.name} has that seat from ${next.from}`);
   if (c.entryId === e.id && (c.seat ?? 1) === seat) return no(`${p.name} is already in that seat`);
   return { verdict: { ok: true, cost: 0 }, run: () => {
     for (const k of Object.values(w.contracts)) if (k.personId === p.id && k.orgId === x.orgId && k.kind === 'driver' && !k.ended && k.until >= year) { k.entryId = e.id; k.seriesId = e.seriesId; k.seat = seat; }
