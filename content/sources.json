@@ -1122,7 +1122,11 @@
     "livery-garage-open/liveries/gt3/sugar-rush-racing-nsx-1.webp": "3b8169b7a5e315ce3e5b9910eb1087027dfc94be344aa80e016137814a93d184",
     "livery-garage-open/liveries/gt3/sugar-rush-racing-nsx-2.webp": "5ed1a33d42115078848e71ea3105e4f7efc2daa8cdac6fd277329cbf32e2c9ac",
     "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-1.webp": "b680a1278793ae3b244d6ee6d93e1df6f6118d97ca53d46990f264cc8693a5dd",
-    "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-2.webp": "0c2fd43d9134134addce1c63e8edb4746f9e2408e6fcb818a4ca9b396bbba85f"
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-2.webp": "0c2fd43d9134134addce1c63e8edb4746f9e2408e6fcb818a4ca9b396bbba85f",
+    "parc-ferme/tracks/shuto-c1.json": "57e4a6519a5c8916ee5397892a1951199a04a9ce7bc478c8027f399166bddb72",
+    "parc-ferme/tracks/cameras/shuto-c1.json": "b8a7f9008417f27560001548080b149c22206debbb892f342972a46eb0b69e24",
+    "parc-ferme/tracks/city/shuto-c1.json": "1cf13160152b796e30564be91e08ac47df8e84a0f3a62c6f577213284a9b04a3",
+    "parc-ferme/client/src/race/trackside/shuto.ts": "4544710204fa225421172d191437ad7f01cb61da6fa8bcff9b44bc13b5629b5c"
   },
   "overrides": {
     "parc-ferme/tracks/brno.json": "f937eef673ba7514c2c96cb8ea871cb43069e79f",
@@ -1397,6 +1401,10 @@
     "livery-garage-open/liveries/gt3/sugar-rush-racing-nsx-1.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
     "livery-garage-open/liveries/gt3/sugar-rush-racing-nsx-2.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
     "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-1.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
-    "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-2.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a"
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-2.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "parc-ferme/tracks/shuto-c1.json": "094a6b6f6bc724f28bcfdc711de6c15b9c98b3e6",
+    "parc-ferme/tracks/cameras/shuto-c1.json": "094a6b6f6bc724f28bcfdc711de6c15b9c98b3e6",
+    "parc-ferme/tracks/city/shuto-c1.json": "094a6b6f6bc724f28bcfdc711de6c15b9c98b3e6",
+    "parc-ferme/client/src/race/trackside/shuto.ts": "094a6b6f6bc724f28bcfdc711de6c15b9c98b3e6"
   }
 }

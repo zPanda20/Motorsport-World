@@ -68,6 +68,7 @@ export const layouts = {
   'indianapolis': ['Indianapolis – road course', 'USGS'],
   'interlagos': ['Interlagos', 'Prefeitura Municipal de São Paulo 2017 via AWS (GPL 3.0)'],
   'surfers-paradise': ['Surfers Paradise', '© Commonwealth of Australia, Geoscience Australia (CC BY 4.0)'],
+  'shuto-c1': ['Shuto C1 Tower Loop', 'estimated by hand; street levels'],
   'suzuka': ['Suzuka', 'GSI Japan and TracingInsights 2025 (Apache 2.0)'],
   'mount-panorama': ['Mount Panorama', copernicus + ' and NASA SRTM'],
   'imola': ['Imola', 'Regione Emilia-Romagna DTM RER 2022 (CC BY 4.0)'],
