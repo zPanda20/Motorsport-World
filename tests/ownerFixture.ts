@@ -47,7 +47,7 @@ export function world(mode: 'owner' | 'spectator' = 'owner'): World {
   const w: World = { version: 1, seed: 7, revision: 1, date: { year: 2000, week: 1 }, start: 2000,
     player: { personId: 'you', name: 'You', mode, orgIds: [], stops: {} as World['player']['stops'], follows: [] },
     people: {}, orgs: {}, contracts: {}, partners: {}, deals: {}, entries: {}, series: {}, effects: [], calendar: [], standings: [], races: {},
-    history: { seasons: [], transfers: [], crowns: [], races: {}, results: {} }, news: [], inbox: [], phase: 'season', modules: {}, counters: {} };
+    history: { seasons: [], transfers: [], crowns: [], races: {}, results: {} }, news: [], inbox: [], phase: 'season', modules: { core: { plan: { opens: {}, cycles: {}, evo: { 'r5-a': 1999 } } } }, counters: {} };
   for (const s of data.series) w.series[s.id] = { id: s.id, opens: 2000, cycleId: s.cycles[0].id, health: 70, entryIds: [] };
   const teams: [string, string, number, number, 'team' | 'factory'][] = [['alfa-works', 'gp1', 85, 60000, 'factory'], ['big', 'gp1', 75, 40000, 'team'], ['mid', 'gp1', 50, 20000, 'team'],
     ['small', 'gp1', 30, 8000, 'team'], ['tiny', 'gp1', 15, 3000, 'team'], ['speedway', 'r500', 55, 12000, 'team'], ['oval-two', 'r500', 35, 6000, 'team'], ['oval-three', 'r500', 25, 4000, 'team']];

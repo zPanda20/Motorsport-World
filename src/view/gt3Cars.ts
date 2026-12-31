@@ -17,7 +17,7 @@ const NAMES: Record<string, string> = {
 const MAKES: Record<string, string> = {
   porsche: 'porsche-997-gt3', mercedes: 'mercedes-sls', bmw: 'bmw-z4', lamborghini: 'lamborghini-gallardo-gt3', audi: 'audi-r8-gt3',
   ferrari: 'ferrari-458-gt3', mclaren: 'mclaren-12c-gt3', jaguar: 'jaguar-xkr', nissan: 'nissan-gtr-gt3',
-  'aston-martin': 'aston-martin-v12-gt3', bentley: 'bentley-continental',
+  'aston-martin': 'aston-martin-v12-gt3', bentley: 'bentley-continental', cadillac: 'cadillac-ats-v-gt3', honda: 'honda-nsx', acura: 'acura-nsx',
 };
 const has = (id: string | undefined) => !!id && !!files[root + id + '.glb'];
 

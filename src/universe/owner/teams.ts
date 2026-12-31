@@ -4,6 +4,8 @@ import type { BuyTeam, EnterSeries, FoundTeam, LeaveSeries, SeriesOption, SetCar
 import { TUNE } from './config.ts';
 import { charge, covers, cycleFor, def, entriesIn, entriesOf, isPlayers, money, peek, playerFamilies, season, seriesOf, st } from './state.ts';
 import { activeEffects, effectsOn } from '../effects.ts';
+import { available } from '../build.ts';
+import { badgeFor } from '../data/gt3Cars.ts';
 import { overBudget } from './books.ts';
 import { debtBlock, trustBlock } from './debt.ts';
 
@@ -87,8 +89,8 @@ export function foundTeam(w: World, d: WorldData, x: FoundTeam & { seriesId?: Id
 // ───────────────────────── series ─────────────────────────
 
 /** Cars a customer can buy for a class in a season: the newest of each make. */
-export function modelsFor(d: WorldData, classId: Id, year: number): CarModelDef[] {
-  const out = d.models.filter(m => m.classId === classId && (m.from ?? 0) <= year);
+export function modelsFor(w: World, d: WorldData, classId: Id, year: number, region: Org['region']): CarModelDef[] {
+  const out = d.models.filter(m => m.classId === classId && available(w, m, year) && badgeFor(classId, m.makeId, region) === m.makeId);
   return out.filter(m => !out.some(o => o.evoOf === m.id));
 }
 export const carPrice = (w: World, sd: SeriesDef, m: CarModelDef, orgId: Id, fx = activeEffects(w)) =>
@@ -179,7 +181,7 @@ export function enterSeries(w: World, d: WorldData, x: EnterSeries): Step {
   if (!cc) return no(`${sd.name} has no such class`);
   const cars = x.cars ?? Math.min(2, cc.carsPerTeam);
   if (!Number.isInteger(cars) || cars < 1 || cars > cc.carsPerTeam) return no(`A team may enter 1 to ${cc.carsPerTeam} cars in ${sd.short}`);
-  const models = modelsFor(d, cc.classId, year).sort((a, b) => carPrice(w, sd, a, org.id) - carPrice(w, sd, b, org.id) || a.id.localeCompare(b.id));
+  const models = modelsFor(w, d, cc.classId, year, org.region).sort((a, b) => carPrice(w, sd, a, org.id) - carPrice(w, sd, b, org.id) || a.id.localeCompare(b.id));
   const model = x.modelId ? models.find(m => m.id === x.modelId) : models[0];
   if (!model) return no(x.modelId ? 'That car is not for sale in this class' : 'No car is for sale in this class yet');
   return addCars(w, d, org, sd, cc.classId, model, cars, 1);
@@ -253,7 +255,7 @@ export function seriesOptions(w: World, d: WorldData, orgId: Id): SeriesOption[]
       seriesId: sd.id, classId: cc.classId, opensIn: w.series[sd.id].opens > year ? w.series[sd.id].opens : undefined,
       maxCars: cc.carsPerTeam, free: Math.max(0, cc.cars - entriesIn(w, sd.id, cc.classId).length),
       entryFee: Math.round(sd.money.carCost * TUNE.entryFee),
-      models: modelsFor(d, cc.classId, year).map(m => ({ modelId: m.id, makeId: m.makeId, price: carPrice(w, sd, m, orgId, fx), support: effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost', fx).mul < 1 })),
+      models: modelsFor(w, d, cc.classId, year, org.region).map(m => ({ modelId: m.id, makeId: m.makeId, price: carPrice(w, sd, m, orgId, fx), support: effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost', fx).mul < 1 })),
       seasonCost: sd.money.carCost, development: sd.development,
       blocked: (already ? `${org.short} is already in ${sd.name}` : seriesBlock(w, d, org, sd)) ?? undefined,
     }) as SeriesOption);

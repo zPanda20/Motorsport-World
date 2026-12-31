@@ -109,7 +109,7 @@ export function sampleWorld(seed: number, data: WorldData = SAMPLE, start = 2000
   const rng = ctx.rng('harness', 'create');
   for (const def of data.series) {
     for (const spec of def.cycles[0]!.classes) {
-      const makes = makesFor(data, spec.classId, start);
+      const makes = makesFor(world, data, spec.classId, start);
       const target = Math.round(spec.cars * (def.kind === 'regional' ? 0.8 : 0.93));
       // Factories first in the worlds and the single series, then independents.
       for (const makeId of makes) {
