@@ -15,6 +15,7 @@ import { setUp, single, type Single } from './pages/single.ts';
 import { logo, pageStyle, posterStyle, ground, tint } from './art.ts';
 import { showFaces } from './portraits/faces.ts';
 import { drawStage, PLAIN } from './stage.ts';
+import { raceAhead } from './ahead.ts';
 import '@fontsource/anton/latin.css';
 import '@fontsource/anton/latin-ext.css';
 import '@fontsource-variable/hanken-grotesk';
@@ -30,6 +31,7 @@ export function career(host: HTMLElement, store: SaveStore) {
   const uis = new Map<string, Ui>();
   let one: Single | undefined;                            // the race outside a career that was just watched
   let clock: Worker | undefined;
+  const ahead = raceAhead();
   let saving = Promise.resolve();
 
   host.className = 'career';
@@ -79,6 +81,7 @@ export function career(host: HTMLElement, store: SaveStore) {
   function pass(to: AdvanceTo) {
     if (!world || busy) return;
     const year = world.date.year;
+    ahead.rest();
     notice = undefined;
     busy = { text: dateText(world.date), halt: to.until !== 'next-event' };
     render();
@@ -102,12 +105,12 @@ export function career(host: HTMLElement, store: SaveStore) {
     const byStaff = (orders: RaceOrder[] = []) => {
       busy = { text: 'Racing: ' + (event?.name ?? eventId) + '. A long race can take a minute or two', halt: false };
       render();
-      ask({ type: 'simulate', world: before, ticket, orders }, reply => finished(reply.world));
+      return ahead.run(ticket.setup, orders).then(result => { busy = undefined; finished(finishRace(before, ticket, result)); });
     };
     if (mode === 'staff') return byStaff();
     const exit = await show(ticket);
     if (exit.result) finished(finishRace(before, ticket, { ...exit.result, orders: exit.orders }));
-    else byStaff(exit.orders);
+    else await byStaff(exit.orders);
   }
   /** One race outside a career. Its world is thrown away, so nothing is saved. */
   async function alone({ world: own, ticket }: Single) {
@@ -123,6 +126,7 @@ export function career(host: HTMLElement, store: SaveStore) {
   }
   /** Open the race screen of a ticket, and wait until it is over or the player leaves. */
   async function show(ticket: RaceTicket) {
+    ahead.rest();
     const load = raceScreens[ticket.screen];
     if (!load) throw Error('This series has no race to watch yet. Let your staff run it.');
     busy = { text: 'Race open', halt: false };
@@ -218,6 +222,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     }
     header.innerHTML = String(head(world, page, known));
     if (notice) notice.old = true;
+    if (view.ahead && !busy) ahead.prepare(view.ahead);
     const aside = main.querySelector('.wider')?.scrollLeft ?? 0;
     main.innerHTML = String(html`${drawStage(world, view.title, view.stage)}<div class="content">${view.body}</div>`);
     tint(host);

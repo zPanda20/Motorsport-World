@@ -1,8 +1,6 @@
 import { prepareOvalScenery } from './ovalScenery.ts';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { availableParallelism } from 'node:os';
-import { circuits } from '../src/race/catalogue.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -129,7 +127,7 @@ const files = Object.entries(sources.sha256);
 for (let i = 0; i < files.length; i += 6) await Promise.all(files.slice(i, i + 6).map(prepare));
 await prepareOvalScenery();
 console.log('Verified', files.length, 'source inputs');
-const { prototypeSize, prototypeRules } = await import('../src/rules/lmp900.ts');
+const { prototypeSize } = await import('../src/rules/lmp900.ts');
 const { LMP900 } = await import('../content/generated/livery-garage/src/lmp900.ts');
 const { GT1 } = await import('../content/generated/livery-garage/src/gt1.ts');
 const { mixedField } = await import('../src/race/multiclass.ts');
@@ -166,27 +164,11 @@ for (const { id, folder, spec, expected } of cars) {
   console.log(folder, id, size.toArray(), wheelbase);
 }
 
-// A local model-only refresh can reuse existing lines when vehicle limits are unchanged.
-if (process.argv.includes('--models-only') && !process.env.GITHUB_ACTIONS) process.exit(0);
-
-const { Track, buildLines } = await import('race-manager-3d-engine');
-const { c1Rules } = await import('../src/rules/c1/rules.ts');
-const definition = JSON.parse(await readFile('content/hockenheim.json', 'utf8'));
-const track = new Track(definition);
-const { pack, linesToJson } = await import('../content/generated/parc-ferme/server/src/sim/packedLines.ts');
-const groups = Math.min(3, availableParallelism());
-const home = buildLines(c1Rules, track);
-// Always regenerate from the pinned inputs. Vite hashes each file for deployment.
-await writeFile(root + 'hockenheim.lines', linesToJson(pack(home)));
-await writeFile(root + 'lmp900-hockenheim.lines', linesToJson(pack(buildLines(prototypeRules, track))));
-const other = circuits.filter(id => id !== 'hockenheim');
-await Promise.all(Array.from({ length: groups }, async (_, group) => {
-  const ids = other.filter((_, index) => index % groups === group);
-  const { stdout } = await promisify(execFile)(process.execPath, ['--import', 'tsx', 'scripts/lines.ts', ...ids]);
-  console.log(stdout.trim());
-}));
+// The sign at Hockenheim's Nordkurve stands where the C1 cars drive.
+const { prepareContext } = await import('../src/race/context.ts');
+const home = await prepareContext(), definition = home.track.def as unknown as { data: { turns: { name: string; s: number }[] } };
 const line = home.lines.main;
-const turn = definition.data.turns.find((t: { name: string }) => t.name === 'Nordkurve');
+const turn = definition.data.turns.find(t => t.name === 'Nordkurve')!;
 const i = line.path.indexAt(turn.s);
 const point = (j: number) => line.path.pointAt(line.path.ss[j], line.d[j]);
 const [x, z] = point(i);

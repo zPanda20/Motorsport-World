@@ -28,7 +28,7 @@ export function race(page: Page): PageView {
   const ballast = setup.rules.ballast as Record<Id, number> | undefined, weighed = Boolean(ballast) && !setup.rules.ballastFree, loads = Object.values(ballast ?? {});
   const length = setup.laps ? plural(setup.laps, 'lap') : setup.minutes ? setup.minutes + ' minutes' : '';
   return {
-    title: e.name,
+    title: e.name, ahead: setup,
     stage: {
       big: true, map: e.trackId, colours: look.colours, car: mine[0] ?? look.car,
       kicker: html`${link('standings/' + e.seriesId, roundText(page, e))}${e.track.name === e.name ? '' : ', at ' + e.track.name}${e.crown ? html` <span class="tag crown">Triple Crown</span>` : none}`,

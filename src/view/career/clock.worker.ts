@@ -1,8 +1,8 @@
 // Time passes here, so that the page stays quick. One week at a time: the player can stop it at any week.
-import { advance, simulate } from '../../universe/api.ts';
-import type { AdvanceTo, RaceOrder, RaceTicket, StopReason, World, WorldDate } from '../../universe/types.ts';
+import { advance } from '../../universe/api.ts';
+import type { AdvanceTo, RaceTicket, StopReason, World, WorldDate } from '../../universe/types.ts';
 
-export type ClockRequest = { type: 'advance'; world: World; to: AdvanceTo } | { type: 'simulate'; world: World; ticket: RaceTicket; orders?: RaceOrder[] } | { type: 'halt' };
+export type ClockRequest = { type: 'advance'; world: World; to: AdvanceTo } | { type: 'halt' };
 export type ClockReply = { type: 'progress'; date: WorldDate; text?: string }
   | { type: 'done'; world: World; stopped?: StopReason; ticket?: RaceTicket } | { type: 'error'; message: string };
 
@@ -36,7 +36,6 @@ async function run(world: World, to: AdvanceTo) {
 onmessage = async ({ data }: MessageEvent<ClockRequest>) => {
   try {
     if (data.type === 'halt') halt = true;
-    else if (data.type === 'advance') await run(data.world, data.to);
-    else post({ type: 'done', world: await simulate(data.world, data.ticket, data.orders) });
+    else await run(data.world, data.to);
   } catch (error) { post({ type: 'error', message: error instanceof Error ? error.message : String(error) }); }
 };

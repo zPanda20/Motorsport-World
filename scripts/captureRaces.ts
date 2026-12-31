@@ -1,6 +1,7 @@
 // A race of every series, opened from a career in a real browser on the build in dist/ (npm run build:alpha):
 // the player's team makes a call, the race is left early, and the world must finish it and show the result.
-//   npm run capture:races [-- gp1 stock] [--wet] [--watch] [--finish]     --finish stays to the flag at the viewer's highest speed
+//   npm run capture:races [-- gp1 stock] [--wet] [--watch] [--finish] [--staff=20]     --staff: the staff run it after so many seconds on its page
+//     --finish stays to the flag at the viewer's highest speed
 import assert from 'node:assert/strict';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -11,7 +12,7 @@ import { newWorld, openRace } from '../src/universe/api.ts';
 import type { World } from '../src/universe/types.ts';
 import { toSave } from '../src/storage/careers.ts';
 
-const flag = (name: string) => process.argv.includes('--' + name), wet = flag('wet'), finish = flag('finish');
+const flag = (name: string) => process.argv.includes('--' + name), wet = flag('wet'), finish = flag('finish'), staff = process.argv.find(a => a.startsWith('--staff='))?.slice(8);
 const named = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const all = ['gp1', 'r500', 'stock', 'endurance-world', 'endurance-europe', 'gt3-world', 'rallyx-europe', 'voltx'];
 const port = 7100 + Math.floor(Math.random() * 500), root = '/Motorsport-World/alpha/', base = `http://127.0.0.1:${port}${root}`;
@@ -62,10 +63,12 @@ for (const id of named.length ? named : all) {
     await page.evaluate(to => { location.hash = to; }, 'race/' + eventId);
     await page.locator('.choices button').first().waitFor();
     const offers = await page.locator('.choices button').allTextContents(), choice = offers[0];
-    assert.notEqual(offers.length, 1, 'cannot be watched: ' + await page.locator('.choices').textContent());
-    await page.locator('.choices button').first().click();
+    if (!staff) assert.notEqual(offers.length, 1, 'cannot be watched: ' + await page.locator('.choices').textContent());
     const notes: string[] = [];
-    if (id.startsWith('rallyx')) {
+    if (staff) await page.waitForTimeout(Number(staff) * 1000);
+    await page.locator('.choices button')[staff ? 'last' : 'first']().click();
+    if (staff) notes.push('staff, after ' + staff + ' s on the page');
+    else if (id.startsWith('rallyx')) {
       if (choice.includes('calls')) {
         const skip = page.locator('.rxe button', { hasText: 'Skip to my next race' });
         if (await skip.count()) { await skip.click(); await page.locator('.rxe fieldset').first().waitFor(); }
@@ -113,14 +116,14 @@ for (const id of named.length ? named : all) {
     const left = Date.now();
     await page.locator('.stage, header').first().waitFor();
     await page.locator('.board').waitFor();
-    notes.push('result ' + ((Date.now() - left) / 1000).toFixed(1) + ' s after leaving');
+    notes.push('result ' + ((Date.now() - left) / 1000).toFixed(1) + (staff ? ' s after the click' : ' s after leaving'));
     await page.waitForTimeout(500);
     await page.screenshot({ path: `captures/races-${tag}-result.png` });
     const rows = await page.locator('.board tbody tr').count(), mine = await page.locator('.board tr.mine').count();
     assert.ok(rows > 10, rows + ' rows in the result');
     if (!flag('watch')) assert.ok(mine > 0, 'the own team is not in the result');
     assert.deepEqual(errors, []);
-    console.log(`${id}: ok (${about}; ${choice}; ${notes.join('; ')}; ${rows} rows, ${mine} own) in ${since()}`);
+    console.log(`${id}: ok (${about}; ${staff ? offers.at(-1) : choice}; ${notes.join('; ')}; ${rows} rows, ${mine} own) in ${since()}`);
   } catch (error) {
     failed++;
     console.log(`${id}: FAILED after ${since()}: ${(error as Error).message.split('\n').slice(0, 4).join(' ')}`, errors.slice(0, 5));

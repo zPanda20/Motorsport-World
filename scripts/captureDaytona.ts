@@ -19,7 +19,7 @@ page.on('response', r => {
   // Vite dev imports URL modules for all catalogued cars. Only count the
   // actual geometry, image and line downloads used by this race.
   if (r.request().resourceType() === 'script' || r.headers()['content-type']?.includes('javascript')) return;
-  if (/\.(?:glb|webp|lines)(?:\?|$)/.test(r.url())) assets.add(new URL(r.url()).pathname);
+  if (/\.(?:glb|webp)(?:\?|$)|\/lines-[^/]*\.json$/.test(r.url())) assets.add(new URL(r.url()).pathname);
 });
 await mkdir('captures', { recursive: true });
 const shot = async (name: string) => {
@@ -60,7 +60,7 @@ try {
   await shot('grid');
   assert.equal([...assets].filter(p => p.endsWith('.glb')).length, 20);
   assert.equal([...assets].filter(p => p.endsWith('.webp')).length, 20);
-  assert.ok([...assets].some(p => p.includes('lmp900-daytona') && p.endsWith('.lines')));
+  assert.ok([...assets].some(p => /\/lines-[^/]*\.json$/.test(p)));
   await pauseAt(page, 6);
   await rows.first().click();
   await shot('focus');

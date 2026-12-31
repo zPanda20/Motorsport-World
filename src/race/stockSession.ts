@@ -1,5 +1,6 @@
 import { createRace, createRaceContext, initPhysics, raceChecksum, raceResults, step, Track,
   TICK_RATE, writeFrame, type Race, type TrackDef } from 'race-manager-3d-engine';
+import { lineBook } from './lineBook.ts';
 import { stockRules } from '../rules/stock.ts';
 import { cautionRules } from '../rules/caution.ts';
 import { stockField } from './stockField.ts';
@@ -10,7 +11,7 @@ import type { RaceSummary, WorkerReply } from './protocol.ts';
 export async function stockContext(trial: StockTrial, definition: TrackDef) {
   if (definition.id !== trial.track) throw Error('Wrong Gen 4 layout');
   await initPhysics();
-  return createRaceContext(new Track(definition), trial.cautions ? cautionRules(trial.track, { overtime: !!trial.overtime }) : stockRules(trial.track));
+  return createRaceContext(new Track(definition), trial.cautions ? cautionRules(trial.track, { overtime: !!trial.overtime }) : stockRules(trial.track), await lineBook());
 }
 
 export function stockResult(race: Race): RaceSummary {

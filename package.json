@@ -8,6 +8,8 @@
   },
   "scripts": {
     "content": "tsx scripts/content.ts && tsx scripts/rallyx.ts",
+    "lines": "tsx scripts/lines.ts",
+    "race-speed": "tsx scripts/raceSpeed.ts",
     "rallyx": "tsx scripts/rallyx.ts",
     "rallyx:check": "tsx scripts/rallyxCheck.ts",
     "dev": "vite",
@@ -72,7 +74,7 @@
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
-    "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/2843c7d4fd8e033b0eb8862f3603cc74bd95a5ab",
+    "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/f3d9f38350dfad3968e036d16de9c8df276d39a4",
     "three": "0.188.0"
   },
   "devDependencies": {

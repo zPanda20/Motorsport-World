@@ -1,6 +1,6 @@
 // What every career page is given, and what it gives back. A page never holds rules:
 // it reads the world, and sends decisions that the world checks.
-import type { AdvanceTo, Decision, Id, Verdict, World, WorldData } from '../../universe/types.ts';
+import type { AdvanceTo, Decision, Id, RaceSetup, Verdict, World, WorldData } from '../../universe/types.ts';
 import type { Html } from './html.ts';
 import type { Stage } from './stage.ts';
 
@@ -24,6 +24,7 @@ export type Page = {
   /** A field that remembers its value in `ui`. */
   select(name: string, options: readonly (readonly [value: string, label: string])[], label: string): Html;
 };
-/** `stage` is the poster at the top. Without one the page gets the player's colours and car. */
-export type PageView = { title: string; body: Html; stage?: Stage };
+/** `stage` is the poster at the top. Without one the page gets the player's colours and car. `ahead` is a race that may be
+ *  handed to the staff from here: it is run in the background while the page is open. */
+export type PageView = { title: string; body: Html; stage?: Stage; ahead?: RaceSetup };
 export type Render = (page: Page) => PageView;

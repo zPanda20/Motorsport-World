@@ -11,6 +11,8 @@ Work on `claude/project-thread-sp2a94` from main at 9597694. The cautions are ap
 
 **GT3 races** (career, background and `/?open=race&format=open&class=gt3&track=spa&laps=5`), with hip checks, and the late 2010s cars that arrive make by make between 2015 and 2019 (`&era=late-2010s` in a trial): see [GT3.md](GT3.md).
 
+**Races run by the staff** and the stored racing lines: see [RACE-SPEED.md](RACE-SPEED.md). Run `npm run lines` after a change to a track or to a car's speed, grip or brakes.
+
 ## Previous Gen 4 sprint handoff • Gen 4 sprint trials
 
 The owner approved #16, merged on main. PR #17 on `dev/tight-circuits` at 0d81393746bc06817f7c9e2dfbdc7ceb7d76e0bb is pending. Gen 4 work is stacked on it in `dev/gen4`. Review both before merging. Preview via fast-forward of `dev/quick-repasses` to the verified commit. The Pages environment allows that ref. No save migrations or world changes.
