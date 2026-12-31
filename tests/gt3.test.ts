@@ -95,7 +95,7 @@ test('GT3 races in the rain: slower, on rain tyres, with hip checks, the same tw
 test('the late 2010s cars race on every circuit, and the class reaches their pace once half the field has them', async () => {
   const late = trialSetup(parseOpen(new URLSearchParams('open=race&format=open&class=gt3&era=late-2010s&track=red-bull-ring&laps=3&seed=27'))!);
   const models = new Set(late.entries.map(e => e.modelId));
-  for (const id of NEW_GT3) if (id !== 'gt3/honda-nsx') assert.ok(models.has(id), id + ' is not in the race');
+  for (const id of NEW_GT3) assert.ok(models.has(id), id + ' is not in the race');
   assert.ok([...models].some(id => !NEW_GT3.has(id)), 'makes without a new car keep the one they have');
   const plan = (n: number) => { const p = planOf({ ...late, entries: late.entries.map((e, i) => ({ ...e, modelId: i < n ? 'gt3/honda-nsx' : 'gt3/bmw-z4' })) }); assert.ok(typeof p !== 'string'); return p.newer; };
   assert.deepEqual([0, 6, 15, 30].map(plan), [0, 0.4, 1, 1]);

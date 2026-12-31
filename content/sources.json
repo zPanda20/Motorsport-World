@@ -1014,7 +1014,7 @@
     "livery-garage-open/assets/gt3/badges/honda-nsx.png": "b90eb529960cb4cef87d41fd1bfae750da902803a00779f495d5f2a16d4bbdb8",
     "livery-garage-open/assets/gt3/acura-nsx.glb": "cc4968314020031be43a67fe478c62b84708202f03323ca5ccc55ee47b0feb6c",
     "livery-garage-open/assets/gt3/badges/acura-nsx.png": "af49da03bc64386515f533bd42a3849b4287160025f1fb86614a8bfd26a72105",
-    "livery-garage-open/src/gt3.ts": "1e8bc9cdbc8826b19e4d8977885f421fdc2642ea0a2c28eb6d1367838836fd88",
+    "livery-garage-open/src/gt3.ts": "80d1fbf3fcfa07526589c35cab2cf656ad9355006a92f7c01e478e5ad0ea5638",
     "parc-ferme/liveries/stock-car/paintings/23xi-racing-stock-car-2.webp": "3e02f8925faf13260b35503f7513d8c61403a98966518d5a9674024b8428fce6",
     "parc-ferme/liveries/stock-car/paintings/23xi-racing-stock-car-4.webp": "9ee05d336b55b588e3665c98b14b4952ecfe789d721b64d2f810ce94497b0a9a",
     "parc-ferme/liveries/stock-car/paintings/23xi-racing-stock-car-5.webp": "9075bac8921fd0f0ea1ba1d8347186cba618bbaa9934b1665ca104d1f19f36c5",
@@ -1098,7 +1098,17 @@
     "livery-garage-open/liveries/r500/silver-bullet-early-2010s.webp": "23842ac9d3e166c278b95cf92aacfca2dba80104f6d10d82f9a4bf11a0e45ea4",
     "livery-garage-open/liveries/r500/sugar-rush-racing-early-2000s.webp": "9017de138405f2a4ff503bcecdb827e4ea4fceb28fc6f3f057454bd6b8f7d5ee",
     "livery-garage-open/liveries/r500/sugar-rush-racing-late-2000s.webp": "663b924a9e971262e1296d4fd7ba7c3b54ae3c33b1fa2001c6ed846cf0660314",
-    "livery-garage-open/liveries/r500/sugar-rush-racing-early-2010s.webp": "e57c8d23731b135523921a4cf38f58629868068af407eb380e92b7fbd7d4786d"
+    "livery-garage-open/liveries/r500/sugar-rush-racing-early-2010s.webp": "e57c8d23731b135523921a4cf38f58629868068af407eb380e92b7fbd7d4786d",
+    "livery-garage-open/liveries/gt3/riftline-motorsport-huracan-1.webp": "ab355de55da7efc66b642ae8520c043d61add22a14245c914c602ecb782fd23e",
+    "livery-garage-open/liveries/gt3/riftline-motorsport-huracan-2.webp": "e921137543080558e977523a172007af722b4309c9c30103edac09f2c44e16b1",
+    "livery-garage-open/liveries/gt3/chromapunk-racing-gt3-1.webp": "332bf16df069e8a721f96c8a9fc8734a4aa0e616a61b679658a77a9e5ffb69a3",
+    "livery-garage-open/liveries/gt3/chromapunk-racing-gt3-2.webp": "993706b8f4baf2244429b8e6463d822cada08c04d09d717a199f8eb3409f3cf8",
+    "livery-garage-open/liveries/gt3/hornet-sports-ats-v-1.webp": "e0780b979def0f44a7fd4d894f0cb12f4139b89dc2769f35fa0f3b178ab63cac",
+    "livery-garage-open/liveries/gt3/hornet-sports-ats-v-2.webp": "34b478c37dbcca0789d72735826c2945589d972b8a1ae8b3bece0198246faf0e",
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-nsx-1.webp": "3b8169b7a5e315ce3e5b9910eb1087027dfc94be344aa80e016137814a93d184",
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-nsx-2.webp": "5ed1a33d42115078848e71ea3105e4f7efc2daa8cdac6fd277329cbf32e2c9ac",
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-1.webp": "b680a1278793ae3b244d6ee6d93e1df6f6118d97ca53d46990f264cc8693a5dd",
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-2.webp": "0c2fd43d9134134addce1c63e8edb4746f9e2408e6fcb818a4ca9b396bbba85f"
   },
   "overrides": {
     "parc-ferme/tracks/brno.json": "f937eef673ba7514c2c96cb8ea871cb43069e79f",
@@ -1363,6 +1373,16 @@
     "livery-garage-open/assets/gt3/badges/honda-nsx.png": "5dca0a39fbd8bb9c5440d0215951a8b7da5b8992",
     "livery-garage-open/assets/gt3/acura-nsx.glb": "5dca0a39fbd8bb9c5440d0215951a8b7da5b8992",
     "livery-garage-open/assets/gt3/badges/acura-nsx.png": "5dca0a39fbd8bb9c5440d0215951a8b7da5b8992",
-    "livery-garage-open/src/gt3.ts": "5dca0a39fbd8bb9c5440d0215951a8b7da5b8992"
+    "livery-garage-open/src/gt3.ts": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/riftline-motorsport-huracan-1.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/riftline-motorsport-huracan-2.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/chromapunk-racing-gt3-1.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/chromapunk-racing-gt3-2.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/hornet-sports-ats-v-1.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/hornet-sports-ats-v-2.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-nsx-1.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-nsx-2.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-1.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a",
+    "livery-garage-open/liveries/gt3/sugar-rush-racing-glitter-2.webp": "7fc32393abf3b5cf48fcc8e33449a4415389803a"
   }
 }

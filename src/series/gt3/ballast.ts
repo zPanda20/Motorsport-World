@@ -1,5 +1,6 @@
 // Success ballast in GT3: the podium carries extra weight into the next round, and it comes off again as others do well.
 // No engine and no fetched content in here: the world loads this file.
+import { GT3_JEWELS } from '../../universe/data/gt3Teams.ts';
 import type { CalendarEvent, Id, World, WorldModule } from '../../universe/types.ts';
 
 /** Every number of the rule. Change them here and nowhere else. */
@@ -14,7 +15,7 @@ export const BALLAST = {
   /** What a kilo costs, as a share of pace: 10 kg is about 0.15 s on a two minute lap, 40 kg about 0.6 s. */
   perKg: 0.00014,
   /** Crown jewels: nobody carries weight there, and the result there changes nobody's weight. */
-  free: ['spa', 'mount-panorama'] as Id[],
+  free: GT3_JEWELS,
 };
 
 type State = { year: number; kg: Record<Id, number> };

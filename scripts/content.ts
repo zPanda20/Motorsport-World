@@ -40,6 +40,7 @@ function adapt(key: string, bytes: Buffer) {
   }
   // The Garage's LMP1, GTE and GT3 lists, from a later revision than the other classes'.
   if (key.startsWith('livery-garage-endurance/') || key.startsWith('livery-garage-open/src/')) return Buffer.from(bytes.toString()
+    .replace("import type { FactoryLivery, SeriesCar } from './series';", "import type { FactoryLivery, SeriesCar } from '../../../../src/view/lmp1Series.ts';")
     .replace("import type { SeriesCar } from './series';", "import type { SeriesCar } from '../../../../src/view/lmp1Series.ts';"));
   return Buffer.from(bytes.toString()
     .replace("from '../../../liveries/liveries';", "from '../../../../../../src/view/stockCars.ts';")
