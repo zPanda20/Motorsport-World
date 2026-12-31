@@ -109,7 +109,8 @@ export function openRules(cls: OpenClass, era: OpenEra, trim: Trim, override: Pa
       ext.wearing *= scale;
       // The crew fixes every stop before the start, as a player would. Parc Fermé's crews plan one stop
       // at a time and bring it forward for worn tyres, which in a long race means a stop every few laps.
-      if (!ctx.entry.calls) Object.assign(ext, planRace(ctx.track, ctx.setup, crewPlan(ctx.track, laps, scale, ctx.rng), ctx.rng, ext.wearing));
+      // In the rain the crews decide as they go, as in Parc Fermé: a fixed plan would keep slicks on.
+      if (!ctx.entry.calls && !(ctx.setup as { weatherPlan?: unknown }).weatherPlan) Object.assign(ext, planRace(ctx.track, ctx.setup, crewPlan(ctx.track, laps, scale, ctx.rng), ctx.rng, ext.wearing));
       applyPace(car, (ctx.entry as { pace?: number }).pace);
       return car;
     },

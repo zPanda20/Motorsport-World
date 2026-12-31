@@ -7,7 +7,7 @@ import { classIdOf, openTracks, type OpenKind } from './open.ts';
 import { stockField } from './stockField.ts';
 
 export type OpenTrial = { format: 'open'; cls: OpenKind['cls']; era: OpenEra; track: string; laps: number; seed: number;
-  cautions?: boolean; overtime?: boolean };
+  cautions?: boolean; overtime?: boolean; weather?: 'dry' | 'damp' | 'wet' | 'changing' };
 
 const ERAS = Object.keys(openEras) as OpenEra[];
 // Garage src/singleSeaterTeams.ts at 4c04215: id, name, number, and the car's two colours per era.
@@ -59,7 +59,8 @@ export function parseOpen(params: URLSearchParams): OpenTrial {
   if (params.get('open') !== 'race' || params.get('format') !== 'open' || !Object.hasOwn(openTracks, cls) || !ERAS.includes(era)
     || !openTracks[cls].includes(track) || !Number.isInteger(laps) || laps < 2 || laps > 500
     || !Number.isInteger(seed) || seed < 1 || seed > 0x7fffffff) throw Error('Unavailable race');
-  return { format: 'open', cls, era, track, laps, seed, cautions: on('cautions'), overtime: on('overtime') };
+  const weather = (['damp', 'wet', 'changing'] as const).find(w => w === params.get('weather')) ?? 'dry';
+  return { format: 'open', cls, era, track, laps, seed, cautions: on('cautions'), overtime: on('overtime'), weather };
 }
 
 /** The model a car of this class and era is, as the viewer knows it. R500 has a kit for ovals. */
@@ -105,6 +106,6 @@ export function trialSetup(trial: OpenTrial): RaceSetup {
   }
   const id = 'trial-' + cls + '-' + era + '-' + track;
   return { id: id + '/race', eventId: id, session: 'race', seriesId: cls + '-trial', cycleId: classId, trackId: track, year: 2002 + 5 * eraAt,
-    seed, laps, weather: 'dry', entries, rules: { era, cautions: trial.cautions !== false, overtime: trial.overtime !== false } };
+    seed, laps, weather: trial.weather ?? 'dry', entries, rules: { era, cautions: trial.cautions !== false, overtime: trial.overtime !== false } };
 }
 export const openTitle = (cls: OpenKind['cls']) => cls === 'stock' ? 'Gen 4' : cls === 'gt3' ? 'GT3' : openClasses[cls];
