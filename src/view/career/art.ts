@@ -83,9 +83,15 @@ export const crownEmblem = html`<img class="emblem" alt="Triple Crown winner" sr
 export const crownMini = html`<img class="crown-mini" alt="Triple Crown winner" title="Won the Triple Crown" src="career/triple-crown-mini.svg">`;
 
 /** The track from above, as one line. */
-export function trackMap(trackId: Id | undefined): Html {
+export function trackMap(trackId: Id | undefined, { tight = false } = {}): Html {
   const points = (outlines as Record<string, string>)[trackId ?? ''];
-  return points ? html`<svg class="map" viewBox="-8 -8 216 216" aria-hidden="true"><polygon points="${points}"/></svg>` : none;
+  if (!points) return none;
+  // The track's own middle is the middle of the picture. A tight picture ends where the track does.
+  const all = points.split(' ').map(Number), [x, y] = [0, 1].map(k => {
+    const along = all.filter((_, i) => i % 2 === k), from = Math.min(...along), to = Math.max(...along);
+    return { middle: (from + to) / 2, size: tight ? to - from + 16 : 216 };
+  });
+  return html`<svg class="map" viewBox="${[x.middle - x.size / 2, y.middle - y.size / 2, x.size, y.size].join(' ')}" aria-hidden="true"><polygon points="${points}"/></svg>`;
 }
 
 // ── colours ──
