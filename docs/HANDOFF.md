@@ -319,6 +319,16 @@ Not built, with room left: replays (a race record keeps its setup, seed and call
 
 ## GP1, R500 and stock cars in the full engine (the racing lane)
 
+### Calls in the viewer (30 December, late)
+
+- `src/view/calls.ts` is the player's panel in the game's own viewer: one row of buttons per car of the ticket's `orgIds` (up to three), one keyboard row per car (Q to P, A to ;, Z to /, Luke's choice), the key on each button. It shows when the ticket's mode is `calls` and the race's `WorldView` has `calls` (buttons, and a line of state from frame channels). A press is a `RaceOrder`; it travels as `calls` in the worker's advance message to `WorldSession.advance`, which stamps the tick. The frames packet returns `made` and `refused`.
+- GP1, R500 and stock cars take `mode` (push, balanced, save) and `pit` (a tyre, or `stay`), which are Parc Fermé's own commands. Leaving early hands back the calls made so far.
+- `takesCalls(series)` in `src/view/raceScreens.ts` says whether the career offers "Make the calls"; add a runner to `callRunners` there when its view has `calls`.
+- Check: `CHROMIUM=/opt/pw-browsers/chromium npm run capture:viewer gp1 calls` (also `r500`, `stock`). It presses keys in a career race and requires source `played`, and the same checksum and rows when the runner runs the race again from the returned orders. All three passed; GP1 again on alpha aff4020 with the newer engine.
+- A team's `pace` now scales corner speed too (`applyPace` in `src/rules/open.ts`), and reaches stock cars through the runner. Before, Parc Fermé's `driveCar` took it back out of every corner (found by the GT3 lane). 1% less pace costs 0.75 to 0.92% of a solo lap. Rules versions are 2. Solo laps at pace 1 are unchanged and inside the sheet, rerun on the newer engine.
+- Late 2000s and early 2010s cars: 12 GP1 and 6 R500 full races finished (`npm run open -- --eras`, R500 by single runs); Interlagos solo laps 1:10.97 and 1:11.42, inside the sheet.
+- Not done: wet races, calls for a start or a planned strategy before the race, a choice of fuel on ovals.
+
 - Runners `gp1`, `r500` and `stock` (src/race/open.ts) take a world `RaceSetup` and give a `RaceResult`. Rules: src/rules/open.ts (GP1 and R500 on Parc Fermé's open-wheel rules, three eras, a wing trim per track), src/rules/stock.ts and caution.ts.
 - `npm run open` checks solo laps against Luke's sheet and runs a full-grid race on nine circuits (docs/evidence/open.json). `npm run open -- --laps` only the laps.
 - The game's viewer is a race screen of the world: `viewer` and `stock` in src/view/raceScreens.ts (src/view/viewerScreen.ts). Another class joins with one line in src/race/formats.ts (how to run it in the viewer's worker) and one in src/view/worldRace.ts (what the picture needs).

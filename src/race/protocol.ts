@@ -29,5 +29,7 @@ export type WorkerRequest =
 export type WorkerReply =
   | { type: 'ready'; info: TimelineInfo; frame: Float32Array }
   | { type: 'frames'; frames: { tick: number; frame: Float32Array }[]; events: RaceEvent[];
-      receipts: { order: Order; tick: number; rejection?: string }[]; result?: RaceSummary; traffic?: TrafficUpdate[]; pair?: Pair; updates?: RemoteTiming[] }
+      receipts: { order: Order; tick: number; rejection?: string }[]; result?: RaceSummary; traffic?: TrafficUpdate[]; pair?: Pair; updates?: RemoteTiming[];
+      /** A race of the alpha world: the player's calls this packet took, at their ticks, and those it refused. */
+      made?: import('../universe/types.ts').RaceOrder[]; refused?: { entryId: string; kind: string; reason: string }[] }
   | { type: 'error'; message: string };

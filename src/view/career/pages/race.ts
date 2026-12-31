@@ -1,7 +1,7 @@
 // A race weekend before it runs, and the result after it.
 import { calendarView, driversOf, openRace } from '../../../universe/api.ts';
 import type { Id, RaceRecord } from '../../../universe/types.ts';
-import { canShow, watchOnly } from '../../raceScreens.ts';
+import { canShow, takesCalls } from '../../raceScreens.ts';
 import { dateText, numberOf, chip, link, personLink, plural, raceTime, teamLink } from '../format.ts';
 import { html, none, type Html } from '../html.ts';
 import { carPicture } from '../art.ts';
@@ -20,7 +20,7 @@ export function race(page: Page): PageView {
   if (e.status === 'done' || e.status === 'cancelled' || e.week !== world.date.week) return result(page);
   const { setup } = openRace(world, e.id, 'watch');
   const mine = setup.entries.filter(x => world.player.orgIds.includes(x.orgId));
-  const show = canShow(e.series, e.track, setup, data), canWatch = show === true, calls = canWatch && mine.length > 0 && !watchOnly.includes(e.series.screen);
+  const show = canShow(e.series, e.track, setup, data), canWatch = show === true, calls = canWatch && mine.length > 0 && takesCalls(e.series);
   const others = events.filter(x => x.id !== e.id && x.mine && x.week === e.week && x.status !== 'done');
   const classes = [...new Set(setup.entries.map(x => x.classId))];
   const look = face(page, e);
