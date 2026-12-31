@@ -205,9 +205,15 @@ function layers(o: Portrait) {
     const own = (L as Record<string, unknown>)[k];
     if (typeof own === 'number') g[k] = own;
   }
-  const so = f ? (L.soft ?? 0) : 0,
-    la = f ? (L.lash ?? 0) : 0,
-    mk = f ? (L.makeup ?? 0) : 0;
+  // How soft a woman's face is, her lashes and her makeup: mostly B, C and D of the sheet Luke chose from, a few E, and a
+  // few faces as before (A). They have random numbers of their own, so everything else about her stays.
+  const rf = rngOf(o.id + '/soft'),
+    [kv, ks, kj, kh2] = [rf(), rf(), rf(), rf()],
+    kind = kv < 0.07 ? 0 : kv < 0.33 ? 1 : kv < 0.61 ? 2 : kv < 0.88 ? 3 : 4;
+  const so = f ? (L.soft ?? (kind ? 0.75 + 0.25 * ks : 0)) : 0,
+    la = f ? (L.lash ?? (kind > 1 ? 1 : 0)) : 0,
+    mk = f ? (L.makeup ?? (age < 18 ? 0 : Math.max(0, kind - 2))) : 0,
+    ring = f ? (L.earring ?? (kj < 0.22 ? 'stud' : kj < 0.22 + 0.06 * kind ? 'hoop' : undefined)) : undefined;
   g.jaw *= 1 - 0.1 * so;
   g.chin *= 1 - 0.15 * so;
   g.nose *= 1 - 0.28 * so;
@@ -226,15 +232,15 @@ function layers(o: Portrait) {
   const tight = L.tight ?? skin < 3,
     styles = tight
       ? f
-        ? ['curls', 'braids', 'bun', 'crop', 'bob', 'locs', 'pony']
+        ? ['curls', 'curly', 'braids', 'bun', 'curly', 'highpony', 'locs', 'sidebraid', 'lob', 'fringe', 'pony', 'pixie', 'bob', 'waves', 'halfup', 'crop']
         : ['buzz', 'crop', 'curls', 'buzz', 'crop', 'locs', 'buzz']
       : f
-        ? ['long', 'bob', 'pony', 'bun', 'curls', 'crop']
+        ? ['long', 'waves', 'lob', 'bob', 'pony', 'halfup', 'fringe', 'highpony', 'bun', 'sidebraid', 'waves', 'pixie', 'curly', 'lob', 'crop']
         : ['buzz', 'crop', 'side', 'slick', 'curls', 'quiff', 'crop'];
   let hs = L.style || styles[Math.floor(g.s2 * styles.length)];
   // Some change their hair once in their life; long hair is mostly for the young.
-  if (!L.style && age >= change && (later < 0.45 || (['pony', 'curls', 'long', 'locs'].includes(hs) && later < 0.75)))
-    hs = f ? ['bob', 'bun', 'crop'][Math.floor(later * 7) % 3] : ['crop', tight ? 'crop' : 'side', 'buzz'][Math.floor(later * 7) % 3];
+  if (!L.style && age >= change && (later < 0.45 || (['pony', 'curls', 'long', 'locs', 'waves', 'halfup', 'highpony', 'sidebraid', 'curly'].includes(hs) && later < 0.75)))
+    hs = f ? ['bob', 'lob', 'bun', 'pixie', 'fringe', 'crop'][Math.floor(kh2 * 6)] : ['crop', tight ? 'crop' : 'side', 'buzz'][Math.floor(later * 7) % 3];
   const recede = f ? 0 : Math.max(0, Math.min(1, g.bald * 1.25 * Math.max(0, (age - 26) / 30)));
   if (!L.style && recede > 0.72) hs = 'bald';
   else if (!L.style && recede > 0.45 && ['side', 'quiff', 'curls', 'locs', 'slick'].includes(hs)) hs = 'crop';
@@ -390,7 +396,7 @@ function layers(o: Portrait) {
           [470, tip + 8],
         ]) +
         'L' +
-        js(wave(484, 330, tip - 10, 13).reverse()) +
+        js(wave(466, 340, tip - 10, 13).reverse()) +
         'L470,250L300,150Z',
       hc[0],
     );
@@ -724,8 +730,8 @@ function layers(o: Portrait) {
   }
   const side: Point[] = so
       ? [
-          [430, 306],
-          [440, 326],
+          [432, 292],
+          [440, 306],
         ]
       : [
           [432, 320],
@@ -733,7 +739,7 @@ function layers(o: Portrait) {
         ],
     inner = hl.concat(side).reverse();
   const cap = (v: number, bump: number, ja: number, st: number, col: string) =>
-    P('M' + js(dome(v, 188, 392, bump)) + 'L474,372L468,268C452,258 440,272 438,300L' + (so ? '441,328L' : '442,362L') + jag(inner, ja, st) + 'Z', col);
+    P('M' + js(dome(v, 188, 392, bump)) + 'L474,372L468,268C452,258 440,272 438,300L' + (so ? '440,308L' : '442,362L') + jag(inner, ja, st) + 'Z', col);
   const hi = (v: number, top: Point[], col: string) => P('M' + js(dome(v, 212, 385)) + 'L466,268C456,258 446,264 441,282L' + jag(top, tight ? 5 : 0, 10) + 'Z', col);
   const topc: Point[] = [
     [441, 282],
@@ -769,7 +775,7 @@ function layers(o: Portrait) {
   } else if (hs === 'curls' || hs === 'curly') {
     const fro = tight && hs === 'curls',
       v = fro ? 1.38 : 1.2;
-    if (fro) P('M' + js(dome(v, 176, 404, 13, 72)) + 'L468,300C452,258 440,272 438,300L' + (so ? '441,328L' : '442,350L') + jag(inner, 5, 11) + 'Z', hc[1]);
+    if (fro) P('M' + js(dome(v, 176, 404, 13, 72)) + 'L468,300C452,258 440,272 438,300L' + (so ? '440,308L' : '442,350L') + jag(inner, 5, 11) + 'Z', hc[1]);
     else cap(v, 13, 8, 18, hc[1]);
     const c: [number, number, number][] = [
       [230, 150, 30],
@@ -879,7 +885,7 @@ function layers(o: Portrait) {
       'M' +
         js(dome(1.13, 186, 372)) +
         'L' +
-        js(wave(506, 270, e, 14)) +
+        js(wave(489, 296, e, 14)) +
         'L' +
         js([
           [470, e + 26],
@@ -1285,9 +1291,9 @@ function layers(o: Portrait) {
       );
   }
   layer('front');
-  if (L.earring && !hideEar) {
+  if (ring && !hideEar) {
     const [a, b] = W(456, 366);
-    if (L.earring === 'hoop')
+    if (ring === 'hoop')
       out.push(`<circle cx="${a}" cy="${b + 16}" r="17" fill="none" stroke="${INK}" stroke-width="11"/><circle cx="${a}" cy="${b + 16}" r="17" fill="none" stroke="#e2b64a" stroke-width="6"/>`);
     else out.push(`<circle cx="${a}" cy="${b - 2}" r="7" fill="#f4f1e8" stroke="${INK}" stroke-width="3.5"/>`);
   }
