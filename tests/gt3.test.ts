@@ -4,6 +4,8 @@ import { runners } from '../src/universe/runners.ts';
 import { DATA } from '../src/universe/data/index.ts';
 import { openTracks, planOf, runOpenRace, startOpenRace } from '../src/race/open.ts';
 import { gt3Teams, parseOpen, trialSetup } from '../src/race/openTrial.ts';
+import { gt3At, gt3Pace } from '../src/rules/gt3.ts';
+import { NEW_GT3 } from '../src/universe/data/gt3Cars.ts';
 import { HIP } from '../src/rules/hipCheck.ts';
 
 const setup = (laps = 3, track = 'red-bull-ring') => trialSetup({ format: 'open', cls: 'gt3', era: 'early-2010s', track, laps, seed: 27 });
@@ -88,4 +90,18 @@ test('GT3 races in the rain: slower, on rain tyres, with hip checks, the same tw
   const entryId = result.rows[14].entryId, stops = (r: typeof result) => r.rows.find(x => x.entryId === entryId)!.stops!;
   const called = await runOpenRace(wet, [{ tick: 1200, entryId, kind: 'pit', value: 'intermediate' }]);
   assert.ok(stops(called) > stops(result), 'the stop the player asked for');
+});
+
+test('the late 2010s cars race on every circuit, and the class reaches their pace once half the field has them', async () => {
+  const late = trialSetup(parseOpen(new URLSearchParams('open=race&format=open&class=gt3&era=late-2010s&track=red-bull-ring&laps=3&seed=27'))!);
+  const models = new Set(late.entries.map(e => e.modelId));
+  for (const id of NEW_GT3) if (id !== 'gt3/honda-nsx') assert.ok(models.has(id), id + ' is not in the race');
+  assert.ok([...models].some(id => !NEW_GT3.has(id)), 'makes without a new car keep the one they have');
+  const plan = (n: number) => { const p = planOf({ ...late, entries: late.entries.map((e, i) => ({ ...e, modelId: i < n ? 'gt3/honda-nsx' : 'gt3/bmw-z4' })) }); assert.ok(typeof p !== 'string'); return p.newer; };
+  assert.deepEqual([0, 6, 15, 30].map(plan), [0, 0.4, 1, 1]);
+  assert.deepEqual(gt3At(0), gt3Pace);
+  assert.throws(() => parseOpen(new URLSearchParams('open=race&format=open&class=gp1&era=late-2010s&track=spa&laps=3')));
+  const old = await runOpenRace(setup()), fresh = await runOpenRace(late);
+  const best = (r: typeof old) => Math.min(...r.rows.flatMap(x => x.bestLapMs ?? []));
+  assert.ok(best(fresh) < best(old) * 0.985, best(old) + ' to ' + best(fresh));
 });

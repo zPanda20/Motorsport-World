@@ -1,7 +1,8 @@
-// GT3 (early 2010s): solo laps against the owner's sheet, then a full race on every circuit of its series, with the hip checks counted.
+// GT3: solo laps against the owner's sheet, then a full race on every circuit of its series, with the hip checks counted.
 //   npm run gt3                         every circuit; writes docs/evidence/gt3.json
 //   npm run gt3 -- spa monza            only these circuits, and updates their rows
 //   npm run gt3 -- --laps               only the solo laps
+//   ERA=late-2010s npm run gt3          the same with the late 2010s cars; writes docs/evidence/gt3-late.json
 //   HIP='{"perSecond":0.4}' npm run gt3 -- spa   trial numbers for the hip checks
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -11,19 +12,24 @@ import { promisify } from 'node:util';
 import { TICK_RATE } from 'race-manager-3d-engine';
 import { openTracks, startOpenRace } from '../src/race/open.ts';
 import { trialSetup, type OpenTrial } from '../src/race/openTrial.ts';
+import { NEW_GT3 } from '../src/universe/data/gt3Cars.ts';
 import { HIP } from '../src/rules/hipCheck.ts';
 
-// Luke's sheet, /lap-times/target-lap-times-filled-2026-12-29.csv, the 2012 rows: solo, clean, flat out, no slipstream. Seconds.
-const sheet: Record<string, [number, number]> = { spa: [140.4, 142], 'mount-panorama': [126, 128] };
+const ERA = process.env.ERA === 'late-2010s' ? 'late-2010s' : 'early-2010s';
+// Luke's sheet, /lap-times/target-lap-times-filled-2026-12-29.csv, the 2012 or 2018 rows: solo, clean, flat out, no slipstream. Seconds.
+const sheet: Record<string, [number, number]> = ERA === 'late-2010s' ? { spa: [137.5, 138.8], 'mount-panorama': [122, 123] }
+  : { spa: [140.4, 142], 'mount-panorama': [126, 128] };
 const MINUTES = 20;
 if (process.env.HIP) Object.assign(HIP, JSON.parse(process.env.HIP));
 
-const trial = (track: string, laps: number, seed = 27): OpenTrial => ({ format: 'open', cls: 'gt3', era: 'early-2010s', track, laps, seed });
+const trial = (track: string, laps: number, seed = 27): OpenTrial => ({ format: 'open', cls: 'gt3', era: ERA, track, laps, seed });
 
 /** The best lap of a car on its own. The second car, the least a race takes, stays far behind. */
 async function solo(track: string) {
   for (let seed = 27; seed < 32; seed++) {
     const setup = trialSetup(trial(track, 4, seed));
+    // Two new cars, so that the class is at their full pace.
+    if (ERA === 'late-2010s') setup.entries = setup.entries.filter(e => NEW_GT3.has(e.modelId));
     const session = await startOpenRace({ ...setup, grid: undefined, entries: setup.entries.slice(0, 2) });
     try {
       const [car, other] = session.race.cars as any[];
@@ -33,7 +39,8 @@ async function solo(track: string) {
         other.ext.mode = 'save'; other.ext.modeSet = true;
         if (session.race.t < 8) other.v = Math.min(other.v, 5);
         if (session.advance().events.some(e => e.type === 'failure' && e.cars[0] === car.idx)) clean = false;
-        if (sheet[track]) assert.equal(car.ext.overtaking.tow, 0, 'The solo lap had a tow');
+        // It lost so much time that the other car came by: not a solo run, try the next one.
+        if (car.ext.overtaking.tow > 0) clean = false;
         top = Math.max(top, car.v);
       }
       if (clean) return { best: session.result().rows.find(r => r.entryId === session.entries[car.idx].entryId)!.bestLapMs! / 1000, top: Math.round(top * 3.6) };
@@ -94,7 +101,7 @@ if (args[0] === '--one') {
   if (!onlyLaps) console.log('MEAN', Object.fromEntries(['finished', 'overtakes', 'contacts', 'barrier', 'spins', 'leanSpins', 'leans', 'hipChecks', 'blows', 'gained', 'kept', 'cost', 'held', 'pileUp', 'margin'].map(k => [k, mean(k)])));
   if (!onlyLaps && !process.env.HIP && !process.env.SEEDS && !weather) {
     // Circuits that were not run keep what they had.
-    const file = 'docs/evidence/gt3.json';
+    const file = 'docs/evidence/gt3' + (ERA === 'late-2010s' ? '-late' : '') + '.json';
     const kept = JSON.parse(await readFile(file, 'utf8').catch(() => '[]')).filter((r: any) => !out.some(o => o.lap.track === r.lap.track));
     await writeFile(file, '[\n' + [...kept, ...out].sort((a, b) => a.lap.track.localeCompare(b.lap.track)).map(r => JSON.stringify(r)).join(',\n') + '\n]\n');
   }

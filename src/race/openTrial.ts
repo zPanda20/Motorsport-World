@@ -6,7 +6,7 @@ import { roster } from '../world/roster.ts';
 import { classIdOf, openTracks, type OpenKind } from './open.ts';
 import { stockField } from './stockField.ts';
 
-export type OpenTrial = { format: 'open'; cls: OpenKind['cls']; era: OpenEra; track: string; laps: number; seed: number;
+export type OpenTrial = { format: 'open'; cls: OpenKind['cls']; era: OpenEra | 'late-2010s'; track: string; laps: number; seed: number;
   cautions?: boolean; overtime?: boolean; weather?: 'dry' | 'damp' | 'wet' | 'changing' };
 
 const ERAS = Object.keys(openEras) as OpenEra[];
@@ -51,12 +51,18 @@ export const gt3Teams: Gt3Team[] = [
   ['sugar-rush-racing', 'Sugar Rush Racing', 'mercedes', 'mercedes-sls', [48, 49], ['#e20074', '#f6f6f7']],
 ];
 
+// The same teams in the late 2010s: those whose make has a new car race it, and two have moved to a make that is new to GT3.
+const GT3_NEW: Record<string, string> = { porsche: 'porsche-991-gt3', mercedes: 'mercedes-amg-gt3', lamborghini: 'lamborghini-huracan-gt3', audi: 'audi-r8-2015-gt3',
+  nissan: 'nissan-gtr-nismo-gt3', jaguar: 'emil-frey-jaguar' };
+const GT3_MOVED: Record<string, [make: string, model: string]> = { 'imperial-racing': ['cadillac', 'cadillac-ats-v-gt3'], 'extreme-speed-motorsports': ['acura', 'acura-nsx'] };
+const lateTeams = gt3Teams.map(([id, name, make, model, ...rest]): Gt3Team => [id, name, ...(GT3_MOVED[id] ?? [make, GT3_NEW[make] ?? model]), ...rest] as Gt3Team);
+
 export function parseOpen(params: URLSearchParams): OpenTrial {
   const one = (key: string) => params.getAll(key).length === 1 ? params.get(key)! : '';
-  const cls = one('class') as OpenTrial['cls'], era = (one('era') || (cls === 'gt3' ? 'early-2010s' : 'early-2000s')) as OpenEra, track = one('track');
+  const cls = one('class') as OpenTrial['cls'], era = (one('era') || (cls === 'gt3' ? 'early-2010s' : 'early-2000s')) as OpenTrial['era'], track = one('track');
   const laps = Number(one('laps')), seed = Number(one('seed') || 27);
   const on = (key: string) => (params.get(key) ?? 'on') === 'on';
-  if (params.get('open') !== 'race' || params.get('format') !== 'open' || !Object.hasOwn(openTracks, cls) || !ERAS.includes(era)
+  if (params.get('open') !== 'race' || params.get('format') !== 'open' || !Object.hasOwn(openTracks, cls) || !(ERAS.includes(era as OpenEra) || (cls === 'gt3' && era === 'late-2010s'))
     || !openTracks[cls].includes(track) || !Number.isInteger(laps) || laps < 2 || laps > 500
     || !Number.isInteger(seed) || seed < 1 || seed > 0x7fffffff) throw Error('Unavailable race');
   const weather = (['damp', 'wet', 'changing'] as const).find(w => w === params.get('weather')) ?? 'dry';
@@ -68,9 +74,9 @@ export const openModel = (cls: OpenClass, era: OpenEra, track: string) =>
   cls === 'gp1' ? 'gp1-' + era : 'r500-' + era + (track.endsWith('-oval') ? '-oval' : '-road');
 
 export function trialSetup(trial: OpenTrial): RaceSetup {
-  const { cls, era, track, laps, seed } = trial;
+  const { cls, track, laps, seed } = trial, era = trial.era as OpenEra, late = trial.era === 'late-2010s';
   const drivers = roster(cls === 'gt3' ? 54 : 24);
-  const eraAt = ERAS.indexOf(era);
+  const eraAt = late ? ERAS.length : ERAS.indexOf(era);
   let entries: RaceEntry[];
   const classId = classIdOf({ cls, era });
   const person = (i: number) => ({ driverIds: [drivers[i].driver.id], ratings: [{ ...drivers[i].driver.ratings } as RaceEntry['ratings'][number]],
@@ -82,7 +88,7 @@ export function trialSetup(trial: OpenTrial): RaceSetup {
       team: { name: e.teamName, short: e.teamName.slice(0, 3).toUpperCase(), colours: ['#888888', '#222222'] },
     }));
   } else if (cls === 'gt3') {
-    entries = gt3Teams.flatMap(([id, name, makeId, model, numbers, colours]) => numbers.map((n, c) => ({ id, name, makeId, model, n, c, colours })))
+    entries = (late ? lateTeams : gt3Teams).flatMap(([id, name, makeId, model, numbers, colours]) => numbers.map((n, c) => ({ id, name, makeId, model, n, c, colours })))
       .map(({ id, name, makeId, model, n, c, colours }, i) => ({
         entryId: 'gt3-' + id + '-' + n, orgId: id, car: c + 1, classId, number: String(n), makeId, modelId: 'gt3/' + model,
         ...person(i), pace: 1, reliability: 1, team: { name, short: name.slice(0, 3).toUpperCase(), colours },

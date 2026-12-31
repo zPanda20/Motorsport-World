@@ -7,6 +7,7 @@ import { rallyxModule } from '../series/rallyx/module.ts';
 import { voltxModule } from '../series/voltx/module.ts';
 import { storiesModule } from './stories.ts';
 import { ballastModule } from '../series/gt3/ballast.ts';
+import { newCarsModule } from '../series/gt3/newCars.ts';
 
 export const modules: WorldModule[] = [
   tiers,
@@ -14,5 +15,6 @@ export const modules: WorldModule[] = [
   rallyxModule,  // RallyX's own teams and drivers when it opens, and what its races need to know
   voltxModule,
   ballastModule, // GT3's success ballast
+  newCarsModule, // GT3 teams that change make for a new car
   storiesModule, // rivals, and owners who run their own team
 ];
