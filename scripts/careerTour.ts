@@ -14,7 +14,7 @@ export function tour(world: World, data: WorldData, perKind = 12): { page: strin
     if (seen.has(address)) continue;
     seen.add(address);
     const [name, ...args] = address.split('/').map(decodeURIComponent);
-    if (name === 'saves') continue;
+    if (name === 'saves' || name === 'single') continue;   // outside a career
     if (!Object.hasOwn(pages, name)) { out.push({ page: address, problem: 'leads nowhere' }); continue; }
     const n = (count.get(name) ?? 0) + 1;
     if (n > perKind) continue;
