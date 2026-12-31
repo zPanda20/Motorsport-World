@@ -194,7 +194,7 @@ export function createHud(root: HTMLElement, options: HudOptions, follow: (car: 
     const life = Math.max(0, Math.min(1, 1 - s.wear));
     card.put('tyre', tyre?.[0] ?? '');
     card.put('life', Math.round(life * 100) + '%');
-    card.put('tyreName', tyre ? tyre[1] + ' tyres' : 'Tyres');
+    card.put('tyreName', tyre?.[1] ?? 'Tyres');
     card.ring.style.setProperty('--left', String(life));
     card.ring.style.setProperty('--tyre', tyre?.[2] ?? '#f4f5f6');
     card.ring.classList.toggle('low', life < 0.3);
