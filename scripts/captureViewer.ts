@@ -45,6 +45,8 @@ try {
     const ticket = openRace(world, event.id, playing ? 'calls' : 'watch');
     // The check plays a team in the middle of the grid, whoever the career's player is.
     if (playing) ticket.mode = 'calls';
+    // WEATHER=wet (or damp, changing) puts the race in the rain.
+    if (process.env.WEATHER) ticket.setup.weather = process.env.WEATHER as typeof ticket.setup.weather;
     if (playing) ticket.orgIds = [ticket.setup.entries[Math.floor(ticket.setup.entries.length / 2)].orgId];
     const series = DATA.series.find(s => s.id === seriesId)!;
     assert.equal(ticket.screen, series.screen);

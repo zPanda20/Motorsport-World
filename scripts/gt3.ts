@@ -42,9 +42,11 @@ async function solo(track: string) {
   throw Error('No clean solo run at ' + track);
 }
 
+// WEATHER=wet (or damp, changing) runs the races in the rain and writes no evidence.
+const weather = process.env.WEATHER as 'damp' | 'wet' | 'changing' | undefined;
 async function race(track: string, lap: number, seed: number) {
   const laps = Math.max(5, Math.round(MINUTES * 60 / lap / 1.04));
-  const setup = trialSetup(trial(track, laps, seed));
+  const setup = trialSetup({ ...trial(track, laps, seed), weather: weather ?? 'dry' });
   const session = await startOpenRace(setup);
   try {
     let biggest = 0, moment = 0;
@@ -90,7 +92,7 @@ if (args[0] === '--one') {
   }));
   const mean = (key: string) => +(out.reduce((n, r) => n + r.race[key], 0) / out.length).toFixed(1);
   if (!onlyLaps) console.log('MEAN', Object.fromEntries(['finished', 'overtakes', 'contacts', 'barrier', 'spins', 'leanSpins', 'leans', 'hipChecks', 'blows', 'gained', 'kept', 'cost', 'held', 'pileUp', 'margin'].map(k => [k, mean(k)])));
-  if (!onlyLaps && !process.env.HIP && !process.env.SEEDS) {
+  if (!onlyLaps && !process.env.HIP && !process.env.SEEDS && !weather) {
     // Circuits that were not run keep what they had.
     const file = 'docs/evidence/gt3.json';
     const kept = JSON.parse(await readFile(file, 'utf8').catch(() => '[]')).filter((r: any) => !out.some(o => o.lap.track === r.lap.track));

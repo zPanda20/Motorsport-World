@@ -75,7 +75,7 @@ function open(setup: RaceSetup): WorldView {
       // Monaco comes from a later revision of Parc Fermé than the other circuits, with its cameras beside it.
       return layout === 'monaco' ? { ...def, cameras: (await import('../../content/generated/parc-ferme-gen4/tracks/cameras/monaco.json')).default } as unknown as TrackDef : def;
     },
-    calls: kind.cls === 'gt3' ? undefined : openCalls(kind.cls === 'stock', field.plan.weather !== 'dry'),
+    calls: openCalls(kind.cls === 'stock', field.plan.weather !== 'dry'),
     cars: async () => kind.cls === 'gt3' ? (await import('./gt3Cars.ts')).loadGt3Field(entries)
       : (await import('./openCars.ts')).loadOpenField(entries, kind.cls === 'stock' ? null : kind.era),
   };
