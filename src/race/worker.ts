@@ -10,6 +10,16 @@ import { prepareContext } from './context.ts';
 import { startSession } from './session.ts';
 import { strategyRules } from '../rules/c1/management.ts';
 import type { WorkerReply, WorkerRequest } from './protocol.ts';
+import { withCrashes } from '../rules/crashes.ts';
+import type { RulesPlugin } from 'race-manager-3d-engine';
+
+/** For trying them out: `&crashes=1` gives a multi-class trial tyre barriers and that many huge crashes a race, on average. */
+function crashTrial<R extends RulesPlugin<any, any>>(rules: R, trial: string): R {
+  const rate = new URLSearchParams(trial).get('crashes');
+  if (rate === null) return rules;
+  if (!(Number(rate) >= 0 && Number(rate) <= 5)) throw Error('Invalid crash setting');
+  return withCrashes(rules, { perRace: Number(rate) });
+}
 
 function send(message: WorkerReply, transfer: Transferable[] = []) {
   self.postMessage(message, { transfer });
@@ -62,7 +72,7 @@ async function run(strategy: boolean, ref?: SessionRef, trial?: string) {
   const ctx = exhibition?.format === 'lmp1'
     ? { ...await prepareContext(enduranceLineRules, enduranceLayout(await loadLayout(exhibition.track), exhibition.size)), rules: enduranceRules(exhibition.stage, controlMode(new URLSearchParams(trial)), exhibition.track, exhibition.size) }
     : exhibition?.format === 'mixed'
-    ? { ...await prepareContext(prototypeRules, mixedLayout(await loadLayout(exhibition.track), exhibition.size)), rules: raceControl(controlMode(new URLSearchParams(trial)), exhibition.track, exhibition.size) }
+    ? { ...await prepareContext(prototypeRules, mixedLayout(await loadLayout(exhibition.track), exhibition.size)), rules: crashTrial(raceControl(controlMode(new URLSearchParams(trial)), exhibition.track, exhibition.size), trial!) }
     : exhibition?.format === 'lmp900' ? await prepareContext(prototypeRules, await loadLayout(exhibition.track))
     : exhibition ? trialContext(await prepareContext(undefined, await loadLayout(exhibition.track)), exhibition)
     : event ? await raceContext(event) : await prepareContext(strategy ? strategyRules : undefined);

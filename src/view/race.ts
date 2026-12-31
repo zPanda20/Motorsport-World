@@ -315,7 +315,10 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
   const extra = tl.events.filter(e => e.type === 'overtime' && e.t <= clock.t).at(-1)?.value;
   const state = result ? 'Results' + (extra ? ' · Overtime, ' + extra + ' laps' : '')
     : 'Lap ' + leaderLap(tl, clock.t) + ' / ' + (extra ?? setup.laps) + (extra ? ' · Overtime' : '');
-  status.textContent = state + ' · ' + time(clock.t);
+  // The simple safety car that follows a huge crash in the classes without race control (src/rules/crashes.ts).
+  const safety = !result && tl.channels.includes('safetyCar') ? Math.round(sampleChannel(tl, clock.t, 0, 'safetyCar')) : 0;
+  status.textContent = state + ' · ' + time(clock.t) + (safety ? ' · Safety car' : '');
+  status.style.color = safety ? '#ffdc4c' : '';
   if (caution && queue) {
     const signal = result ? 0 : Math.round(sampleChannel(tl, clock.t, car, 'caution'));
     caution.textContent = result ? 'Chequered flag' :

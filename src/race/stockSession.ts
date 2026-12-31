@@ -20,7 +20,7 @@ export function stockResult(race: Race): RaceSummary {
     if (!('entryId' in entry) || typeof entry.entryId !== 'string') throw Error('Missing stock entry ID');
     const classified = row.status === 'finished'
       ? Number.isFinite(row.totalTime) && row.lapTimes.length + row.lapsDown === race.setup.laps
-      : row.status === 'dnf' && race.events.some(e => e.type === 'failure' && e.note === 'retired' && e.cars.includes(row.car));
+      : row.status === 'dnf' && race.events.some(e => e.type === 'failure' && (e.note === 'retired' || e.note === 'crash') && e.cars.includes(row.car));
     if (row.position !== i + 1 || !classified || row.lapTimes.some(t => !Number.isFinite(t) || t <= 0))
       throw Error('Incomplete stock finish at P' + (i + 1));
     return { ...row, entryId: entry.entryId, driverId: entry.driver.id };

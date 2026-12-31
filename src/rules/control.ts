@@ -25,6 +25,8 @@ type Control = {
   // A call that waits for the crash to play out: its level, when it was
   // first wanted and when a car last spun at speed.
   wanted: number; asked: number; moving: number;
+  /** Events read so far, to find a huge crash. */
+  read?: number;
 };
 // The flag comes this long after the last car has stopped spinning, and at
 // the latest this long after race control first wanted it.
@@ -44,8 +46,21 @@ function hazards(race: Field, demo: boolean) {
   // The drill places a stationary marshal zone ahead of the leader.
   if (demo && tick === 30 * TICK_RATE)
     zones[-1] = { s: (cars[state.leader].s + 380) % race.lapLength, expires: 48 * TICK_RATE, born: tick, shown: true };
+  // A huge crash always brings out the safety car, once it has played out.
+  let huge = false;
+  const crashes = race.rules?.bigCrashes;
+  if (crashes) for (state.read ??= 0; state.read < race.events.length; state.read++) huge ||= race.events[state.read].type === 'crash';
+  const clear = crashes?.clear ?? 20;
   for (const car of cars) {
     if (car.finished) continue;
+    if (car.state === 'wreck' || (car.wrecked && race.t - car.restT < clear)) {
+      // The wreck, and then the car where it lies until it is taken away.
+      if (car.state === 'wreck') state.moving = tick;
+      const prev = zones[car.idx];
+      zones[car.idx] = { s: car.s, expires: tick + 4 * TICK_RATE, born: prev?.born ?? tick, shown: prev?.shown };
+      huge ||= state.phase !== safety;
+      continue;
+    }
     if (car.state === 'spin' && car.v > 1.5) state.moving = tick;
     if (car.path !== 'main') continue;
     const recovering = car.state === 'spin' || car.state === 'recover';
@@ -75,7 +90,7 @@ function hazards(race: Field, demo: boolean) {
     const gap = Math.abs(t - s);
     return j > i && Math.min(gap, race.lapLength - gap) < 150;
   }));
-  if (pileup || blocked >= 3 || longest >= 7 * TICK_RATE) return safety;
+  if (huge || pileup || blocked >= 3 || longest >= 7 * TICK_RATE) return safety;
   if ((demo && tick === 60 * TICK_RATE) || spins.length >= 2 || blocked >= 2 || longest >= 3 * TICK_RATE) return full;
   return green;
 }
@@ -95,6 +110,8 @@ export function marshal(race: Field, demo: boolean) {
   if (request) state.wanted = green;
   if (request === safety && state.phase !== safety) {
     state.phase = safety;
+    // For the result's list of what happened, and for the screen.
+    race.event?.('flag', cars.filter(c => c.state === 'wreck' || c.state === 'spin').map(c => c.idx), undefined, 'safety');
     state.until = tick + 55 * TICK_RATE;
     // Leave braking room even at the end of the Mulsanne straight.
     state.distance = lead.progress + 280;

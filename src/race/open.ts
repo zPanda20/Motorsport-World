@@ -9,12 +9,13 @@ import { drawWeather, type WeatherPlan } from '../../content/generated/parc-ferm
 import { gt3Rules } from '../rules/gt3.ts';
 import { NEW_GT3 } from '../universe/data/gt3Cars.ts';
 import { cautionRules } from '../rules/caution.ts';
+import { crashRate, withCrashes } from '../rules/crashes.ts';
 import { stockTracks, type StockTrack } from './stockTracks.ts';
 import { lineBook } from './lineBook.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. The class rules carry their own version too. */
-export const OPEN_RULES = 2;
+export const OPEN_RULES = 3;
 
 export type OpenKind = { cls: OpenClass | 'stock' | 'gt3'; era: OpenEra };
 // The world's class ids (src/universe/data/static.ts): gp1-00, gp1-05, gp1-10, r500-00, r500-05, r500-10 and stock-gen4.
@@ -177,6 +178,11 @@ function lapsFor(kind: OpenKind, layout: string, minutes: number) {
 }
 
 export function rulesFor(plan: Omit<OpenPlan, 'laps' | 'weather'>, def: TrackDef, lapMetres: number) {
+  // Tyre barriers and the rare huge crash, in every class. The stock cars' cautions are their safety car.
+  return withCrashes(classRules(plan, def, lapMetres), { perRace: crashRate(plan.kind.cls, plan.layout), safetyCar: !plan.cautions });
+}
+
+function classRules(plan: Omit<OpenPlan, 'laps' | 'weather'>, def: TrackDef, lapMetres: number) {
   const { kind, layout } = plan;
   if (kind.cls === 'gt3') return gt3Rules(def, plan.newer);
   if (kind.cls !== 'stock') return openRules(kind.cls, kind.era, trimFor(def, lapMetres));
@@ -231,13 +237,14 @@ export async function startOpenRace(setup: RaceSetup, opts: { frames?: boolean; 
     if (!race.finished) throw Error('Race is still running');
     const table = raceResults(race);
     const retired = new Map<number, RaceEvent>();
-    for (const event of events) if (event.type === 'failure' && event.note === 'retired') retired.set(event.cars[0], event);
+    // A car in a huge crash retires with the note 'crash' once the wreck has stopped.
+    for (const event of events) if (event.type === 'failure' && (event.note === 'retired' || event.note === 'crash')) retired.set(event.cars[0], event);
     const rows: ResultRow[] = table.map((row, i) => {
       const entry = es.entries[row.car];
       const source = setup.entries.find(e => e.entryId === entry.entryId)!;
       const out = STATUS[row.status];
       if (row.position !== i + 1 || row.lapTimes.some(t => !Number.isFinite(t) || t <= 0)) throw Error('Incomplete finish at P' + (i + 1));
-      const hurt = events.some(e => e.cars[0] === row.car && (e.type === 'barrier' || e.type === 'contact' || e.type === 'spin')
+      const hurt = retired.get(row.car)?.note === 'crash' || events.some(e => e.cars[0] === row.car && (e.type === 'barrier' || e.type === 'contact' || e.type === 'spin')
         && retired.has(row.car) && retired.get(row.car)!.t - e.t < 240);
       return {
         entryId: entry.entryId, classId: entry.classId, driverIds: source.driverIds,
@@ -257,7 +264,16 @@ export async function startOpenRace(setup: RaceSetup, opts: { frames?: boolean; 
     const best = rows.filter(r => r.bestLapMs).sort((a, b) => a.bestLapMs! - b.bestLapMs!)[0];
     const lapOf = (t: number) => { const leader = table[0].lapTimes; let sum = 0, lap = 1; for (const time of leader) { if (sum + time > t) break; sum += time; lap++; } return Math.min(lap, leader.length); };
     const incidents: Incident[] = [];
+    let huge: Incident | undefined, hugeAt = 0;
     for (const event of events) {
+      if (event.type === 'crash') {
+        // One huge crash, with every car that it takes out.
+        const ids = event.cars.map(c => es.entries[c].entryId);
+        if (huge && event.t - hugeAt < 20) huge.entryIds = [...new Set([...huge.entryIds, ...ids])];
+        else incidents.push(huge = { kind: 'big-crash', lap: lapOf(event.t), tick: Math.round(event.t * TICK_RATE), entryIds: ids });
+        hugeAt = event.t;
+      }
+      if (event.type === 'failure' && event.note === 'crash') continue;
       if (event.type === 'caution' || (event.type === 'flag' && event.note === 'yellow'))
         incidents.push({ kind: 'safety-car', lap: lapOf(event.t), tick: Math.round(event.t * TICK_RATE), entryIds: event.cars.map(c => es.entries[c].entryId) });
       if (event.type === 'failure' && event.note === 'retired') {
