@@ -18,6 +18,18 @@ Luke chose it on 30 December 2026: a race poster in the team's colours on every 
 - Keys: Space is the next event, 1 to 9 open the pages of the bar, Backspace goes back.
 - Animations play only when the page changes, and not for players who ask their computer for less motion.
 
+## The portraits
+
+`src/view/career/portraits/` draws everybody: drivers, staff and team bosses. Luke chose the look on 31 December 2026 (soft shading, big heads, ink outlines).
+
+- `draw.ts` draws a person as an SVG out of data only, in one or two milliseconds. `faces.ts` turns a person of the world into that data.
+- **Nothing is saved.** The face follows from the person's id, country and gender, so it is the same for a whole career and in careers from before the portraits. Don't change the order in which `draw.ts` takes its random numbers, or everybody gets another face.
+- **Age** changes with the calendar: softer faces before 29, then lines, grey hair, thinner hair, a beard once they are old enough, and for some another haircut.
+- **The suit** has the team's colours, letters and logo. Its cut is in `cuts` for the teams Luke saw, every other team gets one by its id. Staff wear a jacket, race engineers a headset. Without a team it is grey.
+- **People with a look of their own** are in `known`, by their id in `src/universe/data/stories.ts`. The first is Papa Fox.
+- `figure()` is the large one on a person's page (one on a page, because its outline filter has an id). `faceOf()` is the small one beside names. The page only names it, and `showFaces` draws it when it comes into sight.
+- What each country's people look like is a rough mix, Claude's choice.
+
 ## The pictures
 
 `src/view/career/art.ts` finds them. Nothing here is drawn live, so a page opens at once.

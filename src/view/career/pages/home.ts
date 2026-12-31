@@ -6,6 +6,7 @@ import { dateText, link, money, personLink, plural, teamLink, teamsOfPlayer } fr
 import { html, none, type Html } from '../html.ts';
 import type { Page, PageView } from '../page.ts';
 import { PLAIN, poster, seatOf } from '../stage.ts';
+import { faceOf } from '../portraits/faces.ts';
 import { inbox } from './inbox.ts';
 import { newsLine } from './news.ts';
 import { placeOf } from './standings.ts';
@@ -98,7 +99,7 @@ function drivers(page: Page): Html {
   const shown = list.flatMap(({ e, rows }) => e.drivers.slice(0, 1).map(d => ({ e, d, others: e.drivers.length - 1, ...placeOf(rows, d.id) }))).slice(0, 4);
   return html`<section class="tile"><h2>Your drivers</h2>${shown.length ? html`<div class="drivers">${shown.map(({ e, d, place, row, others }) => {
     const ends = Object.values(world.contracts).some(c => c.personId === d.id && !c.ended && c.entryId === e.id && c.until === world.date.year);
-    return html`<article><span class="place">${place && row?.points ? html`${place}<small>${ordinal(place).slice(String(place).length)}</small>` : '–'}</span><div>${personLink(world, d.id)}<br><span class="quiet">${data.series.find(s => s.id === e.seriesId)?.short}, ${plural(row?.points ?? 0, 'point')}${others > 0 ? ', shares the car' : ''}</span>${d.injury ? html`<br><span class="bad">Injured</span>` : ends ? html`<br><span class="bad">Contract ends this year</span>` : none}</div>${carPicture(world, e, 'side')}</article>`;
+    return html`<article>${faceOf(world, d.id, e.orgId)}<span class="place">${place && row?.points ? html`${place}<small>${ordinal(place).slice(String(place).length)}</small>` : '–'}</span><div>${personLink(world, d.id)}<br><span class="quiet">${data.series.find(s => s.id === e.seriesId)?.short}, ${plural(row?.points ?? 0, 'point')}${others > 0 ? ', shares the car' : ''}</span>${d.injury ? html`<br><span class="bad">Injured</span>` : ends ? html`<br><span class="bad">Contract ends this year</span>` : none}</div>${carPicture(world, e, 'side')}</article>`;
   })}</div>` : html`<p class="empty">No drivers yet. ${link('market', 'Hire one')}</p>`}</section>`;
 }
 

@@ -1,5 +1,6 @@
 // The owner's decisions: contracts, hiring, sponsors, the budget, series and cars, and more teams.
 // Every price and every yes or no comes from the world's own check.
+import { faceOf } from '../portraits/faces.ts';
 import { teamView } from '../../../universe/api.ts';
 import { cars as carViews, market as marketRows, marketRow, money as moneyView, seriesOptions, sponsors as sponsorsView, teamsForSale } from '../../../universe/owner/views.ts';
 import type { Heading, MoneyLine, SponsorGoal, UpgradeRun, Willingness } from '../../../universe/owner/types.ts';
@@ -41,7 +42,7 @@ export function contracts(page: Page): PageView {
     const term = stepper(page, 'years-' + chosen.id, row?.asking.years ?? 1, 1, years, { min: 1, max: 5 });
     const others = entries.filter(e => e.id !== chosen.entryId);
     const target = others.find(e => e.id === ui['move-' + chosen.id]) ?? others[0];
-    return html`<h2>${personLink(world, person.id)}</h2><p class="quiet">${roleNames[chosen.role]}, ${job(chosen.entryId)}. ${money(chosen.salary)} a season until ${chosen.until}.</p>
+    return html`<div class="asked">${faceOf(world, person.id, org.id)}<h2>${personLink(world, person.id)}</h2></div><p class="quiet">${roleNames[chosen.role]}, ${job(chosen.entryId)}. ${money(chosen.salary)} a season until ${chosen.until}.</p>
       <dl class="form"><dt>New salary</dt><dd>${salary.control}</dd><dt>For</dt><dd>${term.control} more</dd></dl>
       ${row ? html`<p class="quiet">Asks for ${money(row.asking.salary)}. ${row.reasons.join('. ')}</p>` : none}
       <p>${page.decide('Offer the new contract', { type: 'owner/renew', orgId: org.id, contractId: chosen.id, salary: salary.value, years: term.value })}</p>
@@ -50,7 +51,7 @@ export function contracts(page: Page): PageView {
   };
   return {
     title: 'Contracts',
-    body: html`${ownerNav(page, org, 'contracts')}<div class="board"><div class="wide">${list.length ? html`<table class="pickable"><thead><tr><th>Name</th><th>Role</th><th>Works for</th><th class="num">Salary</th><th class="num">Buyout</th><th class="num">Until</th></tr></thead><tbody>${list.map(c => html`<tr data-set="contract=${c.id}" class="${c === chosen ? 'chosen' : ''}"><td><button class="link" data-set="contract=${c.id}">${world.people[c.personId]?.name}</button></td><td>${roleNames[c.role]}${c.guest ? ', guest' : ''}</td><td>${job(c.entryId)}</td><td class="num">${money(c.salary)}</td><td class="num">${money(c.buyout)}</td><td class="num">${c.until === world.date.year ? html`<span class="tag warn">${c.until}</span>` : c.until}${c.from > world.date.year ? html` <span class="quiet">from ${c.from}</span>` : none}</td></tr>`)}</tbody></table>` : html`<p class="empty">Nobody is under contract. ${link('market/' + org.id, 'Hire people')}</p>`}
+    body: html`${ownerNav(page, org, 'contracts')}<div class="board"><div class="wide">${list.length ? html`<table class="pickable"><thead><tr><th></th><th>Name</th><th>Role</th><th>Works for</th><th class="num">Salary</th><th class="num">Buyout</th><th class="num">Until</th></tr></thead><tbody>${list.map(c => html`<tr data-set="contract=${c.id}" class="${c === chosen ? 'chosen' : ''}"><td class="who">${faceOf(world, c.personId, org.id)}</td><td><button class="link" data-set="contract=${c.id}">${world.people[c.personId]?.name}</button></td><td>${roleNames[c.role]}${c.guest ? ', guest' : ''}</td><td>${job(c.entryId)}</td><td class="num">${money(c.salary)}</td><td class="num">${money(c.buyout)}</td><td class="num">${c.until === world.date.year ? html`<span class="tag warn">${c.until}</span>` : c.until}${c.from > world.date.year ? html` <span class="quiet">from ${c.from}</span>` : none}</td></tr>`)}</tbody></table>` : html`<p class="empty">Nobody is under contract. ${link('market/' + org.id, 'Hire people')}</p>`}
       ${lastAnswers(page, org)}</div><aside class="panel"><section>${panel()}</section></aside></div>`,
   };
 }
@@ -88,7 +89,7 @@ export function market(page: Page): PageView {
     const term = stepper(page, 'years' + key, chosen.asking.years, 1, years, { min: 1, max: 5 });
     const buyout = stepper(page, 'buyout' + key, chosen.asking.buyout, salaryStep(chosen.asking.buyout), money);
     const offer = { orgId: org.id, personId: p.id, salary: salary.value, years: term.value };
-    return html`<h2>${personLink(world, p.id)}</h2><p class="quiet">${chosen.age}, ${p.country}. ${chosen.orgId ? html`With ${teamLink(world, chosen.orgId)} until ${chosen.until}.` : 'Free now.'} ${chosen.startsNextSeason ? 'Would start next season.' : ''}</p>
+    return html`<div class="asked">${faceOf(world, p.id)}<h2>${personLink(world, p.id)}</h2></div><p class="quiet">${chosen.age}, ${p.country}. ${chosen.orgId ? html`With ${teamLink(world, chosen.orgId)} until ${chosen.until}.` : 'Free now.'} ${chosen.startsNextSeason ? 'Would start next season.' : ''}</p>
       <p><strong>${willing[chosen.willing]}</strong>${chosen.reasons.length ? html`</p><ul class="reasons">${chosen.reasons.map(r => html`<li>${r}</li>`)}</ul><p>` : none}</p>
       <dl class="form"><dt>Salary</dt><dd>${salary.control}</dd><dt>For</dt><dd>${term.control}</dd>${job.role === 'driver' ? html`<dt>Buyout clause</dt><dd>${buyout.control}</dd>` : none}</dl>
       <p class="quiet">Asks for ${money(chosen.asking.salary)} a season for ${years(chosen.asking.years)}.${chosen.fee ? ' Their team wants ' + money(chosen.fee) + ' to let them go.' : ''}</p>
@@ -102,7 +103,7 @@ export function market(page: Page): PageView {
       ${page.select('status', [['', 'Everyone'], ['free', 'Free now'], ['soon', 'Free now or after this season']], 'Show')}
       <label class="tick"><input type="checkbox" data-ui="unwilling"${ui.unwilling ? html` checked` : none}> Also who says no</label>
       <label class="pick"><span>Find</span><input type="search" data-ui="find" value="${ui.find ?? ''}"></label></p>
-      <div class="board"><div class="wide">${rows.length ? html`<table class="pickable"><thead><tr><th>Name</th><th class="num">Age</th><th class="num">${job.role === 'driver' ? 'Ability' : 'Skill'}</th><th>Team</th><th class="num">Until</th><th class="num">Asks for</th><th class="num">Buyout</th><th>Interest</th></tr></thead><tbody>${rows.map(r => html`<tr data-set="person=${r.personId}" class="${r === chosen ? 'chosen' : ''}"><td><button class="link" data-set="person=${r.personId}">${world.people[r.personId]?.name}</button></td><td class="num">${r.age}</td><td class="num">${Math.round(r.rating.low)} to ${Math.round(r.rating.high)}</td>
+      <div class="board"><div class="wide">${rows.length ? html`<table class="pickable"><thead><tr><th></th><th>Name</th><th class="num">Age</th><th class="num">${job.role === 'driver' ? 'Ability' : 'Skill'}</th><th>Team</th><th class="num">Until</th><th class="num">Asks for</th><th class="num">Buyout</th><th>Interest</th></tr></thead><tbody>${rows.map(r => html`<tr data-set="person=${r.personId}" class="${r === chosen ? 'chosen' : ''}"><td class="who">${faceOf(world, r.personId)}</td><td><button class="link" data-set="person=${r.personId}">${world.people[r.personId]?.name}</button></td><td class="num">${r.age}</td><td class="num">${Math.round(r.rating.low)} to ${Math.round(r.rating.high)}</td>
         <td>${r.orgId ? teamLink(world, r.orgId) : html`<span class="quiet">Free</span>`}</td><td class="num">${r.until ?? ''}</td><td class="num">${money(r.asking.salary)}</td><td class="num">${r.fee ? money(r.fee) : ''}</td><td class="w-${r.willing}">${willing[r.willing]}</td></tr>`)}</tbody></table>
         ${all.length > rows.length ? html`<p class="quiet">The first ${rows.length} of ${all.length}.</p>` : none}` : html`<p class="empty">Nobody fits. Change the filters.</p>`}</div>
       <aside class="panel"><section>${panel()}</section>${lastAnswers(page, org)}<p class="quiet">Ability is your scout’s guess. A better scout guesses closer.</p></aside></div>`,

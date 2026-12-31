@@ -125,6 +125,21 @@
 .career .poster.jewel::before { content: ""; position: absolute; inset: 0 -30px 0 auto; width: 178px; z-index: 0; transform: skewX(-9deg); background: #11140f; }
 .career .poster.jewel .car { right: auto; left: -8px; width: min(76%, 350px); z-index: 1; }
 
+/* people: a large figure on their own page, small faces beside names (portraits/) */
+.career .stage.peopled .scene { height: 400px; }
+.career .figure { position: absolute; right: calc(var(--edge) - 14px); bottom: 0; height: calc(100% - 14px); pointer-events: none; }
+.career .figure .person { display: block; height: 100%; }
+.career .peopled .drive { right: calc(var(--edge) + 280px); width: min(560px, 36cqw); bottom: -38px; }
+.career .stage.peopled .scene > .logo { right: calc(var(--edge) + 330px); }
+.career .stage.peopled h1.huge { font-size: min(calc(158px - 42px * var(--lines)), calc((100cqw - 420px) / (var(--n) * .47))); }
+.career .face { display: block; width: 44px; aspect-ratio: 1; background: var(--line); object-fit: cover; }
+.career td.who { width: 52px; padding: 2px 0 2px 8px; }
+.career .crew { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 16px 12px; }
+.career .crew li { display: flex; flex-direction: column; line-height: 1.25; }
+.career .crew .face { width: 100%; margin-bottom: 7px; }
+.career .crew a:first-child:hover .face { box-shadow: 0 0 0 4px var(--hot); }
+.career .asked { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; } .career .asked .face { width: 84px; flex: none; } .career .asked h2 { margin: 0; }
+
 /* ── small posters ── */
 .career .poster { position: relative; display: flex; flex-direction: column; min-height: 210px; padding: 18px 20px; overflow: hidden; background: var(--a); color: var(--on-a); container-type: inline-size; text-decoration: none; transition: transform .25s var(--out); }
 .career a.poster::after { content: ""; position: absolute; inset: 0; border: 4px solid transparent; transition: border-color .12s; pointer-events: none; }
@@ -246,7 +261,8 @@
 .career .panel > section:first-child { border-top: 6px solid var(--hot); }
 .career .panel > section p:last-child { margin-bottom: 0; }
 .career .drivers { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 22px; }
-.career .drivers article { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; }
+.career .drivers .face { width: 92px; grid-row: 1 / 3; }
+.career .drivers article { display: grid; grid-template-columns: 92px 1fr; gap: 0 12px; align-items: center; }
 .career .drivers .place { font: 400 52px/1 var(--poster); min-width: 46px; color: var(--own); }
 .career .drivers .place small { font: inherit; font-size: 20px; color: inherit; }
 .career .drivers a { font-size: 17px; }
@@ -387,6 +403,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .career .enter .scene > .stripes { animation: career-sweep .55s var(--out) both; }
   .career .enter .drive { animation: career-drive .8s .08s var(--out) both; }
+  .career .enter .figure { animation: career-drive .6s .04s var(--out) both; }
   .career .enter .words { animation: career-words .45s var(--out) both; }
   .career .enter .scene > .map polygon { animation: career-lap 2s .15s linear both; }
   .career .enter .side .poster, .career .enter .content { animation: career-rise .5s .1s var(--out) both; }
@@ -411,8 +428,11 @@
 .career .do { display: flex; gap: 12px; margin-top: 18px; }
 .career .do .main { min-height: 50px; font-size: 18px; padding: 0 28px; }
 @media (max-width: 760px) { .career .season-map th, .career .season-map thead th:first-child { width: 124px; padding: 3px 8px; } .career .season-map th .link { font-size: 12.5px; } .career .season-map table { min-width: 1230px; } }
+@media (max-width: 1100px) { .career .stage.peopled .scene > .logo { display: none; } }
 /* a phone */
 @media (max-width: 760px) {
+  .career .peopled .drive { display: none; } .career .figure { height: 66%; right: -10px; }
+  .career .stage.peopled h1.huge { font-size: min(74px, calc(88cqw / (var(--n) * .47))); }
   .career .stage:has(.side) { flex-direction: column; } .career .side { width: 100%; } .career .side .poster { min-height: 210px; }
   .career .stage.big .scene { height: 430px; } .career .stage:has(.side) .scene { flex: none; }
   .career .scene > .logo { max-width: 92px; max-height: 48px; top: 12px; }
