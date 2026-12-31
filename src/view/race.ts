@@ -579,6 +579,7 @@ async function watch() {
   const spots = buildCameraSpots(track, trackWorld(track, solids));
   const effects = new Effects();
   stage.scene.add(effects.object);
+  if (rainy) (await import('./rainLook.ts')).thinNearSpray(effects.object);
   const paceCar = caution ? createSafetyCar(stage.scene, track, yellows ? 'Pace car' : undefined) : undefined;
   const field = new CarField(stage.scene, effects, track);
   // `camera=plain` is the engine's own glide, to compare the steady camera with.
