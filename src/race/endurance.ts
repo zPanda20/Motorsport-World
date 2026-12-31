@@ -18,7 +18,7 @@ import { gteCars, lmp1Cars } from './lmp1.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. */
-export const ENDURANCE_RULES = 2;
+export const ENDURANCE_RULES = 3;
 
 export type EnduranceEra = 'lmp900' | Stage;
 export type EndurancePlan = { era: EnduranceEra; layout: string; laps: number; cars: number; minutes: number;

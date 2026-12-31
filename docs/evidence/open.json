@@ -4,7 +4,7 @@
    "cls": "gp1",
    "era": "early-2000s",
    "track": "monza",
-   "best": 83.533,
+   "best": 83.733,
    "top": 372,
    "target": [
     80,
@@ -16,8 +16,8 @@
    "cls": "gp1",
    "era": "early-2000s",
    "track": "suzuka",
-   "best": 92.083,
-   "top": 346,
+   "best": 92.417,
+   "top": 345,
    "target": [
     90,
     98
@@ -28,8 +28,8 @@
    "cls": "gp1",
    "era": "early-2000s",
    "track": "monaco",
-   "best": 72.833,
-   "top": 296,
+   "best": 73.717,
+   "top": 295,
    "target": [
     72,
     75
@@ -40,7 +40,7 @@
    "cls": "gp1",
    "era": "early-2000s",
    "track": "interlagos",
-   "best": 72.767,
+   "best": 73.017,
    "top": 346,
    "target": null,
    "inside": null
@@ -73,7 +73,7 @@
    "cls": "r500",
    "era": "early-2000s",
    "track": "laguna-seca",
-   "best": 71.317,
+   "best": 71.55,
    "top": 284,
    "target": [
     68.5,
@@ -109,7 +109,7 @@
    "cls": "stock",
    "era": "early-2000s",
    "track": "watkins-glen-short",
-   "best": 71.45,
+   "best": 71.65,
    "top": 286,
    "target": [
     70.5,
@@ -127,17 +127,19 @@
    "laps": 18,
    "seed": 27,
    "cars": 22,
-   "finished": 22,
-   "minutes": 27,
-   "winner": "gp1-manor-44",
-   "margin": 10.08,
-   "bestLap": 82.717,
-   "leaders": 3,
-   "stops": 24,
+   "finished": 21,
+   "minutes": 27.1,
+   "winner": "gp1-phantom-talon-65",
+   "margin": 0.2,
+   "bestLap": 83.017,
+   "leaders": 2,
+   "stops": 28,
    "cautions": 0,
-   "retired": [],
-   "checksum": "161414ef9be049e5",
-   "seconds": 36.2
+   "retired": [
+    "crash"
+   ],
+   "checksum": "91d538e566daff16",
+   "seconds": 20.9
   },
   {
    "format": "open",
@@ -148,16 +150,16 @@
    "seed": 27,
    "cars": 22,
    "finished": 22,
-   "minutes": 26.8,
+   "minutes": 26.6,
    "winner": "gp1-manor-44",
-   "margin": 0.57,
-   "bestLap": 91.317,
+   "margin": 2.22,
+   "bestLap": 91.917,
    "leaders": 3,
-   "stops": 22,
+   "stops": 25,
    "cautions": 0,
    "retired": [],
-   "checksum": "d76c0e5dcc80827d",
-   "seconds": 38.7
+   "checksum": "afa41762bc336099",
+   "seconds": 22.4
   },
   {
    "format": "open",
@@ -168,16 +170,16 @@
    "seed": 27,
    "cars": 22,
    "finished": 22,
-   "minutes": 26.5,
+   "minutes": 26.8,
    "winner": "gp1-insurgent-motorsport-72",
-   "margin": 12.92,
-   "bestLap": 71.233,
-   "leaders": 1,
-   "stops": 51,
+   "margin": 1.57,
+   "bestLap": 71.867,
+   "leaders": 2,
+   "stops": 50,
    "cautions": 0,
    "retired": [],
-   "checksum": "3c2dbac2f48e786d",
-   "seconds": 32.1
+   "checksum": "ee2eb80e84377068",
+   "seconds": 17.7
   },
   {
    "format": "open",
@@ -190,14 +192,14 @@
    "finished": 24,
    "minutes": 28.1,
    "winner": "r500-team-3-2",
-   "margin": 0.2,
-   "bestLap": 37.783,
+   "margin": 2.23,
+   "bestLap": 37.867,
    "leaders": 5,
    "stops": 24,
    "cautions": 0,
    "retired": [],
-   "checksum": "ac47764628d0c07a",
-   "seconds": 34.3
+   "checksum": "29825f8ecd033796",
+   "seconds": 23.2
   },
   {
    "format": "open",
@@ -208,16 +210,16 @@
    "seed": 27,
    "cars": 24,
    "finished": 24,
-   "minutes": 25,
+   "minutes": 24.8,
    "winner": "r500-team-3-1",
-   "margin": 0.48,
+   "margin": 0.2,
    "bestLap": 22.55,
-   "leaders": 6,
+   "leaders": 7,
    "stops": 48,
    "cautions": 0,
    "retired": [],
-   "checksum": "e4358ca020ecbbc2",
-   "seconds": 31.6
+   "checksum": "0c4557a09cb4d998",
+   "seconds": 22.3
   },
   {
    "format": "open",
@@ -228,16 +230,16 @@
    "seed": 27,
    "cars": 24,
    "finished": 24,
-   "minutes": 25.9,
-   "winner": "r500-team-10-1",
-   "margin": 12.68,
-   "bestLap": 71.633,
-   "leaders": 3,
-   "stops": 32,
+   "minutes": 26.1,
+   "winner": "r500-team-1-2",
+   "margin": 1.02,
+   "bestLap": 71.9,
+   "leaders": 2,
+   "stops": 30,
    "cautions": 0,
    "retired": [],
-   "checksum": "d948ea38df34e2a1",
-   "seconds": 33.2
+   "checksum": "3119d27970dee206",
+   "seconds": 20.9
   },
   {
    "format": "open",
@@ -248,16 +250,16 @@
    "seed": 27,
    "cars": 24,
    "finished": 24,
-   "minutes": 20.2,
+   "minutes": 30.5,
    "winner": "raven-shadows-gen4-13",
-   "margin": 0.02,
-   "bestLap": 46.3,
-   "leaders": 15,
-   "stops": 0,
-   "cautions": 0,
+   "margin": 0.03,
+   "bestLap": 47.217,
+   "leaders": 10,
+   "stops": 44,
+   "cautions": 4,
    "retired": [],
-   "checksum": "08982896dfee19c4",
-   "seconds": 61.1
+   "checksum": "529614ce78574fba",
+   "seconds": 33.2
   },
   {
    "format": "open",
@@ -267,17 +269,19 @@
    "laps": 60,
    "seed": 27,
    "cars": 24,
-   "finished": 24,
-   "minutes": 24.4,
-   "winner": "nismo-gen4-32",
-   "margin": 0.33,
-   "bestLap": 14.983,
-   "leaders": 4,
-   "stops": 65,
-   "cautions": 2,
-   "retired": [],
-   "checksum": "b5209d716cb15c96",
-   "seconds": 19.7
+   "finished": 23,
+   "minutes": 21.3,
+   "winner": "raven-shadows-gen4-80",
+   "margin": 0.5,
+   "bestLap": 14.967,
+   "leaders": 3,
+   "stops": 46,
+   "cautions": 1,
+   "retired": [
+    "crash"
+   ],
+   "checksum": "b2f948db2c23755c",
+   "seconds": 12.3
   },
   {
    "format": "open",
@@ -287,19 +291,17 @@
    "laps": 20,
    "seed": 27,
    "cars": 24,
-   "finished": 23,
-   "minutes": 32,
-   "winner": "raven-shadows-gen4-80",
-   "margin": 0.5,
+   "finished": 24,
+   "minutes": 25.5,
+   "winner": "mugen-power-gen4-16",
+   "margin": 5.68,
    "bestLap": 71.417,
-   "leaders": 3,
-   "stops": 28,
-   "cautions": 2,
-   "retired": [
-    "crash"
-   ],
-   "checksum": "9a43d2048bc58e77",
-   "seconds": 42.4
+   "leaders": 2,
+   "stops": 24,
+   "cautions": 0,
+   "retired": [],
+   "checksum": "34b7717dc132fada",
+   "seconds": 23.3
   }
  ]
 }

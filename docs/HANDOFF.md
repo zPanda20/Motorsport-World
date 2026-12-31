@@ -11,6 +11,8 @@ Work on `claude/project-thread-sp2a94` from main at 9597694. The cautions are ap
 
 **Qualifying** sets the grid of every race the alpha runs in the engine, in five formats that change with the series and the year: see [QUALIFYING.md](QUALIFYING.md).
 
+**Driving styles, engine modes and fuel** for every class with a tank, with refuelling allowed or banned per race: see [STRATEGY.md](STRATEGY.md).
+
 **GT3 races** (career, background and `/?open=race&format=open&class=gt3&track=spa&laps=5`), with hip checks, and the late 2010s cars that arrive make by make between 2015 and 2019 (`&era=late-2010s` in a trial), four of them with a painted team: see [GT3.md](GT3.md).
 
 **Races run by the staff** and the stored racing lines: see [RACE-SPEED.md](RACE-SPEED.md). Run `npm run lines` after a change to a track or to a car's speed, grip or brakes.
