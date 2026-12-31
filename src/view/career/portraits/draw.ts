@@ -19,6 +19,13 @@ export type Look = {
   eyeShape?: string;
   feel?: string;
   build?: number;
+  /** 0 to 1: a finer jaw, nose and neck, fuller lips, gentler shade. */
+  soft?: number;
+  /** 0 to 1: longer lashes and thin, high brows. */
+  lash?: number;
+  /** 1 light, 2 for the cameras. */
+  makeup?: number;
+  earring?: 'stud' | 'hoop';
   fw?: number;
   jaw?: number;
   chin?: number;
@@ -198,15 +205,32 @@ function layers(o: Portrait) {
     const own = (L as Record<string, unknown>)[k];
     if (typeof own === 'number') g[k] = own;
   }
+  const so = f ? (L.soft ?? 0) : 0,
+    la = f ? (L.lash ?? 0) : 0,
+    mk = f ? (L.makeup ?? 0) : 0;
+  g.jaw *= 1 - 0.1 * so;
+  g.chin *= 1 - 0.15 * so;
+  g.nose *= 1 - 0.28 * so;
+  g.noseL *= 1 - 0.13 * so;
+  g.eye *= 1 + 0.15 * so + 0.05 * la;
+  g.lip = g.lip + (Math.max(g.lip, 1.25) * 1.08 - g.lip) * so;
+  g.brow *= 1 - 0.15 * so - 0.4 * la;
   const skin = Math.max(0, Math.min(6, L.skin));
-  const [D, S1, M, LT, HI, LIP] = SOFT(SKIN[skin]);
+  const [D, S1, M, LT, HI, LIP] = SOFT(SKIN[skin]),
+    plane = mixc(S1, M, 0.5 * so);
   let hc = HAIR[L.hair ?? 'black'];
   const grey = Math.max(0, Math.min(1, (age - g.greyAt) / 18));
   hc = hc.map((c, i) => mixc(c, HAIR.white[i], Math.pow(grey, 0.8)));
   const bc = hc.map((c, i) => mixc(c, HAIR.white[i], Math.min(1, grey * 1.3) * 0.7)),
     br = mixc(mixc(hc[1], hc[2], grey), HAIR.white[3], grey * (f ? 0.25 : 0.55));
   const tight = L.tight ?? skin < 3,
-    styles = tight ? (f ? ['curls', 'braids', 'bun', 'crop', 'bob', 'locs', 'pony'] : ['buzz', 'crop', 'curls', 'buzz', 'crop', 'locs', 'buzz']) : f ? ['long', 'bob', 'pony', 'bun', 'curls', 'crop'] : ['buzz', 'crop', 'side', 'slick', 'curls', 'quiff', 'crop'];
+    styles = tight
+      ? f
+        ? ['curls', 'braids', 'bun', 'crop', 'bob', 'locs', 'pony']
+        : ['buzz', 'crop', 'curls', 'buzz', 'crop', 'locs', 'buzz']
+      : f
+        ? ['long', 'bob', 'pony', 'bun', 'curls', 'crop']
+        : ['buzz', 'crop', 'side', 'slick', 'curls', 'quiff', 'crop'];
   let hs = L.style || styles[Math.floor(g.s2 * styles.length)];
   // Some change their hair once in their life; long hair is mostly for the young.
   if (!L.style && age >= change && (later < 0.45 || (['pony', 'curls', 'long', 'locs'].includes(hs) && later < 0.75)))
@@ -236,17 +260,22 @@ function layers(o: Portrait) {
         j = 1 + (g.jaw * H[2] - 1) * sm(1, 0, (y - 540) / 100);
       X += (X - (x < 250 ? 235 : 255)) * (j - 1) * t;
     }
+    if (so && x > 262) {
+      const k = bump(y, 452, 44) * sm(0, 1, (x - 262) / 70) * so;
+      X += 9 * k;
+      Y += 9 * k;
+    }
     const e = g.chin * H[3],
       far = Math.max(0, Math.min(1, (232 - x) / 40));
-    if (y > 300) Y = y + (Math.min(y, 540) - 300) * (e - 1) * 0.62 * sm(1, 0.3, (y - 540) / 90);
-    X -= far * (H[5] * (1 - 0.5 * old) * bump(y, 338, 34) + (f ? 1 : 6) * bump(y, 268, 16) + H[4] * bump(y, 486, 34) - (4 + 6 * mid) * bump(y, 402, 24) * (1 - teen));
+    if (y > 300) Y += (Math.min(y, 540) - 300) * (e - 1) * 0.62 * sm(1, 0.3, (y - 540) / 90);
+    X -= far * (H[5] * (1 - 0.5 * old) * bump(y, 338, 34) + (f ? 1 : 6) * bump(y, 268, 16) + H[4] * (1 - 0.8 * so) * bump(y, 486, 34) - (4 + 6 * mid) * bump(y, 402, 24) * (1 - teen));
     return [X, Y];
   };
   const N: Warp = (x, y) => {
     const b = Math.max(0, Math.min(1, (y - 262) / 110)),
       wd = g.nose * (NO[0] + (NO[1] - NO[0]) * b),
       l = g.noseL * NO[2];
-    let X = 222 + (x - 222) * wd + NO[3] * bump(y, 304, 24) * (x < 246 ? 1 : 0.4),
+    let X = 222 + (x - 222) * wd + NO[3] * (1 - 0.7 * so) * bump(y, 304, 24) * (x < 246 ? 1 : 0.4),
       Y = 262 + (y - 262) * (y > 262 ? l : 1);
     if (y > 325 && x < 232) Y += NO[4] * 0.9;
     return [X, Y];
@@ -324,7 +353,7 @@ function layers(o: Portrait) {
   const layer = (n: string) => out.push(`</g><g ${LAYER[n]}>`);
   out.push(STYLE + `<g ${LAYER.back}>`);
   // ------------------------------------------------ hair behind the head
-  const len = hs === 'long' ? 700 : hs === 'bob' ? 500 : 0;
+  const len = hs === 'long' ? 700 : hs === 'bob' || hs === 'fringe' ? 500 : 0;
   if (len) {
     const b = len === 700;
     P(`M180,250C200,90 470,70 496,260C${b ? '520,380 530,560 560,660C500,720 420,720 380,690' : '512,340 520,420 516,500C470,530 420,530 390,500'}L300,430L200,300Z`, hc[1]);
@@ -340,6 +369,80 @@ function layers(o: Portrait) {
         8,
         i % 2 ? hc[2] : hc[0],
       );
+  }
+  // hair that falls in waves: a mass behind the neck whose edge swings, with strands that swing along
+  const wave = (x: number, top: number, end: number, amp: number, shift = 0) => {
+    const q: Point[] = [];
+    for (let y = top; y <= end; y += 8) q.push([x + Math.sin((y + shift) / 34) * amp * 1.35 * Math.min(1, (y - top) / 90), y]);
+    return q;
+  };
+  const strand = (x: number, top: number, end: number, amp: number, shift: number, w: number, c: string) => line('M' + js(wave(x, top, end, amp, shift)), c, w);
+  const wavy = hs === 'waves' || hs === 'lob' || hs === 'halfup',
+    tip = hs === 'lob' ? 540 : 690;
+  if (wavy) {
+    P(
+      'M' +
+        js(wave(214, 250, tip - 60, 9, 20)) +
+        'L' +
+        js([
+          [270, tip - 14],
+          [360, tip + 6],
+          [470, tip + 8],
+        ]) +
+        'L' +
+        js(wave(504, 330, tip - 10, 13).reverse()) +
+        'L470,250L300,150Z',
+      hc[0],
+    );
+    for (let i = 0; i < 6; i++) strand(236 + i * 16, 420, tip - 40 + i * 4, 8, 20 + i * 9, 6, hc[i % 2 ? 1 : 2]);
+  }
+  if (hs === 'curly') {
+    const q: Point[] = [];
+    const ring: Point[] = [
+      [196, 330],
+      [186, 420],
+      [214, 500],
+      [290, 530],
+      [380, 566],
+      [470, 560],
+      [540, 500],
+      [566, 410],
+      [552, 310],
+      [520, 220],
+      [470, 150],
+    ];
+    for (let i = 1; i < ring.length; i++)
+      for (let j = 0; j < 12; j++) {
+        const t = j / 12,
+          a = ring[i - 1],
+          b = ring[i],
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          k = Math.abs(Math.sin(t * Math.PI * 2)) * 13;
+        q.push([a[0] + (b[0] - a[0]) * t - ((b[1] - a[1]) / l) * k, a[1] + (b[1] - a[1]) * t + ((b[0] - a[0]) / l) * k]);
+      }
+    P('M' + js(q) + 'L300,150Z', hc[1]);
+    for (const [x, y, c] of [
+      [486, 250, 2],
+      [520, 300, 3],
+      [478, 330, 2],
+      [528, 370, 2],
+      [486, 410, 3],
+      [532, 440, 2],
+      [490, 480, 2],
+      [440, 520, 3],
+      [450, 440, 2],
+      [400, 530, 2],
+    ])
+      line(`M${x - 15},${y + 8}C${x - 18},${y - 18} ${x + 16},${y - 20} ${x + 16},${y + 3}C${x + 13},${y + 16} ${x},${y + 13} ${x + 1},${y}`, hc[c], 7);
+  }
+  if (hs === 'highpony') {
+    const q = (k: number): Curve => [
+      [418 - k * 4, 92 + k * 5],
+      [560 - k * 3, 6 + k * 16],
+      [640 - k * 13, 250 + k * 6],
+      [560 - k * 11 + (k % 3) * 8, 520 + (k % 4) * 20],
+    ];
+    for (let i = 0; i < 10; i++) lock(q(i), 9, 23 - i, hc[[1, 2, 1, 3, 2, 0, 1, 3, 2, 1][i]]);
   }
   if (hs === 'pony') {
     for (let i = 0; i < 9; i++)
@@ -388,11 +491,12 @@ function layers(o: Portrait) {
     c1d = dk ? '#121216' : mixc(c1, '#000000', 0.32),
     c1l = dk ? mixc(c1, '#8899aa', 0.28) : mixc(c1, '#ffffff', 0.22),
     c3 = T.trim,
-    wd = (f ? 0.9 : 1) * (L.build || 1);
+    wd = (f ? 0.9 - 0.06 * so : 1) * (L.build || 1);
   {
     const e = (g.chin * H[3] - 1) * 120;
-    raw(`M236,470L226,690L440,720L${(320 + 128 * g.fw).toFixed(1)},380Z`, S1);
-    raw(`M236,${505 + e}C300,${540 + e} 400,${480 + e} 446,384L446,${470 + e * 0.6}C400,${560 + e} 310,${600 + e} 232,${580 + e}Z`, D);
+    const n = 26 * so;
+    raw(`M${236 + n},470L${226 + n},690L440,720L${(320 + 128 * g.fw - n).toFixed(1)},380Z`, S1);
+    raw(`M${236 + n},${505 + e}C300,${540 + e} 400,${480 + e} ${446 - n},384L${446 - n},${470 + e * 0.6}C400,${560 + e} 310,${600 + e} ${232 + n},${580 + e}Z`, mixc(D, S1, 0.4 * so));
   }
   const Sx: Warp = (x, y) => [300 + (x - 300) * wd, y],
     J = (d: string, c: string, x?: string) => raw(tr(d, Sx), c, x);
@@ -445,7 +549,7 @@ function layers(o: Portrait) {
   // light and shade in planes; older faces get more of them
   P('M204,196C238,180 300,178 334,184C338,206 342,222 352,238C322,226 280,232 250,244C232,238 214,240 196,248C194,230 196,212 204,196Z', LT);
 
-  P('M392,250C420,300 414,360 384,396C350,434 300,470 258,518C290,520 310,502 320,494C360,470 410,440 440,396L470,380L476,260L430,190Z', S1);
+  P('M392,250C420,300 414,360 384,396C350,434 300,470 258,518C290,520 310,502 320,494C360,470 410,440 440,396L470,380L476,260L430,190Z', plane);
   const soft = mixc(M, S1, EY === EYES.deep ? 0.75 : 0.16 + 0.7 * Math.max(old, teen > 0.3 ? 0 : f ? 0.15 : 0.45));
   P('M244,266C286,254 340,262 368,290C352,316 330,332 296,332C266,328 246,306 244,266Z', soft);
   P('M173,276C188,264 206,262 218,268C222,292 216,318 204,330C190,332 178,326 172,302Z', soft);
@@ -460,33 +564,38 @@ function layers(o: Portrait) {
     line('M366,296L388,288M368,304L390,306', S1, 3.5, op);
     if (old > 0.6) P('M330,370C350,390 352,420 330,450C322,430 320,400 330,370Z', S1, 'opacity=".6"');
   }
-  if (age >= 28 && age < 45) {
+  if (age >= 28 + 9 * so && age < 45) {
     line('M268,334Q290,344 318,334', S1, 3.2, 'opacity=".7"');
     line('M272,392C284,404 289,416 287,428', S1, 3.4, `opacity="${(0.3 + 0.35 * mid).toFixed(2)}"`);
     if (age > 31) line('M244,262L241,278', S1, 3.4, 'opacity=".7"');
   }
   if (!f && g.clef > 0.72) line('M224,486L226,502', S1, 5);
+  if (mk) {
+    P('M276,352C304,336 352,322 386,318C384,350 344,378 306,384C288,378 276,366 276,352Z', mixc(LIP, '#e0486a', 0.4), `opacity="${mk > 1 ? 0.34 : 0.2}"`);
+    P('M172,346C182,342 192,346 194,352C190,362 184,370 178,372C172,364 170,354 172,346Z', mixc(LIP, '#e0486a', 0.4), `opacity="${mk > 1 ? 0.34 : 0.2}"`);
+  }
   // nose
   const PN = (d: string, c: string) => raw(tr(d, N, W), c);
   PN('M222,250C236,246 246,250 252,262C248,300 256,330 270,348C282,366 274,386 252,390L196,392C184,386 180,374 188,362C202,338 214,300 222,250Z', M);
   PN('M224,254C234,250 240,254 240,264C236,300 234,326 226,346C216,356 204,352 202,344C212,316 220,290 224,254Z', LT);
   PN('M216,334C224,330 230,336 226,346C220,356 206,356 204,348Z', HI);
-  PN('M252,262C248,300 256,330 270,348C282,366 274,386 252,390C256,374 248,362 240,356C246,330 242,296 252,262Z', S1);
-  PN('M192,382C206,376 232,377 250,389L196,393Z', D);
+  PN('M252,262C248,300 256,330 270,348C282,366 274,386 252,390C256,374 248,362 240,356C246,330 242,296 252,262Z', plane);
+  PN('M192,382C206,376 232,377 250,389L196,393Z', so ? mixc(S1, D, 0.25) : D);
   // mouth
   const lp = g.lip,
     m = 434 + g.mouthY,
     smile = ({ calm: 0, smile: 9, grin: 12, stern: -6, smirk: 3, proud: 1 } as Record<string, number>)[feel] ?? 0,
     rs = feel === 'smirk' ? 11 : smile,
     wide = smile > 6 ? 9 : smile < 0 ? -3 : 0,
-    xl = 187 - wide * 0.5,
-    xr = 270 + wide * 1.3 + (kl - 0.5) * 10,
+    xl = 187 - wide * 0.5 + 4 * so,
+    xr = 270 - 10 * so + wide * 1.3 + (kl - 0.5) * 10,
     yl = m - 1 - smile * 0.8,
     yr = m + 1 - rs,
     Y = (v: number) => (m + v * lp).toFixed(1),
-    lipD = mixc(LIP, D, 0.35);
-  const up = f ? mixc(LIP, '#a01c30', 0.25) : lipD,
-    lo = f ? mixc(LIP, '#c62a3f', 0.3) : mixc(LIP, M, 0.35),
+    lipD = mixc(LIP, D, 0.35),
+    stick = ['#c03a50', '#a81f3c', '#b4475a', '#93263f'][Math.floor(g.s3 * 4)];
+  const up = mk ? mixc(mixc(LIP, D, 0.12), stick, mk > 1 ? 0.75 : 0.35) : f ? mixc(LIP, '#a01c30', 0.25) : lipD,
+    lo = mk ? mixc(mixc(LIP, '#ffffff', 0.1), stick, mk > 1 ? 0.65 : 0.25) : f ? mixc(LIP, '#c62a3f', 0.3) : mixc(LIP, M, 0.35),
     op = feel === 'grin';
   const mid2 = m + 3 + Math.max(0, smile) * 0.35;
   P(`M${xl},${yl}C197,${Y(-10)} 206,${Y(-12)} 213,${Y(-8)}C224,${Y(-13)} 246,${Y(-8)} ${xr},${yr}C258,${mid2} 206,${mid2} ${xl},${yl}Z`, up);
@@ -501,11 +610,12 @@ function layers(o: Portrait) {
   if (rs > 6) {
     if (teen < 0.7) line(`M268,390C286,402 ${xr + 20},${yr - 18} ${xr + 17},${yr + 2}`, S1, 3.6, 'opacity=".75"');
   }
+  if (so && !op) line(`M208,${Y(10)}Q222,${Y(13)} 238,${Y(9)}`, mixc(lo, '#ffffff', 0.4), 4, 'opacity=".8"');
   P(`M204,${Y(op ? 30 : 22)}C218,${Y(op ? 35 : 27)} 236,${Y(op ? 34 : 26)} 246,${Y(op ? 28 : 20)}L242,${Y(op ? 35 : 27)}C230,${Y(op ? 39 : 31)} 214,${Y(op ? 39 : 31)} 204,${Y(op ? 30 : 22)}Z`, S1);
   {
     const PL = (d: string, w: number) => out.push(`<path d="${tr(d, N, W)}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`);
-    PL('M196,388C186,384 182,374 188,362C192,354 196,346 199,337', 3.6);
-    PL('M250,389C270,388 278,376 271,358', 4);
+    PL(so ? 'M196,388C187,384 183,375 188,364' : 'M196,388C186,384 182,374 188,362C192,354 196,346 199,337', 3.6 - so);
+    PL(so ? 'M250,389C266,388 273,378 269,366' : 'M250,389C270,388 278,376 271,358', 4 - so);
   }
   // eyes
   const iris = L.iris ?? '#3a1b0c';
@@ -519,13 +629,34 @@ function layers(o: Portrait) {
       d = `M${q(cx - w, cy + 2 + tl)}Q${q(cx - w * 0.2, cy - h * 1.55)} ${q(cx + w, cy + 3 - tl)}Q${q(cx, cy + h * 1.3)} ${q(cx - w, cy + 2 + tl)}Z`,
       id = `e${o.id}-${age}-${T.id}-${cx}`.replace(/[^\w-]/g, ''),
       [a, b] = W(ix, cy - 1);
+    if (mk) {
+      const shadow = mk > 1 ? mixc(D, ['#7a3a52', '#6a4a2c', '#4a4a66'][Math.floor(g.s4 * 3)], 0.6) : mixc(S1, LIP, 0.5);
+      raw(`M${q(cx - w, cy + 2 + tl)}Q${q(cx - w * 0.2, cy - h * 2.5)} ${q(cx + w + 11, cy - 5 - tl)}Q${q(cx + w * 0.3, cy)} ${q(cx - w, cy + 2 + tl)}Z`, shadow, `opacity="${mk > 1 ? 0.75 : 0.5}"`);
+    }
     raw(d, mixc('#f3ebe0', M, 0.14));
     out.push(
       `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><circle cx="${a}" cy="${b}" r="${11.8 * g.eye}" fill="${iris}"/><circle cx="${a}" cy="${b}" r="${5.6 * g.eye}" fill="#0a0605"/></g><circle cx="${a + 4}" cy="${b - 4}" r="2.8" fill="#fff"/>`,
     );
     out.push(
-      `<path d="M${q(cx - w - 2, cy + 3 + tl)}Q${q(cx - w * 0.2, cy - h * 1.65)} ${q(cx + w + (f ? 12 : 7), cy + (f ? -1 : 6) - tl * 1.4)}" fill="none" stroke="${D}" stroke-width="${f ? 7 : 5.5}" stroke-linecap="round"/>`,
+      `<path d="M${q(cx - w - 2, cy + 3 + tl)}Q${q(cx - w * 0.2, cy - h * 1.65)} ${q(cx + w + (f ? 12 : 7), cy + (f ? -1 : 6) - tl * 1.4)}" fill="none" stroke="${la ? mixc(D, INK, 0.7) : D}" stroke-width="${f ? 7 + la + mk * 0.6 : 5.5}" stroke-linecap="round"/>`,
     );
+    if (la) {
+      const far = cx < 250,
+        dark = mixc(D, INK, 0.8),
+        [px, py] = [cx + w + 6, cy + 1 - tl];
+      // the outer lashes, swept up and back; on the far eye they show past the edge of the face
+      for (const [dx, dy, ex, ey] of far
+        ? [[-w * 2.05, -4, -6, -9]]
+        : [
+            [0, 0, 15, -11],
+            [-7, -5, 12, -14],
+            [-16, -9, 8, -14],
+          ])
+        raw(
+          `M${q(px + dx - 3, py + dy + 3)}Q${q(px + dx + ex * 0.5, py + dy + ey * 0.2)} ${q(px + dx + ex, py + dy + ey)}Q${q(px + dx + ex * 0.3, py + dy + ey * 0.7)} ${q(px + dx - 4, py + dy - 3)}Z`,
+          dark,
+        );
+    }
   };
   const eh = (13 + g.lid * 2.5 - old * 2.5) * g.eye * (0.9 + 0.1 * g.open) * EY[1] * (smile > 6 ? 0.84 : feel === 'proud' ? 0.86 : 1);
   const ey = (kd - 0.5) * 12,
@@ -539,7 +670,7 @@ function layers(o: Portrait) {
   if (EY[3] && g.lid > 0.25) line(`M${270 + ex},${290 + ey - (EY[1] - 1) * 10}Q${290 + ex},${271 + ey - (EY[1] - 1) * 16} ${330 + ex},${293 + ey}`, S1, 3.2);
   // ear
   const E: Warp = (x, y) => [456 + (x - 456) * g.ear, 320 + (y - 320) * g.ear];
-  const hideEar = ['long', 'bob'].includes(hs);
+  const hideEar = ['long', 'bob', 'waves', 'lob', 'fringe', 'curly'].includes(hs);
   if (!hideEar) {
     const PE = (d: string, c: string) => raw(tr(d, E, W), c);
     PE('M438,300C436,268 458,256 468,272C476,292 472,340 462,372C448,382 440,360 440,340Z', M);
@@ -591,13 +722,18 @@ function layers(o: Portrait) {
       if (i === 2) p[1] += pk;
     });
   }
-  const side: Point[] = [
-      [432, 320],
-      [430, 362],
-    ],
+  const side: Point[] = so
+      ? [
+          [430, 306],
+          [440, 326],
+        ]
+      : [
+          [432, 320],
+          [430, 362],
+        ],
     inner = hl.concat(side).reverse();
   const cap = (v: number, bump: number, ja: number, st: number, col: string) =>
-    P('M' + js(dome(v, 188, 392, bump)) + 'L474,372L468,268C452,258 440,272 438,300L442,362L' + jag(inner, ja, st) + 'Z', col);
+    P('M' + js(dome(v, 188, 392, bump)) + 'L474,372L468,268C452,258 440,272 438,300L' + (so ? '441,328L' : '442,362L') + jag(inner, ja, st) + 'Z', col);
   const hi = (v: number, top: Point[], col: string) => P('M' + js(dome(v, 212, 385)) + 'L466,268C456,258 446,264 441,282L' + jag(top, tight ? 5 : 0, 10) + 'Z', col);
   const topc: Point[] = [
     [441, 282],
@@ -630,10 +766,10 @@ function layers(o: Portrait) {
           hc[[2, 3, 1, 2, 3, 2, 1, 2, 1][i]],
         );
     P('M' + js(dome(v, 318, 392)) + 'L470,372C478,320 476,250 440,150Z', hc[0], 'opacity=".6"');
-  } else if (hs === 'curls') {
-    const fro = tight,
+  } else if (hs === 'curls' || hs === 'curly') {
+    const fro = tight && hs === 'curls',
       v = fro ? 1.38 : 1.2;
-    if (fro) P('M' + js(dome(v, 176, 404, 13, 72)) + 'L468,300C452,258 440,272 438,300L442,350L' + jag(inner, 5, 11) + 'Z', hc[1]);
+    if (fro) P('M' + js(dome(v, 176, 404, 13, 72)) + 'L468,300C452,258 440,272 438,300L' + (so ? '441,328L' : '442,350L') + jag(inner, 5, 11) + 'Z', hc[1]);
     else cap(v, 13, 8, 18, hc[1]);
     const c: [number, number, number][] = [
       [230, 150, 30],
@@ -735,6 +871,178 @@ function layers(o: Portrait) {
         8,
         hc[[3, 1, 3, 1][i]],
       );
+  } else if (wavy) {
+    const half = hs === 'halfup',
+      e = tip - 20;
+    // the near side falls from the parting past the ear, in front of the shoulder
+    P(
+      'M' +
+        js(dome(1.13, 186, 372)) +
+        'L' +
+        js(wave(506, 270, e, 14)) +
+        'L' +
+        js([
+          [470, e + 26],
+          [430, e + 14],
+        ]) +
+        'L' +
+        js(wave(half ? 452 : 424, half ? 330 : 300, e, 13, -14).reverse()) +
+        (half ? 'L446,268' : '') +
+        'C408,262 384,226 344,188C300,172 226,176 182,208Z',
+      hc[1],
+    );
+    for (let i = 0; i < 7; i++) strand((half ? 462 : 438) + i * (half ? 7 : 11), 300 + i * 4, e + 8 - Math.abs(i - 3) * 5, 13, -10 + i * 3, 8, hc[[3, 2, 1, 3, 2, 0, 2][i]]);
+    for (let i = 0; i < 9; i++) {
+      const t = i / 8;
+      lock([[318 + t * 44, 104 + t * 16], [392 + t * 40, 140 + t * 20], [430 + t * 46, 220], half ? [470 + t * 14, 214 + t * 30] : [440 + t * 64, 340]], 3, 9, hc[[2, 3, 2, 0, 3, 2, 2, 3, 2][i]]);
+    }
+    for (let i = 0; i < 6; i++)
+      lock(
+        [
+          [322 - i * 4, 104 + i * 5],
+          [262 - i * 8, 108 + i * 9],
+          [206 - i * 2, 140 + i * 9],
+          [180 + i * 3, 212 - i * 2],
+        ],
+        3,
+        10,
+        hc[[2, 3, 2, 1, 3, 2][i]],
+      );
+    if (half)
+      for (let i = 0; i < 4; i++)
+        lock(
+          [
+            [462, 200 + i * 6],
+            [500, 190 + i * 8],
+            [524 - i * 6, 260],
+            [512 - i * 10, 350 + i * 14],
+          ],
+          6,
+          11,
+          hc[[2, 3, 1, 2][i]],
+        );
+  } else if (hs === 'fringe') {
+    P('M' + js(dome(1.08, 184, 372)) + 'C520,360 520,430 506,496C470,516 430,506 404,472C420,440 430,390 424,330L410,262C340,250 240,250 180,262C170,240 170,220 176,200Z', hc[1]);
+    for (let i = 0; i < 12; i++)
+      lock(
+        [
+          [316 + i * 7, 104 + i * 3],
+          [262 + i * 12, 126],
+          [206 + i * 17, 180],
+          [184 + i * 20, 268 - Math.sin((i / 11) * 3.1) * 8],
+        ],
+        3,
+        13,
+        hc[[2, 1, 2, 3, 2, 1, 3, 2, 2, 1, 2, 3][i]],
+      );
+    for (let i = 0; i < 8; i++)
+      lock(
+        [
+          [372 + i * 8, 116 + i * 6],
+          [430 + i * 5, 180 + i * 4],
+          [440 + i * 9, 320],
+          [420 + i * 11, 484 + Math.sin(i / 2.4) * 12],
+        ],
+        3,
+        9,
+        hc[[2, 3, 2, 1, 3, 2, 0, 2][i]],
+      );
+  } else if (hs === 'pixie') {
+    cap(1.09, 0, 0, 40, hc[1]);
+    for (let i = 0; i < 11; i++) {
+      const t = i / 10;
+      lock(
+        [
+          [430 - t * 40, 120 + t * 10],
+          [360 - t * 40, 66 + t * 24],
+          [250 - t * 20, 96 + t * 20],
+          [174 + t * 60, 226 - t * 34],
+        ],
+        4,
+        12,
+        hc[[1, 2, 3, 2, 1, 2, 3, 2, 0, 2, 3][i]],
+      );
+    }
+    for (let i = 0; i < 8; i++)
+      lock(
+        [
+          [400 + i * 8, 108 + i * 12],
+          [440 + i * 4, 160 + i * 10],
+          [452 + i * 3, 220 + i * 6],
+          [432 + i * 7, 292 + i * 10],
+        ],
+        3,
+        10,
+        hc[[2, 3, 2, 1, 2, 3, 2, 1][i]],
+      );
+  } else if (hs === 'highpony' || hs === 'sidebraid') {
+    const tied = hs === 'highpony';
+    cap(1.03, 0, 0, 40, hc[1]);
+    for (let i = 0; i < 11; i++) {
+      const t = i / 10;
+      lock(
+        [[186 + t * 220, 200 - 22 * Math.sin(t * 2.2) + t * t * 70], [230 + t * 170, 126 + t * 60], [330 + t * 90, 96 + t * 90], tied ? [424, 100 + t * 14] : [474 - t * 6, 250 + t * 90]],
+        3,
+        9,
+        hc[i % 3 === 1 ? 3 : 2],
+      );
+    }
+    if (tied) P('M402,82C416,70 440,84 446,104C440,122 418,124 404,112Z', T.trim);
+    // a loose strand beside the face
+    lock(
+      [
+        [372, 226],
+        [398, 268],
+        [414, 330],
+        [396, 392],
+      ],
+      2,
+      5,
+      hc[2],
+    );
+    if (!tied) {
+      for (let i = 0; i < 8; i++) {
+        const y = 372 + i * 40,
+          x = 468 - i * 9,
+          w = i ? 27 - i * 1.6 : 15;
+        lock(
+          [
+            [x + w, y - 26],
+            [x + w * 0.9, y + 4],
+            [x + 6, y + 22],
+            [x - w * 0.5, y + 34],
+          ],
+          9,
+          14 - i * 0.7,
+          hc[i % 2 ? 2 : 1],
+        );
+        lock(
+          [
+            [x - w, y - 22],
+            [x - w * 0.9, y + 8],
+            [x - 4, y + 26],
+            [x + w * 0.5, y + 38],
+          ],
+          9,
+          14 - i * 0.7,
+          hc[i % 2 ? 3 : 2],
+        );
+      }
+      const [x, y] = [396, 690];
+      P(`M${x - 12},${y - 8}L${x + 14},${y - 4}L${x + 12},${y + 10}L${x - 14},${y + 6}Z`, T.trim);
+      for (let i = 0; i < 4; i++)
+        lock(
+          [
+            [x - 6 + i * 4, y + 6],
+            [x - 10 + i * 6, y + 24],
+            [x - 8 + i * 6, y + 40],
+            [x - 4 + i * 3, y + 58 - i * 4],
+          ],
+          4,
+          6,
+          hc[i % 2 ? 1 : 2],
+        );
+    }
   } else if (hs === 'pony' || hs === 'bun' || hs === 'braids' || hs === 'locs') {
     cap(1.02, 0, 0, 40, hc[1]);
     const n = hs === 'braids' ? 8 : 10;
@@ -770,16 +1078,16 @@ function layers(o: Portrait) {
   }
   layer('brow');
   const bw = g.brow,
-    ar = (kb - 0.3) * 13 + (feel === 'proud' ? 5 : 0),
-    bi = ey + g.browA * 0.4 + (feel === 'stern' ? 9 : smile > 6 ? -3 : 0),
-    bt = ey + (kg - 0.5) * 12 - (feel === 'stern' ? 5 : 0),
+    ar = (kb - 0.3) * 13 * (1 - 0.4 * la) + 7 * la + (feel === 'proud' ? 5 : 0),
+    bi = ey - 5 * la + g.browA * 0.4 * (1 - 0.5 * la) + (feel === 'stern' ? 9 - 4 * la : smile > 6 ? -3 : 0),
+    bt = ey - 7 * la + (kg - 0.5) * 12 * (1 - 0.4 * la) - (feel === 'stern' ? 5 : 0),
     rz = feel === 'smirk' ? -9 : 0;
   P(
-    `M246,${276 + bi}C264,${264 + bi * 0.6 - ar * 0.4} 300,${257 - ar + ey + rz} 326,${260 - ar + ey + rz}C348,${265 - ar * 0.6 + ey + rz} 364,${277 + bt} 380,${291 + bt}C352,${278 + bt * 0.7 + bw} 326,${270 + 6 * bw - ar + ey + rz} 296,${267 + 10 * bw - ar * 0.8 + ey + rz}C274,${269 + 10 * bw + bi * 0.6 - ar * 0.3} 260,${274 + 10 * bw + bi} 250,${278 + 9 * bw + bi}Z`,
+    `M246,${276 + bi}C264,${264 + bi * 0.6 - ar * 0.4} 300,${257 - ar + ey + rz} 326,${260 - ar + ey + rz}C348,${265 - ar * 0.6 + ey + rz} 364,${277 + bt} 380,${291 + bt}C352,${278 + bt * 0.7 + bw} 326,${270 + 6 * bw - ar + ey + rz - 3 * la} 296,${267 + 10 * bw - 4 * la - ar * 0.8 + ey + rz}C274,${269 + 10 * bw - 4 * la + bi * 0.6 - ar * 0.3} 260,${274 + 10 * bw - 3 * la + bi} 250,${278 + 9 * bw + bi}Z`,
     br,
   );
   P(
-    `M214,${276 + bi}C202,${264 + bi * 0.5 - ar * 0.4} 184,${262 - ar * 0.8 + ey} 170,${276 + bt * 0.6}C182,${272 + 4 * bw - ar * 0.6 + ey} 196,${274 + 8 * bw + bi * 0.4} 210,${278 + 10 * bw + bi}Z`,
+    `M214,${276 + bi}C202,${264 + bi * 0.5 - ar * 0.4} 184,${262 - ar * 0.8 + ey} 170,${276 + bt * 0.6}C182,${272 + 4 * bw - ar * 0.6 + ey} 196,${274 + 8 * bw - 4 * la + bi * 0.4} 210,${278 + 10 * bw - 3 * la + bi}Z`,
     br,
   );
   if (old > 0.75 && !f) {
@@ -977,6 +1285,12 @@ function layers(o: Portrait) {
       );
   }
   layer('front');
+  if (L.earring && !hideEar) {
+    const [a, b] = W(456, 366);
+    if (L.earring === 'hoop')
+      out.push(`<circle cx="${a}" cy="${b + 16}" r="17" fill="none" stroke="${INK}" stroke-width="11"/><circle cx="${a}" cy="${b + 16}" r="17" fill="none" stroke="#e2b64a" stroke-width="6"/>`);
+    else out.push(`<circle cx="${a}" cy="${b - 2}" r="7" fill="#f4f1e8" stroke="${INK}" stroke-width="3.5"/>`);
+  }
   if (o.headset) {
     const v = hs === 'curls' ? ((L.tight ?? skin < 3) ? 1.36 : 1.18) : 1.09;
     out.push(
