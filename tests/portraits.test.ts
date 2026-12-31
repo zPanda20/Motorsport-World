@@ -62,5 +62,7 @@ test('women have the mix of faces Luke chose, and nobody under 18 wears makeup',
   assert.ok(share({ soft: 0 }, 25) < 0.15, 'only a few faces stay as they were');
   assert.ok(share({ makeup: 2 }, 25) > 0.03 && share({ makeup: 2 }, 25) < 0.22, 'a few have full makeup');
   assert.ok(share({ makeup: 0 }, 25) > 0.45 && share({ makeup: 0 }, 25) < 0.75);
-  assert.equal(share({ makeup: 0 }, 17), 1);
+  assert.equal(share({ makeup: 0, liner: 0 }, 17), 1);
+  const line = 1 - share({ liner: 0 }, 25), wing = share({ liner: 2 }, 25);
+  assert.ok(line > 0.3 && line < 0.65 && wing > 0.1 && wing < line, `eyeliner on ${line}, winged on ${wing}`);
 });
