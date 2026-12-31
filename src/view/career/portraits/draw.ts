@@ -25,6 +25,8 @@ export type Look = {
   lash?: number;
   /** 1 light, 2 for the cameras. */
   makeup?: number;
+  /** 1 eyeliner, 2 winged. */
+  liner?: number;
   earring?: 'stud' | 'hoop';
   fw?: number;
   jaw?: number;
@@ -208,11 +210,13 @@ function layers(o: Portrait) {
   // How soft a woman's face is, her lashes and her makeup: mostly B, C and D of the sheet Luke chose from, a few E, and a
   // few faces as before (A). They have random numbers of their own, so everything else about her stays.
   const rf = rngOf(o.id + '/soft'),
-    [kv, ks, kj, kh2] = [rf(), rf(), rf(), rf()],
+    [kv, ks, kj, kh2, ke2] = [rf(), rf(), rf(), rf(), rf()],
     kind = kv < 0.07 ? 0 : kv < 0.33 ? 1 : kv < 0.61 ? 2 : kv < 0.88 ? 3 : 4;
   const so = f ? (L.soft ?? (kind ? 0.75 + 0.25 * ks : 0)) : 0,
     la = f ? (L.lash ?? (kind > 1 ? 1 : 0)) : 0,
     mk = f ? (L.makeup ?? (age < 18 ? 0 : Math.max(0, kind - 2))) : 0,
+    // eyeliner: on most who wear makeup, more often winged on those with full makeup, and on some who wear nothing else
+    ln = f ? (L.liner ?? (age < 18 || !kind ? 0 : kind < 3 ? (ke2 < 0.22 ? 1 : ke2 < 0.32 ? 2 : 0) : ke2 < (kind > 3 ? 0.65 : 0.4) ? 2 : ke2 < 0.8 ? 1 : 0)) : 0,
     ring = f ? (L.earring ?? (kj < 0.22 ? 'stud' : kj < 0.22 + 0.06 * kind ? 'hoop' : undefined)) : undefined;
   g.jaw *= 1 - 0.1 * so;
   g.chin *= 1 - 0.15 * so;
@@ -635,18 +639,33 @@ function layers(o: Portrait) {
       d = `M${q(cx - w, cy + 2 + tl)}Q${q(cx - w * 0.2, cy - h * 1.55)} ${q(cx + w, cy + 3 - tl)}Q${q(cx, cy + h * 1.3)} ${q(cx - w, cy + 2 + tl)}Z`,
       id = `e${o.id}-${age}-${T.id}-${cx}`.replace(/[^\w-]/g, ''),
       [a, b] = W(ix, cy - 1);
+    // on dark skin a line needs a lighter lid behind it, or nobody sees it
+    if (ln && skin < 3 && cx > 250) raw(`M${q(cx - w, cy + 2 + tl)}Q${q(cx - w * 0.1, cy - h * 3)} ${q(cx + w + 34, cy - 22 - tl)}Q${q(cx + w + 24, cy + 2)} ${q(cx + w, cy + 10 - tl)}Z`, mixc(LT, '#c98a5a', 0.45), 'opacity=".8"');
     if (mk) {
       const shadow = mk > 1 ? mixc(D, ['#7a3a52', '#6a4a2c', '#4a4a66'][Math.floor(g.s4 * 3)], 0.6) : mixc(S1, LIP, 0.5);
-      raw(`M${q(cx - w, cy + 2 + tl)}Q${q(cx - w * 0.2, cy - h * 2.5)} ${q(cx + w + 11, cy - 5 - tl)}Q${q(cx + w * 0.3, cy)} ${q(cx - w, cy + 2 + tl)}Z`, shadow, `opacity="${mk > 1 ? 0.75 : 0.5}"`);
+      raw(`M${q(cx - w, cy + 2 + tl)}Q${q(cx - w * 0.2, cy - h * 2.5)} ${q(cx + w + 11, cy - 5 - tl)}Q${q(cx + w * 0.3, cy)} ${q(cx - w, cy + 2 + tl)}Z`, shadow, `opacity="${(mk > 1 ? 0.75 : 0.5) * (ln && skin < 3 ? 0.4 : 1)}"`);
     }
     raw(d, mixc('#f3ebe0', M, 0.14));
     out.push(
       `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><circle cx="${a}" cy="${b}" r="${11.8 * g.eye}" fill="${iris}"/><circle cx="${a}" cy="${b}" r="${5.6 * g.eye}" fill="#0a0605"/></g><circle cx="${a + 4}" cy="${b - 4}" r="2.8" fill="#fff"/>`,
     );
     out.push(
-      `<path d="M${q(cx - w - 2, cy + 3 + tl)}Q${q(cx - w * 0.2, cy - h * 1.65)} ${q(cx + w + (f ? 12 : 7), cy + (f ? -1 : 6) - tl * 1.4)}" fill="none" stroke="${la ? mixc(D, INK, 0.7) : D}" stroke-width="${f ? 7 + la + mk * 0.6 : 5.5}" stroke-linecap="round"/>`,
+      `<path d="M${q(cx - w - 2, cy + 3 + tl)}Q${q(cx - w * 0.2, cy - h * 1.65)} ${ln && cx > 250 ? q(cx + w - 1, cy + 1 - tl) : q(cx + w + (f ? 12 : 7), cy + (f ? -1 : 6) - tl * 1.4)}" fill="none" stroke="${ln ? INK : la ? mixc(D, INK, 0.7) : D}" stroke-width="${f ? 7 + la + mk * 0.6 : 5.5}" stroke-linecap="round"/>`,
     );
-    if (la) {
+    if (ln) {
+      const far = cx < 250,
+        c = INK,
+        e = cx + w,
+        u = cx - w;
+      if (far) raw(`M${q(e, cy + 3 - tl)}Q${q(cx + w * 0.1, cy - h * 2)} ${q(u, cy - 3 + tl)}L${ln > 1 ? q(u - 8, cy - 13 + tl) : q(u - 4, cy - 1 + tl)}L${q(u, cy + 4 + tl)}Q${q(cx, cy - h * 1.3)} ${q(e, cy + 3 - tl)}Z`, c);
+      else {
+        const tip = ln > 1 ? q(e + 31, cy - 17 - tl) : q(e + 13, cy - 3 - tl);
+        // thin at the nose, thick at the outer corner, and there it ends or runs out in a wing
+        raw(`M${q(u - 2, cy + 3 + tl)}Q${q(cx - w * 0.1, cy - h * 2.15)} ${q(e + 3, cy - 5 - tl)}Q${q(e + (ln > 1 ? 16 : 8), cy - (ln > 1 ? 9 : 3) - tl)} ${tip}Q${q(e + (ln > 1 ? 17 : 8), cy + 3 - tl)} ${q(e - 1, cy + 8 - tl)}Q${q(cx - w * 0.1, cy - h * 1.3)} ${q(u - 2, cy + 3 + tl)}Z`, c);
+        out.push(`<path d="M${q(cx + w * 0.1, cy + h * 0.78)}Q${q(cx + w * 0.62, cy + h * 0.72)} ${q(e + 1, cy + 5 - tl)}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/>`);
+      }
+    }
+    if (la && ln < 2) {
       const far = cx < 250,
         dark = mixc(D, INK, 0.8),
         [px, py] = [cx + w + 6, cy + 1 - tl];
