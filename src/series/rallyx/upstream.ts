@@ -5,7 +5,7 @@ import * as built from '../../../content/generated/rallyx/headless.js';
 
 export type RxWeather = 'dry' | 'damp' | 'wet';
 export type RxRatings = { pace: number; racecraft: number; aggression: number; consistency: number; starts: number; gravel: number; tarmac: number; jumps: number };
-export type RxDriver = { id: string; team: string; seat: number; name: string; nationality: string; age?: number; code: string; number: number | string; ratings: RxRatings };
+export type RxDriver = { id: string; team: string; seat: number; name: string; nationality: string; age?: number; code: string; number: number | string; ratings: RxRatings; ownTeam?: RxTeam };
 export type RxFreeAgent = Omit<RxDriver, 'team' | 'seat'> & { region: string };
 export type RxTeam = { id: string; name: string; short: string; colours: [string, string]; car: string };
 export type RxCar = { id: string; make: string; name: string };

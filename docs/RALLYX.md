@@ -58,7 +58,7 @@ When a regional series opens, `seriesOpens` in `module.ts` draws that region's 2
 - The world's list of RallyX car models (12, in `src/universe/data/static.ts`) is not RallyX's (26 in `data/cars.json`). Until it is, a team whose car is missing there is shown with a car of the same make, or any rallycross car. In a race RallyX uses its own car for each of its teams either way.
 - A whole season of all three regions and the World Championship in full takes 5.3 minutes without a picture (21 events), so only events with the player's car run in full by default (`rules.background`); the others need the world's quick model.
 
-- A team RallyX never had (a new team in the world) has no livery or badge in RallyX's broadcast. It races and is shown in plain colours where RallyX has a fallback; this was not tried.
+- A team RallyX never had (a new team in the world) has no livery or badge in RallyX's broadcast. It races in its own colours, car and name: event.ts sends them with the driver (`ownTeam`), and scripts/rallyx.ts changes one line of RallyX's `teamOf` in the copy it builds, so that the broadcast uses them. RallyX itself is untouched.
 - One-off liveries and manufacturer changes of a team are not passed on yet (`liveries` and `cars` of RallyX's spec).
 - Incidents are not reported to the world (`incidents` is empty), so no RallyX injuries.
 - Skipped races run on the page's main thread, about half a second each. A worker would keep the page smooth.

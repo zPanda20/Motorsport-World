@@ -3,6 +3,7 @@ import type { Save, World } from '../universe/types.ts';
 import { SAVE_VERSION } from '../universe/types.ts';
 import { DATA } from '../universe/data/index.ts';
 import { makeCtx } from '../universe/build.ts';
+import { packRows } from '../universe/rows.ts';
 import { modules } from '../universe/modules.ts';
 
 export type SaveInfo = { id: string; name: string; saved: string; year: number; week: number; revision: number; version: number };
@@ -26,6 +27,8 @@ export function upgrade(save: Save): World {
   if (save.version > SAVE_VERSION) throw Error('This career was saved by a newer version of the game');
   const world = structuredClone(save.world);
   for (let v = save.version; v < SAVE_VERSION; v++) { MIGRATIONS[v]?.(world); world.version = v + 1; }
+  // Careers from before old results were packed.
+  for (const [id, rows] of Object.entries(world.history.results)) if (typeof rows !== 'string') world.history.results[id] = packRows(rows);
   const ctx = makeCtx(world, DATA);
   for (const def of DATA.series) world.series[def.id] ??= { id: def.id, opens: def.opens.from, cycleId: null, health: 70, entryIds: [] };
   for (const m of modules) if (world.modules[m.id] === undefined) { m.init?.(world, ctx); world.modules[m.id] ??= {}; }
@@ -35,15 +38,19 @@ export const toSave = (name: string, world: World): Save => ({ format: 'motorspo
 const info = (id: string, save: Save): SaveInfo => ({ id, name: save.name, saved: save.saved, year: save.world.date.year, week: save.world.date.week, revision: save.world.revision, version: save.version });
 const newId = () => 'career-' + Date.now().toString(36) + '-' + Math.floor(performance.now() * 1000 % 1e6).toString(36);
 
-type Backing = { all(): Promise<[string, Save][]>; get(id: string): Promise<Save | undefined>; put(id: string, save: Save): Promise<void>; del(id: string): Promise<void> };
+// A line about each career is kept beside it: a long career is tens of megabytes, too much to read for a list or a check.
+type Line = SaveInfo & { seed: number };
+const lineOf = (id: string, save: Save): Line => ({ ...info(id, save), seed: save.world.seed });
+type Backing = { lines(): Promise<Line[]>; line(id: string): Promise<Line | undefined>; get(id: string): Promise<Save | undefined>; put(id: string, save: Save): Promise<void>; del(id: string): Promise<void> };
 function storeOn(db: Backing): SaveStore {
   const need = async (id: string) => { const s = await db.get(id); if (!s) throw Error('There is no saved career ' + id); return s; };
   return {
-    list: async () => (await db.all()).map(([id, s]) => info(id, s)).sort((a, b) => b.saved.localeCompare(a.saved)),
+    list: async () => (await db.lines()).map(({ seed: _seed, ...line }): SaveInfo => line).sort((a, b) => b.saved.localeCompare(a.saved)),
     async create(name, world) { const id = newId(), save = toSave(name, world); await db.put(id, save); return info(id, save); },
     async write(id, world) {
-      const old = await need(id);
-      if (old.world.seed === world.seed && old.world.revision > world.revision) throw Error('This career was saved from a newer state in another tab. Load it again.');
+      const old = await db.line(id);
+      if (!old) throw Error('There is no saved career ' + id);
+      if (old.seed === world.seed && old.revision > world.revision) throw Error('This career was saved from a newer state in another tab. Load it again.');
       const save = toSave(old.name, world); await db.put(id, save); return info(id, save);
     },
     load: async id => upgrade(await need(id)),
@@ -57,7 +64,8 @@ function storeOn(db: Backing): SaveStore {
 export function memorySaves(): SaveStore {
   const map = new Map<string, string>();
   return storeOn({
-    all: async () => [...map].map(([id, text]) => [id, JSON.parse(text) as Save]),
+    lines: async () => [...map].map(([id, text]) => lineOf(id, JSON.parse(text) as Save)),
+    line: async id => { const text = map.get(id); return text ? lineOf(id, JSON.parse(text) as Save) : undefined; },
     get: async id => { const text = map.get(id); return text ? JSON.parse(text) as Save : undefined; },
     put: async (id, save) => { map.set(id, JSON.stringify(save)); },
     del: async id => { map.delete(id); },
@@ -73,23 +81,37 @@ export function browserSaves(): SaveStore {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
+  const LINE = 'line:';
   const tx = async <T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>) => {
     const db = await open();
     try {
       return await new Promise<T>((resolve, reject) => {
-        const request = work(db.transaction('careers', mode).objectStore('careers'));
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
+        const t = db.transaction('careers', mode), request = work(t.objectStore('careers'));
+        // A write counts once the whole transaction is on disk: a full disk only shows up then.
+        t.oncomplete = () => resolve(request.result);
+        t.onabort = t.onerror = () => reject(t.error ?? request.error);
       });
     } finally { db.close(); }
   };
+  const get = (id: string) => tx('readonly', s => s.get(id)) as Promise<Save | undefined>;
+  const put = async (id: string, save: Save) => { await tx('readwrite', s => { s.put(lineOf(id, save), LINE + id); return s.put(save, id); }); };
+  /** The line of a career, made now for one saved before there were lines. */
+  const line = async (id: string): Promise<Line | undefined> => {
+    const have = await tx('readonly', s => s.get(LINE + id)) as Line | undefined;
+    if (have) return have;
+    const save = await get(id);
+    if (!save) return undefined;
+    const made = lineOf(id, save);
+    await tx('readwrite', s => s.put(made, LINE + id));
+    return made;
+  };
   return storeOn({
-    async all() {
-      const keys = await tx('readonly', s => s.getAllKeys()) as string[], values = await tx('readonly', s => s.getAll()) as Save[];
-      return keys.map((k, i) => [k, values[i]]);
+    async lines() {
+      const keys = (await tx('readonly', s => s.getAllKeys()) as string[]).filter(k => !k.startsWith(LINE)), out: Line[] = [];
+      for (const k of keys) { const l = await line(k); if (l) out.push(l); }
+      return out;
     },
-    get: id => tx('readonly', s => s.get(id)) as Promise<Save | undefined>,
-    put: async (id, save) => { await tx('readwrite', s => s.put(save, id)); },
-    del: async id => { await tx('readwrite', s => s.delete(id)); },
+    line, get, put,
+    del: async id => { await tx('readwrite', s => { s.delete(LINE + id); return s.delete(id); }); },
   });
 }

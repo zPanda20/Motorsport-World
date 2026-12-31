@@ -3,7 +3,7 @@ import type { Contract, Ctx, Entry, Id, Person, StaffRole, World, WorldData } fr
 import type { MarketRow, Willingness } from './types.ts';
 import { areRivals, ownsTeam } from '../stories.ts';
 import { TUNE } from './config.ts';
-import { age, covers, def, jobOf, mainDrive, money, peek, scaleOf, season, skillOf, staffOf, value } from './state.ts';
+import { age, contractsWith, covers, def, jobOf, mainDrive, money, peek, scaleOf, season, skillOf, staffOf, value } from './state.ts';
 
 /** A stable number from -1 to 1 for a set of keys, without touching the world's random streams. */
 export function hash(...keys: (string | number)[]): number {
@@ -96,7 +96,7 @@ export function askedLately(w: World, orgId: Id, personId: Id): number {
 /** What the team's scout makes of a person: a range that holds the truth, tighter with a better scout. */
 export function scouted(w: World, orgId: Id, p: Person, role: StaffRole, discipline?: string): { low: number; high: number } {
   const truth = Math.round(level(p, role, discipline));
-  const own = Object.values(w.contracts).some(c => c.personId === p.id && c.orgId === orgId && covers(c, w.date.year));
+  const own = contractsWith(w, p.id).some(c => c.orgId === orgId && covers(c, w.date.year));
   if (own) return { low: truth, high: truth };
   const skill = skillOf(w, staffOf(w, orgId, 'scout', w.date.year));
   const half = skill === undefined ? TUNE.scout.blind : Math.max(TUNE.scout.best, TUNE.scout.blind - skill * 0.1);

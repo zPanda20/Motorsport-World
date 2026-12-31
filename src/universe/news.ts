@@ -1,6 +1,7 @@
 // News as words. Items are data; this is the only place that turns them into sentences.
 import type { Inbox, NewsItem, World, WorldData } from './types.ts';
 import { ownerText } from './owner/text.ts';
+import { tiersText } from './tiers/text.ts';
 import { areRivals } from './stories.ts';
 
 const nth = (n: number) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
@@ -10,6 +11,7 @@ const CROWN = { 'le-mans': 'the 24 Hours of Le Mans', 'indy-500': 'the Indianapo
 export function textOf(world: World, item: NewsItem | Inbox, data: WorldData): Text {
   try {
     if (item.type.startsWith('owner/')) { const t = ownerText(world, item as NewsItem, data); if (t) return t; }
+    if (item.type.startsWith('tiers/')) { const t = tiersText(world, item as NewsItem, data); if (t) return t; }
     return core(world, item, data);
   } catch { return { text: item.type, links: [] }; }
 }

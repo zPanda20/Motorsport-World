@@ -34,6 +34,8 @@ export const raceKey = (run: EventRun, raceId: string) => raceId.slice(run.event
 /** The team id RallyX knows this car by: its own, or one made from the world's for a team RallyX never had. */
 export const teamKey = (e: RaceEntry) => e.team.externalId ?? 'mw-' + e.orgId;
 
+const known = new Set(rx.TEAMS.map(t => t.id));
+
 // The world keeps five ratings. RallyX's three others follow the driver for good: a fixed offset
 // from pace, named by the person's id. A percent of car pace is worth two points of pace rating.
 function driverOf(e: RaceEntry, rules: RallyxRules): RxDriver {
@@ -45,6 +47,7 @@ function driverOf(e: RaceEntry, rules: RallyxRules): RxDriver {
     id: e.entryId, team: teamKey(e), seat: (e as { car?: number }).car ?? 1, name: e.drivers[0].name, nationality: '',
     code: e.drivers[0].code, number: e.number,
     ratings: { pace, racecraft: r.racecraft, aggression: r.aggression, consistency: r.consistency, starts: r.starts, gravel: near('gravel'), tarmac: near('tarmac'), jumps: near('jumps') },
+    ...(!known.has(teamKey(e)) && { ownTeam: { id: teamKey(e), name: e.team.name, short: e.team.short, colours: e.team.colours as [string, string], car: e.modelId.replace('rallyx/', '') } }),
   };
 }
 

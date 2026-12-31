@@ -3,7 +3,7 @@ import type { CarModelDef, Ctx, Entry, Id, Org, SeriesDef, Verdict, World, World
 import type { BuyTeam, EnterSeries, FoundTeam, LeaveSeries, SeriesOption, SetCars, TeamForSale } from './types.ts';
 import { TUNE } from './config.ts';
 import { charge, covers, cycleFor, def, entriesIn, entriesOf, isPlayers, money, playerFamilies, season, seriesOf, st } from './state.ts';
-import { effectsOn } from '../effects.ts';
+import { activeEffects, effectsOn } from '../effects.ts';
 import { overBudget } from './books.ts';
 
 export type Step = { verdict: Verdict; run?: (ctx: Ctx) => void };
@@ -19,6 +19,8 @@ function buyBlock(w: World, d: WorldData, target: Org, payerId?: Id): string | n
   if (target.folded) return `${target.name} has folded`;
   if (target.owner === 'player') return `${target.name} is already yours`;
   if (target.kind === 'factory') return `${target.name} is run by its make and is not for sale`;
+  const racing = seriesOf(w, target.id).map(s => def(d, s));
+  if (racing.length && racing.every(s => s && !s.ownable)) return `${target.name} only races in ${racing[0]!.name}, which runs as results only`;
   const mine = playerFamilies(w, d);
   const clash = seriesOf(w, target.id).map(s => def(d, s)).find(s => s && mine.has(s.family));
   if (clash) return `You already own a team in ${clash.name}. One team per series.`;
@@ -88,8 +90,8 @@ export function modelsFor(d: WorldData, classId: Id, year: number): CarModelDef[
   const out = d.models.filter(m => m.classId === classId && (m.from ?? 0) <= year);
   return out.filter(m => !out.some(o => o.evoOf === m.id));
 }
-export const carPrice = (w: World, sd: SeriesDef, m: CarModelDef, orgId: Id) =>
-  Math.round(sd.money.carCost * TUNE.carPrice * effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost').mul * effectsOn(w, { kind: 'org', id: orgId }, 'carCost').mul);
+export const carPrice = (w: World, sd: SeriesDef, m: CarModelDef, orgId: Id, fx = activeEffects(w)) =>
+  Math.round(sd.money.carCost * TUNE.carPrice * effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost', fx).mul * effectsOn(w, { kind: 'org', id: orgId }, 'carCost', fx).mul);
 
 function started(w: World, seriesId: Id) { return w.phase === 'season' && w.calendar.some(e => e.seriesId === seriesId && e.year === w.date.year && e.status === 'done'); }
 function seriesBlock(w: World, d: WorldData, org: Org, sd: SeriesDef): string | null {
@@ -98,6 +100,7 @@ function seriesBlock(w: World, d: WorldData, org: Org, sd: SeriesDef): string | 
   if (!state || !cycleFor(w, d, sd.id, year)) return state && state.opens > year ? `${sd.name} has not started yet` : `${sd.name} is not running`;
   if (sd.closes && sd.closes < year) return `${sd.name} has closed`;
   if (started(w, sd.id)) return `Entries for ${sd.name} open again in the winter`;
+  if (sd.qualifies) return `Nobody enters ${sd.name}: drivers qualify for it in the regional series`;
   if (sd.kind === 'world' && sd.feeders?.length) return `New teams start in a regional series and are promoted into ${sd.name}`;
   if (sd.region && sd.region !== org.region) return `${sd.name} is for teams from its own region`;
   if (isPlayers(w, org) && playerFamilies(w, d, org.id).has(sd.family)) return `Another team of yours already races in ${sd.name}. One team per series.`;
@@ -124,7 +127,11 @@ export function dropEntries(w: World, entries: Entry[], how: 'released' | 'folde
     c.ended = { ...w.date }; c.endedBy = how;
     w.history.transfers.push({ date: { ...w.date }, personId: c.personId, role: c.role, fromOrgId: c.orgId, seriesId: c.seriesId, kind: 'released' });
   }
-  for (const e of entries) { const s = w.series[e.seriesId]; if (s) s.entryIds = s.entryIds.filter(id => id !== e.id); }
+  // The car itself goes too, with the make's support for it: one left behind would go on costing its team money.
+  for (const e of entries) {
+    const s = w.series[e.seriesId]; if (s) s.entryIds = s.entryIds.filter(id => id !== e.id);
+    delete w.entries[e.id]; delete w.deals['support/' + e.id];
+  }
 }
 export const payoffOf = (w: World, salary: number, from: number, until: number) => Math.round(salary * TUNE.payoff * Math.max(1, until - Math.max(from, season(w)) + 1));
 
@@ -222,9 +229,20 @@ export function leaveNow(w: World, ctx: Ctx) {
   s.leaving = [];
 }
 
+/** The series a team founded in this region could race in from the first season on. */
+export function firstSeries(w: World, d: WorldData, region: Org['region']): SeriesDef[] {
+  const org = { id: '', region } as Org;
+  return d.series.filter(sd => {
+    if (seriesBlock(w, d, org, sd)) return false;
+    const cc = cycleFor(w, d, sd.id, season(w))!.classes[0];
+    return makeRoom(w, d, sd, cc.classId, Math.min(2, cc.carsPerTeam) - cc.cars + entriesIn(w, sd.id, cc.classId).length) !== null;
+  });
+}
+
 export function seriesOptions(w: World, d: WorldData, orgId: Id): SeriesOption[] {
   const org = w.orgs[orgId], year = season(w);
   if (!org) return [];
+  const fx = activeEffects(w);
   return d.series.filter(sd => sd.ownable && w.series[sd.id]).flatMap(sd => {
     const cycle = cycleFor(w, d, sd.id, year) ?? (w.series[sd.id].opens > year ? sd.cycles[0] : null);
     if (!cycle) return [];
@@ -233,7 +251,7 @@ export function seriesOptions(w: World, d: WorldData, orgId: Id): SeriesOption[]
       seriesId: sd.id, classId: cc.classId, opensIn: w.series[sd.id].opens > year ? w.series[sd.id].opens : undefined,
       maxCars: cc.carsPerTeam, free: Math.max(0, cc.cars - entriesIn(w, sd.id, cc.classId).length),
       entryFee: Math.round(sd.money.carCost * TUNE.entryFee),
-      models: modelsFor(d, cc.classId, year).map(m => ({ modelId: m.id, makeId: m.makeId, price: carPrice(w, sd, m, orgId), support: effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost').mul < 1 })),
+      models: modelsFor(d, cc.classId, year).map(m => ({ modelId: m.id, makeId: m.makeId, price: carPrice(w, sd, m, orgId, fx), support: effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost', fx).mul < 1 })),
       seasonCost: sd.money.carCost, development: sd.development,
       blocked: (already ? `${org.short} is already in ${sd.name}` : seriesBlock(w, d, org, sd)) ?? undefined,
     }) as SeriesOption);

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { check, ctxFor, data, decide, owned, world } from './ownerFixture.ts';
 import { ownerModule } from '../src/universe/owner/index.ts';
+import { newWorld } from '../src/universe/api.ts';
+import { DATA } from '../src/universe/data/index.ts';
 import * as views from '../src/universe/owner/views.ts';
 import type { OwnerState } from '../src/universe/owner/types.ts';
 import { effectsOn } from '../src/universe/effects.ts';
@@ -42,6 +44,8 @@ test('a founded team gets money, enters a series and takes grid places when the 
   assert.equal(w.series.r500.entryIds.length, 6);
   assert.equal(w.series.r500.entryIds.filter(e => w.entries[e].orgId === id).length, 2);
   assert.ok(w.contracts['c-oval-three-driver-1'].ended, 'its drivers are free');
+  assert.ok(!Object.values(w.entries).some(e => e.orgId === 'oval-three'), 'its cars are gone, so they cost it nothing');
+  assert.equal(new Set(w.series.r500.entryIds).size + w.series.gp1.entryIds.length, Object.keys(w.entries).length, 'every car is in a series');
   assert.equal(w.orgs[id].money, 14400 - 2 * (2000 + 400 + 1600));
   assert.equal(new Set(w.series.r500.entryIds.map(e => w.entries[e].number)).size, 6);
   assert.ok(state(w).offers.length > 0, 'sponsors make offers to a new entrant');
@@ -243,4 +247,50 @@ test('AI teams develop their own cars, and the words for news and money read lik
   assert.match(t.text, /leave/);
   assert.equal(t.links.length, 2);
   assert.equal(ownerText(w, { type: 'tiers/promoted', refs: {} }, data), null);
+});
+
+test('nobody ends up with two people in a seat or two seats for one person', () => {
+  let w = owned();
+  w.orgs.mid.money = 90000; w.orgs.mid.reputation = 90;
+  w.contracts['c-mid-driver-1'].until = 2000; w.contracts['c-mid-driver-2'].until = 2000;
+  const offer = (personId: string, entryId: string) => ({ type: 'owner/offer-driver', orgId: 'mid', personId, entryId, salary: 9000, years: 3 }) as const;
+  // The small team's driver signs for next season, so the one who has the seat now can't renew it.
+  w = decide(w, offer('small-driver-1', 'mid-1'));
+  assert.ok(Object.values(w.contracts).some(c => c.personId === 'small-driver-1' && c.orgId === 'mid' && c.from === 2001));
+  const renew = (contractId: string) => ({ type: 'owner/renew', orgId: 'mid', contractId, salary: 9000, years: 2 }) as const;
+  assert.match(reason(w, renew('c-mid-driver-1')), /already has that seat from 2001/);
+  assert.match(reason(w, offer('small-driver-1', 'mid-2')), /has already signed with MID/, 'one yes is enough');
+  // The other one renews, once.
+  w = decide(w, renew('c-mid-driver-2'));
+  assert.match(reason(w, renew('c-mid-driver-2')), /already signed on until 2002/);
+  assert.match(reason(w, offer('small-driver-2', 'mid-2')), /is full for 2001|has that seat/);
+  assert.match(reason(w, { type: 'owner/move-driver', orgId: 'mid', contractId: 'c-mid-driver-2', entryId: 'mid-1' }), /has that seat|no free seat/);
+  for (const year of [2000, 2001, 2002]) {
+    const live = Object.values(w.contracts).filter(c => c.orgId === 'mid' && c.kind === 'driver' && !c.ended && c.from <= year && c.until >= year);
+    assert.equal(new Set(live.map(c => c.entryId)).size, live.length); assert.equal(new Set(live.map(c => c.personId)).size, live.length);
+  }
+});
+
+test('teams that only race a results-only series are not for sale, and nobody buys into a series drivers qualify for', () => {
+  const w = world();
+  w.series.gp1.entryIds = w.series.gp1.entryIds.filter(e => !e.startsWith('small'));
+  for (const id of ['small-1', 'small-2']) { w.entries[id].seriesId = w.entries[id].classId = 'gp3'; w.series.gp3.entryIds.push(id); }
+  assert.match(reason(w, { type: 'owner/buy-team', orgId: 'small' }), /results only/);
+  assert.match(views.teamsForSale(w, data).find(t => t.orgId === 'small')!.blocked!, /results only/);
+  const mine = owned(), gp = data.series.find(s => s.id === 'r500')!;
+  gp.qualifies = { from: ['gp1'], drivers: 4 };
+  try { assert.match(reason(mine, { type: 'owner/enter-series', orgId: 'mid', seriesId: 'r500' }), /qualify/); } finally { delete gp.qualifies; }
+});
+
+test('a founded team races in its first series, whatever region and series the start page offers', () => {
+  for (const start of [2000, 2015]) {
+    const fresh = newWorld({ seed: 11, name: 'Founder', mode: 'owner', start });
+    const offer = (['europe', 'americas', 'asia-pacific'] as const).flatMap(region => views.firstSeries(fresh, DATA, region).map(sd => [region, sd.id] as const));
+    assert.ok(new Set(offer.map(o => o[1])).size >= (start === 2000 ? 5 : 8), offer.join(' '));
+    assert.ok(!offer.some(o => o[1] === 'endurance-world' || o[1] === 'rallyx-world'));
+    for (const [region, seriesId] of offer.filter((_, i) => i % 3 === start % 2)) {
+      const world = newWorld({ seed: 11, name: 'Founder', mode: 'owner', start, found: { name: 'New Team', short: 'NEW', colours: ['#112233', '#ffffff'], region, seriesId } });
+      assert.ok(Object.values(world.entries).some(e => e.orgId === world.player.orgIds[0] && e.seriesId === seriesId), region + ' ' + seriesId + ' ' + start);
+    }
+  }
 });
