@@ -5,12 +5,15 @@ import { TimelineBuffer, sampleCar } from 'race-manager-3d-engine';
 import { startOpenSession } from '../src/race/openSession.ts';
 import { trialSetup } from '../src/race/openTrial.ts';
 import { speedLevel } from '../src/view/soundLevel.ts';
+import { tuneStockV8 } from '../src/view/stockV8.ts';
 import { readRecordings } from '../content/generated/parc-ferme-gen4/client/src/audio/cycles.ts';
 import { RaceMixer } from '../content/generated/parc-ferme-gen4/client/src/audio/mixer.ts';
 import { C, CAR_STRIDE } from '../content/generated/parc-ferme-gen4/client/src/audio/protocol.ts';
+import { V8Voice } from '../content/generated/parc-ferme-gen4/client/src/audio/v8Voice.ts';
 import { RaceSound } from '../content/generated/parc-ferme-gen4/client/src/audio/raceSound.ts';
 
 const RATE = 48000;
+tuneStockV8();
 const wav = async (name: string) => Uint8Array.from(await readFile(new URL('../content/generated/parc-ferme-gen4/assets/sounds/' + name + '.wav', import.meta.url))).buffer;
 
 test('a stock car race is heard from the camera: four gears, no clipping, and silence while it is paused', async () => {
@@ -57,4 +60,27 @@ test('a race played faster is quieter, never louder', () => {
   assert.equal(levels[1], 1);
   assert.deepEqual(levels, [...levels].sort((a, b) => b - a));
   assert.ok(levels.at(-1)! > 0);
+});
+
+test('the V8 is a deep growl without the hiss and whistle of a turbo', async () => {
+  const voice = new V8Voice(RATE, readRecordings(await wav('v12'), await wav('v8')).v8, 3, 1);
+  const n = 128, block = new Float32Array(n);
+  // Flat out in the last gear. Two filters in a row split off what lies under 200 Hz and over 2,000 Hz.
+  const [low, high] = [200, 2000].map(hz => 1 - Math.exp(-2 * Math.PI * hz / RATE));
+  let a = 0, b = 0, c = 0, d = 0, all = 0, deep = 0, shrill = 0, sum = 0, count = 0;
+  for (let i = 0; i < 2 * RATE; i += n) {
+    block.fill(0);
+    voice.render(block, n, { rpm: 9600, load: 1, ignition: 1, limiter: 0, speed: 82 }, 1);
+    if (i < RATE / 2) continue;
+    for (const x of block) {
+      a += (x - a) * low; b += (a - b) * low;
+      c += (x - c) * high; const over = x - c; d += (over - d) * high;
+      sum += x; count++; all += x * x; deep += b * b; shrill += (over - d) ** 2;
+    }
+  }
+  // A steady push can't be heard, so it doesn't count.
+  const steady = sum * sum / count;
+  all -= steady; deep -= steady;
+  assert.ok(deep / all > 0.3, 'deep: ' + deep / all);
+  assert.ok(shrill / all < 0.01, 'shrill: ' + shrill / all);
 });
