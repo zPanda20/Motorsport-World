@@ -5,6 +5,7 @@ import { createRace, createRaceContext, ENGINE_VERSION, initPhysics, raceChecksu
 import type { Incident, RaceEntry, RaceOrder, RaceResult, RaceSetup, ResultRow, Runner } from '../universe/types.ts';
 import { applyPace, openClasses, openRules, trimFor, type OpenClass, type OpenEra } from '../rules/open.ts';
 import { stockRules } from '../rules/stock.ts';
+import { withStrategy } from '../rules/strategy.ts';
 import { drawWeather, type WeatherPlan } from '../../content/generated/parc-ferme-gen4/shared/weather.ts';
 import { gt3Rules } from '../rules/gt3.ts';
 import { NEW_GT3 } from '../universe/data/gt3Cars.ts';
@@ -14,7 +15,7 @@ import { lineBook } from './lineBook.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. The class rules carry their own version too. */
-export const OPEN_RULES = 2;
+export const OPEN_RULES = 3;
 
 export type OpenKind = { cls: OpenClass | 'stock' | 'gt3'; era: OpenEra };
 // The world's class ids (src/universe/data/static.ts): gp1-00, gp1-05, gp1-10, r500-00, r500-05, r500-10 and stock-gen4.
@@ -142,7 +143,9 @@ export type OpenPlan = { kind: OpenKind; layout: string; laps: number; cautions:
   /** Rain in this race. Never on an oval or for stock cars: those run when it is dry. */
   weather: 'dry' | 'damp' | 'wet' | 'changing';
   /** GT3: how far the field has moved on to the makes' later cars, 0 to 1. The class is at their pace once half of it has. */
-  newer: number };
+  newer: number;
+  /** Fuel goes in at a stop. Banned in GP1 from 2010 (Claude's choice, as in Formula 1); `rules.refuelling` in a setup overrules. */
+  refuel: boolean };
 
 /** What we would run for this setup, or why not. */
 export function planOf(setup: RaceSetup): OpenPlan | string {
@@ -158,6 +161,7 @@ export function planOf(setup: RaceSetup): OpenPlan | string {
   const cautions = kind.cls === 'stock' && setup.rules.cautions !== false;
   const rain = kind.cls !== 'stock' && !layout.endsWith('-oval');
   return { kind, layout, laps, cautions, overtime: cautions && setup.rules.overtime !== false, weather: rain ? setup.weather : 'dry',
+    refuel: typeof setup.rules.refuelling === 'boolean' ? setup.rules.refuelling : !(kind.cls === 'gp1' && kind.era === 'early-2010s'),
     newer: kind.cls === 'gt3' ? Math.min(1, 2 * setup.entries.filter(e => NEW_GT3.has(e.modelId)).length / setup.entries.length) : 0 };
 }
 
@@ -176,7 +180,11 @@ function lapsFor(kind: OpenKind, layout: string, minutes: number) {
   return oval ? Math.min(OVAL_LAPS, laps) : laps;
 }
 
-export function rulesFor(plan: Omit<OpenPlan, 'laps' | 'weather'>, def: TrackDef, lapMetres: number) {
+/** The class's rules with the team's calls on style and engine, and fuel that weighs and burns off (src/rules/strategy.ts). */
+export function rulesFor(plan: Omit<OpenPlan, 'laps' | 'weather' | 'refuel'> & { refuel?: boolean }, def: TrackDef, lapMetres: number) {
+  return withStrategy(classRules(plan, def, lapMetres), { refuel: plan.refuel ?? true });
+}
+function classRules(plan: Omit<OpenPlan, 'laps' | 'weather' | 'refuel'>, def: TrackDef, lapMetres: number) {
   const { kind, layout } = plan;
   if (kind.cls === 'gt3') return gt3Rules(def, plan.newer);
   if (kind.cls !== 'stock') return openRules(kind.cls, kind.era, trimFor(def, lapMetres));

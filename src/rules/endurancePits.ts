@@ -1,9 +1,10 @@
 // Pit stops for the world's endurance races: fuel and tyres, as often as the length of the race asks.
 // The lane, the stalls and the release are those of the C1 feature race (c1/pits.ts), made to serve a car
 // more than once. A car is quickest on an empty tank and new tyres: Luke's lap times are for that car.
-import type { Car, DriveTarget, Race, RulesPlugin } from 'race-manager-3d-engine';
+import { TICK, type Car, type DriveTarget, type Race, type RulesPlugin } from 'race-manager-3d-engine';
 import { allocateBoxes, PIT_DECIDE } from './c1/pits.ts';
 import { RaceWeather, type WeatherPlan } from '../../content/generated/parc-ferme-gen4/shared/weather.ts';
+import { COAST_BURN, ENGINE, ENGINES, OLD_MODE, STYLE, STYLES, coast, type Engine, type Style } from './strategy.ts';
 import { waterGrip, waterWear } from '../../content/generated/parc-ferme-gen4/rules/openwheel/tyres.ts';
 
 const LIMIT = 80 / 3.6;
@@ -12,12 +13,9 @@ const GAP = 7;
 export const SERVICE = { both: 9, fuel: 6 } as const;
 /** How much of a lap a full tank and worn-out tyres cost. */
 const FUEL_LOSS = 0.005, WEAR_LOSS = 0.008, CLIFF = 0.03;
-/** The driver's pace, by the team's call: what it does to the lap, the fuel and the tyres. The crews of the other cars run balanced. */
+/** The team's calls on how the car is driven are in strategy.ts: the driver's style and the engine's mode. The crews of the other cars run balanced on standard. */
 export const MODES = ['push', 'balanced', 'save'] as const;
 export type Mode = typeof MODES[number];
-const MODE: Record<Mode, { speed: number; fuel: number; wear: number }> = {
-  push: { speed: 1.004, fuel: 1.12, wear: 1.25 }, balanced: { speed: 1, fuel: 1, wear: 1 }, save: { speed: 0.994, fuel: 0.86, wear: 0.8 },
-};
 /** A pit call: in at the next pit entry for fuel and tyres or fuel only, or stay out past the planned stop. */
 export const PIT_CALLS = ['both', 'fuel', 'stay'] as const;
 
@@ -49,7 +47,7 @@ export type StopPlan = {
   stops(entry: { entryId: string }, index: number): number[];
 };
 export type PitExt = {
-  base: number; rating: number; mode: Mode; fuel: number; wear: number; plan: number[]; stop: number; service: keyof typeof SERVICE;
+  base: number; rating: number; style: Style; engine: Engine; rolling: boolean; fuel: number; wear: number; plan: number[]; stop: number; service: keyof typeof SERVICE;
   /** The tyres on the car, the set the crew has ready, the dry grip of its class, how keen its crew is, and until which lap the team said to stay out. */
   tyre: Tyre; next: Tyre | null; dry: Record<string, number | undefined>; keen: number; hold: number;
   pit: { stops: number; served: boolean; lane: number; queue: number; time: number; hold: number; phase: 0 | 1 | 2 | 3 | 4; arrival: number };
@@ -113,7 +111,7 @@ export function withPits(base: RulesPlugin, plan: StopPlan, rain: Rain | null = 
       const tyre = rain ? bestTyre(rain.plan.water) : 'slick';
       const dry = { ...car.grip }, wet = rain ? gripOn(tyre, rain.plan.water) : 1;
       if (wet !== 1) car.grip = { ...dry, asphalt: (dry.asphalt ?? 1) * wet, grass: (dry.grass ?? 1) * (1 - GRASS_LOSS * rain!.plan.water) };
-      return { ...car, ext: { ...car.ext, rating: car.ext.base, mode: 'balanced', fuel: 1, wear: 0, plan: stops, stop: stops[0] ?? 0, service: 'both',
+      return { ...car, ext: { ...car.ext, rating: car.ext.base, style: 'balanced', engine: 'standard', rolling: false, fuel: 1, wear: 0, plan: stops, stop: stops[0] ?? 0, service: 'both',
         tyre, next: null, dry, keen: rain ? WORTH * (1 + ctx.rng()) : 0, hold: 0,
         pit: { stops: 0, served: false, lane: 0, queue: 0, time: 0, hold: 0, phase: 0, arrival: 0 } } };
     },
@@ -136,6 +134,8 @@ export function withPits(base: RulesPlugin, plan: StopPlan, rain: Rain | null = 
     },
     drive(race, car, target: DriveTarget) {
       rules.drive?.(race, car, target);
+      // Lift and coast: off the power before the big braking zones. Not on the first lap, in the pack.
+      car.ext.rolling = car.ext.style === 'coast' && car.lap > 1 && !car.finished && car.branch !== 'pit' && coast(race, car, target, TICK);
       const pits = race.state.pits;
       if (!pits) return;
       const { side, boxes, from, to, split, merge, entrySide, exitSide } = pits;
@@ -204,11 +204,11 @@ export function withPits(base: RulesPlugin, plan: StopPlan, rain: Rain | null = 
         const e = car.ext;
         if (race.racing(car) && car.path === 'main' && car.lap > 0) {
           const lap = car.v * dt / race.lapLength;
-          e.fuel = Math.max(0, e.fuel - lap * MODE[e.mode].fuel / plan.tank);
-          e.wear = Math.min(1, e.wear + lap * MODE[e.mode].wear * (wet ? waterWear(COMPOUND[e.tyre], water) : 1) / plan.tyres);
+          e.fuel = Math.max(0, e.fuel - lap * STYLE[e.style].fuel * ENGINE[e.engine].fuel * (e.rolling ? COAST_BURN : 1) / plan.tank);
+          e.wear = Math.min(1, e.wear + lap * STYLE[e.style].wear * (wet ? waterWear(COMPOUND[e.tyre], water) : 1) / plan.tyres);
         }
         // Out of fuel the car crawls round to the pits.
-        e.base = e.rating * MODE[e.mode].speed * (1 - FUEL_LOSS * e.fuel) * (1 - WEAR_LOSS * e.wear - CLIFF * e.wear ** 4) * (e.fuel > 0 ? 1 : 0.6);
+        e.base = e.rating * STYLE[e.style].speed * ENGINE[e.engine].speed * (1 - FUEL_LOSS * e.fuel) * (1 - WEAR_LOSS * e.wear - CLIFF * e.wear ** 4) * (e.fuel > 0 ? 1 : 0.6);
       }
       rules.beforeTick?.(race, dt);
       if (!race.state.pits) return;
@@ -273,9 +273,16 @@ export function withPits(base: RulesPlugin, plan: StopPlan, rain: Rain | null = 
       if (!car) return 'Unknown car';
       if (!(car.entry.calls as { managed?: boolean }).managed) return 'Not your car';
       if (car.finished || car.state === 'retired') return 'The car has finished';
-      if (command.type === 'mode') {
-        if (!MODES.includes(command.value as Mode)) return 'Unknown pace';
-        car.ext.mode = command.value as Mode;
+      if (command.type === 'mode' || command.type === 'style') {
+        const style = command.type === 'mode' ? OLD_MODE[command.value as string] : STYLES.find(s => s === command.value);
+        if (!style) return 'Unknown pace';
+        car.ext.style = style;
+        return true;
+      }
+      if (command.type === 'engine') {
+        if (!ENGINES.includes(command.value as Engine)) return 'Unknown engine mode';
+        // Rich or lean a second time goes back to standard: one key each.
+        car.ext.engine = car.ext.engine === command.value ? 'standard' : command.value as Engine;
         return true;
       }
       const tyre = TYRES.includes(command.value as Tyre) ? command.value as Tyre : null;
@@ -300,10 +307,11 @@ export function withPits(base: RulesPlugin, plan: StopPlan, rain: Rain | null = 
       }
       return true;
     },
-    channels: [...rules.channels ?? [], 'stops', 'fuel', 'wear', 'stop', 'phase', 'mode', 'box', 'tyre', 'water'],
+    channels: [...rules.channels ?? [], 'stops', 'fuel', 'wear', 'stop', 'phase', 'mode', 'box', 'tyre', 'water', 'style', 'engine', 'rolling'],
     channelValues: (race, car) => [...rules.channelValues?.(race, car) ?? [], car.ext.pit.stops, car.ext.fuel, car.ext.wear, car.ext.stop, car.ext.pit.phase,
-      MODES.indexOf(car.ext.mode), +(car.ext.stop > 0 && car.lap >= car.ext.stop && car.path !== 'pit'),
-      TYRES.indexOf(car.ext.tyre), race.state.rain?.weather.waterAt(race.t) ?? 0],
+      car.ext.style === 'push' ? 0 : car.ext.style === 'balanced' ? 1 : 2, +(car.ext.stop > 0 && car.lap >= car.ext.stop && car.path !== 'pit'),
+      TYRES.indexOf(car.ext.tyre), race.state.rain?.weather.waterAt(race.t) ?? 0,
+      STYLES.indexOf(car.ext.style), ENGINES.indexOf(car.ext.engine), +car.ext.rolling],
     result: (_, car) => ({ stops: car.ext.pit.stops, lane: car.ext.pit.lane, queue: car.ext.pit.queue }),
   };
   return { ...rules, ...made } as unknown as RulesPlugin;
