@@ -10,12 +10,13 @@ import { drawWeather, type WeatherPlan } from '../../content/generated/parc-ferm
 import { gt3Rules } from '../rules/gt3.ts';
 import { NEW_GT3 } from '../universe/data/gt3Cars.ts';
 import { cautionRules } from '../rules/caution.ts';
+import { crashRate, withCrashes } from '../rules/crashes.ts';
 import { stockTracks, type StockTrack } from './stockTracks.ts';
 import { lineBook } from './lineBook.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. The class rules carry their own version too. */
-export const OPEN_RULES = 4;
+export const OPEN_RULES = 5;
 
 export type OpenKind = { cls: OpenClass | 'stock' | 'gt3'; era: OpenEra };
 // The world's class ids (src/universe/data/static.ts): gp1-00, gp1-05, gp1-10, r500-00, r500-05, r500-10 and stock-gen4.
@@ -145,7 +146,9 @@ export type OpenPlan = { kind: OpenKind; layout: string; laps: number; cautions:
   /** GT3: how far the field has moved on to the makes' later cars, 0 to 1. The class is at their pace once half of it has. */
   newer: number;
   /** Fuel goes in at a stop. Banned in GP1 from 2010 (Claude's choice, as in Formula 1); `rules.refuelling` in a setup overrules. */
-  refuel: boolean };
+  refuel: boolean;
+  /** The rare huge crashes (src/rules/crashes.ts). `rules.crashes: false` in a setup turns them off, for a test that follows one car. */
+  crashes: boolean };
 
 /** What we would run for this setup, or why not. */
 export function planOf(setup: RaceSetup): OpenPlan | string {
@@ -161,6 +164,7 @@ export function planOf(setup: RaceSetup): OpenPlan | string {
   const cautions = kind.cls === 'stock' && setup.rules.cautions !== false;
   const rain = kind.cls !== 'stock' && !layout.endsWith('-oval');
   return { kind, layout, laps, cautions, overtime: cautions && setup.rules.overtime !== false, weather: rain ? setup.weather : 'dry',
+    crashes: setup.rules.crashes !== false,
     refuel: typeof setup.rules.refuelling === 'boolean' ? setup.rules.refuelling : !(kind.cls === 'gp1' && kind.era === 'early-2010s'),
     newer: kind.cls === 'gt3' ? Math.min(1, 2 * setup.entries.filter(e => NEW_GT3.has(e.modelId)).length / setup.entries.length) : 0 };
 }
@@ -180,11 +184,14 @@ function lapsFor(kind: OpenKind, layout: string, minutes: number) {
   return oval ? Math.min(OVAL_LAPS, laps) : laps;
 }
 
-/** The class's rules with the team's calls on style and engine, and fuel that weighs and burns off (src/rules/strategy.ts). */
-export function rulesFor(plan: Omit<OpenPlan, 'laps' | 'weather' | 'refuel'> & { refuel?: boolean }, def: TrackDef, lapMetres: number) {
-  return withStrategy(classRules(plan, def, lapMetres), { refuel: plan.refuel ?? true });
+/**
+ * The class's rules with the team's calls on style and engine, and fuel that weighs and burns off (src/rules/strategy.ts),
+ * and with tyre barriers and the rare huge crash (src/rules/crashes.ts). The stock cars' cautions are their safety car.
+ */
+export function rulesFor(plan: Omit<OpenPlan, 'laps' | 'weather' | 'refuel' | 'crashes'> & { refuel?: boolean; crashes?: boolean }, def: TrackDef, lapMetres: number) {
+  return withCrashes(withStrategy(classRules(plan, def, lapMetres), { refuel: plan.refuel ?? true }), { perRace: plan.crashes === false ? 0 : crashRate(plan.kind.cls, plan.layout), safetyCar: !plan.cautions });
 }
-function classRules(plan: Omit<OpenPlan, 'laps' | 'weather' | 'refuel'>, def: TrackDef, lapMetres: number) {
+function classRules(plan: Omit<OpenPlan, 'laps' | 'weather' | 'refuel' | 'crashes'>, def: TrackDef, lapMetres: number) {
   const { kind, layout } = plan;
   if (kind.cls === 'gt3') return gt3Rules(def, plan.newer);
   if (kind.cls !== 'stock') return openRules(kind.cls, kind.era, trimFor(def, lapMetres));
@@ -239,13 +246,14 @@ export async function startOpenRace(setup: RaceSetup, opts: { frames?: boolean; 
     if (!race.finished) throw Error('Race is still running');
     const table = raceResults(race);
     const retired = new Map<number, RaceEvent>();
-    for (const event of events) if (event.type === 'failure' && event.note === 'retired') retired.set(event.cars[0], event);
+    // A car in a huge crash retires with the note 'crash' once the wreck has stopped.
+    for (const event of events) if (event.type === 'failure' && (event.note === 'retired' || event.note === 'crash')) retired.set(event.cars[0], event);
     const rows: ResultRow[] = table.map((row, i) => {
       const entry = es.entries[row.car];
       const source = setup.entries.find(e => e.entryId === entry.entryId)!;
       const out = STATUS[row.status];
       if (row.position !== i + 1 || row.lapTimes.some(t => !Number.isFinite(t) || t <= 0)) throw Error('Incomplete finish at P' + (i + 1));
-      const hurt = events.some(e => e.cars[0] === row.car && (e.type === 'barrier' || e.type === 'contact' || e.type === 'spin')
+      const hurt = retired.get(row.car)?.note === 'crash' || events.some(e => e.cars[0] === row.car && (e.type === 'barrier' || e.type === 'contact' || e.type === 'spin')
         && retired.has(row.car) && retired.get(row.car)!.t - e.t < 240);
       return {
         entryId: entry.entryId, classId: entry.classId, driverIds: source.driverIds,
@@ -265,7 +273,16 @@ export async function startOpenRace(setup: RaceSetup, opts: { frames?: boolean; 
     const best = rows.filter(r => r.bestLapMs).sort((a, b) => a.bestLapMs! - b.bestLapMs!)[0];
     const lapOf = (t: number) => { const leader = table[0].lapTimes; let sum = 0, lap = 1; for (const time of leader) { if (sum + time > t) break; sum += time; lap++; } return Math.min(lap, leader.length); };
     const incidents: Incident[] = [];
+    let huge: Incident | undefined, hugeAt = 0;
     for (const event of events) {
+      if (event.type === 'crash') {
+        // One huge crash, with every car that it takes out.
+        const ids = event.cars.map(c => es.entries[c].entryId);
+        if (huge && event.t - hugeAt < 20) huge.entryIds = [...new Set([...huge.entryIds, ...ids])];
+        else incidents.push(huge = { kind: 'big-crash', lap: lapOf(event.t), tick: Math.round(event.t * TICK_RATE), entryIds: ids });
+        hugeAt = event.t;
+      }
+      if (event.type === 'failure' && event.note === 'crash') continue;
       if (event.type === 'caution' || (event.type === 'flag' && event.note === 'yellow'))
         incidents.push({ kind: 'safety-car', lap: lapOf(event.t), tick: Math.round(event.t * TICK_RATE), entryIds: event.cars.map(c => es.entries[c].entryId) });
       if (event.type === 'failure' && event.note === 'retired') {

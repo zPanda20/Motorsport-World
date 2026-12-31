@@ -16,7 +16,7 @@ function short(seriesId: string, trackId: string, laps: number, cars: number, ru
     event.status = 'open';
     const { setup } = openRace(world, event.id, 'watch');
     const classId = setup.entries[0].classId;
-    return { ...setup, weather: 'dry', trackId, minutes: undefined, laps, grid: undefined, entries: setup.entries.filter(e => e.classId === classId).slice(0, cars), rules: { ...setup.rules, ...rules } };
+    return { ...setup, weather: 'dry', trackId, minutes: undefined, laps, grid: undefined, entries: setup.entries.filter(e => e.classId === classId).slice(0, cars), rules: { ...setup.rules, crashes: false, ...rules } };
   }
   throw Error('No round of ' + seriesId);
 }
@@ -125,7 +125,7 @@ test('endurance cars take a style and an engine mode', async () => {
   const event = world.calendar.find(e => e.seriesId === 'endurance-asia-pacific')!;
   event.status = 'open';
   const { setup } = openRace(world, event.id, 'watch');
-  const base = { ...setup, weather: 'dry' as const, trackId: 'fuji', minutes: undefined, laps: 4, grid: undefined };
+  const base = { ...setup, weather: 'dry' as const, trackId: 'fuji', minutes: undefined, laps: 4, grid: undefined, rules: { ...setup.rules, crashes: false } };
   const protos = base.entries.filter(e => e.classId === base.entries[0].classId).slice(0, 2);
   const race = { ...base, entries: protos.map((e, i) => i ? e : { ...e, player: true }) };
   type E = { style: string; engine: string; rolling: boolean; fuel: number };

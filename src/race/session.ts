@@ -30,7 +30,7 @@ function summary(race: Race, team?: Model | null): RaceSummary {
     if (row.status === 'finished') {
       if (row.lapTimes.length + row.lapsDown !== setup.laps || row.totalTime === null || row.finishTime === null)
         throw Error('Incomplete race distance for ' + entry.entryId);
-    } else if (row.status !== 'dnf' || !race.events.some(e => e.type === 'failure' && e.note === 'retired' && e.cars.includes(row.car))) {
+    } else if (row.status !== 'dnf' || !race.events.some(e => e.type === 'failure' && (e.note === 'retired' || e.note === 'crash') && e.cars.includes(row.car))) {
       throw Error('Unexplained retirement of ' + entry.entryId);
     }
     return { ...row, entryId: entry.entryId, driverId: entry.driver.id };

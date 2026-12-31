@@ -36,6 +36,7 @@
     "capture:endurance": "tsx scripts/captureEndurance.ts",
     "tiers": "tsx scripts/tiers.ts",
     "cautions": "tsx scripts/cautions.ts",
+    "crashes": "tsx scripts/crashes.ts",
     "capture:voltx": "tsx scripts/captureVoltx.ts",
     "capture:stock": "tsx scripts/captureStock.ts",
     "tight": "tsx scripts/mixedCircuits.ts --tight",
@@ -74,7 +75,7 @@
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource/anton": "^5.3.1",
-    "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/f3d9f38350dfad3968e036d16de9c8df276d39a4",
+    "race-manager-3d-engine": "https://codeload.github.com/zPanda20/race-manager-3d-engine/tar.gz/890de05563fe3a31d3d1550d313ea9b8622b77b1",
     "three": "0.188.0"
   },
   "devDependencies": {

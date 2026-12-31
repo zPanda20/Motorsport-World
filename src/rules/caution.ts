@@ -36,6 +36,8 @@ export type Caution = {
   since: number;
   /** Before the yellow: when the trouble began, when it was last seen to grow, and who is in it. */
   trouble: number;
+  /** A huge crash is among the trouble. */
+  huge?: boolean;
   lastHit: number;
   involved: number[];
   /** Cars in the order they line up behind the pace car. */
@@ -63,7 +65,8 @@ type Sprint = Race<StockCar, CautionRace>;
 type Driver = Car<StockCar>;
 
 const wrap = (s: number, length: number) => ((s % length) + length) % length;
-const troubled = (car: Driver) => car.state === 'spin' || car.state === 'recover';
+// A wreck is a car in a huge crash: it spins, flies and bounces until it stops.
+const troubled = (car: Driver) => car.state === 'spin' || car.state === 'recover' || car.state === 'wreck';
 
 /** Slow enough that a car can stop and still be on the lead lap when it comes out. */
 export function paceSpeed(lap: number, pitLane: number, limited: number) {
@@ -101,7 +104,9 @@ function watch(race: Sprint, road: boolean) {
     caution.involved.push(idx);
     caution.lastHit = race.t;
   }
-  if (spinning.some(c => c.state === 'spin')) caution.lastHit = race.t;
+  if (spinning.some(c => c.state === 'spin' || c.state === 'wreck')) caution.lastHit = race.t;
+  // A huge crash always brings out the yellow, on a road course too.
+  if (spinning.some(c => c.state === 'wreck')) caution.huge = true;
   for (let i = race.events.length - 1; i >= 0 && race.t - race.events[i].t < 0.1; i--) {
     const { type, cars } = race.events[i];
     if ((type === 'contact' || type === 'barrier') && cars.some(c => caution.involved.includes(c))) caution.lastHit = race.t;
@@ -109,7 +114,8 @@ function watch(race: Sprint, road: boolean) {
   const waited = race.t - caution.trouble;
   if (race.t - caution.lastHit < SETTLED && waited < LONGEST) return;
   // On a road course a car that spins alone gets the time to carry on.
-  const alone = road && caution.involved.length < 2;
+  const alone = road && caution.involved.length < 2 && !caution.huge;
+  caution.huge = false;
   if (alone && spinning.length && waited < LONGEST) return;
   caution.trouble = -1;
   // On the last lap they race on to the flag.

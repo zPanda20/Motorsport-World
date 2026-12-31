@@ -9,6 +9,7 @@ import { isPrototypeClass } from './classes.ts';
 import { prepareContext } from './context.ts';
 import { gridOf } from './open.ts';
 import { raceControl } from '../rules/control.ts';
+import { withCrashes, crashRate } from '../rules/crashes.ts';
 import { prototypeRules } from '../rules/lmp900.ts';
 import { enduranceLineRules, enduranceRules, type Stage } from '../rules/lmp1.ts';
 import { withPits, type Rain, type StopPlan } from '../rules/endurancePits.ts';
@@ -18,13 +19,15 @@ import { gteCars, lmp1Cars } from './lmp1.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. */
-export const ENDURANCE_RULES = 4;
+export const ENDURANCE_RULES = 5;
 
 export type EnduranceEra = 'lmp900' | Stage;
 export type EndurancePlan = { era: EnduranceEra; layout: string; laps: number; cars: number; minutes: number;
   weather: RaceSetup['weather'];
   /** About what a lap of the quickest class takes in a race in this weather, in seconds. */
-  lap: number };
+  lap: number;
+  /** The rare huge crashes; `rules.crashes: false` in a setup turns them off. */
+  crashes: boolean };
 
 const CLASSES: Record<string, 'lmp900' | 'lmp1'> = { lmp900: 'lmp900', gt1: 'lmp900', lmp1: 'lmp1', gte: 'lmp1' };
 /** The car's id in the Garage: the world's model id without its class. */
@@ -74,7 +77,7 @@ export function planOf(setup: RaceSetup): EndurancePlan | string {
   if (!Number.isInteger(laps) || laps < 2 || laps > 400) return 'no race distance';
   // How long the race is, to plan the stops, when the setup gives laps.
   const minutes = setup.minutes ?? Math.round(laps * lap / 6) / 10;
-  return { era, layout, laps, cars: entries.length, minutes, weather: setup.weather, lap };
+  return { era, layout, laps, cars: entries.length, minutes, weather: setup.weather, lap, crashes: setup.rules.crashes !== false };
 }
 
 export async function loadEnduranceLayout(id: string, cars: number): Promise<TrackDef> {
@@ -137,7 +140,9 @@ export function stopPlan(plan: EndurancePlan, minutes: number, teams: string[]):
 /** The class rules of the year, with each car's own development on top, and pit stops. */
 function rulesFor(plan: EndurancePlan, minutes: number, teams: string[], rain: Rain | null): RulesPlugin {
   const size = plan.cars > 30 ? 40 : 20;
-  const base = (plan.era === 'lmp900' ? raceControl('auto', plan.layout, size) : enduranceRules(plan.era, 'auto', plan.layout, size)) as RulesPlugin;
+  // Tyre barriers and the rare huge crash. Race control brings out its own safety car for one.
+  const base = withCrashes((plan.era === 'lmp900' ? raceControl('auto', plan.layout, size) : enduranceRules(plan.era, 'auto', plan.layout, size)) as RulesPlugin,
+    { perRace: plan.crashes ? crashRate('endurance', plan.layout) : 0 });
   return withPits({
     ...base, version: 'world-' + ENDURANCE_RULES + '-' + base.version,
     setupCar(ctx) {
@@ -189,14 +194,15 @@ export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: bool
     if (!race.finished) throw Error('Race is still running');
     const table = raceResults(race);
     const retired = new Map<number, RaceEvent>();
-    for (const event of events) if (event.type === 'failure' && event.note === 'retired') retired.set(event.cars[0], event);
+    // A car in a huge crash retires with the note 'crash' once the wreck has stopped.
+    for (const event of events) if (event.type === 'failure' && (event.note === 'retired' || event.note === 'crash')) retired.set(event.cars[0], event);
     const placed: Record<string, number> = {};
     const rows: ResultRow[] = table.map((row, i) => {
       const entry = es.entries[row.car];
       const from = setup.entries.find(e => e.entryId === entry.entryId)!;
       const out = STATUS[row.status];
       if (row.position !== i + 1 || row.lapTimes.some(t => !Number.isFinite(t) || t <= 0)) throw Error('Incomplete finish at P' + (i + 1));
-      const hurt = events.some(e => e.cars[0] === row.car && (e.type === 'barrier' || e.type === 'contact' || e.type === 'spin')
+      const hurt = retired.get(row.car)?.note === 'crash' || events.some(e => e.cars[0] === row.car && (e.type === 'barrier' || e.type === 'contact' || e.type === 'spin')
         && retired.has(row.car) && retired.get(row.car)!.t - e.t < 240);
       return {
         entryId: entry.entryId, classId: entry.classId, driverIds: from.driverIds,
@@ -217,7 +223,16 @@ export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: bool
     const best = rows.filter(r => r.bestLapMs).sort((a, b) => a.bestLapMs! - b.bestLapMs!)[0];
     const lapOf = (t: number) => { const leader = table[0].lapTimes; let sum = 0, lap = 1; for (const time of leader) { if (sum + time > t) break; sum += time; lap++; } return Math.min(lap, leader.length); };
     const incidents: Incident[] = [];
+    let huge: Incident | undefined, hugeAt = 0;
     for (const event of events) {
+      if (event.type === 'crash') {
+        // One huge crash, with every car that it takes out.
+        const ids = event.cars.map(c => es.entries[c].entryId);
+        if (huge && event.t - hugeAt < 20) huge.entryIds = [...new Set([...huge.entryIds, ...ids])];
+        else incidents.push(huge = { kind: 'big-crash', lap: lapOf(event.t), tick: Math.round(event.t * TICK_RATE), entryIds: ids });
+        hugeAt = event.t;
+      }
+      if (event.type === 'failure' && event.note === 'crash') continue;
       if (event.type === 'flag' && event.note === 'safety')
         incidents.push({ kind: 'safety-car', lap: lapOf(event.t), tick: Math.round(event.t * TICK_RATE), entryIds: event.cars.map(c => es.entries[c].entryId) });
       if (event.type === 'failure' && event.note === 'retired') {
