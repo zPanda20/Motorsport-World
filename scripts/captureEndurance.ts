@@ -14,6 +14,9 @@ import { runners } from '../src/universe/runners.ts';
 const only = process.argv[2];
 // `calls`: the player makes calls from the keyboard, and the runner must give the same race from those orders.
 const playing = process.argv[3] === 'calls';
+// WEATHER=damp, changing or wet: the same round in the rain.
+const weather = (process.env.WEATHER ?? 'dry') as 'dry' | 'damp' | 'changing' | 'wet';
+const tag = weather === 'dry' ? '' : '-' + weather;
 const server = await createServer({ server: { port: 5197, strictPort: true }, logLevel: 'warn' });
 await server.listen();
 const base = 'http://localhost:5197/';
@@ -44,6 +47,7 @@ try {
     if (playing && seriesId === 'gt3-world') continue;
     const ticket = openRace(world, event.id, playing ? 'calls' : 'watch');
     // The check plays a team in the middle of the grid, whoever the career's player is.
+    ticket.setup.weather = weather;
     if (playing) ticket.mode = 'calls';
     if (playing) ticket.orgIds = [ticket.setup.entries[Math.floor(ticket.setup.entries.length / 2)].orgId];
     if (playing) for (const e of ticket.setup.entries) e.player = ticket.orgIds.includes(e.orgId);
@@ -67,6 +71,7 @@ try {
     await frame.click('#play');
     if (playing) {
       assert.ok(await frame.locator('#calls button').count() >= 5, 'no calls panel');
+      if (weather !== 'dry') assert.ok(await frame.locator('#calls button', { hasText: 'Box wets' }).count() >= 1, 'no rain tyres in the panel');
       // First car: save, then a stop, then push. Second car, if the team has one: push.
       await page.waitForTimeout(4000);
       await frame.locator('body').press('e');
@@ -74,14 +79,15 @@ try {
       await page.waitForTimeout(5000);
       await frame.locator('body').press('r');
       await page.waitForTimeout(3000);
-      await page.screenshot({ path: `captures/calls-${seriesId}.png` });
+      await page.screenshot({ path: `captures/calls-${seriesId}${tag}.png` });
       await frame.locator('body').press('q');
       await frame.selectOption('nav select', '30');
     }
     await page.waitForTimeout(6000);
-    await page.screenshot({ path: `captures/viewer-${seriesId}.png` });
+    if (weather !== 'dry') assert.match(await frame.locator('#weather').textContent() ?? '', /Road/);
+    await page.screenshot({ path: `captures/viewer-${seriesId}${tag}.png` });
     await frame.waitForFunction(() => /result/.test(document.querySelector('#leave')?.textContent ?? ''));
-    await page.screenshot({ path: `captures/viewer-${seriesId}-finish.png` });
+    await page.screenshot({ path: `captures/viewer-${seriesId}${tag}-finish.png` });
     await frame.click('#leave');
     await page.waitForFunction(() => (window as never as { exit: unknown }).exit);
     const exit = await page.evaluate(() => (window as never as { exit: RaceScreenExit }).exit);

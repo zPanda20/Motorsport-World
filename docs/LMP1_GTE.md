@@ -44,3 +44,16 @@ The world's endurance series (`runner: 'endurance'`) run through `src/race/endur
 - Pit stops (`src/rules/endurancePits.ts`), in career races only, so the trial races are as they were: fuel and tyres, one stop in a race of about twenty minutes and three in an hour, team mates on different laps. A full tank costs 0.5% of a lap and worn tyres up to 0.8%, more at the very end of their life. A circuit without a usable pit lane runs without stops.
 - Calls for the player's own cars, kept with their tick so the race can be run again: `mode` with `push`, `balanced` or `save` (lap time, fuel and tyres), and `pit` with `both` (fuel and tyres at the next pit entry), `fuel` (a shorter stop) or `stay` (past the planned stop; a car short of fuel still comes in). The buttons are the shared calls panel (`src/view/calls.ts`), with a key for each.
 - `npm run capture:endurance [series id]` watches a career race in a browser and compares it with the background result.
+
+## Rain in career races
+
+A career endurance race that is damp, changing or wet runs in the full engine and can be watched and played (`src/rules/endurancePits.ts`, `rainOf` in `src/race/endurance.ts`). It uses the weather and the tyre numbers of GP1 and R500 (Parc Fermé's `shared/weather.ts` and `openwheel/tyres.ts`), so the race screen's weather line and spray work as they do there.
+
+- Three sets: slicks, intermediates, wets. Every car starts on the set for the road as it is.
+- A crew changes tyres when the forecast for the next two laps says another set has 5 to 10% more grip (each car has its own threshold, so the field does not come in together). A tyre stop fills the tank, and a planned stop the car then no longer needs is dropped.
+- Rain tyres wear faster on a dry road. In a race with rain, drivers make mistakes, a few spin, and tails step out. Dry races keep the rules they had: their results are the same as before, to the tick.
+- The team's buttons in the rain: Box leaves the set to the crew, Box slicks, Box inters and Box wets name it, Stay out keeps the crew from calling the car in for two laps.
+- A race by the clock has fewer laps in the rain (a wet lap takes about 20% longer).
+- Claude's choices, not Luke's: all the numbers above, and no new rule for the safety car or red flags in heavy rain.
+
+Check: `WEATHER=wet CHROMIUM=/opt/pw-browsers/chromium npm run capture:endurance endurance-asia-pacific` (add `calls` to play it). Measured in 16 races of 20 minutes (24 cars at Fuji and Surfers Paradise, 40 at Le Mans and Spa): every car finished; 3 to 13 spins and about 20 mistakes a race; one stop in a steady wet race, two or three when the weather changes. A 40-car wet race at Le Mans takes about 110 s in the background, the others 20 to 40 s.
