@@ -79,7 +79,8 @@ test('the race page offers only races that a screen can open', () => {
     const { setup } = openRace(world, e.id, 'watch');
     if (canShow(series, track, setup, DATA) === true) {
       seen.add(series.runner);
-      if (series.screen === 'viewer') assert.equal(setup.weather, 'dry');
+      // GP1 and R500 race in the rain; an oval round of theirs is run once it is dry.
+      if (series.screen === 'viewer' && series.runner !== 'gp1' && series.runner !== 'r500') assert.equal(setup.weather, 'dry');
     }
     if (series.runner === 'quick') assert.notEqual(canShow(series, track, setup, DATA), true);
   }
