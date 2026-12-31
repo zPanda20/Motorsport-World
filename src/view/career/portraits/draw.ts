@@ -390,7 +390,7 @@ function layers(o: Portrait) {
           [470, tip + 8],
         ]) +
         'L' +
-        js(wave(504, 330, tip - 10, 13).reverse()) +
+        js(wave(484, 330, tip - 10, 13).reverse()) +
         'L470,250L300,150Z',
       hc[0],
     );
