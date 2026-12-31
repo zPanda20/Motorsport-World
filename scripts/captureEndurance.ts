@@ -67,11 +67,11 @@ try {
     await frame.waitForFunction(() => !document.querySelector<HTMLButtonElement>('#play')?.disabled || /failed/.test(document.querySelector('output')?.textContent ?? ''));
     assert.doesNotMatch(await frame.locator('output').first().textContent() ?? '', /failed/);
     clearInterval(tell);
-    await frame.selectOption('nav select', playing ? '6' : '30');
+    await frame.click(`[data-speed="${playing ? 6 : 30}"]`);
     await frame.click('#play');
     if (playing) {
-      assert.ok(await frame.locator('#calls button').count() >= 5, 'no calls panel');
-      if (weather !== 'dry') assert.ok(await frame.locator('#calls button', { hasText: 'Box wets' }).count() >= 1, 'no rain tyres in the panel');
+      assert.ok(await frame.locator('#calls .keys button').count() >= 5, 'no calls panel');
+      if (weather !== 'dry') assert.ok(await frame.locator('#calls .keys button', { hasText: 'Box wets' }).count() >= 1, 'no rain tyres in the panel');
       // First car: gentle, then a rich engine, lifting and a stop, then push. Second car, if the team has one: push.
       await page.waitForTimeout(4000);
       await frame.locator('body').press('e');
@@ -84,7 +84,7 @@ try {
       await page.waitForTimeout(3000);
       await page.screenshot({ path: `captures/calls-${seriesId}${tag}.png` });
       await frame.locator('body').press('q');
-      await frame.selectOption('nav select', '30');
+      await frame.click('[data-speed="30"]');
     }
     await page.waitForTimeout(6000);
     if (weather !== 'dry') assert.match(await frame.locator('#weather').textContent() ?? '', /Road/);

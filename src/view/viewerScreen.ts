@@ -2,15 +2,15 @@
 // src/view/worldRace.ts and src/race/formats.ts, any other class it can show. It runs in a frame of its own,
 // because the viewer is a whole page with its own keys and clock.
 import type { RaceScreen, RaceScreenExit } from '../universe/screen.ts';
-import type { RaceTicket, WorldData } from '../universe/types.ts';
+import type { RaceTicket, World, WorldData } from '../universe/types.ts';
 
 /** What the viewer finds on the window that opened it. */
-export type ViewerHandover = { ticket: RaceTicket; data: WorldData; done(exit: RaceScreenExit): void };
+export type ViewerHandover = { ticket: RaceTicket; data: WorldData; world?: World; done(exit: RaceScreenExit): void };
 type Host = { viewerHandover?: ViewerHandover };
 
 const screen = (id: string): RaceScreen => ({
   id,
-  open(ticket, host, { data, skip }) {
+  open(ticket, host, { data, world, skip }) {
     if (skip) return Promise.resolve({ orders: [] });
     return new Promise(resolve => {
       const frame = document.createElement('iframe');
@@ -18,7 +18,7 @@ const screen = (id: string): RaceScreen => ({
       frame.allow = 'fullscreen';
       Object.assign(frame.style, { width: '100%', height: '100%', border: '0', display: 'block' });
       (window as Host).viewerHandover = {
-        ticket, data,
+        ticket, data, world,
         done(exit) {
           frame.remove();
           delete (window as Host).viewerHandover;

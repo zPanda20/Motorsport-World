@@ -65,15 +65,15 @@ try {
     assert.doesNotMatch(await frame.locator('output').first().textContent() ?? '', /failed/);
     clearInterval(tell);
     // The field at the start, at the race's own speed, to see every car's paint.
-    await frame.selectOption('nav select', playing ? '6' : '1');
+    await frame.click(`[data-speed="${playing ? 6 : 1}"]`);
     await frame.click('#play');
     if (!playing) {
       await page.waitForTimeout(3500);
       await page.screenshot({ path: `captures/viewer-${seriesId}-start.png` });
-      await frame.selectOption('nav select', '30');
+      await frame.click('[data-speed="30"]');
     }
     if (playing) {
-      assert.ok(await frame.locator('#calls button').count() >= 5, 'no calls panel');
+      assert.ok(await frame.locator('#calls .keys button').count() >= 5, 'no calls panel');
       // First car: gentle, then a rich engine, lifting and a stop, then push. Second car, if the team has one: push.
       await page.waitForTimeout(4000);
       await frame.locator('body').press('e');
@@ -86,7 +86,7 @@ try {
       await page.waitForTimeout(3000);
       await page.screenshot({ path: `captures/calls-${seriesId}.png` });
       await frame.locator('body').press('q');
-      await frame.selectOption('nav select', '30');
+      await frame.click('[data-speed="30"]');
     }
     await page.waitForTimeout(6000);
     await page.screenshot({ path: `captures/viewer-${seriesId}.png` });

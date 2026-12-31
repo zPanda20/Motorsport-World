@@ -98,12 +98,11 @@ for (const id of named.length ? named : all) {
       } else {
         await frame.locator('#play:enabled').waitFor();
         notes.push('ready after ' + since());
-        const speeds = await frame.locator('nav select').first().locator('option').evaluateAll(o => o.map(x => (x as HTMLOptionElement).value));
-        await frame.locator('nav select').first().selectOption(speeds.at(-1)!);
+        await frame.locator('[data-speed]').last().click();
         await frame.locator('#play').click();
         await page.waitForTimeout(5000);
         if (choice.includes('calls')) {
-          const calls = frame.locator('#calls button:enabled');
+          const calls = frame.locator('#calls .keys button:enabled');
           notes.push(await calls.count() + ' call buttons');
           await calls.first().click();
           await page.waitForTimeout(3000);
