@@ -26,6 +26,7 @@ jobs:
       contents: read
     outputs:
       racing: ${{ steps.alpha.outputs.racing }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,6 +74,8 @@ jobs:
           npm run build:alpha
       - name: Save the alpha in Chrome, cut the connection and open it again
         run: npm run capture:offline -- --quick
+      - id: version
+        run: echo "version=$(jq -r .version dist/offline.json)" >> "$GITHUB_OUTPUT"
       - run: mv dist site/alpha
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
@@ -103,7 +106,16 @@ jobs:
       - name: Open both published pages
         env:
           SITE: ${{ steps.deployment.outputs.page_url }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
           for page in "" alpha/ alpha/offline.json alpha/sw.js alpha/voltx-race.html alpha/rallyx/race.html; do
             curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 -o /dev/null -w "%{http_code} $page\n" "$SITE$page"
           done
+          # And it has to be this build, not an older one.
+          for try in $(seq 12); do
+            online=$(curl --fail --silent --location "${SITE}alpha/offline.json?check=$RANDOM" | jq -r .version) || true
+            echo "online: $online, built: $VERSION"
+            [ "$online" = "$VERSION" ] && exit 0
+            sleep 10
+          done
+          exit 1

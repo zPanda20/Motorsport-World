@@ -103,18 +103,33 @@ for (const id of only ? [only] : ['gp1', 'stock', 'gt3-world', 'rallyx-europe', 
 // A newer version: one file differs, so only that one is fetched.
 const list = JSON.parse(readFileSync('dist/offline.json', 'utf8')) as { version: string; built: string; files: [string, number, string][] };
 const { createHash } = await import('node:crypto');
-const next = readFileSync('dist/index.html', 'utf8').replace('<body>', '<body data-newer>');
+const later = new Date(Date.parse(list.built) + 3600e3).toISOString();
+const next = readFileSync('dist/index.html', 'utf8').replace('<body>', '<body data-newer>').replace(list.built, later);
 changed.set('dist/index.html', next);
-changed.set('dist/offline.json', JSON.stringify({ ...list, version: 'newer', files: list.files.map(f => f[0] === 'index.html' ? [f[0], next.length, createHash('sha256').update(next).digest('hex').slice(0, 24) + '.html'] : f) }));
+changed.set('dist/offline.json', JSON.stringify({ ...list, version: 'newer', built: later, files: list.files.map(f => f[0] === 'index.html' ? [f[0], next.length, createHash('sha256').update(next).digest('hex').slice(0, 24) + '.html'] : f) }));
 await start();
 asked.length = 0;
 await page.goto(base);
-await page.locator('offline-copy button', { hasText: 'Update' }).click();
+await page.locator('[data-open]').first().click();        // the bar is on every page, not only the first
+await page.locator('new-version button', { hasText: 'Update now' }).click();
 await page.locator('body[data-newer]').waitFor();
-await page.locator('offline-copy', { hasText: 'Ready to play' }).waitFor();
+await page.goto(base + '#saves');
+await page.locator('alpha-version', { hasText: 'the newest one' }).waitFor();
+assert.ok(!await page.locator('new-version').isVisible(), 'the bar goes away');
 assert.equal(asked.filter(p => !/offline\.json|sw\.js/.test(p)).join(), root + 'index.html', 'an update fetches only what changed');
 assert.ok(await page.locator('[data-open]').count() >= 2, 'careers stay');
 say('updated, careers kept');
+
+// A tab that stayed open, on a device without a saved copy: it notices when the player comes back to it.
+const newer = new Map(changed), other = await (await browser.newContext()).newPage();
+changed.clear();
+await other.goto(base);
+await other.locator('alpha-version', { hasText: 'the newest one' }).waitFor();
+for (const [file, text] of newer) changed.set(file, text);
+await other.evaluate(() => { const now = Date.now; Date.now = () => now() + 3600e3; document.dispatchEvent(new Event('visibilitychange')); });
+await other.locator('new-version button', { hasText: 'Load it now' }).click();
+await other.locator('body[data-newer]').waitFor();
+say('an open tab without a copy loads the newer version');
 await stop();
 await browser.close();
 await writeFile('captures/offline.log', errors.join('\n'));

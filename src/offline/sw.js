@@ -4,13 +4,31 @@
 const FILES = 'motorsport-world-files', STATE = 'motorsport-world-copy';
 const scope = self.registration.scope;
 let copy;   // promise of Map(path -> address in FILES), or null without a copy
+let mute;   // that copy is from before the bar that says a newer version is out (new-version in save.ts)
 
 const read = async () => {
   const saved = await (await caches.open(STATE)).match(scope + 'offline.json');
-  return saved ? new Map((await saved.json()).files.map(([path, , key]) => [path, scope + '__saved/' + key])) : null;
+  if (!saved) return null;
+  const list = await saved.json();
+  mute = !list.bar;
+  return new Map(list.files.map(([path, , key]) => [path, scope + '__saved/' + key]));
 };
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(wake()));
+async function wake() {
+  await self.clients.claim();
+  if (!await read() || !mute) return;
+  // The page that is open comes from such a copy and can't say that it is old. Open the newest one, but never over a race.
+  const open = await self.clients.matchAll();
+  if (open.some(c => c.frameType === 'nested')) return;
+  for (const c of open) {
+    const url = new URL(c.url);
+    if (url.origin + url.pathname === scope) c.navigate(scope + '?career' + url.hash).catch(() => {});
+  }
+}
+/** The first page from the network, or nothing if that takes too long. */
+const newest = () => fetch(scope + 'index.html?fresh=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(5000) })
+  .then(async r => r.ok && (await r.clone().text()).includes('name="built"') ? r : undefined).catch(() => undefined);
 self.addEventListener('message', e => { copy = undefined; e.ports[0]?.postMessage('ok'); });
 
 self.addEventListener('fetch', e => {
@@ -25,6 +43,7 @@ async function answer(request, url) {
   const files = await copy;
   let path = decodeURIComponent(url.href.slice(scope.length).replace(/[?#].*/, ''));
   if (path === '' || path.endsWith('/')) path += 'index.html';
+  if (files && mute && path === 'index.html') { const page = await newest(); if (page) return page; }
   const key = files?.get(path);
   const saved = key && await (await caches.open(FILES)).match(key);
   if (!saved) return fetch(request);

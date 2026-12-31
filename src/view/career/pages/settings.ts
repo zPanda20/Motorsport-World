@@ -2,7 +2,7 @@
 import type { StopKind } from '../../../universe/types.ts';
 import { link } from '../format.ts';
 import { html, none } from '../html.ts';
-import { offline } from './offline.ts';
+import { offline, version } from './offline.ts';
 import type { Page, PageView } from '../page.ts';
 import { followDecision, stopDecision } from '../owner.ts';
 
@@ -19,7 +19,7 @@ export function settings(page: Page): PageView {
     body: html`<section><h2>Stop a skip when</h2><table class="settings"><tbody>${Object.entries(stopNames).map(([kind, name]) => { const on = world.player.stops[kind as StopKind]; return html`<tr class="${on ? 'on' : ''}"><td>${name}</td><td class="end">${toggle(on, stopDecision(kind as StopKind, !on))}</td></tr>`; })}</tbody></table>
         <p class="quiet">Your staff handle everything else while time passes.</p></section>
       <section><h2>Follow a series</h2><table class="settings"><tbody>${data.series.filter(s => s.kind !== 'junior').map(s => { const on = world.player.follows.includes(s.id); return html`<tr class="${on ? 'on' : ''}"><td>${s.name}${world.series[s.id]?.cycleId ? none : html` <span class="quiet">Not open yet</span>`}</td><td class="end">${toggle(on, followDecision(s.id, !on))}</td></tr>`; })}</tbody></table></section>
-      ${offline}
+      ${offline}${version}
       <section><h2>Career</h2><p>Your career is saved after every step. ${link('saves', 'All careers, export and import')}</p></section>`,
   };
 }

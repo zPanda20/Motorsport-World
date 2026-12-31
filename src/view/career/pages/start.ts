@@ -6,7 +6,7 @@ import type { Id, World } from '../../../universe/types.ts';
 import type { SaveStore } from '../../../storage/careers.ts';
 import { chip, dateText, money, regionNames } from '../format.ts';
 import { html, none } from '../html.ts';
-import { offline } from './offline.ts';
+import { offline, version } from './offline.ts';
 import { tint } from '../art.ts';
 import { drawStage, PLAIN, poster, seatOf } from '../stage.ts';
 import type { Ui } from '../page.ts';
@@ -57,7 +57,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
     host.innerHTML = String(html`${drawStage(world, 'Motorsport World', { big: true, title: pick ? pick.name : 'Motorsport World', colours: pick?.colours ?? (ui.mode === 'found' ? fresh : PLAIN), logo: pick?.id,
         car: car && ui.mode === 'found' ? { ...car, orgId: '', team: { name: '', colours: fresh } } : car,
         kicker: pick ? 'Motorsport World. You take over' : 'You start in ' + world.start,
-        body: pick ? html`<dl class="facts"><div><dt>Money</dt><dd>${money(pick.money)}</dd></div><div><dt>Races in</dt><dd>${where(pick.id).map(v => v.def.short).join(', ')}</dd></div><div><dt>Difficulty</dt><dd>${({ easy: 'Easy', medium: 'Medium', hard: 'Hard', '': '–' })[sale.get(pick.id)?.difficulty ?? '']}</dd></div></dl>` : none })}<div class="content start">
+        body: pick ? html`<dl class="facts"><div><dt>Money</dt><dd>${money(pick.money)}</dd></div><div><dt>Races in</dt><dd>${where(pick.id).map(v => v.def.short).join(', ')}</dd></div><div><dt>Difficulty</dt><dd>${({ easy: 'Easy', medium: 'Medium', hard: 'Hard', '': '–' })[sale.get(pick.id)?.difficulty ?? '']}</dd></div></dl>` : none })}<div class="content start">${version}
       ${saves.length ? html`<section><h2>Your careers</h2><table class="list"><tbody>${saves.map(s => html`<tr>
         <td><button class="link" data-open="${s.id}">${s.name}</button></td><td>${dateText(s)}</td>
         <td class="quiet">Saved ${new Date(s.saved).toLocaleString()}</td>
