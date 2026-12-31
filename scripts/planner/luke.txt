@@ -1,0 +1,136 @@
+# What Luke decided on the team pages and in the chat (December 2026), one line each.
+# wish|team|grid families|who (you = Luke said yes, me = Claude's suggestion, maybe)|text
+# Families: gp1 r500 indy500 gp2 gp3 proto gtcls gt3 c1 stock stock2 trucks gt4 rallyx voltx
+wish|ironmile-racing|trucks|you|Trucks from the late 90s
+wish|ironmile-racing|proto|you|Keeps the LMP900 Cadillac as the smaller team beside Hornet
+wish|insurgent-motorsport|gp2,gp3|you|A young driver entry paid by Toyota
+wish|bmw-works-racing|proto|you|Hypercar comeback, both stages
+wish|bmw-works-racing|gp1,r500|you|An engine programme for a smaller GP1 team in the 2000s, maybe R500 too
+wish|jagermeister-racing|stock|you|May take over the M4 stock cars. Needs a team name with Jäger as title sponsor
+wish|audi-sport|gp1|you|GP1 as a factory that comes and goes: late 90s, early 2000s, then again in the 2020s
+wish|audi-sport|proto|you|Hypercar, both stages
+wish|audi-sport|voltx|you|Only one VoltX seat for an academy driver
+wish|joest-racing|gt3|you|Audi R8 GT3 as the lead customer, maybe a WRT type
+wish|joest-racing|proto|you|Runs Audi's third car at Le Mans in LMP1. One of the best endurance teams, for hire
+wish|sugar-rush-racing|gt3|you|GT3 with the NSX or the GT-R
+wish|sugar-rush-racing|r500|you|R500, two cars, one of the four visitors from GP1
+wish|phantom-talon|proto|you|Koenigsegg Hypercars, both stages
+wish|phantom-talon|r500|you|R500, two cars, one of the four visitors from GP1
+wish|hornet-sports|gt3|you|Cadillac ATS-V.R GT3, then the Corvette Z06 GT3 in the late 2020s as lead customer
+wish|monarch-works|gt3|you|Mercedes SLS GT3 as a supported customer
+wish|monarch-works|gp2|you|A GP2 team that feeds its GP1 seats
+wish|al-saqr-racing|gtcls|you|GTE Ferrari 458, then 488
+wish|al-saqr-racing|proto|you|An independent LMP1 with a bought hybrid
+wish|al-saqr-racing|gt3|you|GT3 in its home region, with one local talent in every line-up
+wish|dragon-racing|gt3|you|Its four GT3 liveries move to a real make, the NSX
+wish|dragon-racing|proto|you|A Le Mans car at some point
+wish|extreme-speed-motorsports|proto|you|Independent LMP1: HPD ARX-03
+wish|extreme-speed-motorsports|gtcls|you|GTE Ferrari 458
+wish|extreme-speed-motorsports|gt3|you|NSX GT3 in the late 2010s
+wish|palanca-negra-racing|proto|you|Independent LMP1: BR1, with Sonangol as oil partner
+wish|palanca-negra-racing|gtcls|you|GTE in its home region, one entry for African drivers
+wish|scuderia-ferrari-works-racing|gp1|you|GP1. Can retreat to engine supplier. Someone leaves when Audi and Renault are in
+wish|scuderia-ferrari-works-racing|proto|you|Hypercar, both stages
+wish|silver-bullet-racing|trucks|you|Trucks from the late 90s
+wish|silver-bullet-racing|indy500|you|A third car at the Indy 500
+wish|strakka-racing|proto|you|Acura Hypercar. When Acura leaves: GT racing or an independent LMP1
+wish|strakka-racing|gt3|you|NSX or Mercedes GT3 when no prototype runs
+wish|artemis-racing|c1|you|Regional C1 in Europe
+wish|artemis-racing|voltx|me|Runs Lynk & Co's VoltX team, which replaces Norrsken (the make is your decision, the team my suggestion)
+wish|chaparral|stock|you|Lead Chevrolet team next to Hornet
+wish|chaparral|gt3|you|Cadillac ATS-V.R GT3
+wish|chaparral|trucks|you|Trucks from the late 90s
+wish|chromapunk-racing|gt3|you|GT3 with the Audi R8
+wish|chromapunk-racing|c1|you|Renault in C1
+wish|chromapunk-racing|gp3|you|GP3, with its open-wheel look
+wish|copperline-racing|voltx|you|Takes Cobre's place in VoltX. Make not sure yet
+wish|copperline-racing|r500|you|Honda engines in R500
+wish|midnight-pack|gt3|you|GT-R in GT3: the early car and its update
+wish|raven-shadows|gt3|you|GT-R in GT3 as the smaller team
+wish|red-lantern-racing|voltx|you|VoltX team with BYD
+wish|red-lantern-racing|gt3|you|GT3 in Asia, and the Macau special event
+wish|starforge-racing|indy500|you|Indy 500 one-off with two cars
+wish|starforge-racing|stock2|you|Second-tier stock cars with Ford
+wish|toxiforge-racing|trucks|you|Trucks
+wish|toxiforge-racing|c1|you|Subaru in regional C1, Americas
+wish|trident-racing|gtcls|you|GTE V8 Vantage, then the Vantage AMR
+wish|trident-racing|gt3|you|Takes over the painted GT3 Vantages as Aston Martin's lead customer
+wish|23xi-racing|stock2,trucks|you|Second-tier stock cars or trucks
+wish|23xi-racing|gt3|you|A Jordan one-off at one GT3 crown jewel
+wish|byd-racing|voltx|you|VoltX
+wish|byd-racing|proto|you|Hypercar in the late 2020s
+wish|byd-racing|gt3|you|GT3 in the early 2020s
+wish|catalunya-racing|c1|you|Cupra in C1
+wish|catalunya-racing|gp2|you|GP2 with a Spanish talent programme
+wish|flying-lizard-motorsports|gtcls|you|GTE Porsche 997
+wish|flying-lizard-motorsports|gt3|you|GT3 Porsche 997 at American rounds, and a special design at every crown jewel
+wish|flying-lizard-motorsports|proto|you|LMP900 Porsche
+wish|kodak|stock|you|Stock cars in the 90s
+wish|kodak|indy500|you|Indy 500 one-off
+wish|kyalami-racing|gt3|you|GT3 Porsche 997, home race at Kyalami
+wish|mayura-racing|gt3|you|McLaren in GT3
+wish|mclaren-racing|gp1|you|GP1
+wish|mclaren-racing|indy500|you|Indy 500 one-off
+wish|mclaren-racing|proto|you|F1 GTR Longtail in LM GT1 (late 90s), and the early Hypercar
+wish|proton-competition|gtcls|you|GTE Porsche 997, then the RSR, with pay drivers
+wish|proton-competition|gt3|you|GT3 Porsche 997
+wish|starbucks|gt3|you|Bentley Continental GT3
+wish|wuling-racing|c1|you|Regional C1 in Asia, content not to go up
+wish|hf-squadra-corse|rallyx|you|RallyX as Lancia's works team. Region still open
+wish|hf-squadra-corse|gp1|maybe|GP1 as a trial in the early and late 90s only
+wish|renault-racing|gp1|you|GP1 in the early 2010s (not at the same time as Alpine)
+wish|riftline-motorsport|gt3|you|Lamborghini in GT3 from the first season
+wish|marc-vds-racing-team|r500|you|R500, two cars, one of the four visitors from GP1
+wish|insurgent-motorsport|r500|you|R500, two cars, one of the four visitors from GP1
+wish|porsche-motorsport|proto|you|Hypercar, both stages
+wish|ford-performance-racing|proto|you|Hypercar, late stage only
+wish|toyota-gazoo-racing|proto|you|Hypercar, late stage only
+wish|aston-martin-amr|proto|you|Hypercar, early stage only
+wish|jaguar-racing|proto|you|Hypercar, both stages
+wish|lamborghini-squadra-corse|proto|you|Hypercar, early stage only
+wish|mazda-motorsports|proto|you|Hypercar, early stage only
+wish|mercedes-factory-motorsports|proto|you|Hypercar, both stages
+wish|peugeot-sport|proto|you|Hypercar, early stage only
+wish|techeetah|voltx|me|VoltX, with DS
+wish|arrows|gp1|me|GP1
+wish|force-india|gp1|me|GP1
+wish|signatech|proto,gtcls|me|Alpine's endurance team
+wish|genesis-magma-racing|proto|me|Genesis Hypercar
+wish|hoonigan|rallyx|me|RallyX Americas, in a cut team's place
+wish|panther-racing|r500|you|R500 through all six eras (painted)
+# cut|team|Luke's words
+cut|backpocket|You cut it: "I liked the livery but team doesnt move the needle for me"
+cut|jf-design|You cut it: "I liked the livery but team doesnt move the needle for me"
+cut|muc-off|You cut it: "I liked the livery but team doesnt move the needle for me"
+cut|scalextric|You cut it: "I liked the livery but team doesnt move the needle for me"
+# runby|team|host|name it then carries
+runby|ice-watch|marc-vds-racing-team|Ice Watch by Marc VDS
+runby|kodak|chaparral|Kodak Racing by Chaparral
+runby|puma-racing|insurgent-motorsport|Puma Racing by Insurgent
+runby|north-face|catalunya-racing|The North Face by Catalunya
+runby|peak-racing|joest-racing|PEAK Racing by Joest
+runby|street-breed|midnight-pack|Street Breed (under Midnight Pack)
+# fold|team|into: one team in the game
+fold|iron-dames|iron-lynx
+# name|team|new name
+name|starbucks|Emerald City Racing
+# note|team|a fact Luke decided
+note|starbucks|You named the Starbucks team Emerald City Racing (other ideas: Rainier Racing, Pike Street Racing)
+note|iron-lynx|Iron Lynx and Iron Dames are one team in the game. Iron Dames only takes women drivers
+note|mustang-dark-horse|You said it should not be a full team
+note|street-breed|Midnight Pack can add Street Breed's design language to its cars
+note|palanca-negra-racing|Team boss and owner: Papa Fox
+note|insurgent-motorsport|A Swiss team. Not a rebel owner who refuses team orders
+note|phantom-talon|Home is Sweden. No Bentley GT3. RallyX budget: poor to middle
+note|silver-bullet-racing|Keeps its sponsor name in every era
+note|dragon-racing|No stock cars
+note|mayura-racing|No regional C1 with Volvo
+note|sugar-rush-racing|The most followed team in the game. Earns more from fans than from results
+note|joest-racing|Very good relationship with Audi, Porsche and Mazda. Runs a pseudo factory Audi team
+note|audi-sport|No Audi in GTE. Red Bull is a potential move, Kavant feels irrelevant
+note|artemis-racing|Good relationship with all Geely brands
+note|midnight-pack|Trait: better set-ups for night races
+note|raven-shadows|Trait: better set-ups for rain and fog
+note|strakka-racing|RallyX budget goes up
+# owner|team|name
+owner|palanca-negra-racing|Papa Fox

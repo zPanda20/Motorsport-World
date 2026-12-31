@@ -1,0 +1,18 @@
+DS|VoltX, chassis Spark|1 and 2|#1f2328|#c9a24b|Factory|3|4|Same family as Citroën and Peugeot, so staff can move between them.|Paint it next: it is the best known make on this grid without a livery.
+Mahindra|VoltX, chassis Lola|3 and 10|#d8232a|#f4f4f1|Factory|3|3|Let Mayura Racing run it, India's team in RallyX.|A second series would need a new make on the grid, so stay in VoltX.
+Venturi|VoltX, chassis Spark|13 and 14|#f4f4f1|#d8232a|Factory|2|3|Small maker from Monaco. Could sell its place to another make.|Home race at Monaco. The natural seller when BYD or Lotus wants in.
+Arclight|VoltX, chassis Spark|19 and 4|#6a2c91|#e9e14a|Fictional make|2|2|Let Overvolt Motorsport run it.|If a real make joins, Arclight is the first to go.
+Norrsken|VoltX, chassis Dallara|17 and 18|#7fb93c|#26304a|Fictional make|2|3|Let Artemis Racing run it, as both are Nordic.|Could end up bought by Volvo or Polestar.
+Cobre|VoltX, chassis Dallara|23 and 24|#b5623a|#f0dcc0|Fictional make|2|2|Let Copperline Racing run it. Cobre means copper.|Then the liveries almost design themselves.
+Woodvale Racing|Class 1, Jaguar|30 and 31|#1d5b45|#d9d6c8|Independent|2|3|Jaguar customer.|Could be replaced by Kingswood, your own British team.
+Regen Motorsport|Class 1, Mercedes|32 and 33|#7d8790|#14a098|Independent|2|3|Mercedes customer.|Monarch Works already has this job in the garage.
+Firth Autosport|Class 1, MG|34 and 35|#20407a|#e8e4d8|Independent|2|3|MG customer.|Hesketh already has painted MGs.
+Scuderia Rondine|Class 1, Alfa Romeo|36 and 37|#8a1622|#efe9dc|Independent|2|3|Alfa Romeo customer.|A name worth keeping, also for GP3.
+Summit Competition|Class 1, Kia|38 and 39|#b3202c|#1f2328|Independent|2|3|Kia customer.|Kia has no other partner team, so keep it.
+Sirena Corse|Class 1, Maserati|44 and 45|#1c3f94|#f2d21f|Independent|2|3|Maserati customer.|Maserati has no other partner team, so keep it.
+Aurora GT|Class 1, Ferrari|46 and 47|#a3112e|#f2d21f|Independent|2|3|Ferrari customer.|Iron Lynx and Iron Dames already have painted Ferraris.
+Garrigue Sport|Class 1, Citroën|48 and 49|#2b6cb0|#efe9dc|Independent|2|3|Citroën customer.|Oakspeed already has painted Citroëns.
+Silbury Racing|Class 1, Aston Martin|50 and 51|#0b4d2c|#c5f52d|Independent|2|3|Aston Martin customer.|Trident already has painted Astons.
+Westport Engineering|Class 1, McLaren|52 and 53|#e0701c|#1f2328|Independent|2|3|McLaren customer.|McLaren has no other partner team, so keep it.
+Gipfel Racing|Class 1, BMW|54 and 55|#2f6fb0|#f4f4f1|Independent|2|4|BMW customer.|One of three teams whose money decisions already work in the C1 season.
+Harbour Motorsport|Class 1, Mazda|56 and 57|#a3112e|#c8ccd0|Independent|2|3|Mazda customer.|Oakspeed could take this job, as it drives Mazdas in RallyX.

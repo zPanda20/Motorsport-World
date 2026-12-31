@@ -23,7 +23,8 @@ const files: [string, number, string][] = [];
 for (const entry of await readdir(dist, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile()) continue;
   const full = join(entry.parentPath, entry.name), path = full.slice(join(dist, '/').length).replaceAll('\\', '/');
-  if (path === 'offline.json' || path === 'sw.js') continue;
+  // The planner (public/planner/) keeps its own offline copy.
+  if (path === 'offline.json' || path === 'sw.js' || path.startsWith('planner/')) continue;
   const body = await readFile(full);
   // The key keeps the extension, so that equal bytes with another type are kept apart.
   files.push([path, body.length, createHash('sha256').update(body).digest('hex').slice(0, 24) + extname(path)]);

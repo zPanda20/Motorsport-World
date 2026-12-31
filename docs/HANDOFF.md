@@ -366,3 +366,7 @@ From Luke's marked team pages. The facts are lines in `src/universe/data/stories
 
 Claude's choices, not Luke's: Monarch Works is German (Luke: "German or Swiss"); Raven Shadows, Imperial and Halcyon change RallyX region to keep the grids even; the size of the budgets in money; Papa Fox is born in 1941.
 Later: rivalries that grow in play (Luke: "others could develop").
+
+## The team and grid planner
+
+`/alpha/planner/` is a page of its own for Luke's planning (31 December 2026): every grid by era with its open places, the teams from the team notebook, and a way to fill, merge, cut and note, all without internet. It only reads the game's data and changes nothing in it. Its files are `public/planner/`, its data is built by `scripts/planner/build.py`: see `scripts/planner/README.md`. The game's offline copy leaves `planner/` out; the page has its own service worker. Luke sends back an exported file, which then becomes roster work: nothing of it is in the game yet.
