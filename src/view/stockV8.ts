@@ -20,7 +20,11 @@ export const STOCK_V8: Partial<Loose<typeof V8>> = {
   // What small speakers can play of it, lower than before.
   bark: [600, 0.55, 0.7, 2],
   top: [1000, 2400],
-  level: 0.52,
+  // Gently: at Parc Fermé's 2.4 and 2.2 these stronger notes were cut off flat a fifth of the time, and that crackled.
+  drive: [0.9, 0.9],
+  // No bangs with the throttle shut: from a whole field they are a steady crackle too.
+  bangs: 0,
+  level: 0.7,
 };
 
 /** The pinned file stays as it is: its numbers are read while it plays, so they can be set before the first car. */
