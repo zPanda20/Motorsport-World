@@ -229,6 +229,16 @@ export function leaveNow(w: World, ctx: Ctx) {
   s.leaving = [];
 }
 
+/** The series a team founded in this region could race in from the first season on. */
+export function firstSeries(w: World, d: WorldData, region: Org['region']): SeriesDef[] {
+  const org = { id: '', region } as Org;
+  return d.series.filter(sd => {
+    if (seriesBlock(w, d, org, sd)) return false;
+    const cc = cycleFor(w, d, sd.id, season(w))!.classes[0];
+    return makeRoom(w, d, sd, cc.classId, Math.min(2, cc.carsPerTeam) - cc.cars + entriesIn(w, sd.id, cc.classId).length) !== null;
+  });
+}
+
 export function seriesOptions(w: World, d: WorldData, orgId: Id): SeriesOption[] {
   const org = w.orgs[orgId], year = season(w);
   if (!org) return [];

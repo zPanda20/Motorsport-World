@@ -1,7 +1,7 @@
 // The saves, and the form for a new career.
 import { data, newWorld, seriesViews } from '../../../universe/api.ts';
 import type { NewCareer } from '../../../universe/api.ts';
-import { teamsForSale } from '../../../universe/owner/views.ts';
+import { firstSeries, teamsForSale } from '../../../universe/owner/views.ts';
 import type { Id, World } from '../../../universe/types.ts';
 import type { SaveStore } from '../../../storage/careers.ts';
 import { chip, dateText, money, regionNames } from '../format.ts';
@@ -34,6 +34,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
     try { paint(); } finally { drawing = false; }
   };
   const paint = () => {
+    if (location.hash === '#single') return;                // the player went on while the saves were read
     const seed = Number(ui.seed) || 0;
     const world = peek(seed, Number(ui.start));
     const views = seriesViews(world, data).filter(v => v.open && v.def.ownable);
@@ -61,6 +62,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
         <td><button class="link" data-open="${s.id}">${s.name}</button></td><td>${dateText(s)}</td>
         <td class="quiet">Saved ${new Date(s.saved).toLocaleString()}</td>
         <td class="end"><button data-export="${s.id}">Export</button> <button data-remove="${s.id}">${ui.remove === s.id ? 'Delete for good' : 'Delete'}</button></td></tr>`)}</tbody></table></section>` : none}
+      <section class="tile alone"><h2>Watch one race</h2><p>Any series, its cars of any era, any track, in the weather you like. No career needed.</p><p><a class="go" href="#single">Set up a race</a></p></section>
       ${offline}
       <section><h2>New career</h2><form>
         <div class="fields"><label>Your name <input data-start="name" value="${ui.name ?? ''}" maxlength="40" required autocomplete="off"></label>
@@ -83,7 +85,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
           <label>First colour <input type="color" data-start="colour-1" value="${ui['colour-1'] ?? '#1d4f91'}"></label>
           <label>Second colour <input type="color" data-start="colour-2" value="${ui['colour-2'] ?? '#f2c230'}"></label>
           <label>Home <select data-start="region">${Object.entries(regionNames).map(([id, name]) => html`<option value="${id}"${id === (ui.region ?? 'europe') ? html` selected` : none}>${name}</option>`)}</select></label>
-          <label>First series <select data-start="first">${views.map(v => html`<option value="${v.def.id}"${v.def.id === ui.first ? html` selected` : none}>${v.def.name}</option>`)}</select></label></div>` : none}
+          <label>First series <select data-start="first">${firstSeries(world, data, (ui.region ?? 'europe') as 'europe').map(def => html`<option value="${def.id}"${def.id === ui.first ? html` selected` : none}>${def.name}</option>`)}</select></label></div>` : none}
         <p class="launch"><button class="main" type="submit">Start career</button> <label class="file">Import a save <input type="file" accept=".json,application/json" data-import></label></p>
         <p class="problem" role="alert"></p></form></section></div>`);
     tint(host);
@@ -97,7 +99,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
     const key = f.dataset?.start;
     if (!key) return;
     ui[key] = f.value;
-    if (key === 'mode' || key === 'start' || key === 'series' || key === 'team') draw();
+    if (key === 'mode' || key === 'start' || key === 'series' || key === 'team' || key === 'region') draw();
 
   };
   host.onchange = e => {

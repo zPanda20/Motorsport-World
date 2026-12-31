@@ -284,6 +284,8 @@ export type Player = {
   orgIds: Id[];                                 // at most one team per series between them
   stops: Record<StopKind, boolean>;
   follows: Id[];                                // series the player wants news and races from
+  // Races picked one by one: true to watch it, false to leave it. The others go by the series and the crown jewels (`toWatch`).
+  picks?: Record<Id, boolean>;
   god?: { used: boolean; level: 0 | 1 | 2 };
 };
 

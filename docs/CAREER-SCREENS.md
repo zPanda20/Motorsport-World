@@ -27,7 +27,7 @@ Luke chose it on 30 December 2026: a race poster in the team's colours on every 
 - **Trophies** (`public/career/trophies/`) are drawn from the garage's `assets/trophies/` with `trophy.html`, `trophy.cjs` and `trophy.py`. On the Triple Crown page they stay dark until the player has won them, and a crown race shows its trophy beside the winner.
 - **The Triple Crown's emblem** is drawn after Luke's sketch. The big one (`public/career/triple-crown.svg`) stands on the Triple Crown page once the player, or a team of theirs, has won all three races. The small one (`triple-crown-mini.svg`) stands beside the name of every person, team and make that has: `personLink` and `teamLink` add it by themselves, and `crownMark` does it anywhere else. Its lap is Monaco's, so keep that recognizable in any new version.
 - **Track maps** (`outlines.json`) are the centre lines of the tracks.
-- `art.json` lists what there is. After a new livery or car in the garage, draw the pictures again: the scripts are `pack.ts` and `logos.ts` (run in a copy of the garage) and `outl.ts` (run here), kept in the project's files under `career-look/source/`.
+- `art.json` lists what there is. After a new livery or car in the garage, draw the pictures again: the scripts are `pack.ts` and `logos.ts` (run in a copy of the garage), kept in the project's files under `career-look/source/`. A new track: `npx tsx scripts/outlines.ts`.
 
 ## Races
 
@@ -48,3 +48,10 @@ A push to `dev/quick-repasses` publishes the current game alone and so takes the
 `npm run build:alpha` makes the same build (`.env.alpha`). Only there, the first page and Settings offer **Play without internet** (`src/offline/`): the page saves every file listed in `offline.json`, checked by its hash, and from then on `sw.js` runs the game from that copy, also when there is internet. A newer alpha is offered as an update that fetches only changed files. Careers are not part of the copy and stay. New files in the build need nothing: `scripts/offline.ts` lists whatever is in `dist/`. A page may not load anything from another address, or it is missing offline.
 
 `npm run capture:offline` tests all that in Chrome with the server stopped, one race of each race screen included.
+
+## Picking races and one race outside a career
+
+- The calendar shows every event as a square with its track: grey-blue, gold for the Triple Crown, the team's colour where the player races. A pale square gives a result only.
+- A spectator picks what to watch there: one race, a whole series, every race, only the Triple Crown, or none. The choice is the decision `player/watch`; single picks are in `Player.picks`, and `toWatch` in `src/universe/core.ts` puts them together with the series followed and the Triple Crown stop. Time stops only for picked races.
+- `#single` is one race outside a career: series, cars, track, weather and distance. `singleRace` in `src/universe/single.ts` makes a small world for it, which is never saved. It works without a career and from inside one. Weather is offered only where the race screen can show it, distance only where the screen can change it.
+- The track maps are in `src/view/career/outlines.json`. After adding a track, run `npx tsx scripts/outlines.ts`: it draws only those that are missing.

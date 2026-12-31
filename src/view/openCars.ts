@@ -34,10 +34,10 @@ const spec = ({ side, top }: Plates): CarSpec => ({
   layout: LAYOUT,
 });
 
-/** A GP1 team's livery for this era. Dragon Racing's two cars are a red and a white one. */
-function gp1Livery({ livery, org, car }: ViewEntry, era: OpenEra) {
-  const names = [livery, org + '-' + era, org + '-racing-team-' + era, org + '-' + (car === 1 ? 'red' : 'white') + '-' + era];
-  return names.map(name => files[root + 'liveries/single-seater/' + name + '.webp']).find(Boolean);
+/** A team's livery for this era. Dragon Racing's two cars are a red and a white one, and the Garage calls Silver Bullet Racing's files `silver-bullet`. */
+function teamLivery({ livery, org, car }: ViewEntry, era: OpenEra, folder: 'single-seater' | 'r500') {
+  const names = [livery, org + '-' + era, org.replace(/-racing$/, '') + '-' + era, org + '-racing-team-' + era, org + '-' + (car === 1 ? 'red' : 'white') + '-' + era];
+  return names.map(name => files[root + 'liveries/' + folder + '/' + name + '.webp']).find(Boolean);
 }
 
 async function loadSeaters(entries: readonly ViewEntry[], era: OpenEra) {
@@ -50,7 +50,7 @@ async function loadSeaters(entries: readonly ViewEntry[], era: OpenEra) {
     if (!templates.has(entry.model)) templates.set(entry.model, loadCar(url, spec((gp1 ? GP1 : R500)[era])));
     const car = new RaceCar(await templates.get(entry.model)!);
     car.setColours(...entry.colours);
-    const paint = gp1 ? gp1Livery(entry, era) : undefined;
+    const paint = teamLivery(entry, era, gp1 ? 'single-seater' : 'r500');
     if (paint) {
       if (!paints.has(paint)) paints.set(paint, loader.loadAsync(paint).then(configureLiveryTexture));
       car.setLiveryTexture(await paints.get(paint)!);

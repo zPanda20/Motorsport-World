@@ -9,7 +9,7 @@ import { carsView } from './upgrades.ts';
 import { peek, reading, season } from './state.ts';
 
 /** Teams that can be bought, cheapest first. `payerId` is the team that would pay; leave it out for a new career. */
-export { teamsForSale, seriesOptions } from './teams.ts';
+export { teamsForSale, seriesOptions, firstSeries } from './teams.ts';
 export { tripleCrown } from './crown.ts';
 
 /** The market for one role as this team sees it, best first. `entryId` names the car the offer would be for. */

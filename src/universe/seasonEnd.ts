@@ -8,6 +8,7 @@ import { refreshRatings, valueOf } from './people.ts';
 import { factoryNames } from './data/teams.ts';
 import { buildCalendar } from './calendar.ts';
 import { modules } from './modules.ts';
+import { ownsTeam } from './stories.ts';
 import { openWeek } from './weekend.ts';
 import { packRows } from './rows.ts';
 
@@ -129,7 +130,7 @@ export function winterPeople(world: World, ctx: Ctx) {
   for (const c of Object.values(world.contracts)) { put(dealsOf, c.personId, c); if (c.entryId) put(dealsOn, c.entryId, c); }
   // Retirements.
   for (const p of Object.values(world.people)) {
-    if (p.retired || p.id === world.player.personId) continue;
+    if (p.retired || p.id === world.player.personId || ownsTeam(world, p.id)) continue;
     const age = next - p.born, rng = ctx.rng('retire', p.id, year);
     const driver = p.roles[0] === 'driver';
     if (driver) core.idle[p.id] = drove.has(p.id) ? 0 : (core.idle[p.id] ?? 0) + 1;
@@ -173,7 +174,7 @@ export function winterPeople(world: World, ctx: Ctx) {
     if (ai && person && !person.retired && !moving && !replaced && (c.kind === 'staff' || entry)) {
       const rng = ctx.rng('renew', c.id, year);
       const age = next - person.born;
-      let keep = c.kind === 'staff' ? 0.8 : 0;
+      let keep = c.kind === 'staff' ? ownsTeam(world, person.id)?.id === org.id ? 1 : 0.8 : 0;
       if (c.kind === 'driver' && entry && !graduates.has(person.id)) {
         const cls = data.classes.find(k => k.id === entry.classId)!;
         const value = valueOf(person, cls.discipline, data, next);

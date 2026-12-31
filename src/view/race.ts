@@ -142,6 +142,7 @@ const leave = document.querySelector<HTMLButtonElement>('#leave');
 const weatherLine = document.querySelector<HTMLElement>('#weather');
 // How wet the road on screen is, for the cars' spray.
 let wetNow: 'dry' | 'damp' | 'wet' = 'dry';
+let skyNow = { rain: 0, water: 0 };
 const calls: RaceOrder[] = [];
 const made: RaceOrder[] = [];
 // From a career the player's own cars; in a trial (`calls=1`) the first team's.
@@ -362,6 +363,7 @@ function timing(tl: TimelineBuffer, car: number, mode: string, result?: RaceSumm
     const now = told ? JSON.parse(told) as { rain: number; water: number } : { rain: 0, water: 0 };
     weatherLine.textContent = (now.rain > 0.02 ? 'Rain ' + Math.round(now.rain * 100) + '%' : 'No rain') + ' · Road ' +
       (now.water < 0.03 ? 'dry' : now.water < 0.12 ? 'drying' : Math.round(now.water * 100) + '% wet');
+    skyNow = now;
     wetNow = now.water >= 0.45 ? 'wet' : now.water >= 0.12 ? 'damp' : 'dry';
   }
   if (panel) {
@@ -573,6 +575,7 @@ async function watch() {
     ? (await import('./oval.ts')).ovalCircuit(canvas, trackId, layout!)
     : circuit(canvas, stock ? 'watkins-glen-short' : exhibition?.track ?? event?.track, mixed ? mixedLayout(layout!, exhibition.size) : layout);
   stage.renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
+  const look = rainy ? (await import('./rainLook.ts')).rainLook(stage.scene, horizon) : undefined;
   const spots = buildCameraSpots(track, trackWorld(track, solids));
   const effects = new Effects();
   stage.scene.add(effects.object);
@@ -701,6 +704,7 @@ async function watch() {
       const chasing = follow !== null || lostSpot || shot.cam === 'chase';
       if (elapsed === 0 || elapsed > 0.18 || (chasing && clock.speed > 1)) rig.snap();
       if (rainy) field.wetness = wetNow;
+      look?.set(skyNow.rain, skyNow.water, elapsed);
       field.update(tl, clock.t, elapsed);
       if ((stock || open) && trackId.endsWith('-oval')) bankField(field, track, tl, clock.t);
       if (paceCar) {

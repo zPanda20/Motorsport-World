@@ -22,6 +22,7 @@ export function tour(world: World, data: WorldData, perKind = 12): { page: strin
     const page: Page = {
       world, data, args, ui: {}, check: d => check(world, d),
       decide: (label, d) => { const v = d.type.startsWith('player/') ? { ok: true as const } : check(world, d); return html`<button>${label}</button><small>${v.ok ? v.note ?? '' : v.reason}</small>`; },
+      toggle: label => html`<button>${label}</button>`,
       advance: label => html`<button>${label}</button>`, race: label => html`<button>${label}</button>`,
       select: (_n, options) => html`${options.length ? options.map(o => html`<option>${o[1]}</option>`) : none}`,
     };

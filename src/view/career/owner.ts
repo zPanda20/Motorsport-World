@@ -11,6 +11,8 @@ import type { Page } from './page.ts';
 import type { Holder } from './pages/crown.ts';
 
 export const stopDecision = (stop: StopKind, on: boolean): Decision => ({ type: 'player/stop', stop, on });
+/** Which races to stop for and watch: one race, all of a series, or the lot. */
+export const watchDecision = (what: { eventId: Id; on: boolean } | { seriesId: Id; on: boolean } | { all: 'every' | 'crown' | 'none' }): Decision => ({ type: 'player/watch', ...what });
 export const followDecision = (seriesId: Id, on: boolean): Decision => ({ type: 'player/follow', seriesId, on });
 
 const pageNames = { market: 'Look at the market', sponsors: 'See the sponsors', money: 'Open the budget', car: 'See the cars', teams: 'See the teams' };

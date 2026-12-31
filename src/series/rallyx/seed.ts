@@ -2,6 +2,7 @@
 // drivers and 44 more without a team. All from RallyX's data/teams.json at the pinned commit.
 // The world draws them in when RallyX opens (module.ts); nothing here changes RallyX.
 import type { Ratings, RegionId } from '../../universe/types.ts';
+import { countryCode } from '../../universe/data/countries.ts';
 import { rx } from './upstream.ts';
 
 // The world calls RallyX's third region asia-pacific.
@@ -15,11 +16,24 @@ export const WORLD_NAME: Record<string, string> = {
   ralliart: 'Mitsubishi Motorsports',
 };
 
-// RallyX writes a country out; the world uses three letters, as on a timing screen.
-const CODES: Record<string, string> = Object.fromEntries(`Algeria ALG|Angola ANG|Argentina ARG|Australia AUS|Austria AUT|Bangladesh BAN|Barbados BAR|Belgium BEL|Bhutan BHU|Bolivia BOL|Botswana BOT|Brazil BRA|Bulgaria BUL|Canada CAN|Cape Verde CPV|Chile CHI|China CHN|Colombia COL|Costa Rica CRC|Croatia CRO|Cyprus CYP|Czechia CZE|DR Congo COD|Denmark DEN|Dominican Republic DOM|Ecuador ECU|Egypt EGY|Estonia EST|Ethiopia ETH|Fiji FIJ|Finland FIN|France FRA|Georgia GEO|Germany GER|Ghana GHA|Greece GRE|Greenland GRL|Guatemala GUA|Haiti HAI|Hungary HUN|Iceland ISL|India IND|Indonesia INA|Ireland IRL|Italy ITA|Jamaica JAM|Japan JPN|Jordan JOR|Kazakhstan KAZ|Kenya KEN|Latvia LAT|Lebanon LBN|Liechtenstein LIE|Lithuania LTU|Luxembourg LUX|Macau MAC|Malaysia MAS|Malta MLT|Mauritius MRI|Mexico MEX|Monaco MON|Mongolia MGL|Morocco MAR|Mozambique MOZ|Namibia NAM|Nepal NEP|Netherlands NED|New Zealand NZL|Nigeria NGR|Norway NOR|Pakistan PAK|Panama PAN|Paraguay PAR|Peru PER|Philippines PHI|Poland POL|Portugal POR|Romania ROU|Samoa SAM|San Marino SMR|Saudi Arabia KSA|Senegal SEN|Serbia SRB|Singapore SGP|Slovakia SVK|Slovenia SLO|South Africa RSA|South Korea KOR|Spain ESP|Sri Lanka SRI|Suriname SUR|Sweden SWE|Switzerland SUI|Thailand THA|Trinidad and Tobago TTO|Tunisia TUN|Turkey TUR|Ukraine UKR|United Arab Emirates UAE|United Kingdom GBR|United States USA|Uruguay URU|Uzbekistan UZB|Venezuela VEN|Vietnam VIE|Zambia ZAM|Zimbabwe ZIM`.split('|').map(row => [row.slice(0, -4), row.slice(-3)]));
-export const countryCode = (name: string) => CODES[name] ?? name.slice(0, 3).toUpperCase();
+// Where Luke's answers put a team somewhere else than RallyX's own game does (his 20 marked team pages,
+// 31 December 2026). Their names in the world's words: Phantom Talon, Joest, Insurgent and Monarch
+// Works race in Europe, Ironmile in the Americas. The other three keep every region at 24 teams:
+// Raven Shadows and Imperial go where they are at home, Halcyon where its lead driver is from.
+const HOME: Record<string, RegionId> = {
+  'phantom-circuit-racing': 'europe', 'joest-racing': 'europe', 'insurgent-motorsport': 'europe', 'monarch-works': 'europe',
+  'ironmile-racing': 'americas', 'raven-shadows': 'americas', 'imperial-racing': 'asia-pacific', 'halcyon-racing': 'asia-pacific',
+};
+
+// What a team brings when RallyX opens, as a share of a season's cars: RallyX's own three levels
+// (config/market.json, start). Luke raised Phantom Talon, Palanca Negra and Strakka from poor to middle.
+export const BUDGET = { rich: 0.7, middle: 0.45, poor: 0.2 };
+const RICH = 'audi-sport mercedes-motorsport sauber-racing kavant-works-racing jagermeister-racing imperial-racing halcyon-racing catalunya-racing red-bull monster-energy mobil-1-racing north-face puma-racing torque-union-racing joest-racing silver-bullet hyundai-n-motorsport mugen ralliart mazda-motorsports nvidia-racing al-saqr-racing paxon-racing red-lantern-racing'.split(' ');
+const POOR = 'ironmile-racing kingswood-motorsport minardi-motorsport hesketh artemis-racing manor raven-shadows oakspeed toxiforge-racing nulltrace-motorsport outlaw-performance backpocket jf-design muc-off escuderia-grifo prismarc-racing tideglass-racing bluebolt-racing duneforge-rally jadewing-racing kyalami-racing'.split(' ');
+const budgetOf = (team: string): keyof typeof BUDGET => (RICH.includes(team) ? 'rich' : POOR.includes(team) ? 'poor' : 'middle');
 
 export type SeedTeam = {
+  budget: keyof typeof BUDGET;
   rallyx: string; name: string; short: string; region: RegionId; colours: [string, string];
   car: { id: string; make: string; name: string };
 };
@@ -37,10 +51,10 @@ const offsets = (r: { pace: number; gravel: number; tarmac: number; jumps: numbe
   ({ gravel: r.gravel - r.pace, tarmac: r.tarmac - r.pace, jumps: r.jumps - r.pace });
 
 export function rallyxSeed(): { teams: SeedTeam[]; drivers: SeedDriver[] } {
-  const regionOf = (team: string) => worldRegion(rx.REGIONS.find(r => r.teams.includes(team))!.id);
+  const regionOf = (team: string) => HOME[team] ?? worldRegion(rx.REGIONS.find(r => r.teams.includes(team))!.id);
   const teams = rx.TEAMS.map((t): SeedTeam => {
     const car = rx.CARS.find(c => c.id === t.car)!;
-    return { rallyx: t.id, name: WORLD_NAME[t.id] ?? t.name, short: t.short, region: regionOf(t.id), colours: t.colours, car: { id: car.id, make: car.make, name: car.name } };
+    return { budget: budgetOf(t.id), rallyx: t.id, name: WORLD_NAME[t.id] ?? t.name, short: t.short, region: regionOf(t.id), colours: t.colours, car: { id: car.id, make: car.make, name: car.name } };
   });
   const drivers = [
     ...rx.DRIVERS.map((d): SeedDriver => ({

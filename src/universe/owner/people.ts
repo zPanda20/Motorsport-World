@@ -1,6 +1,7 @@
 // What people ask for, how willing they are, and how well a team can judge them.
 import type { Contract, Ctx, Entry, Id, Person, StaffRole, World, WorldData } from '../types.ts';
 import type { MarketRow, Willingness } from './types.ts';
+import { areRivals, ownsTeam } from '../stories.ts';
 import { TUNE } from './config.ts';
 import { age, contractsWith, covers, def, jobOf, mainDrive, money, peek, scaleOf, season, skillOf, staffOf, value } from './state.ts';
 
@@ -56,6 +57,7 @@ export function stance(w: World, d: WorldData, p: Person, t: Terms): Stance {
     const theirs = w.orgs[elsewhere.orgId];
     const gap = ((theirs?.reputation ?? 50) - org.reputation) / 100;
     score -= 0.1 + Math.max(0, gap) * 0.4;
+    if (areRivals(elsewhere.orgId, org.id, series?.family)) { score -= 0.1; reasons.push(`${org.short} is a rival of their team`); }
     reasons.push(gap > 0.05 ? `Would be leaving a bigger team, ${theirs.short}` : `Under contract at ${theirs?.short ?? 'another team'} until ${elsewhere.until}`);
     if (t.role === 'driver' && series && elsewhere.seriesId) {
       const step = series.money.carCost / (def(d, elsewhere.seriesId)?.money.carCost ?? series.money.carCost);
@@ -69,6 +71,8 @@ export function stance(w: World, d: WorldData, p: Person, t: Terms): Stance {
   }
   if (t.years >= 4 && age(w, p) < 26 && standing < 0) { score -= 0.06; reasons.push('Does not want to be tied down for long'); }
   if (p.injury) reasons.push('Injured at the moment');
+  const owned = ownsTeam(w, p.id);
+  if (owned && owned.id !== t.orgId) { score = 0; reasons.unshift(`Owns ${owned.name}`); }
   score = Math.max(0, Math.min(1, score));
   const willing: Willingness = score >= TUNE.keen ? 'keen' : score >= TUNE.accept ? 'open' : score >= TUNE.reluctant ? 'reluctant' : 'no';
   return { score, willing, reasons, current, fee, from, startsNextSeason: from > year && w.phase === 'season' };
@@ -79,7 +83,7 @@ export function answers(w: World, p: Person, s: Stance, orgId: Id, ctx: Ctx): { 
   if (s.willing === 'no') return { yes: false, reason: s.reasons[0] ?? 'Not interested' };
   const luck = ctx.rng('owner', 'answer', p.id, orgId, w.date.year, w.date.week).range(-TUNE.luck, TUNE.luck);
   const yes = s.willing === 'keen' || s.score + luck >= TUNE.accept;
-  return { yes, reason: yes ? (s.reasons.find(r => /Likes|step up|no contract|Knows/.test(r)) ?? 'Happy with the offer') : (s.reasons.find(r => /Wants|below|leaving|step down|tied|New to/.test(r)) ?? 'Chose to stay where they are') };
+  return { yes, reason: yes ? (s.reasons.find(r => /Likes|step up|no contract|Knows/.test(r)) ?? 'Happy with the offer') : (s.reasons.find(r => /Wants|below|leaving|rival|step down|tied|New to/.test(r)) ?? 'Chose to stay where they are') };
 }
 /** Weeks to wait before the same person hears from the same team again, or 0. */
 export function askedLately(w: World, orgId: Id, personId: Id): number {

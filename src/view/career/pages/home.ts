@@ -32,8 +32,9 @@ export function home(page: Page): PageView {
   const events = calendarView(world, data);
   const owner = world.player.mode === 'owner' && world.player.orgIds.length > 0;
   const thisWeek = events.filter(e => e.week === world.date.week && e.status !== 'done' && e.status !== 'cancelled' && e.year === world.date.year);
-  const now = owner ? thisWeek.filter(e => e.mine) : thisWeek;
-  const ahead = events.filter(e => e.status === 'ahead' && e.week > world.date.week && (!owner || e.mine));
+  // A spectator is shown the races they picked on the calendar.
+  const now = owner ? thisWeek.filter(e => e.mine) : thisWeek.filter(e => e.watch);
+  const ahead = events.filter(e => e.status === 'ahead' && e.week > world.date.week && (owner ? e.mine : e.watch));
   const [next, ...later] = [...now, ...ahead];
   const beside = later.filter(e => e.week === next?.week).slice(0, 2);
   const rest = later.filter(e => !beside.includes(e)).slice(0, 5);
@@ -54,10 +55,10 @@ export function home(page: Page): PageView {
       kicker: html`${when(next)}. ${roundText(page, next)}${next.crown ? '. A Triple Crown race' : ''}`,
       body: now.includes(next) ? html`<p><a class="go" href="#race/${next.id}">Go to the race weekend</a></p>` : none,
       side: beside.length ? html`${beside.map((e, i) => { const f = looks(e, i); return poster(world, { href: (now.includes(e) ? 'race/' : 'result/') + e.id, title: e.name, kicker: roundText(page, e), foot: 'The same weekend', colours: f.colours, car: f.car, map: f.car ? undefined : e.trackId }); })}` : undefined,
-    } : { kicker: world.phase === 'winter' ? 'Off-season' : 'No more races this season', title: String(world.date.year), big: true },
+    } : { kicker: world.phase === 'winter' ? 'Off-season' : events.some(e => e.status === 'ahead') ? html`${link('calendar', 'Pick races to watch on the calendar')}` : 'No more races this season', title: String(world.date.year), big: true },
     body: html`${back ? html`<p class="lead">${link('season/' + (world.date.year - 1), 'Look back at the ' + (world.date.year - 1) + ' season: champions, promotions and moves')}</p>` : none}
       ${inbox(page)}
-      <div class="desk-grid">${owner ? html`${table(page, next ? face(page, next).org?.id ?? teams[0].id : teams[0].id, next?.seriesId)}<div class="column">${drivers(page)}${strip()}</div>` : html`<section class="tile"><h2>Pass the time</h2><p class="stack">${page.advance('To the end of the season', { until: 'season-end' })} ${link('settings', 'Choose what stops a skip')}</p></section><div class="column">${strip()}</div>`}
+      <div class="desk-grid">${owner ? html`${table(page, next ? face(page, next).org?.id ?? teams[0].id : teams[0].id, next?.seriesId)}<div class="column">${drivers(page)}${strip()}</div>` : html`<section class="tile"><h2>Pass the time</h2><p class="stack">${page.advance('To the end of the season', { until: 'season-end' })} ${link('calendar', 'Choose the races you watch')} ${link('single', 'Watch one race outside this career')}</p></section><div class="column">${strip()}</div>`}
         <section class="tile"><h2>${link('news', 'Headlines')}</h2>${news.length ? html`<ol class="news">${news.map(n => newsLine(n, headline(world, n)))}</ol>` : html`<p class="empty">Nothing yet. The season has just begun.</p>`}</section></div>
       ${teams.length ? html`<section><h2>Your teams</h2><table><thead><tr><th>Team</th><th>Series</th><th>Class</th><th></th><th class="num">Position</th><th class="num">Points</th><th class="num">Wins</th><th class="num">Money</th></tr></thead>
           <tbody>${teams.map(t => {

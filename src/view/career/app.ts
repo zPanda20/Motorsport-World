@@ -11,6 +11,7 @@ import type { Page, PageView, Render, Ui } from './page.ts';
 import { waitingFor } from './owner.ts';
 import { pages, tabs } from './pages/index.ts';
 import { startPage } from './pages/start.ts';
+import { setUp, single, type Single } from './pages/single.ts';
 import { logo, pageStyle, posterStyle, ground, tint } from './art.ts';
 import { drawStage, PLAIN } from './stage.ts';
 import '@fontsource/anton/latin.css';
@@ -26,6 +27,7 @@ export function career(host: HTMLElement, store: SaveStore) {
   let actions: Action[] = [];
   let armed = '';                                         // a button that asks once more
   const uis = new Map<string, Ui>();
+  let one: Single | undefined;                            // the race outside a career that was just watched
   let clock: Worker | undefined;
   let saving = Promise.resolve();
 
@@ -102,18 +104,32 @@ export function career(host: HTMLElement, store: SaveStore) {
       ask({ type: 'simulate', world: before, ticket, orders }, reply => finished(reply.world));
     };
     if (mode === 'staff') return byStaff();
+    const exit = await show(ticket);
+    if (exit.result) finished(finishRace(before, ticket, { ...exit.result, orders: exit.orders }));
+    else byStaff(exit.orders);
+  }
+  /** One race outside a career. Its world is thrown away, so nothing is saved. */
+  async function alone({ world: own, ticket }: Single) {
+    if (busy) return;
+    notice = undefined;
+    // Every start is another race, with the same cars and drivers.
+    const fresh = { ...ticket, setup: { ...ticket.setup, seed: Math.floor(Math.random() * 2 ** 31) } };
+    const exit = await show(fresh);
+    one = exit.result && { world: finishRace(own, fresh, { ...exit.result, orders: exit.orders }), ticket: fresh };
+    if (!one) notice = { text: 'You left before the end, so there is no result.' };
+    render();
+    scrollTo(0, 0);
+  }
+  /** Open the race screen of a ticket, and wait until it is over or the player leaves. */
+  async function show(ticket: RaceTicket) {
     const load = raceScreens[ticket.screen];
     if (!load) throw Error('This series has no race to watch yet. Let your staff run it.');
     busy = { text: 'Race open', halt: false };
     raceHost.hidden = false;
     header.hidden = main.hidden = true;
     try {
-      const exit = await (await load()).open(ticket as RaceTicket, raceHost, { data });
-      close();
-      if (exit.result) finished(finishRace(before, ticket, { ...exit.result, orders: exit.orders }));
-      else byStaff(exit.orders);
-    } catch (error) { close(); throw error; }
-    function close() {
+      return await (await load()).open(ticket, raceHost, { data });
+    } finally {
       busy = undefined;
       raceHost.replaceChildren();
       raceHost.hidden = true;
@@ -132,6 +148,9 @@ export function career(host: HTMLElement, store: SaveStore) {
     return {
       world: w, data, args, ui,
       check: decision => check(w, decision),
+      toggle(label, on, decision, { className = '', title = '' } = {}) {
+        return html`<button class="${className}" title="${title}" aria-pressed="${on ? 'true' : 'false'}" data-act="${act(() => { commit(decide(w, decision)); render(); })}"${busy ? html` disabled` : none}>${label}</button>`;
+      },
       decide(label, decision: Decision, { quiet, then, confirm } = {}) {
         // The player's own switches are always allowed.
         const verdict: Verdict = decision.type.startsWith('player/') ? { ok: true } : check(w, decision);
@@ -178,6 +197,8 @@ export function career(host: HTMLElement, store: SaveStore) {
     const [name = world ? 'home' : 'saves', ...args] = route();
     actions = [];
     const focus = (document.activeElement as HTMLElement | null)?.dataset?.ui;
+    if (name === 'single') return drawSingle();
+    one = undefined;
     if (!world || name === 'saves') {
       header.innerHTML = notice ? String(html`<p class="notice${notice.bad ? ' bad' : ''}" role="status">${notice.text}</p>`) : '';
       if (!uis.has('saves')) uis.set('saves', {});
@@ -196,6 +217,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     }
     header.innerHTML = String(head(world, page, known));
     if (notice) notice.old = true;
+    const aside = main.querySelector('.wider')?.scrollLeft ?? 0;
     main.innerHTML = String(html`${drawStage(world, view.title, view.stage)}<div class="content">${view.body}</div>`);
     tint(host);
     host.style.cssText = pageStyle(teamsOfPlayer(world)[0]?.colours ?? PLAIN);
@@ -204,12 +226,37 @@ export function career(host: HTMLElement, store: SaveStore) {
     const now = known + '/' + args.join('/');
     // A new page comes in with a move. A page that only changes doesn't.
     main.classList.toggle('enter', now !== shown);
+    // On a small screen the season slides sideways: it starts at today, and stays put while races are picked.
+    const wider = main.querySelector<HTMLElement>('.wider'), today = wider?.querySelector<HTMLElement>('td.today');
+    if (wider && wider.scrollWidth - wider.clientWidth > 120) wider.scrollLeft = now === shown ? aside : (today?.offsetLeft ?? 0) - (wider.querySelector<HTMLElement>('tbody th')?.offsetWidth ?? 0) - 40;
     if (now !== shown) { scrollTo(0, 0); shown = now; }
     else if (focus) {
       const field = main.querySelector<HTMLInputElement>('[data-ui="' + CSS.escape(focus) + '"]');
       field?.focus();
       if (field instanceof HTMLInputElement && (field.type === 'text' || field.type === 'search')) field.setSelectionRange?.(field.value.length, field.value.length);
     }
+  }
+  /** The race outside a career has the frame of the career, but none of its pages. */
+  function drawSingle() {
+    if (!uis.has('single')) uis.set('single', {});
+    const ui = uis.get('single')!;
+    if (ui.done === '') { one = undefined; delete ui.done; }
+    main.oninput = main.onchange = main.onclick = main.onsubmit = null;   // the first page's
+    const watch = (label: string, made: Single) => button(label, () => void alone(made).catch(fail), { main: true });
+    const w = one?.world ?? setUp(ui).made.world;
+    const view = single(pageFor(w, 'single', []), ui, watch, one);
+    header.innerHTML = String(html`<div class="bar"><a class="badge" href="#${world ? 'home' : 'saves'}" style="${posterStyle(PLAIN)}" aria-label="Back"><strong>MW</strong></a>
+      <nav><a href="#${world ? 'home' : 'saves'}"><span>${world ? 'Back to your career' : 'Back to the start'}</span></a><a href="#single" aria-current="page"><span>One race</span></a></nav></div>
+      ${notice ? html`<p class="notice${notice.bad ? ' bad' : ''}" role="status">${notice.text}<button data-dismiss aria-label="Dismiss">×</button></p>` : none}`);
+    if (notice) notice.old = true;
+    main.innerHTML = String(html`${drawStage(w, view.title, view.stage)}<div class="content">${view.body}</div>`);
+    tint(host);
+    host.style.cssText = pageStyle(PLAIN);
+    main.inert = false;
+    document.title = view.title + ' · Motorsport World';
+    const now = 'single/' + Boolean(one);
+    main.classList.toggle('enter', now !== shown);
+    if (now !== shown) { scrollTo(0, 0); shown = now; }
   }
   async function open(id: string, loaded?: World) {
     await saving;
@@ -235,14 +282,14 @@ export function career(host: HTMLElement, store: SaveStore) {
   });
   host.addEventListener('input', e => {
     const field = e.target as HTMLInputElement | HTMLSelectElement;
-    if (!field.dataset.ui || !world || shown === 'saves') return;
+    if (!field.dataset.ui || shown === 'saves') return;
     uis.get(route()[0] ?? 'home')![field.dataset.ui] = field instanceof HTMLInputElement && field.type === 'checkbox' ? (field.checked ? '1' : '') : field.value;
     render();
   });
   addEventListener('hashchange', () => { armed = ''; if (notice?.old) notice = undefined; render(); });
   // Space goes on, 1 to 9 open the pages, Backspace goes back.
   addEventListener('keydown', e => {
-    if (!world || busy || shown === 'saves' || !raceHost.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (!world || busy || shown === 'saves' || shown.startsWith('single') || !raceHost.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const at = e.target as HTMLElement;
     if (at.closest('input:not([type=checkbox]),select,textarea') || e.key === ' ' && at.closest('button,a,input')) return;
     const links = [...header.querySelectorAll<HTMLAnchorElement>('nav a')];

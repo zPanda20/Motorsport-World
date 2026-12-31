@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { check, ctxFor, data, decide, owned, world } from './ownerFixture.ts';
 import { ownerModule } from '../src/universe/owner/index.ts';
+import { newWorld } from '../src/universe/api.ts';
+import { DATA } from '../src/universe/data/index.ts';
 import * as views from '../src/universe/owner/views.ts';
 import type { OwnerState } from '../src/universe/owner/types.ts';
 import { effectsOn } from '../src/universe/effects.ts';
@@ -278,4 +280,17 @@ test('teams that only race a results-only series are not for sale, and nobody bu
   const mine = owned(), gp = data.series.find(s => s.id === 'r500')!;
   gp.qualifies = { from: ['gp1'], drivers: 4 };
   try { assert.match(reason(mine, { type: 'owner/enter-series', orgId: 'mid', seriesId: 'r500' }), /qualify/); } finally { delete gp.qualifies; }
+});
+
+test('a founded team races in its first series, whatever region and series the start page offers', () => {
+  for (const start of [2000, 2015]) {
+    const fresh = newWorld({ seed: 11, name: 'Founder', mode: 'owner', start });
+    const offer = (['europe', 'americas', 'asia-pacific'] as const).flatMap(region => views.firstSeries(fresh, DATA, region).map(sd => [region, sd.id] as const));
+    assert.ok(new Set(offer.map(o => o[1])).size >= (start === 2000 ? 5 : 8), offer.join(' '));
+    assert.ok(!offer.some(o => o[1] === 'endurance-world' || o[1] === 'rallyx-world'));
+    for (const [region, seriesId] of offer.filter((_, i) => i % 3 === start % 2)) {
+      const world = newWorld({ seed: 11, name: 'Founder', mode: 'owner', start, found: { name: 'New Team', short: 'NEW', colours: ['#112233', '#ffffff'], region, seriesId } });
+      assert.ok(Object.values(world.entries).some(e => e.orgId === world.player.orgIds[0] && e.seriesId === seriesId), region + ' ' + seriesId + ' ' + start);
+    }
+  }
 });
