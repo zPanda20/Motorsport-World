@@ -137,7 +137,7 @@ export type OpenField = ReturnType<typeof fieldOf>;
 // ───────────────────────── a race ─────────────────────────
 
 export type OpenPlan = { kind: OpenKind; layout: string; laps: number; cautions: boolean; overtime: boolean;
-  /** Rain in this race. Never on an oval or for stock cars and GT3: those run when it is dry. */
+  /** Rain in this race. Never on an oval or for stock cars: those run when it is dry. */
   weather: 'dry' | 'damp' | 'wet' | 'changing' };
 
 /** What we would run for this setup, or why not. */
@@ -149,11 +149,10 @@ export function planOf(setup: RaceSetup): OpenPlan | string {
   if (setup.entries.length < 2 || setup.entries.length > 43) return 'field of ' + setup.entries.length;
   if (setup.entries.some(e => !e.driverIds.length || !e.ratings.length || !e.drivers.length)) return 'an entry without a driver';
   if (new Set(setup.entries.map(e => e.entryId)).size !== setup.entries.length) return 'an entry twice';
-  if (kind.cls === 'gt3' && setup.weather !== 'dry') return 'only dry races so far';
   const laps = setup.laps ?? (setup.minutes ? lapsFor(kind, layout, setup.minutes) : 0);
   if (!Number.isInteger(laps) || laps < 2 || laps > 500) return 'no race distance';
   const cautions = kind.cls === 'stock' && setup.rules.cautions !== false;
-  const rain = (kind.cls === 'gp1' || kind.cls === 'r500') && !layout.endsWith('-oval');
+  const rain = kind.cls !== 'stock' && !layout.endsWith('-oval');
   return { kind, layout, laps, cautions, overtime: cautions && setup.rules.overtime !== false, weather: rain ? setup.weather : 'dry' };
 }
 

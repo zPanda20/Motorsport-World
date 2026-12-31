@@ -55,7 +55,8 @@ export function gt3Rules(_track: Pick<TrackDef, 'id'>, override: Partial<Gt3Numb
       const { laps } = ctx.setup;
       const scale = wearScale(laps);
       ext.wearing *= scale;
-      if (!ctx.entry.calls) {
+      // In the rain the crews decide as they go, as in the other open classes: a fixed plan would keep slicks on.
+      if (!ctx.entry.calls && !(ctx.setup as { weatherPlan?: unknown }).weatherPlan) {
         const [best, ...more] = bestStrategies(ctx.track, laps, 3, undefined, scale);
         const plans = [best!, ...more.filter(p => p.stops.length === best!.stops.length)];
         Object.assign(ext, planRace(ctx.track, ctx.setup, plans[Math.floor(ctx.rng() * ctx.rng() * plans.length)] ?? best!, ctx.rng, ext.wearing));
