@@ -214,7 +214,7 @@ export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: bool
     };
   }
 
-  return { plan, race, entries: es.entries, events, advance, result, dispose: () => race.dispose() };
+  return { plan, race, entries: es.entries, events, orders: taken, advance, result, dispose: () => race.dispose() };
 }
 
 /** The whole race at once, with the player's calls at their ticks. */
@@ -247,6 +247,7 @@ export async function startEnduranceSession(setup: RaceSetup) {
       if (!Number.isSafeInteger(target) || target < race.tick) throw Error('Invalid race tick');
       const frames = [], events = [], refused: { entryId: string; kind: string; reason: string }[] = [];
       let now = calls;
+      const before = session.orders.length;
       played ||= calls.length > 0;
       while (!race.finished && race.tick < target) {
         const stepped = session.advance(now);
@@ -261,7 +262,8 @@ export async function startEnduranceSession(setup: RaceSetup) {
         if (!frame.every(Number.isFinite)) throw Error('Invalid car pose');
         frames.push({ tick: race.tick, frame });
       }
-      const packet = { type: 'frames' as const, frames, events, receipts: [], ...(refused.length && { refused }) };
+      // The calls this packet took, at their ticks: the career finishes the race from them if the player leaves early.
+      const packet = { type: 'frames' as const, frames, events, receipts: [], made: session.orders.slice(before), ...(refused.length && { refused }) };
       if (!race.finished) return { ...packet, result: undefined };
       const classification = raceResults(race).map(row => {
         const entry = session.entries[row.car];

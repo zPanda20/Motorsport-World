@@ -14,7 +14,7 @@ export const raceScreens: Record<string, () => Promise<RaceScreen>> = {
 /** Screens that show a race but take no calls yet, so the career only offers "Watch". Take a screen out when it can. */
 export const watchOnly: readonly string[] = [];
 /** The game's own viewer shows several kinds of race. These runners' races take calls in it (WorldView.calls, src/view/worldRace.ts). */
-const callRunners: readonly string[] = ['gp1', 'r500', 'stock'];
+const callRunners: readonly string[] = ['gp1', 'r500', 'stock', 'endurance'];
 /** Whether the player can make calls in this series' races, or only watch them. */
 export const takesCalls = (series: SeriesDef): boolean => !watchOnly.includes(series.screen) &&
   ((series.screen !== 'viewer' && series.screen !== 'stock') || callRunners.includes(series.runner));
