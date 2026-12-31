@@ -4,6 +4,7 @@ import type { Contract, Id, Person, StaffRole } from '../../../universe/types.ts
 import { crownMark, dateText, link, money, numberOf, personLink, plural, roleNames, teamLink } from '../format.ts';
 import { html, none } from '../html.ts';
 import { carPicture } from '../art.ts';
+import { faceOf, figure } from '../portraits/faces.ts';
 import { seatOf } from '../stage.ts';
 import type { Page, PageView } from '../page.ts';
 
@@ -28,8 +29,8 @@ export function people(page: Page): PageView {
         <label class="pick"><span>Find</span><input type="search" data-ui="find" value="${ui.find ?? ''}"></label>
         <label class="tick"><input type="checkbox" data-ui="free"${ui.free ? html` checked` : none}> Without a team</label>
         <span class="quiet">${all.length > shown.length ? 'First 150 of ' + all.length : plural(all.length, 'person', 'people')}</span></p>
-      <table><thead><tr><th>Name</th><th>Country</th><th class="num">Age</th>${role === 'driver' ? Object.values(ratingNames).map(n => html`<th class="num">${n}</th>`) : html`<th class="num">Skill</th>`}<th>Team</th><th class="num">Contract until</th></tr></thead>
-      <tbody>${shown.map(p => { const own = jobs.get(p.id) ?? []; return html`<tr class="${own.some(c => world.player.orgIds.includes(c.orgId)) ? 'mine' : ''}"><td>${personLink(world, p.id)}${p.injury ? html` <span class="tag warn">Injured</span>` : none}</td><td>${p.country}</td><td class="num">${world.date.year - p.born}</td>
+      <table><thead><tr><th></th><th>Name</th><th>Country</th><th class="num">Age</th>${role === 'driver' ? Object.values(ratingNames).map(n => html`<th class="num">${n}</th>`) : html`<th class="num">Skill</th>`}<th>Team</th><th class="num">Contract until</th></tr></thead>
+      <tbody>${shown.map(p => { const own = jobs.get(p.id) ?? []; return html`<tr class="${own.some(c => world.player.orgIds.includes(c.orgId)) ? 'mine' : ''}"><td class="who">${faceOf(world, p.id)}</td><td>${personLink(world, p.id)}${p.injury ? html` <span class="tag warn">Injured</span>` : none}</td><td>${p.country}</td><td class="num">${world.date.year - p.born}</td>
         ${role === 'driver' ? Object.keys(ratingNames).map(k => html`<td class="num">${Math.round(p.ratings[k as 'pace'])}</td>`) : html`<td class="num">${Math.round(p.skill ?? 0)}</td>`}
         <td>${own.length ? [...new Set(own.map(c => c.orgId))].map((id, i) => html`${i ? ', ' : ''}${teamLink(world, id)}`) : html`<span class="quiet">Free</span>`}</td><td class="num">${own.length ? Math.max(...own.map(c => c.until)) : ''}</td></tr>`; })}</tbody></table>
       ${shown.length ? none : html`<p class="empty">Nobody fits. Change the filters.</p>`}`,
@@ -49,6 +50,7 @@ export function person(page: Page): PageView {
     title: p.name,
     stage: {
       ...job ? { colours: job.org.colours, car: job.car ?? seatOf(world, job.org.id), logo: job.org.id } : { colours: ['#3a434a', '#aab4bb'] },
+      person: figure(world, p.id),
       kicker: html`${crownMark(world, p.id)}${owned && !owned.folded ? 'Owner and team principal' : p.roles.map(r => roleNames[r]).join(', ')}, ${age}, ${countryName(p.country) ?? p.country}. ${p.retired ? 'Retired in ' + p.retired + '.' : p.injury ? 'Injured, back around ' + dateText(p.injury.until) + '.' : ''} ${link('people', 'All people')}`,
       body: job ? html`<p>${teamLink(world, job.org.id)}${job.number ? ', no. ' + job.number : ''}</p>` : p.retired ? none : html`<p>Without a team</p>`,
     },
