@@ -3,7 +3,7 @@
 //   npm run lines             adds what is missing and drops what no race uses any more
 //   npm run lines -- --check  only says how many are missing, and fails if there are any
 // Lines that are already there cost a quarter of a second each, new ones 5 to 30 seconds.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -25,10 +25,12 @@ for (const cls of ['gp1', 'r500', 'gt3'] as OpenKind['cls'][]) {
   // The tracks the career's series can go to.
   const used = new Set(data.series.filter(s => s.runner === cls).flatMap(s => [...s.pool, ...(s.jewels ?? []).map(j => j.trackId)]).map(id => id.split(/[:/]/).pop()!));
   for (const era of cls === 'gt3' ? ['early-2010s' as const] : Object.values(ERA_OF)) for (const layout of openTracks[cls].filter(id => used.has(id)))
-    jobs.push({ name: [cls, era, layout].join(' '), track: () => loadOpenLayout(layout), rules: (def, metres) => rulesFor({ kind: { cls, era }, layout, cautions: false, overtime: false }, def, metres) });
+    // GT3 before and after its later cars. In the few years between, the pace is in between too, and the line is searched.
+    for (const newer of cls === 'gt3' ? [0, 1] : [0])
+      jobs.push({ name: [cls, newer ? 'late-2010s' : era, layout].join(' '), track: () => loadOpenLayout(layout), rules: (def, metres) => rulesFor({ kind: { cls, era }, layout, cautions: false, overtime: false, newer }, def, metres) });
 }
 for (const layout of Object.keys(stockTracks))
-  jobs.push({ name: 'stock ' + layout, track: () => loadOpenLayout(layout), rules: (def, metres) => rulesFor({ kind: { cls: 'stock', era: 'early-2000s' }, layout, cautions: true, overtime: true }, def, metres) });
+  jobs.push({ name: 'stock ' + layout, track: () => loadOpenLayout(layout), rules: (def, metres) => rulesFor({ kind: { cls: 'stock', era: 'early-2000s' }, layout, cautions: true, overtime: true, newer: 0 }, def, metres) });
 for (const [name, rules] of [['lmp900', prototypeRules], ['lmp1', enduranceLineRules], ['c1', c1Rules]] as const) for (const layout of circuits)
   jobs.push({ name: name + ' ' + layout, track: () => loadOpenLayout(layout), rules: () => rules });
 for (const [key, def] of Object.entries(DEFS)) jobs.push({ name: 'voltx ' + key, track: async () => def, rules: () => street });
@@ -51,6 +53,7 @@ if (part > 0) {
       set(key, moves) { used[key] = Buffer.from(moves).toString('base64'); },
     };
     buildLines(job.rules(def, track.paths.main.length), track, book);
+    // What is done so far stays, in case the script is stopped.
     if (fresh) { missing.push(job.name); if (!check) { console.error('new:', job.name); await writeFile(`${FILE}.${mine}`, JSON.stringify(used)); } }
   }
   console.log(JSON.stringify({ used, missing }));
@@ -64,5 +67,6 @@ if (part > 0) {
   const used = Object.fromEntries(parts.flatMap(p => Object.entries(p.used)).sort(([a], [b]) => a < b ? -1 : 1)), missing = parts.flatMap(p => p.missing);
   if (check && missing.length) { console.error(missing.length + ' of ' + jobs.length + ' lines are not in ' + FILE + '. Run npm run lines:\n' + missing.join('\n')); process.exit(1); }
   if (!check) await writeFile(FILE, JSON.stringify(used, null, 0).replaceAll('","', '",\n"') + '\n');
+  if (!check) await Promise.all(parts.map((_, i) => rm(`${FILE}.${i}`, { force: true })));
   console.log(jobs.length + ' lines, ' + Object.keys(used).length + ' roads, ' + missing.length + ' new');
 }

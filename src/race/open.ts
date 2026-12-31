@@ -176,7 +176,7 @@ function lapsFor(kind: OpenKind, layout: string, minutes: number) {
   return oval ? Math.min(OVAL_LAPS, laps) : laps;
 }
 
-export function rulesFor(plan: Pick<OpenPlan, 'kind' | 'layout' | 'cautions' | 'overtime'>, def: TrackDef, lapMetres: number) {
+export function rulesFor(plan: Omit<OpenPlan, 'laps' | 'weather'>, def: TrackDef, lapMetres: number) {
   const { kind, layout } = plan;
   if (kind.cls === 'gt3') return gt3Rules(def, plan.newer);
   if (kind.cls !== 'stock') return openRules(kind.cls, kind.era, trimFor(def, lapMetres));
