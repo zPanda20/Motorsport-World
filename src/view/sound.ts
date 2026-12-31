@@ -8,7 +8,7 @@ import type { EngineKind } from '../../content/generated/parc-ferme-gen4/client/
 import type { MixerMessage } from '../../content/generated/parc-ferme-gen4/client/src/audio/protocol.ts';
 import { RaceSound } from '../../content/generated/parc-ferme-gen4/client/src/audio/raceSound.ts';
 import { readSettings } from '../../content/generated/parc-ferme-gen4/client/src/audio/settings.ts';
-import processorUrl from '../../content/generated/parc-ferme-gen4/client/src/audio/processor.ts?worker&url';
+import processorUrl from './soundProcessor.ts?worker&url';
 import v12Url from '../../content/generated/parc-ferme-gen4/assets/sounds/v12.wav?url';
 import v8Url from '../../content/generated/parc-ferme-gen4/assets/sounds/v8.wav?url';
 import { speedLevel } from './soundLevel.ts';
