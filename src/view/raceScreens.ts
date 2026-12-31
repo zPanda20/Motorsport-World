@@ -3,6 +3,7 @@ import type { RaceScreen } from '../universe/screen.ts';
 import type { RaceSetup, SeriesDef, TrackRef, WorldData } from '../universe/types.ts';
 import { runners } from '../universe/runners.ts';
 import { formats } from '../race/formats.ts';
+import { planOf } from '../race/open.ts';
 
 export const raceScreens: Record<string, () => Promise<RaceScreen>> = {
   viewer: async () => (await import('./viewerScreen.ts')).viewerScreen,
@@ -30,4 +31,10 @@ export function canShow(series: SeriesDef, track: TrackRef, setup: RaceSetup, da
   const runner = Object.hasOwn(formats, series.runner) && runners.find(r => r.id === series.runner);
   if (!runner) return no;
   return runner.canRun(setup, data) || (setup.weather === 'dry' ? no : 'Only dry races can be watched yet.');
+}
+
+/** The weather the race really gets: ovals and stock cars wait for a dry track (src/race/open.ts). */
+export function skyOf(series: SeriesDef, setup: RaceSetup): RaceSetup['weather'] {
+  const plan = callRunners.includes(series.runner) && planOf(setup);
+  return plan && typeof plan !== 'string' ? plan.weather : setup.weather;
 }
