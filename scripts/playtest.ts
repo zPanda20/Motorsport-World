@@ -1,7 +1,8 @@
 // A long career played by a stand-in owner, with everything checked on the way:
-//   npm run playtest -- --seed 1 --style good --seasons 25 [--start 2000] [--buy <team>] [--found gp1] [--difficulty hard]
+//   npm run playtest -- --seed 1 --style good --seasons 25 [--start 2000] [--buy <team>] [--found gp1] [--difficulty hard] [--out world.json]
 // Styles: good, thrifty, bad, idle (src/universe/owner/policy.ts), fuzz (random decisions of every kind) and
 // builder (good, and buys teams and enters series whenever there is money). It prints one line a season and every fault once.
+import { writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { advanceNow, check, data, decide, finishRace, headline, newWorld, openRace } from '../src/universe/api.ts';
 import type { AdvanceTo, Decision, RaceTicket, StopReason, World } from '../src/universe/types.ts';
@@ -125,5 +126,6 @@ while (world.date.year < start + seasons) {
   }
 }
 console.log(`${((Date.now() - t0) / 1000).toFixed(0)} s, longest skip ${slowest} ms, stops: ${[...stops].map(([k, n]) => k + ' ' + n).join(', ')}`);
+if (arg('out', '')) writeFileSync(arg('out', ''), JSON.stringify(world));
 console.log(seen.size ? 'FAULTS: ' + [...seen].map(([k, n]) => k + ' x' + n).join('; ') : 'No faults.');
 if (seen.size) process.exitCode = 1;

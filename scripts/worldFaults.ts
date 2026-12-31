@@ -82,7 +82,7 @@ export function* faultsIn(w: World, data: WorldData): Generator<[string, string]
   for (const p of Object.values(w.people)) {
     if (p.retired) continue;
     const age = w.date.year - p.born;
-    if (age < 16 || age > (p.roles.includes('driver') ? 52 : 80) && p.id !== w.player.personId) yield ['age', p.name + ' ' + age + ' ' + p.roles[0]];
+    if (age < 16 || age > (p.roles.includes('driver') ? p.externalIds?.rallyx ? 62 : 52 : 80) && p.id !== w.player.personId) yield ['age', p.name + ' ' + age + ' ' + p.roles[0]];
     for (const [k, v] of Object.entries(p.ratings)) if (v < 0 || v > 100) yield ['rating', p.name + ' ' + k + ' ' + v];
   }
   // The calendar.

@@ -98,3 +98,21 @@ test("the world's calendar calls RallyX's tracks what RallyX calls them", async 
   const { DATA } = await import('../src/universe/data/index.ts');
   for (const t of rallyxTracks()) assert.equal(DATA.tracks.find(x => x.id === 'rallyx-' + t.key)?.name, t.name, t.key);
 });
+
+test('a career that starts after RallyX and VoltX opened has their own teams, and a team RallyX never had keeps its name', async () => {
+  const { newWorld, openRace } = await import('../src/universe/api.ts');
+  const world = newWorld({ seed: 7, name: 'Late', mode: 'spectator', start: 2015 });
+  for (const [id, cars, teams, key] of [['rallyx-europe', 96, 24, 'rallyx'], ['rallyx-americas', 96, 24, 'rallyx'], ['rallyx-asia-pacific', 96, 24, 'rallyx'], ['voltx', 24, 12, 'voltx']] as const) {
+    const orgs = new Set(world.series[id].entryIds.map(e => world.entries[e].orgId));
+    assert.equal(world.series[id].entryIds.length, cars, id);
+    assert.equal([...orgs].filter(o => world.orgs[o].externalIds?.[key]).length, teams, id);
+  }
+  const event = world.calendar.find(e => e.seriesId === 'rallyx-europe')!;
+  event.status = 'open';
+  const { setup } = openRace(world, event.id, 'watch');
+  const stranger = setup.entries[0].orgId;
+  for (const e of setup.entries) if (e.orgId === stranger) { e.team = { name: 'New Team', short: 'NEW', colours: ['#112233', '#ddeeff'] }; e.modelId = 'rallyx/nissan-z'; }
+  const run = startEvent(setup, [], data);
+  assert.deepEqual(run.drivers[0].ownTeam, { id: 'mw-' + stranger, name: 'New Team', short: 'NEW', colours: ['#112233', '#ddeeff'], car: 'nissan-z' });
+  assert.ok(run.drivers.slice(8).every(d => !d.ownTeam), 'teams RallyX knows stay its own');
+});

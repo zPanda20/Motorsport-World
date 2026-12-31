@@ -15,6 +15,8 @@
     "test": "node --import tsx --test \"tests/*.test.ts\"",
     "build": "vite build",
     "build:alpha": "vite build --mode alpha --base /Motorsport-World/alpha/ && tsx scripts/offline.ts",
+    "capture:races": "tsx scripts/captureRaces.ts",
+    "capture:saves": "tsx scripts/captureSaves.ts",
     "capture:offline": "tsx scripts/captureOffline.ts",
     "preview": "vite preview",
     "race": "tsx scripts/race.ts",

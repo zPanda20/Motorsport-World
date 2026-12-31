@@ -97,7 +97,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     const event = before.calendar.find(e => e.id === eventId);
     const finished = (next: World) => { commit(next); notice = undefined; go('result/' + eventId); };
     const byStaff = (orders: RaceOrder[] = []) => {
-      busy = { text: 'Racing: ' + (event?.name ?? eventId), halt: false };
+      busy = { text: 'Racing: ' + (event?.name ?? eventId) + '. A long race can take a minute or two', halt: false };
       render();
       ask({ type: 'simulate', world: before, ticket, orders }, reply => finished(reply.world));
     };

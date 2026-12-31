@@ -82,6 +82,8 @@ export function createWorld(o: NewCareer, data: WorldData): World {
       }
     }
   }
+  // A series with a field of its own (RallyX, VoltX) that already runs in the first season brings it along.
+  for (const def of data.series) if (world.series[def.id].cycleId && def.opens) modules.some(m => m.seriesOpens?.(world, def.id, ctx) === true);
   // Made-up independents fill the rest of every grid.
   for (const def of data.series) {
     const state = world.series[def.id];
