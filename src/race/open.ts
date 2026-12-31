@@ -15,7 +15,7 @@ import { lineBook } from './lineBook.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
 /** Raise when the same setup would give another result. The class rules carry their own version too. */
-export const OPEN_RULES = 3;
+export const OPEN_RULES = 4;
 
 export type OpenKind = { cls: OpenClass | 'stock' | 'gt3'; era: OpenEra };
 // The world's class ids (src/universe/data/static.ts): gp1-00, gp1-05, gp1-10, r500-00, r500-05, r500-10 and stock-gen4.
