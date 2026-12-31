@@ -3,9 +3,10 @@
 // when the series opens. Its state is world.modules.rallyx and nowhere else.
 import type { Ctx, Id, RaceSetup, World, WorldModule } from '../../universe/types.ts';
 import { addEntry, addOrg, addPerson, signDriver } from '../../universe/build.ts';
+import { teams } from '../../universe/data/teams.ts';
 import type { RallyxRules } from './event.ts';
 import { refreshRatings } from '../../universe/people.ts';
-import { rallyxSeed, type Surfaces } from './seed.ts';
+import { BUDGET, rallyxSeed, type Surfaces } from './seed.ts';
 
 export type RallyxState = { surfaces: Record<string, Surfaces>; opened?: number; freeAgents?: boolean };
 export const isRallyx = (seriesId: string) => seriesId.startsWith('rallyx-');
@@ -45,6 +46,7 @@ function modelOf(ctx: Ctx, car: { id: string; make: string }) {
 function openRegion(world: World, seriesId: Id, ctx: Ctx) {
   const state = stateOf(world), seed = rallyxSeed();
   const region = seriesId.slice('rallyx-'.length);
+  const carCost = ctx.data.series.find(s => s.id === seriesId)?.money.carCost ?? 0;
   const known = new Map(Object.values(world.people).filter(p => p.externalIds?.rallyx).map(p => [p.externalIds!.rallyx, p]));
   const person = (d: (typeof seed.drivers)[number]) => {
     const before = known.get(d.rallyx);
@@ -57,13 +59,26 @@ function openRegion(world: World, seriesId: Id, ctx: Ctx) {
     state.surfaces[p.id] = d.surfaces;
     return p;
   };
+  // One of Luke's teams that isn't racing yet keeps its own id, home, colours and name for quality.
+  const identity = (name: string) => {
+    const t = teams.find(x => plain(x.name) === plain(name) && !world.orgs[x.id]);
+    return t && { id: t.id, short: t.short, region: t.region, country: t.country, colours: t.colours, reputation: t.rep, ...(t.makeId ? { makeId: t.makeId } : {}) };
+  };
+  // One that closed earlier comes back as itself, without its old debts.
+  const back = (name: string) => {
+    const org = world.orgs[teams.find(x => plain(x.name) === plain(name))?.id ?? ''];
+    if (!org?.folded || org.owner !== 'ai') return undefined;
+    delete org.folded; org.money = Math.max(0, org.money);
+    return org;
+  };
   for (const team of seed.teams.filter(t => t.region === region)) {
     const drivers = seed.drivers.filter(d => d.team === team.rallyx).sort((a, b) => (a.seat ?? 0) - (b.seat ?? 0));
     // A team the world already has under this name races here too, as the same team.
-    const org = Object.values(world.orgs).find(o => !o.folded && (o.externalIds?.rallyx === team.rallyx || plain(o.name) === plain(team.name)))
-      ?? addOrg(world, ctx, { name: team.name, short: team.short, region: team.region, country: drivers[0]?.country ?? '', colours: team.colours });
+    const org = back(team.name) ?? Object.values(world.orgs).find(o => !o.folded && (o.externalIds?.rallyx === team.rallyx || plain(o.name) === plain(team.name)))
+      ?? addOrg(world, ctx, { name: team.name, short: team.short, region: team.region, country: drivers[0]?.country ?? '', colours: team.colours, ...identity(team.name) });
     org.externalIds = { ...org.externalIds, rallyx: team.rallyx };
     const model = modelOf(ctx, team.car);
+    org.money += Math.round(drivers.length * carCost * BUDGET[team.budget]);
     for (const d of drivers) {
       const entry = addEntry(world, ctx, { orgId: org.id, seriesId, classId: 'rallyx', makeId: model.makeId, number: d.number });
       signDriver(world, ctx, { personId: person(d).id, entryId: entry.id, seat: 1, years: 1 + ctx.rng('rallyx-deal', d.rallyx).int(3), kind: 'signed' });
