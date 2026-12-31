@@ -18,7 +18,7 @@ const canPick = (e: EventView, page: Page) => !e.series.resultsOnly && !e.mine &
 export function eventLine(e: EventView, all: EventView[], page?: Page) {
   const clash = e.mine ? e.clashes.map(id => all.find(o => o.id === id)).filter(o => o?.mine) : [];
   return html`<tr class="${e.mine && all.some(o => !o.mine) && page?.ui.show && page.ui.show !== 'mine' ? 'mine' : ''}"><td class="when">${dateText({ year: e.year, week: e.week }, false)}</td>
-    ${page ? html`<td class="spot"><a class="${look(e, page)}" href="#result/${e.id}" tabindex="-1" aria-hidden="true">${trackMap(e.trackId)}</a></td>` : none}<td>${link('result/' + e.id, e.name)}${e.crown ? html` <span class="tag crown">Triple Crown</span>` : none}</td>
+    ${page ? html`<td class="spot"><a class="${look(e, page)}" href="#result/${e.id}" tabindex="-1" aria-hidden="true">${trackMap(e.trackId, { tight: true })}</a></td>` : none}<td>${link('result/' + e.id, e.name)}${e.crown ? html` <span class="tag crown">Triple Crown</span>` : none}</td>
     <td>${e.series.name}</td><td class="quiet">Round ${e.round}</td><td>${e.track.name === e.name ? '' : e.track.name}</td>
     <td>${clash.length ? html`<span class="tag warn">Clashes with ${clash.map(o => o!.series.short).join(', ')}</span>` : none}</td>
     ${page ? html`<td>${canPick(e, page) ? page.toggle('Watch', e.watch, watchDecision({ eventId: e.id, on: !e.watch }), { className: 'pick-race', title: e.watch ? 'Time stops here, so that you can watch' : 'Only the result' }) : none}</td><td class="end">${e.status === 'done' ? link('result/' + e.id, 'Result') : e.status === 'cancelled' ? 'Cancelled'
@@ -62,7 +62,7 @@ export function calendar(page: Page) {
   function square(e: EventView, own: EventView[], title: string) {
     // A race with free weeks beside it gets a wider square, and so a bigger track.
     const wide = own.some(o => Math.abs(o.week - e.week) === 1) || e.week === 52 ? '' : ' wide';
-    const inside = html`${trackMap(e.trackId)}<span class="hide">${e.name}</span>`;
+    const inside = html`${trackMap(e.trackId, { tight: true })}<span class="hide">${e.name}</span>`;
     return chooses(page) && canPick(e, page) ? page.toggle(inside, e.watch, watchDecision({ eventId: e.id, on: !e.watch }), { className: 'square ' + look(e, page) + wide, title: title + (e.watch ? '. You watch it' : '. Result only') })
       : html`<a class="square ${look(e, page)}${wide}" href="#result/${e.id}" title="${title}">${inside}</a>`;
   }
