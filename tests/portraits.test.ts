@@ -53,3 +53,14 @@ test('Papa Fox looks as Luke approved him', () => {
   assert.deepEqual([o.look.beard, o.look.style, o.look.skin, o.suit.id], ['long', 'buzz', 1, 'palanca-negra-racing']);
   assert.match(String(faceOf(world, fox.id)), /data-face/);
 });
+
+test('women have the mix of faces Luke chose, and nobody under 18 wears makeup', () => {
+  const women = people.filter(p => p.gender === 'f').map(p => portraitOf(world, p));
+  assert.ok(women.length > 50);
+  const same = (o: (typeof women)[number], look: object) => drawPortrait(o, 'head') === drawPortrait({ ...o, look: { ...o.look, ...look } }, 'head');
+  const share = (look: object, age: number) => women.filter(o => same({ ...o, age }, look)).length / women.length;
+  assert.ok(share({ soft: 0 }, 25) < 0.15, 'only a few faces stay as they were');
+  assert.ok(share({ makeup: 2 }, 25) > 0.03 && share({ makeup: 2 }, 25) < 0.22, 'a few have full makeup');
+  assert.ok(share({ makeup: 0 }, 25) > 0.45 && share({ makeup: 0 }, 25) < 0.75);
+  assert.equal(share({ makeup: 0 }, 17), 1);
+});
