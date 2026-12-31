@@ -228,7 +228,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     main.classList.toggle('enter', now !== shown);
     // On a small screen the season slides sideways: it starts at today, and stays put while races are picked.
     const wider = main.querySelector<HTMLElement>('.wider'), today = wider?.querySelector<HTMLElement>('td.today');
-    if (wider) wider.scrollLeft = now === shown ? aside : (today?.offsetLeft ?? 0) - (wider.querySelector<HTMLElement>('tbody th')?.offsetWidth ?? 0) - 40;
+    if (wider && wider.scrollWidth - wider.clientWidth > 120) wider.scrollLeft = now === shown ? aside : (today?.offsetLeft ?? 0) - (wider.querySelector<HTMLElement>('tbody th')?.offsetWidth ?? 0) - 40;
     if (now !== shown) { scrollTo(0, 0); shown = now; }
     else if (focus) {
       const field = main.querySelector<HTMLInputElement>('[data-ui="' + CSS.escape(focus) + '"]');
