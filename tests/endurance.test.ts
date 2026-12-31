@@ -27,17 +27,21 @@ test('the world finds the endurance runner, which leaves what it cannot run to t
   assert.ok(runners.includes(enduranceRunner));
   assert.ok(DATA.series.some(s => s.runner === enduranceRunner.id && s.screen === 'viewer'));
   const setup = regional();
-  assert.deepEqual(planOf(setup), { era: 'lmp900', layout: 'fuji', laps: 3, cars: 24, minutes: 4.7 });
-  assert.deepEqual(planOf(later(setup, false)), { era: 'early', layout: 'fuji', laps: 3, cars: 24, minutes: 4.5 });
-  assert.deepEqual(planOf(later(setup, true)), { era: 'late', layout: 'fuji', laps: 3, cars: 24, minutes: 4.3 });
+  const timedLap = (era: string) => (planOf(era === 'lmp900' ? setup : later(setup, era === 'late')) as { lap: number }).lap;
+  assert.deepEqual(planOf(setup), { era: 'lmp900', layout: 'fuji', laps: 3, cars: 24, minutes: 4.7, weather: 'dry', lap: timedLap('lmp900') });
+  assert.deepEqual(planOf(later(setup, false)), { era: 'early', layout: 'fuji', laps: 3, cars: 24, minutes: 4.5, weather: 'dry', lap: timedLap('early') });
+  assert.deepEqual(planOf(later(setup, true)), { era: 'late', layout: 'fuji', laps: 3, cars: 24, minutes: 4.3, weather: 'dry', lap: timedLap('late') });
   const gte = later(setup, false);
   assert.ok(enduranceRunner.canRun({ ...gte, entries: gte.entries.filter(e => e.classId === 'gte') }, DATA));
-  for (const bad of [{ weather: 'wet' as const }, { trackId: 'bristol-oval' }, { laps: undefined }, { entries: setup.entries.slice(0, 1) },
+  for (const bad of [{ trackId: 'bristol-oval' }, { laps: undefined }, { entries: setup.entries.slice(0, 1) },
     { entries: setup.entries.map((e, i) => i ? e : { ...e, classId: 'gp1-00' }) }, { entries: later(setup, false).entries.map((e, i) => i ? e : { ...e, modelId: 'lmp1/none' }) },
     { entries: [...setup.entries.slice(1), later(setup, false).entries[0]] }])
     assert.equal(enduranceRunner.canRun({ ...setup, ...bad }, DATA), false);
   const timed = planOf({ ...setup, laps: undefined, minutes: 20 });
   assert.ok(typeof timed !== 'string' && timed.laps >= 11 && timed.laps <= 15);
+  // In the rain the same minutes are fewer laps.
+  const soaked = planOf({ ...setup, laps: undefined, minutes: 20, weather: 'wet' });
+  assert.ok(typeof soaked !== 'string' && soaked.laps < timed.laps && soaked.laps >= 9);
   const grid = enduranceFieldOf(setup).entries;
   assert.equal(grid.map(e => e.classId).lastIndexOf('lmp900') + 1, grid.findIndex(e => e.classId === 'gt1'));
 });
@@ -124,4 +128,32 @@ test('the team calls the pace and the stops of its own cars, and the race can be
   assert.equal(again.checksum, played.checksum);
   assert.deepEqual(again.rows, played.rows);
   assert.notEqual((await runEnduranceRace(setup)).checksum, played.checksum);
+});
+
+test('in the rain the field starts on rain tyres, changes as the road dries, and the team can name the set', async () => {
+  const base = { ...regional(), laps: 8 };
+  const damp = { ...base, weather: 'damp' as const, entries: base.entries.map((e, i) => i === 3 ? { ...e, player: true } : e) };
+  const mine = damp.entries[3].entryId;
+  const tyres = (session: Awaited<ReturnType<typeof startEnduranceRace>>) => session.race.cars.map(c => (c.ext as { tyre: string }).tyre);
+  const session = await startEnduranceRace(damp);
+  assert.ok(tyres(session).every(t => t === 'intermediate'));
+  // The team calls its car in for wets on the first lap, against the crew.
+  const own = session.entries.findIndex(e => e.entryId === mine);
+  while (session.race.cars[own].lap < 1) session.advance();
+  assert.equal(session.advance([{ tick: 0, entryId: mine, kind: 'pit', value: 'wet' }]).rejected.length, 0);
+  while (!session.race.finished) session.advance();
+  const result = session.result();
+  const car = session.entries.findIndex(e => e.entryId === mine);
+  assert.ok(session.events.some(e => e.type === 'weather' && JSON.parse(e.note!).water > 0.1));
+  assert.ok(tyres(session).filter(t => t === 'slick').length >= 20, tyres(session).join());
+  assert.ok(session.events.some(e => e.type === 'pit-in' && e.cars[0] === car && e.value === 1));
+  assert.ok(result.rows.filter(r => r.status === 'finished').length >= 22);
+  session.dispose();
+  // Run again from the calls, in the background.
+  const again = await runEnduranceRace(damp, result.orders);
+  assert.equal(again.checksum, result.checksum);
+  // A dry race has slicks only.
+  const dry = await startEnduranceSession({ ...damp, weather: 'dry', laps: 3 });
+  assert.deepEqual(dry.advance(600, [{ tick: 0, entryId: mine, kind: 'pit', value: 'wet' }]).refused, [{ entryId: mine, kind: 'pit', reason: 'Slicks only in a dry race' }]);
+  dry.dispose();
 });

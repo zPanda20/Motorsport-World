@@ -11,7 +11,9 @@ import { gridOf } from './open.ts';
 import { raceControl } from '../rules/control.ts';
 import { prototypeRules } from '../rules/lmp900.ts';
 import { enduranceLineRules, enduranceRules, type Stage } from '../rules/lmp1.ts';
-import { withPits, type StopPlan } from '../rules/endurancePits.ts';
+import { withPits, type Rain, type StopPlan } from '../rules/endurancePits.ts';
+import { drawWeather } from '../../content/generated/parc-ferme-gen4/shared/weather.ts';
+import { rngOf } from '../universe/rng.ts';
 import { gteCars, lmp1Cars } from './lmp1.ts';
 import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/lapTimes.json' with { type: 'json' };
 
@@ -19,7 +21,10 @@ import lapTimes from '../../content/generated/parc-ferme-gen4/rules/openwheel/la
 export const ENDURANCE_RULES = 2;
 
 export type EnduranceEra = 'lmp900' | Stage;
-export type EndurancePlan = { era: EnduranceEra; layout: string; laps: number; cars: number; minutes: number };
+export type EndurancePlan = { era: EnduranceEra; layout: string; laps: number; cars: number; minutes: number;
+  weather: RaceSetup['weather'];
+  /** About what a lap of the quickest class takes in a race in this weather, in seconds. */
+  lap: number };
 
 const CLASSES: Record<string, 'lmp900' | 'lmp1'> = { lmp900: 'lmp900', gt1: 'lmp900', lmp1: 'lmp1', gte: 'lmp1' };
 /** The car's id in the Garage: the world's model id without its class. */
@@ -32,6 +37,21 @@ const known = (e: RaceEntry, era: EnduranceEra) => era === 'lmp900' ||
 // targets at Le Mans, Spa and Fuji, and what traffic adds over a race.
 const LAP: Record<EnduranceEra, [prototype: number, gt: number]> = { lmp900: [1.12, 1.27], early: [1.08, 1.23], late: [1.03, 1.2] };
 const TRAFFIC = 1.03;
+/** How much longer a lap takes by the weather, about: measured in full races at Surfers Paradise, Spa and Le Mans. */
+const WET_LAP: Record<RaceSetup['weather'], number> = { dry: 1, damp: 1.04, changing: 1.06, wet: 1.2 };
+
+/**
+ * The rain over the race, drawn from its seed as GP1 and R500 do (race/open.ts): damp is a wet road that
+ * dries, wet is rain all the way, changing is showers.
+ */
+function rainOf(setup: RaceSetup, plan: EndurancePlan): Rain | null {
+  if (plan.weather === 'dry') return null;
+  const draw = rngOf(setup.seed, 'endurance-rain').next;
+  const stops = 0.04 + draw() * 0.1;
+  const weather = plan.weather === 'wet' ? drawWeather('wet', draw) : plan.weather === 'changing' ? drawWeather('showers', draw)
+    : { rain: [[0, 0.2], [stops, 0.1], [stops + 0.05, 0]] as [number, number][], water: 0.3 + draw() * 0.2, drift: (draw() - 0.5) * 0.3 };
+  return weather && { plan: weather, lapSeconds: plan.lap };
+}
 
 /** What we would run for this setup, or why not. */
 export function planOf(setup: RaceSetup): EndurancePlan | string {
@@ -46,14 +66,15 @@ export function planOf(setup: RaceSetup): EndurancePlan | string {
   if (entries.some(e => !e.driverIds.length || !e.ratings.length || !e.drivers.length)) return 'an entry without a driver';
   if (new Set(entries.map(e => e.entryId)).size !== entries.length) return 'an entry twice';
   if (entries.some(e => !known(e, era))) return 'a car that is not built';
-  if (setup.weather !== 'dry') return 'only dry races so far';
   const quickest = entries.some(e => isPrototypeClass(e.classId)) ? 0 : 1;
   const measured = (lapTimes as Record<string, { lap: number }>)[layout]?.lap ?? 100;
-  const laps = setup.laps ?? (setup.minutes ? Math.max(3, Math.round(setup.minutes * 60 / (measured * LAP[era][quickest] * TRAFFIC))) : 0);
+  // A lap in the rain takes longer, so a race by the clock has fewer of them.
+  const lap = measured * LAP[era][quickest] * TRAFFIC * WET_LAP[setup.weather];
+  const laps = setup.laps ?? (setup.minutes ? Math.max(3, Math.round(setup.minutes * 60 / lap)) : 0);
   if (!Number.isInteger(laps) || laps < 2 || laps > 400) return 'no race distance';
   // How long the race is, to plan the stops, when the setup gives laps.
-  const minutes = setup.minutes ?? Math.round(laps * measured * LAP[era][quickest] * TRAFFIC / 6) / 10;
-  return { era, layout, laps, cars: entries.length, minutes };
+  const minutes = setup.minutes ?? Math.round(laps * lap / 6) / 10;
+  return { era, layout, laps, cars: entries.length, minutes, weather: setup.weather, lap };
 }
 
 export async function loadEnduranceLayout(id: string, cars: number): Promise<TrackDef> {
@@ -85,7 +106,7 @@ function engineSetup(setup: RaceSetup, laps: number) {
     // The team's calls reach only the player's own cars.
     calls: { managed: entry.player === true },
   }));
-  return { seed: setup.seed, laps, weather: 'dry', entries };
+  return { seed: setup.seed, laps, weather: setup.weather, entries };
 }
 
 /** The cars of a race in start order, as the picture needs them, without running it. */
@@ -114,7 +135,7 @@ export function stopPlan(plan: EndurancePlan, minutes: number, teams: string[]):
 }
 
 /** The class rules of the year, with each car's own development on top, and pit stops. */
-function rulesFor(plan: EndurancePlan, minutes: number, teams: string[]): RulesPlugin {
+function rulesFor(plan: EndurancePlan, minutes: number, teams: string[], rain: Rain | null): RulesPlugin {
   const size = plan.cars > 30 ? 40 : 20;
   const base = (plan.era === 'lmp900' ? raceControl('auto', plan.layout, size) : enduranceRules(plan.era, 'auto', plan.layout, size)) as RulesPlugin;
   return withPits({
@@ -126,7 +147,7 @@ function rulesFor(plan: EndurancePlan, minutes: number, teams: string[]): RulesP
       car.pace.asphalt = car.ext.base;
       return car;
     },
-  } as RulesPlugin, stopPlan(plan, minutes, teams));
+  } as RulesPlugin, stopPlan(plan, minutes, teams), rain);
 }
 
 const STATUS = { finished: 'finished', dnf: 'retired' } as const;
@@ -135,7 +156,7 @@ export async function startEnduranceRace(setup: RaceSetup, opts: { frames?: bool
   const plan = planOf(setup);
   if (typeof plan === 'string') throw Error('Cannot run ' + setup.id + ': ' + plan);
   const es = engineSetup(setup, plan.laps);
-  const rules = rulesFor(plan, plan.minutes, es.entries.map(e => e.org));
+  const rules = rulesFor(plan, plan.minutes, es.entries.map(e => e.org), rainOf(setup, plan));
   // LMP900 and GT1 drive the lines with kerbs. LMP1 and GTE keep the lines their pace was fitted to.
   const lines = plan.era === 'lmp900' ? prototypeRules : enduranceLineRules;
   const ctx = { ...await prepareContext(lines, await loadEnduranceLayout(plan.layout, plan.cars)), rules };

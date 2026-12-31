@@ -20,16 +20,19 @@ async function garage(classId: string): Promise<readonly { id: string; liveries:
 
 // The team's calls (src/rules/endurancePits.ts): the pace, and when to stop and for what.
 const mode = (label: string, value: string, index: number) => ({ kind: 'mode', value, label, lit: { channel: 'mode', value: index } });
-const calls: CallSpec = {
+const TYRES = ['slicks', 'inters', 'wets'];
+const calls = (rain: boolean): CallSpec => ({
   buttons: [mode('Push', 'push', 0), mode('Balanced', 'balanced', 1), mode('Save', 'save', 2),
     { kind: 'pit', value: 'both', label: 'Box', lit: { channel: 'box', value: 1 } }, { kind: 'pit', value: 'fuel', label: 'Box fuel only' },
+    // In the rain Box leaves the tyres to the crew. These name the set.
+    ...(rain ? [{ kind: 'pit', value: 'slick', label: 'Box slicks' }, { kind: 'pit', value: 'intermediate', label: 'Box inters' }, { kind: 'pit', value: 'wet', label: 'Box wets' }] : []),
     { kind: 'pit', value: 'stay', label: 'Stay out' }],
   info(read) {
     const stop = Math.round(read('stop'));
-    return 'Fuel ' + Math.round(read('fuel') * 100) + '% · Tyres ' + Math.round((1 - read('wear')) * 100) + '% · Stops ' + Math.round(read('stops')) +
+    return 'Fuel ' + Math.round(read('fuel') * 100) + '% · Tyres ' + (rain ? TYRES[Math.round(read('tyre'))] + ' ' : '') + Math.round((1 - read('wear')) * 100) + '% · Stops ' + Math.round(read('stops')) +
       (Math.round(read('phase')) ? ' · In the pits' : stop ? ' · Box lap ' + stop : '');
   },
-};
+});
 
 export function enduranceView(setup: RaceSetup): WorldView {
   const field = enduranceFieldOf(setup);
@@ -44,8 +47,8 @@ export function enduranceView(setup: RaceSetup): WorldView {
     trackName: name, credit,
     classes,
     // A race too short for a stop still takes the pace calls.
-    calls,
-    field: { seed: setup.seed, laps, weather: 'dry', entries },
+    calls: calls(field.plan.weather !== 'dry'),
+    field: { seed: setup.seed, laps, weather: field.plan.weather, entries },
     layout: () => loadEnduranceLayout(layout, cars),
     cars: async () => {
       const lists = new Map(await Promise.all(classes.map(async c => [c, await garage(c)] as const)));
