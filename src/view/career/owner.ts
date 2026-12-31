@@ -5,7 +5,7 @@ import { cars, inboxActions, money as moneyView, sponsors, tripleCrown } from '.
 import type { CrownRow, OwnerState } from '../../universe/owner/types.ts';
 import type { Decision, Id, Inbox, Org, StopKind } from '../../universe/types.ts';
 import { crownMini } from './art.ts';
-import { numberOf, chip, dateText, link, personLink, teamLink, teamsOfPlayer } from './format.ts';
+import { numberOf, chip, dateText, link, money, personLink, teamLink, teamsOfPlayer } from './format.ts';
 import { html, none, type Html } from './html.ts';
 import type { Page } from './page.ts';
 import type { Holder } from './pages/crown.ts';
@@ -90,7 +90,9 @@ export function reminders({ world, data }: Page, org: Org): Html[] {
   const open = slots.title + slots.sponsor;
   if (open > 0 && offers.length) out.push(html`${link('sponsors/' + org.id, offers.length === 1 ? 'A sponsor has an offer' : offers.length + ' sponsors have offers')}`);
   const m = moneyView(world, data, org.id);
-  if (m.endOfSeason < 0) out.push(html`${link('money/' + org.id, 'The money runs out before the season ends')}`);
+  if (m.debt.lastChance !== undefined) out.push(html`<span class="bad">${link('money/' + org.id, org.name + ' owes too much. If it still owes more than ' + money(m.debt.limit) + ' when the ' + m.debt.lastChance + ' season ends, you lose the team')}</span>`);
+  else if (m.debt.past) out.push(html`${link('money/' + org.id, org.name + ' owes too much to hire or buy')}`);
+  else if (m.endOfSeason < 0) out.push(html`${link('money/' + org.id, 'The money runs out before the season ends')}`);
   if (cars(world, data, org.id).some(c => c.offers.some(o => !o.blocked) && !c.running.length)) out.push(html`${link('cars/' + org.id, 'Upgrades are on offer')}`);
   const ending = contracts.filter(c => c.until === world.date.year).length;
   if (ending && world.date.week > 26) out.push(html`${link('contracts/' + org.id, ending === 1 ? 'A contract ends this year' : ending + ' contracts end this year')}`);

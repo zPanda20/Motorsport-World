@@ -5,6 +5,7 @@ import { TUNE } from './config.ts';
 import { charge, covers, cycleFor, def, money, season, st } from './state.ts';
 import { answers, askedLately, defaultBuyout, fitsRule, stance, type Stance } from './people.ts';
 import { overBudget } from './books.ts';
+import { debtBlock } from './debt.ts';
 import { no, payoffOf, type Step } from './teams.ts';
 
 const ROLE = { driver: 'driver', principal: 'team principal', engineer: 'race engineer', technical: 'technical boss', scout: 'scout' };
@@ -63,7 +64,9 @@ export function offerDriver(w: World, d: WorldData, x: OfferDriver): Step {
   if (next) return no(`${w.people[next.personId]?.name} has that seat from ${next.from}. Offer a shorter contract or another car.`);
   const wait = askedLately(w, org.id, p.id);
   if (wait) return no(`${p.name} said no a short while ago. Ask again in ${wait} week${wait > 1 ? 's' : ''}.`);
-  if (s.fee > org.money) return no(`The buyout is ${money(s.fee)} and ${org.short} has ${money(org.money)}`);
+  const owes = debtBlock(w, d, org);
+  if (owes) return no(owes);
+  if (s.fee && s.fee > org.money) return no(`The buyout is ${money(s.fee)} and ${org.short} has ${money(org.money)}`);
   const over = overBudget(w, d, org.id, 'drivers', x.salary + s.fee, s.from);
   if (over) return no(over);
   const starts = s.from > w.date.year ? ` Starts in ${s.from}.` : '';
@@ -91,7 +94,9 @@ export function offerStaff(w: World, d: WorldData, x: OfferStaff): Step {
   if (next) return no(`${w.people[next.personId]?.name} has that job from ${next.from}. Offer a shorter contract.`);
   const wait = askedLately(w, org.id, p.id);
   if (wait) return no(`${p.name} said no a short while ago. Ask again in ${wait} week${wait > 1 ? 's' : ''}.`);
-  if (s.fee > org.money) return no(`The buyout is ${money(s.fee)} and ${org.short} has ${money(org.money)}`);
+  const owes = debtBlock(w, d, org);
+  if (owes) return no(owes);
+  if (s.fee && s.fee > org.money) return no(`The buyout is ${money(s.fee)} and ${org.short} has ${money(org.money)}`);
   const over = overBudget(w, d, org.id, 'staff', x.salary + s.fee, s.from);
   if (over) return no(over);
   return { verdict: { ok: true, cost: s.fee, note: `${note(s)}.${s.fee ? ` Buyout ${money(s.fee)}.` : ''}${s.from > w.date.year ? ` Starts in ${s.from}.` : ''}` }, run: ctx =>
@@ -137,7 +142,7 @@ export function release(w: World, _d: WorldData, x: Release): Step {
   const c = own(w, x.orgId, x.contractId);
   if (typeof c === 'string') return no(c);
   const org = w.orgs[x.orgId], cost = payoffOf(w, c.salary, c.from, c.until);
-  if (cost > org.money) return no(`Paying off the contract costs ${money(cost)} and ${org.short} has ${money(org.money)}`);
+  // A team without money may do this too: paying somebody off is a way out of debt.
   return { verdict: { ok: true, cost, note: `Half of what the contract still owes` }, run: ctx => {
     charge(w, org.id, 'payoffs', cost, c.kind === 'driver' ? 'drivers' : 'staff', season(w));
     c.ended = { ...w.date }; c.endedBy = 'released';
@@ -157,7 +162,8 @@ export function moveDriver(w: World, d: WorldData, x: MoveDriver): Step {
   if (!e || e.orgId !== x.orgId || !w.series[e.seriesId]?.entryIds.includes(e.id)) return no('That is not one of your cars');
   const bad = fitsRule(w, p, e);
   if (bad) return no(bad);
-  const year = Math.max(c.from, season(w));
+  // Also when an extension is picked, the move starts with the deal that runs now: one driver, one car.
+  const year = Math.max(season(w), Math.min(...Object.values(w.contracts).filter(k => k.personId === p.id && k.orgId === x.orgId && k.kind === 'driver' && !k.guest && !k.ended && k.until >= season(w)).map(k => k.from)));
   const seat = x.seat ?? freeSeat(w, d, e.id, year, p.id);
   if (seat < 1 || seat > seatsOf(w, d, e.id)) return no(`Car ${e.number} has no free seat. Release or move a driver first.`);
   const holder = seatHolder(w, e.id, seat, year, p.id);

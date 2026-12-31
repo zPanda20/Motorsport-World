@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 import type { Save, World } from '../src/universe/types.ts';
 import { toSave } from '../src/storage/careers.ts';
 
-const port = 5800 + Math.floor(Math.random() * 500), root = '/Motorsport-World/alpha/', base = `http://127.0.0.1:${port}${root}`;
+const port = 7100 + Math.floor(Math.random() * 500), root = '/Motorsport-World/alpha/', base = `http://127.0.0.1:${port}${root}`;
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
 const server = createServer((request, response) => {
   let path = decodeURIComponent(new URL(request.url!, base).pathname);

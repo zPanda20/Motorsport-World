@@ -157,9 +157,17 @@ export function budget(page: Page): PageView {
   const income = v.lines.filter(l => l.forecast > 0 || l.soFar > 0), costs = v.lines.filter(l => !income.includes(l) && (l.forecast || l.soFar));
   const sum = (list: MoneyLine[], key: 'soFar' | 'forecast') => list.reduce((n, l) => n + l[key], 0);
   const lines = (name: string, list: MoneyLine[]) => html`<tbody><tr class="sub"><th scope="rowgroup">${name}</th><td class="num">${money(sum(list, 'soFar'))}</td><td class="num">${money(sum(list, 'forecast'))}</td></tr>${list.map(l => html`<tr><td>${lineNames[l.key]}</td><td class="num">${money(l.soFar)}</td><td class="num">${money(l.forecast)}</td></tr>`)}</tbody>`;
+  const debtText = () => {
+    const { limit, past, lastChance } = v.debt;
+    if (!past && lastChance === undefined && v.endOfSeason >= -limit) return none;
+    return html`<p class="lead bad">${lastChance !== undefined ? 'The last season ended with too much debt. If ' + org.name + ' still owes more than ' + money(limit) + ' when the ' + lastChance + ' season ends, a backer takes the team over.'
+      : past ? org.name + ' owes too much to hire or buy. If two seasons in a row end like this, a backer takes the team over.'
+      : 'At this rate the season ends with more debt than the team may have. If that happens two seasons in a row, a backer takes the team over.'}${past || lastChance !== undefined ? ' You can still sign sponsors, hand cars back, release people and leave a series.' : ''}</p>`;
+  };
   return {
     title: 'Budget',
-    body: html`${ownerNav(page, org, 'money')}<dl class="facts"><div><dt>In the bank</dt><dd class="${v.money < 0 ? 'bad' : ''}">${money(v.money)}</dd></div><div><dt>Expected at the end of ${v.year}</dt><dd class="${v.endOfSeason < 0 ? 'bad' : ''}">${money(v.endOfSeason)}</dd></div></dl>
+    body: html`${ownerNav(page, org, 'money')}<dl class="facts"><div><dt>In the bank</dt><dd class="${v.money < 0 ? 'bad' : ''}">${money(v.money)}</dd></div><div><dt>Expected at the end of ${v.year}</dt><dd class="${v.endOfSeason < 0 ? 'bad' : ''}">${money(v.endOfSeason)}</dd></div><div><dt>Most it may owe</dt><dd>${money(v.debt.limit)}</dd></div></dl>
+      ${debtText()}
       <section><h2>How you split the money</h2><p class="quiet">${v.budgetSet ? 'Offers and upgrades are refused when their part is spent.' : 'You haven’t set a budget for ' + v.year + ', so nothing is held back yet.'}</p>
         <table class="budget"><thead><tr><th>For</th><th></th><th class="num">Your limit</th><th class="num">Promised already</th><th class="num">Left</th></tr></thead><tbody>${keys.map(k => { const b = v.budget[k], left = set[k].value - b.committed; return html`<tr><td><strong>${headings[k][0]}</strong><br><small>${headings[k][1]}</small></td><td><span class="meter${left < 0 ? ' over' : ''}"><i style="width:${set[k].value ? Math.min(100, b.committed / set[k].value * 100) : b.committed ? 100 : 0}%"></i></span></td><td class="num">${set[k].control}</td><td class="num">${money(b.committed)}</td><td class="num${left < 0 ? ' bad' : ''}">${money(left)}</td></tr>`; })}
         <tr class="sub"><td>Together</td><td></td><td class="num">${money(total)}</td><td class="num">${money(keys.reduce((n, k) => n + v.budget[k].committed, 0))}</td><td></td></tr></tbody></table>
@@ -210,14 +218,14 @@ export function buy(page: Page): PageView {
   const org = orgOf(page);
   if (world.player.mode !== 'owner') return noTeam;
   const sale = teamsForSale(world, data, org?.id).filter(t => t.series.some(s => data.series.find(x => x.id === s.seriesId)?.ownable));
-  const shown = sale.filter(t => (!ui.series || t.series.some(s => s.seriesId === ui.series)) && (!ui.can || !t.blocked)).slice(0, 80);
+  const shown = sale.filter(t => (!ui.series || t.series.some(s => s.seriesId === ui.series)) && (org && !ui.can || !t.blocked)).slice(0, 80);
   const chosen = shown.find(t => t.orgId === ui.team);
   const inSale = data.series.filter(s => sale.some(t => t.series.some(x => x.seriesId === s.id)));
   const colours = [ui.c1 ?? '#1d4f91', ui.c2 ?? '#f2c230'] as [string, string];
   return {
-    title: 'More teams',
-    body: html`${org ? ownerNav(page, org, 'buy') : none}<p class="lead">You can own one team in each series.${org ? ' ' + org.name + ' pays.' : ''}</p>
-      <section><h2>For sale</h2><p class="tools">${page.select('series', [['', 'Every series'], ...inSale.map(s => [s.id, s.name] as const)], 'Racing in')}<label class="tick"><input type="checkbox" data-ui="can"${ui.can ? html` checked` : none}> Only what I can buy</label></p>
+    title: org ? 'More teams' : 'Pick a team',
+    body: html`${org ? ownerNav(page, org, 'buy') : none}<p class="lead">${org ? 'You can own one team in each series. ' + org.name + ' pays.' : 'You have no team now. These smaller teams would have you, and the first one costs nothing. You can also found your own.'}</p>
+      <section><h2>For sale</h2><p class="tools">${page.select('series', [['', 'Every series'], ...inSale.map(s => [s.id, s.name] as const)], 'Racing in')}${org ? html`<label class="tick"><input type="checkbox" data-ui="can"${ui.can ? html` checked` : none}> Only what I can buy</label>` : none}</p>
       <div class="board"><div class="wide"><table class="pickable"><thead><tr><th>Team</th><th>Races in</th><th class="num">Money</th><th class="num">Reputation</th><th>Difficulty</th><th class="num">Price</th></tr></thead><tbody>${shown.map(t => html`<tr data-set="team=${t.orgId}" class="${t === chosen ? 'chosen' : ''}"><td><button class="link" data-set="team=${t.orgId}">${t.name}</button></td><td>${t.series.map(s => data.series.find(x => x.id === s.seriesId)?.short).join(', ')}</td><td class="num">${money(t.money)}</td><td class="num">${Math.round(t.reputation)}</td><td>${{ easy: 'Easy', medium: 'Medium', hard: 'Hard' }[t.difficulty]}</td><td class="num">${t.free ? 'Free' : money(t.price)}</td></tr>`)}</tbody></table>${shown.length ? none : html`<p class="empty">No team fits.</p>`}</div>
         <aside class="panel"><section>${chosen ? html`<h2>${teamLink(world, chosen.orgId)}</h2><p>${chosen.why}</p><ul class="reasons">${chosen.series.map(s => html`<li>${data.series.find(x => x.id === s.seriesId)?.name}: ${plural(s.cars, 'car')}${s.lastPosition ? ', last season ' + s.lastPosition + ' of ' + s.teams : ''}</li>`)}</ul>
           <p>${page.decide('Buy the team', { type: 'owner/buy-team', orgId: chosen.orgId, payerId: org?.id }, { confirm: 'Yes, buy ' + chosen.name, then: 'mine/' + chosen.orgId })}</p>` : html`<p class="empty">Pick a team to see more.</p>`}</section></aside></div></section>
