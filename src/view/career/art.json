@@ -277,6 +277,47 @@
     "Faraday Future Dragon Racing": ["faraday-future-dragon-racing-voltx-1", "faraday-future-dragon-racing-voltx-2"]
    }
   },
+  "r500": {
+   "early-2000s-road": {
+    "Dragon Racing": ["dragon-racing-red-early-2000s-road", "dragon-racing-white-early-2000s-road"],
+    "Chaparral": ["chaparral-early-2000s-road"],
+    "Hornet Sports": ["hornet-sports-early-2000s-road"],
+    "Silver Bullet Racing": ["silver-bullet-early-2000s-road"],
+    "Ironmile Racing": ["ironmile-racing-early-2000s-road"],
+    "Phantom Talon": ["phantom-talon-early-2000s-road"],
+    "Insurgent Motorsport": ["insurgent-motorsport-early-2000s-road"],
+    "Sugar Rush Racing": ["sugar-rush-racing-early-2000s-road"],
+    "Copperline Racing": ["copperline-racing-early-2000s-road"],
+    "Mobil 1 Racing": ["mobil-1-racing-early-2000s-road"],
+    "Marc VDS Racing Team": ["marc-vds-early-2000s-road"]
+   },
+   "early-2010s-road": {
+    "Dragon Racing": ["dragon-racing-red-early-2010s-road", "dragon-racing-white-early-2010s-road"],
+    "Chaparral": ["chaparral-early-2010s-road"],
+    "Hornet Sports": ["hornet-sports-early-2010s-road"],
+    "Silver Bullet Racing": ["silver-bullet-early-2010s-road"],
+    "Ironmile Racing": ["ironmile-racing-early-2010s-road"],
+    "Phantom Talon": ["phantom-talon-early-2010s-road"],
+    "Insurgent Motorsport": ["insurgent-motorsport-early-2010s-road"],
+    "Sugar Rush Racing": ["sugar-rush-racing-early-2010s-road"],
+    "Copperline Racing": ["copperline-racing-early-2010s-road"],
+    "Mobil 1 Racing": ["mobil-1-racing-early-2010s-road"],
+    "Marc VDS Racing Team": ["marc-vds-early-2010s-road"]
+   },
+   "late-2000s-road": {
+    "Dragon Racing": ["dragon-racing-red-late-2000s-road", "dragon-racing-white-late-2000s-road"],
+    "Chaparral": ["chaparral-late-2000s-road"],
+    "Hornet Sports": ["hornet-sports-late-2000s-road"],
+    "Silver Bullet Racing": ["silver-bullet-late-2000s-road"],
+    "Ironmile Racing": ["ironmile-racing-late-2000s-road"],
+    "Phantom Talon": ["phantom-talon-late-2000s-road"],
+    "Insurgent Motorsport": ["insurgent-motorsport-late-2000s-road"],
+    "Sugar Rush Racing": ["sugar-rush-racing-late-2000s-road"],
+    "Copperline Racing": ["copperline-racing-late-2000s-road"],
+    "Mobil 1 Racing": ["mobil-1-racing-late-2000s-road"],
+    "Marc VDS Racing Team": ["marc-vds-late-2000s-road"]
+   }
+  },
   "gt3": {
    "aston-martin-vantage": {
     "Aston Martin AMR": ["aston-martin-amr-gt3-1", "aston-martin-amr-gt3-2", "aston-martin-amr-gt3-3"]
