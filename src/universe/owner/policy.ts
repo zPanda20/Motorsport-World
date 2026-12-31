@@ -8,11 +8,12 @@ import { books } from './books.ts';
 import { carsView, upgradeOffers } from './upgrades.ts';
 import { sponsorsView } from './sponsors.ts';
 import { rowFor } from './people.ts';
-import { age, contractsOf, covers, def, entriesOf, peek, season, staffOf, value } from './state.ts';
+import { age, contractsOf, covers, def, entriesOf, peek, reading, season, staffOf, value } from './state.ts';
 
 export type Style = 'good' | 'thrifty' | 'bad' | 'idle';
 
-export function plan(w: World, d: WorldData, orgId: Id, style: Style): OwnerDecision[] {
+export const plan = (w: World, d: WorldData, orgId: Id, style: Style): OwnerDecision[] => reading(w, () => planFor(w, d, orgId, style));
+function planFor(w: World, d: WorldData, orgId: Id, style: Style): OwnerDecision[] {
   const org = w.orgs[orgId];
   if (!org || org.folded || style === 'idle') return [];
   const out: OwnerDecision[] = [], year = season(w), mine = entriesOf(w, orgId);

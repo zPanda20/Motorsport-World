@@ -138,8 +138,8 @@ export function signDriver(world: World, ctx: Ctx, o: { personId: Id; entryId: I
   const year = seasonOf(world);
   const before = Object.values(world.contracts).find(c => c.personId === person.id && c.kind === 'driver' && !c.guest && covers(c, year));
   if (before) endContract(world, before.id, 'released');
-  const seats = seatsOf(world, entry.id, year);
-  const seat = o.seat ?? ([1, 2, 3, 4].find(n => !seats.some(c => c.seat === n)) ?? seats.length + 1);
+  const free = () => { const seats = seatsOf(world, entry.id, year); return [1, 2, 3, 4].find(n => !seats.some(c => c.seat === n)) ?? seats.length + 1; };
+  const seat = o.seat ?? free();
   const salary = o.salary ?? salaryFor(person, def);
   const contract: Contract = {
     id: ctx.id('c'), kind: 'driver', personId: person.id, orgId: entry.orgId, role: 'driver', seriesId: entry.seriesId, entryId: entry.id, seat,
@@ -147,7 +147,8 @@ export function signDriver(world: World, ctx: Ctx, o: { personId: Id; entryId: I
   };
   world.contracts[contract.id] = contract;
   if (def.numberOwner === 'driver' && !person.number) {
-    const used = new Set(world.series[entry.seriesId].entryIds.flatMap(e => driversOfEntry(world, e)).map(p => p.number));
+    const cars = new Set(world.series[entry.seriesId].entryIds);
+    const used = new Set(Object.values(world.contracts).filter(c => c.entryId && cars.has(c.entryId) && c.kind === 'driver' && !c.guest && covers(c, year)).map(c => world.people[c.personId]?.number));
     const rng = ctx.rng('driver-number', person.id);
     for (let i = 0; !person.number && i < 300; i++) { const n = String(2 + rng.int(98)); if (!used.has(n)) person.number = n; }
   }

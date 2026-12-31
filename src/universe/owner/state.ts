@@ -52,10 +52,22 @@ export function scaleOf(w: World, d: WorldData, orgId: Id): number {
 
 export const covers = (c: Contract, year: number) => !c.ended && c.from <= year && c.until >= year;
 export const contractsOf = (w: World, orgId: Id, year: number) => Object.values(w.contracts).filter(c => c.orgId === orgId && covers(c, year));
-export const mainDrive = (w: World, personId: Id, year: number) => Object.values(w.contracts).find(c => c.personId === personId && c.kind === 'driver' && !c.guest && covers(c, year));
-export const jobOf = (w: World, personId: Id, year: number) => Object.values(w.contracts).find(c => c.personId === personId && c.kind === 'staff' && covers(c, year));
+// Questions about thousands of people at once (the hiring page) look their contracts up in a list made
+// once. It only holds while `read` runs, and `read` must not change the world.
+let lent: { world: World; of: Map<Id, Contract[]>; at: Map<Id, Contract[]> } | null = null;
+export function reading<T>(w: World, read: () => T): T {
+  if (lent?.world === w) return read();
+  const of = new Map<Id, Contract[]>(), at = new Map<Id, Contract[]>(), before = lent;
+  const put = (map: typeof of, key: Id, c: Contract) => { const list = map.get(key); if (list) list.push(c); else map.set(key, [c]); };
+  for (const c of Object.values(w.contracts)) { put(of, c.personId, c); put(at, c.orgId, c); }
+  lent = { world: w, of, at };
+  try { return read(); } finally { lent = before; }
+}
+export const contractsWith = (w: World, personId: Id): Contract[] => lent?.world === w ? lent.of.get(personId) ?? [] : Object.values(w.contracts).filter(c => c.personId === personId);
+export const mainDrive = (w: World, personId: Id, year: number) => contractsWith(w, personId).find(c => c.kind === 'driver' && !c.guest && covers(c, year));
+export const jobOf = (w: World, personId: Id, year: number) => contractsWith(w, personId).find(c => c.kind === 'staff' && covers(c, year));
 export const staffOf = (w: World, orgId: Id, role: Contract['role'], year: number, entryId?: Id) =>
-  Object.values(w.contracts).find(c => c.orgId === orgId && c.kind === 'staff' && c.role === role && covers(c, year) && (!entryId || c.entryId === entryId));
+  (lent?.world === w ? lent.at.get(orgId) ?? [] : Object.values(w.contracts)).find(c => c.orgId === orgId && c.kind === 'staff' && c.role === role && covers(c, year) && (!entryId || c.entryId === entryId));
 export const skillOf = (w: World, c?: Contract) => c ? w.people[c.personId]?.skill ?? 50 : undefined;
 
 /** One number for how good a driver is this season. */

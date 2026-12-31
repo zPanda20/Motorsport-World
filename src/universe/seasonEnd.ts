@@ -1,6 +1,6 @@
 // The end of a season and the winter: records, money, people coming and going, rule changes,
 // series opening, the market and the turn of the year.
-import type { Ctx, Entry, Id, Org, RulesCycleDef, SeasonRecord, SeasonSummary, SeriesDef, World, WorldData } from './types.ts';
+import type { Contract, Ctx, Entry, Id, Org, RulesCycleDef, SeasonRecord, SeasonSummary, SeriesDef, World, WorldData } from './types.ts';
 import { addEntry, addOrg, addPerson, covers, cycleOf, endContract, makesIn, modelFor, planOf, removeEntry, salaryFor, seriesDef } from './build.ts';
 import { backing, byPrestige, carCosts, coreOf, entriesIn, entriesOfOrg, fillClass, fillSeats, fillStaff, isPlayers, setSupport, supportFor } from './core.ts';
 import { activeEffects, effectsOn } from './effects.ts';
@@ -9,6 +9,7 @@ import { factoryNames } from './data/teams.ts';
 import { buildCalendar } from './calendar.ts';
 import { modules } from './modules.ts';
 import { openWeek } from './weekend.ts';
+import { packRows } from './rows.ts';
 
 export function summaryFor(world: World, year: number): SeasonSummary {
   const s = coreOf(world).summaries[year];
@@ -122,6 +123,10 @@ export function winterPeople(world: World, ctx: Ctx) {
   const data = ctx.data, year = world.date.year, next = year + 1, core = coreOf(world), summary = core.summaries[year];
   const rank = new Map(byPrestige(data).map((s, i) => [s.id, i]));
   const drove = new Set(Object.values(world.contracts).filter(c => c.kind === 'driver' && c.from <= year && c.until >= year).map(c => c.personId));
+  // Who has which contracts, looked up once: late in a career there are thousands of people and contracts.
+  const dealsOf = new Map<Id, Contract[]>(), dealsOn = new Map<Id, Contract[]>();
+  const put = (map: Map<Id, Contract[]>, key: Id, c: Contract) => { const list = map.get(key); if (list) list.push(c); else map.set(key, [c]); };
+  for (const c of Object.values(world.contracts)) { put(dealsOf, c.personId, c); if (c.entryId) put(dealsOn, c.entryId, c); }
   // Retirements.
   for (const p of Object.values(world.people)) {
     if (p.retired || p.id === world.player.personId) continue;
@@ -133,11 +138,11 @@ export function winterPeople(world: World, ctx: Ctx) {
       ? (age >= 44 ? 0.75 : age >= 41 ? 0.4 : age >= 38 ? 0.2 : age >= 35 ? 0.06 : 0) + (idle >= 1 && age > 31 ? 0.35 : 0) + (idle >= 3 && age > 25 ? 1 : 0) + ((p.injury?.lasting ?? 0) >= 4 ? 0.3 : 0)
       : age >= 68 ? 0.6 : age >= 61 ? 0.18 : 0;
     // A driver under contract to the player sees the deal out.
-    const players = Object.values(world.contracts).some(c => c.personId === p.id && covers(c, next) && isPlayers(world, c.orgId));
+    const mine = dealsOf.get(p.id) ?? [], players = mine.some(c => covers(c, next) && isPlayers(world, c.orgId));
     if (rng.next() >= chance || (players && age < 44)) continue;
     p.retired = year;
-    const job = Object.values(world.contracts).find(c => c.personId === p.id && !c.ended && !c.guest && c.until >= year);
-    for (const c of Object.values(world.contracts)) if (c.personId === p.id && !c.ended) endContract(world, c.id, 'retired');
+    const job = mine.find(c => !c.ended && !c.guest && c.until >= year);
+    for (const c of mine) if (!c.ended) endContract(world, c.id, 'retired');
     world.history.transfers.push({ date: { ...world.date }, personId: p.id, role: p.roles[0], ...(job ? { fromOrgId: job.orgId, seriesId: job.seriesId } : {}), kind: 'retired' });
     summary.retirements.push(p.id);
     delete core.idle[p.id];
@@ -147,7 +152,7 @@ export function winterPeople(world: World, ctx: Ctx) {
   // Contracts that end with this season. Teams the computer runs keep the people worth keeping.
   const pace = new Map<Id, number>();
   for (const def of data.series) {
-    const values = entriesIn(world, def.id).flatMap(e => Object.values(world.contracts).filter(c => c.entryId === e.id && c.kind === 'driver' && !c.guest && covers(c, year))
+    const values = entriesIn(world, def.id).flatMap(e => (dealsOn.get(e.id) ?? []).filter(c => c.kind === 'driver' && !c.guest && covers(c, year))
       .map(c => valueOf(world.people[c.personId], data.classes.find(k => k.id === e.classId)!.discipline, data, next))).sort((a, b) => a - b);
     pace.set(def.id, values[Math.floor(values.length * 0.35)] ?? 0);
   }
@@ -163,8 +168,8 @@ export function winterPeople(world: World, ctx: Ctx) {
     const person = world.people[c.personId], org = world.orgs[c.orgId];
     const entry = c.entryId ? world.entries[c.entryId] : undefined;
     const ai = org && !isPlayers(world, org.id) && !org.folded;
-    const moving = Object.values(world.contracts).some(x => x.id !== c.id && x.personId === c.personId && x.kind === c.kind && !x.guest && covers(x, next));
-    const replaced = c.kind === 'driver' && entry && Object.values(world.contracts).some(x => x.id !== c.id && x.entryId === entry.id && x.kind === 'driver' && !x.guest && x.seat === c.seat && covers(x, next));
+    const moving = (dealsOf.get(c.personId) ?? []).some(x => x.id !== c.id && x.kind === c.kind && !x.guest && covers(x, next));
+    const replaced = c.kind === 'driver' && entry && (dealsOn.get(entry.id) ?? []).some(x => x.id !== c.id && x.kind === 'driver' && !x.guest && x.seat === c.seat && covers(x, next));
     if (ai && person && !person.retired && !moving && !replaced && (c.kind === 'staff' || entry)) {
       const rng = ctx.rng('renew', c.id, year);
       const age = next - person.born;
@@ -403,15 +408,13 @@ export function rollover(world: World, ctx: Ctx) {
     const event = world.calendar.find(e => e.id === race.setup.eventId);
     if (event?.crown || race.setup.entries.some(e => e.player) || race.result.orders.length) world.history.races[id] = race;
     // The rest keep short rows: who finished where, with whom, how far. That is most of a save's size.
-    else world.history.results[id] = race.result.rows.map(r => ({
-      entryId: r.entryId, classId: r.classId, driverIds: r.driverIds, position: r.position, classPosition: r.classPosition,
-      status: r.status, laps: r.laps, timeMs: r.timeMs, ...(r.reason ? { reason: r.reason } : {}),
-    }));
+    else world.history.results[id] = packRows(race.result.rows);
   }
   world.races = {}; world.standings = [];
   // Contracts that ended before this season are history now: the transfer list keeps who went where.
   for (const c of Object.values(world.contracts)) if ((c.ended && c.ended.year < year) || c.until < year - 1) delete world.contracts[c.id];
   for (const d of Object.values(world.deals)) if (d.until < year - 1) delete world.deals[d.id];
+  world.effects = world.effects.filter(e => !e.until || e.until.year > year);   // worn off with the season
   world.news = world.news.filter(n => n.weight > 1 || n.date.year >= year);
   world.inbox = world.inbox.filter(i => !i.answered && (!i.expires || i.expires.year >= next));
   core.asked = []; core.oneOffs = {};

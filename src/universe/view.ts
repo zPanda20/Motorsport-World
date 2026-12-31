@@ -1,5 +1,6 @@
 // Read-only views of the world for screens and reports. No DOM, no storage, stable ids.
 import type { CalendarEvent, Contract, Entry, Id, Org, Person, ResultRow, SeasonRecord, SeriesDef, SeriesState, Standings, TrackRef, Transfer, World, WorldData } from './types.ts';
+import { unpackRows } from './rows.ts';
 import { covers, driversOfEntry, freeOf, seasonOf } from './build.ts';
 
 export type SeriesView = { def: SeriesDef; state: SeriesState; open: boolean; cycle: SeriesDef['cycles'][number] | null; classes: Id[]; entries: Entry[];
@@ -65,5 +66,5 @@ export const freeAgents = (world: World, role: Person['roles'][number] = 'driver
 /** The rows of any race, this season's or an old one's. Old races that weren't jewels or the player's own have
  *  short rows: no grid, best lap or stops. */
 export function raceRows(world: World, raceId: Id): ResultRow[] | null {
-  return world.races[raceId]?.result.rows ?? world.history.races[raceId]?.result.rows ?? world.history.results[raceId] ?? null;
+  return world.races[raceId]?.result.rows ?? world.history.races[raceId]?.result.rows ?? (world.history.results[raceId] === undefined ? null : unpackRows(world.history.results[raceId]));
 }

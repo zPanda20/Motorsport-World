@@ -6,7 +6,7 @@ import { books } from './books.ts';
 import { rowFor, askingSalary, askingYears } from './people.ts';
 import { sponsorsView } from './sponsors.ts';
 import { carsView } from './upgrades.ts';
-import { peek, season } from './state.ts';
+import { peek, reading, season } from './state.ts';
 
 /** Teams that can be bought, cheapest first. `payerId` is the team that would pay; leave it out for a new career. */
 export { teamsForSale, seriesOptions } from './teams.ts';
@@ -15,8 +15,7 @@ export { tripleCrown } from './crown.ts';
 /** The market for one role as this team sees it, best first. `entryId` names the car the offer would be for. */
 export function market(w: World, d: WorldData, orgId: Id, role: StaffRole, entryId?: Id): MarketRow[] {
   const entry = entryId ? w.entries[entryId] : undefined;
-  return Object.values(w.people).filter(p => p.roles.includes(role) && !p.retired)
-    .map(p => rowFor(w, d, orgId, p, role, entry))
+  return reading(w, () => Object.values(w.people).filter(p => p.roles.includes(role) && !p.retired).map(p => rowFor(w, d, orgId, p, role, entry)))
     .sort((a, b) => (b.rating.low + b.rating.high) - (a.rating.low + a.rating.high) || a.personId.localeCompare(b.personId));
 }
 /** One person for one seat or job: the same row as in `market`. */

@@ -13,6 +13,8 @@ export type AdvanceOptions = {
   // How races nobody watches are resolved: the quick model (default), or each series' runner
   // (a full engine race without a picture) for the series listed here, e.g. the player's own.
   fullRaces?: string[];
+  // The world given is a copy nobody else holds, so it may be changed itself: copying it again costs time.
+  own?: boolean;
 };
 
 const order = (data: WorldData) => new Map(data.series.map((s, i) => [s.id, i]));
@@ -92,7 +94,7 @@ function finish(world: World, end: End, data: WorldData): { world: World; stoppe
 }
 
 export async function advanceWorld(given: World, to: AdvanceTo, data: WorldData, options: AdvanceOptions = {}): Promise<{ world: World; stopped: StopReason; ticket?: RaceTicket }> {
-  const world = structuredClone(given);
+  const world = options.own ? given : structuredClone(given);
   const loop = run(world, to, data, options);
   let step = loop.next();
   while (!step.done) step = loop.next(step.value.full ? await runSetup(step.value.setup, data) : quickRace(step.value.setup, data));
@@ -101,7 +103,7 @@ export async function advanceWorld(given: World, to: AdvanceTo, data: WorldData,
 
 /** The same without waiting: every background race from the quick model. For scripts, tests and sample worlds. */
 export function advanceQuick(given: World, to: AdvanceTo, data: WorldData, options: AdvanceOptions = {}): { world: World; stopped: StopReason; ticket?: RaceTicket } {
-  const world = structuredClone(given);
+  const world = options.own ? given : structuredClone(given);
   const loop = run(world, to, data, options);
   let step = loop.next();
   while (!step.done) step = loop.next(quickRace(step.value.setup, data));

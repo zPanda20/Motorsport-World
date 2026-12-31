@@ -3,7 +3,7 @@ import type { CarModelDef, Ctx, Entry, Id, Org, SeriesDef, Verdict, World, World
 import type { BuyTeam, EnterSeries, FoundTeam, LeaveSeries, SeriesOption, SetCars, TeamForSale } from './types.ts';
 import { TUNE } from './config.ts';
 import { charge, covers, cycleFor, def, entriesIn, entriesOf, isPlayers, money, playerFamilies, season, seriesOf, st } from './state.ts';
-import { effectsOn } from '../effects.ts';
+import { activeEffects, effectsOn } from '../effects.ts';
 import { overBudget } from './books.ts';
 
 export type Step = { verdict: Verdict; run?: (ctx: Ctx) => void };
@@ -90,8 +90,8 @@ export function modelsFor(d: WorldData, classId: Id, year: number): CarModelDef[
   const out = d.models.filter(m => m.classId === classId && (m.from ?? 0) <= year);
   return out.filter(m => !out.some(o => o.evoOf === m.id));
 }
-export const carPrice = (w: World, sd: SeriesDef, m: CarModelDef, orgId: Id) =>
-  Math.round(sd.money.carCost * TUNE.carPrice * effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost').mul * effectsOn(w, { kind: 'org', id: orgId }, 'carCost').mul);
+export const carPrice = (w: World, sd: SeriesDef, m: CarModelDef, orgId: Id, fx = activeEffects(w)) =>
+  Math.round(sd.money.carCost * TUNE.carPrice * effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost', fx).mul * effectsOn(w, { kind: 'org', id: orgId }, 'carCost', fx).mul);
 
 function started(w: World, seriesId: Id) { return w.phase === 'season' && w.calendar.some(e => e.seriesId === seriesId && e.year === w.date.year && e.status === 'done'); }
 function seriesBlock(w: World, d: WorldData, org: Org, sd: SeriesDef): string | null {
@@ -232,6 +232,7 @@ export function leaveNow(w: World, ctx: Ctx) {
 export function seriesOptions(w: World, d: WorldData, orgId: Id): SeriesOption[] {
   const org = w.orgs[orgId], year = season(w);
   if (!org) return [];
+  const fx = activeEffects(w);
   return d.series.filter(sd => sd.ownable && w.series[sd.id]).flatMap(sd => {
     const cycle = cycleFor(w, d, sd.id, year) ?? (w.series[sd.id].opens > year ? sd.cycles[0] : null);
     if (!cycle) return [];
@@ -240,7 +241,7 @@ export function seriesOptions(w: World, d: WorldData, orgId: Id): SeriesOption[]
       seriesId: sd.id, classId: cc.classId, opensIn: w.series[sd.id].opens > year ? w.series[sd.id].opens : undefined,
       maxCars: cc.carsPerTeam, free: Math.max(0, cc.cars - entriesIn(w, sd.id, cc.classId).length),
       entryFee: Math.round(sd.money.carCost * TUNE.entryFee),
-      models: modelsFor(d, cc.classId, year).map(m => ({ modelId: m.id, makeId: m.makeId, price: carPrice(w, sd, m, orgId), support: effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost').mul < 1 })),
+      models: modelsFor(d, cc.classId, year).map(m => ({ modelId: m.id, makeId: m.makeId, price: carPrice(w, sd, m, orgId, fx), support: effectsOn(w, { kind: 'make', id: m.makeId }, 'carCost', fx).mul < 1 })),
       seasonCost: sd.money.carCost, development: sd.development,
       blocked: (already ? `${org.short} is already in ${sd.name}` : seriesBlock(w, d, org, sd)) ?? undefined,
     }) as SeriesOption);

@@ -1,5 +1,5 @@
 // A race weekend before it runs, and the result after it.
-import { calendarView, driversOf, openRace } from '../../../universe/api.ts';
+import { calendarView, driversOf, openRace, raceRows } from '../../../universe/api.ts';
 import type { Id, RaceRecord } from '../../../universe/types.ts';
 import { canShow, skyOf, takesCalls } from '../../raceScreens.ts';
 import { dateText, numberOf, chip, link, personLink, plural, raceTime, teamLink } from '../format.ts';
@@ -107,7 +107,7 @@ const surname = (name: string) => name.split(' ').slice(1).join(' ') || name;
 /** Races of past seasons are kept as rows only. */
 function old(page: Page, id: Id): PageView {
   const { world, data } = page;
-  const rows = world.history.results[id];
+  const rows = raceRows(world, id);
   if (!rows?.length) return { title: 'Result', body: html`<p class="empty">The details of this race were not kept. Its points are in the standings of that season.</p>` };
   const classes = new Set(rows.map(r => r.classId));
   return {
