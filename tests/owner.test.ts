@@ -294,3 +294,63 @@ test('a founded team races in its first series, whatever region and series the s
     }
   }
 });
+
+test('debt: past the limit no hiring or buying, a warning after one season, and a backer after the second', () => {
+  const end = (w: World, year: number) => { const copy = structuredClone(w); copy.date = { year, week: 48 }; ownerModule.seasonEnd!(copy, { year } as never, ctxFor(copy)); copy.phase = 'winter'; return copy; };
+  let w = owned();
+  const { limit } = views.money(w, data, 'mid').debt;
+  assert.equal(limit, 0.75 * 20000 * Object.values(w.entries).filter(e => e.orgId === 'mid').length);
+  const free = views.market(w, data, 'mid', 'scout').find(r => r.status === 'free')!;
+  const hire = { type: 'owner/offer-staff', orgId: 'mid', personId: free.personId, role: 'scout', salary: free.asking.salary, years: 1 } as const;
+  w.orgs.mid.money = -limit;
+  assert.equal(reason(w, hire), '', 'at the limit everything still works');
+  w.orgs.mid.money = -limit - 1;
+  assert.match(reason(w, hire), /can't hire or buy/);
+  assert.ok(views.cars(w, data, 'mid').every(c => c.offers.every(o => /can't hire or buy/.test(o.blocked ?? ''))));
+  // The ways out stay open.
+  const mine = Object.values(w.contracts).find(c => c.orgId === 'mid' && !c.ended)!;
+  assert.equal(reason(w, { type: 'owner/release', orgId: 'mid', contractId: mine.id }), '');
+  assert.equal(reason(w, { type: 'owner/leave-series', orgId: 'mid', seriesId: 'gp1' }), '');
+
+  w = end(w, 2000);
+  assert.deepEqual(w.player.orgIds, ['mid'], 'one bad season is a warning');
+  assert.ok(w.news.some(n => n.type === 'owner/debt-warning'));
+  assert.equal(views.money(w, data, 'mid').debt.lastChance, 2001);
+  // A team that climbs out starts with a clean sheet.
+  const saved = structuredClone(w); saved.orgs.mid.money = -limit;
+  assert.equal(views.money(end(saved, 2001), data, 'mid').debt.lastChance, undefined);
+
+  w = end(w, 2001);
+  assert.deepEqual(w.player.orgIds, []);
+  assert.equal(w.orgs.mid.owner, 'ai');
+  assert.ok(w.orgs.mid.money > 0, 'the backer pays the debts');
+  assert.ok(w.news.some(n => n.type === 'owner/taken-over'));
+  // The career goes on with a smaller team, not with the old one or a front runner.
+  const sale = views.teamsForSale(w, data);
+  assert.match(sale.find(t => t.orgId === 'mid')!.blocked!, /backer keeps/);
+  assert.ok(sale.some(t => !t.blocked) && sale.filter(t => !t.blocked).every(t => t.free && t.reputation <= 45));
+});
+
+test('a save from before the debt rule warns first', () => {
+  const w = owned(); w.orgs.mid.money = -90000;
+  delete (w.modules.owner as Partial<OwnerState>).debt; delete (w.modules.owner as Partial<OwnerState>).lost;
+  assert.equal(views.money(w, data, 'mid').debt.lastChance, undefined);
+  ownerModule.seasonEnd!(w, { year: 2000 } as never, ctxFor(w));
+  assert.deepEqual(w.player.orgIds, ['mid']);
+});
+
+test('moving a driver by the extension moves the deal that runs now too', () => {
+  let w = owned();
+  const now = Object.values(w.contracts).find(c => c.orgId === 'mid' && c.kind === 'driver' && !c.ended)!;
+  const other = Object.values(w.entries).find(e => e.orgId === 'mid' && e.id !== now.entryId)!;
+  for (const c of Object.values(w.contracts)) if (c.entryId === other.id && c.kind === 'driver') c.ended = { ...w.date };
+  w.contracts.next = { ...now, id: 'next', from: now.until + 1, until: now.until + 2 };
+  w = decide(w, { type: 'owner/move-driver', orgId: 'mid', contractId: 'next', entryId: other.id });
+  assert.deepEqual([w.contracts[now.id].entryId, w.contracts.next.entryId], [other.id, other.id]);
+});
+
+test('a team in the red can still sign somebody who costs no buyout', () => {
+  const w = owned(); w.orgs.mid.money = -1;
+  const free = views.market(w, data, 'mid', 'scout').find(r => r.status === 'free')!;
+  assert.equal(reason(w, { type: 'owner/offer-staff', orgId: 'mid', personId: free.personId, role: 'scout', salary: free.asking.salary, years: 1 }), '');
+});

@@ -63,7 +63,7 @@ jobs:
         run: |
           npm run typecheck & types=$!
           # Must pass, or nothing is published: a broken world or save would reach the player.
-          world="tests/universe.test.ts tests/save-size.test.ts tests/career-pages.test.ts tests/owner.test.ts tests/tiers.test.ts"
+          world="tests/universe.test.ts tests/save-size.test.ts tests/career-pages.test.ts tests/portraits.test.ts tests/owner.test.ts tests/tiers.test.ts"
           (node --import tsx --test $world) & career=$!
           # Racing tests don't hold the page up. The job "Racing tests" turns red instead.
           (node --import tsx --test $(ls tests/*.test.ts | grep -vxF "$(tr ' ' '\n' <<< "$world")")) & racing=$!

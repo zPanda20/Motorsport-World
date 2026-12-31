@@ -29,7 +29,7 @@ export function makeOffers(w: World, d: WorldData, orgId: Id, ctx: Ctx) {
   const rng = ctx.rng('owner', 'sponsors', orgId, year);
   const running = entriesOf(w, orgId).reduce((n, e) => n + (def(d, e.seriesId)?.money.carCost ?? 0), 0);
   const mood = s.mood[orgId] ?? 50;
-  const base = running * TUNE.sponsor.cover * (0.5 + org.reputation / 100) * (0.8 + 0.4 * mood / 100);
+  const base = running * TUNE.sponsor.cover * (TUNE.sponsor.level + TUNE.sponsor.reputation * org.reputation / 100) * (0.8 + 0.4 * mood / 100);
   const slots: ('title' | 'sponsor')[] = [...Array(Math.max(0, free.title)).fill('title'), ...Array(Math.max(0, free.sponsor)).fill('sponsor')];
   for (const role of slots) for (const style of ['steady', 'ambitious'] as const) {
     if (!partners.length) return;
