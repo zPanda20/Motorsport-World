@@ -77,6 +77,8 @@ jobs:
       - id: version
         run: echo "version=$(jq -r .version dist/offline.json)" >> "$GITHUB_OUTPUT"
       - run: mv dist site/alpha
+      # An address of this build's own, so that the deploy job can't be answered from GitHub's cache of the last one.
+      - run: echo "${{ steps.version.outputs.version }}" > "site/alpha/build-${{ steps.version.outputs.version }}.txt"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
@@ -111,11 +113,11 @@ jobs:
           for page in "" alpha/ alpha/offline.json alpha/sw.js alpha/voltx-race.html alpha/rallyx/race.html; do
             curl --fail --silent --show-error --location --retry 8 --retry-all-errors --retry-delay 5 -o /dev/null -w "%{http_code} $page\n" "$SITE$page"
           done
-          # And it has to be this build, not an older one.
+          # And it has to be this build. GitHub may still answer with the last one's files for up to ten minutes.
+          sleep 15
           for try in $(seq 12); do
-            online=$(curl --fail --silent --location "${SITE}alpha/offline.json?check=$RANDOM" | jq -r .version) || true
-            echo "online: $online, built: $VERSION"
-            [ "$online" = "$VERSION" ] && exit 0
+            curl --fail --silent --location "${SITE}alpha/build-$VERSION.txt" && exit 0
             sleep 10
           done
+          echo "::error::The site does not serve build $VERSION"
           exit 1
