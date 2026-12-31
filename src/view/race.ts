@@ -264,6 +264,9 @@ const rows = setup.entries.map(({ driver, model }, i) => {
   return button;
 });
 tower.classList.toggle('compact', !world && rows.length > 12);
+// The stock cars' engines (docs/SOUND.md). The other classes have no sound yet.
+const sound = stock ? (await import('./sound.ts')).raceSound(setup.entries.map(() => 'v8')) : undefined;
+if (sound) (document.querySelector('.sky #keys') ?? document.querySelector('#management')!).before(sound.control);
 const hud: Hud | undefined = hudOptions && createHud(document.querySelector('main')!, hudOptions, car => { follow = car; dirty = true; });
 const panel: CallsPanel | undefined = callCars.length ? callsPanel([...document.querySelectorAll<HTMLElement>('.card .keys')], document.querySelector('#called')!,
   callCars, world!.calls!, order => calls.push({ ...order, tick: 0 })) : undefined;
@@ -751,6 +754,7 @@ async function watch() {
       horizon.position.x = stage.camera.position.x;
       horizon.position.z = stage.camera.position.z;
       stage.renderer.render(stage.scene, stage.camera);
+      sound?.update(tl, clock.t, elapsed, clock.speed, car, stage.camera);
       // A worker can be buffering for several animation callbacks between draws.
       if (mixed || stock) canvas.dataset.raceTime = String(clock.t);
       if (dirty || now - lastTiming >= 100 || final) {

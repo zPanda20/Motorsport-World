@@ -1,0 +1,8 @@
+/* The sound button and the volume: in the top corner of the race screen, and above the buttons of the plain panel. */
+.sound { display: flex; align-items: center; gap: 8px; }
+.sound input { width: 90px; margin: 0; accent-color: #ff3d7f; }
+.hud .sound button { min-height: 26px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
+.hud .sound input { width: 64px; }
+@media (pointer: coarse) { .hud .sound button { min-height: 34px; } }
+/* Phones have volume keys, and no room. */
+@media (max-width: 640px), (max-height: 520px) { .hud .sound input { display: none; } }

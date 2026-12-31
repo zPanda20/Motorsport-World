@@ -289,7 +289,9 @@
   .hud .deck .card[data-card], .hud[data-cards] .deck .centre { grid-area: auto; }
   .hud .deck .centre { order: -1; }
   .hud > header h1 { font-size: 18px; } .hud > header #leave { font-size: 0; } .hud > header #leave span { font-size: 24px; }
-  .hud .sky { padding-left: 18px; font-size: 12px; }
+  /* below the track's name, or a long one covers the buttons */
+  .hud .track { top: 46px; } .hud .news { right: 46%; }
+  .hud .sky { padding-left: 18px; font-size: 12px; gap: 7px; }
   .hud .centre nav { gap: 6px; padding: 6px 4px; }
   .hud .over { display: flex; flex-direction: column; align-items: stretch; } .hud .over ol { margin: 0 -26px; } .hud .over h2 { font-size: min(64px, calc(88cqw / (var(--n) * .47))); }
 }
