@@ -15,7 +15,7 @@ Needs the other repositories next to this one (`REPOS`, default `/home/user/`).
 
 1. livery-garage: `npm ci && npm run pictures` (draws every car, a few minutes).
 2. RallyX-manager: `npm ci && npx tsx scripts/garage.ts /tmp/rx-garage`.
-3. livery-garage: copy `dump.ts` from here to its `scripts/_dump.ts`, `mkdir -p /tmp/pb && npx tsx scripts/_dump.ts`.
+3. livery-garage: copy `dump.ts.txt` from here to its `scripts/_dump.ts`, `mkdir -p /tmp/pb && npx tsx scripts/_dump.ts`.
 4. Here: `python3 scripts/planner/build.py` (needs Pillow).
 
 `ideas.txt`, `plans.json` and `extra.txt` are the notebook's words (Claude's suggestions). `luke.txt` is what Luke decided
