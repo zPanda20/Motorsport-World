@@ -9,6 +9,8 @@ Work on `claude/project-thread-sp2a94` from main at 9597694. The cautions are ap
 - **Overtime** is an option of `cautionRules(track, { overtime })`, so each series passes its own. In the trial it is the **Overtime** choice or `overtime=off`; it is on by default and needs cautions. A caution that would leave too few laps moves the finish, so that the green flag comes with two laps to go. A race can be extended by three cautions, then it ends under yellow. The leader starting the last lap still ends it. Every car gets fuel for the added laps. The rules replace `race.setup` for this and send an `overtime` event with the new number of laps. A good example is Daytona, 5 laps, seed 83 (7 laps). Known limit: gaps in the simulation's own timeline end at the scheduled distance, because the engine sizes `firstReach` once; the broadcast has its own and is not affected.
 - Next: the owner's view of the length of a caution, and stops chosen by the player.
 
+**Qualifying** sets the grid of every race the alpha runs in the engine, in five formats that change with the series and the year: see [QUALIFYING.md](QUALIFYING.md).
+
 **GT3 races** (career, background and `/?open=race&format=open&class=gt3&track=spa&laps=5`), with hip checks, and the late 2010s cars that arrive make by make between 2015 and 2019 (`&era=late-2010s` in a trial), four of them with a painted team: see [GT3.md](GT3.md).
 
 **Races run by the staff** and the stored racing lines: see [RACE-SPEED.md](RACE-SPEED.md). Run `npm run lines` after a change to a track or to a car's speed, grip or brakes.

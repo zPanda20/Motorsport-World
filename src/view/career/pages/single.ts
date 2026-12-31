@@ -1,13 +1,14 @@
 // One race outside a career (#single): pick a series, its cars, a track and the weather, and watch it.
 import { data, singleRace } from '../../../universe/api.ts';
 import type { RaceSetup, RaceTicket, World } from '../../../universe/types.ts';
+import { isFormat, qualifyingFormats } from '../../../universe/qualifying.ts';
 import { canShow, skyOf } from '../../raceScreens.ts';
 import { carPicture } from '../art.ts';
 import { chip, regionNames } from '../format.ts';
 import { Html, html, none } from '../html.ts';
 import type { Page, PageView, Ui } from '../page.ts';
 import { seatOf } from '../stage.ts';
-import { result } from './race.ts';
+import { qualifying, result } from './race.ts';
 
 export type Single = { world: World; ticket: RaceTicket };
 type Options = (readonly [value: string, label: string])[];
@@ -40,13 +41,15 @@ export function setUp(ui: Ui) {
   const jewel = ui.track.startsWith('*'), trackId = ui.track.replace('*', ''), track = tracks.find(t => t.id === trackId)!;
   const sky = fit('weather', (Object.keys(skies) as RaceSetup['weather'][]).filter(w => canShow(def, track, at(trackId, w), data) === true && skyOf(def, at(trackId, w)) === w).map(w => [w, skies[w]] as const));
   const distance = own ? [] : fit('length', lengths);
-  const made = make({ ...base, trackId, jewel, weather: ui.weather as RaceSetup['weather'], ...(own ? {} : { length: Number(ui.length) }) });
-  return { def, track, tracks, jewels, cars, places, sky, distance, made };
+  // Series that set their own grid (VoltX, RallyX) have no choice of format.
+  const formats = sample.rules.qualifying ? fit('qualifying', [['', 'As the series does it'], ...Object.entries(qualifyingFormats)]) : [];
+  const made = make({ ...base, trackId, jewel, weather: ui.weather as RaceSetup['weather'], ...(own ? {} : { length: Number(ui.length) }), ...(formats.length && isFormat(ui.qualifying) ? { qualifying: ui.qualifying } : {}) });
+  return { def, track, tracks, jewels, cars, places, sky, distance, formats, made };
 }
 
 export function single(page: Page, ui: Ui, watch: (label: string, made: Single) => Html, done?: Single): PageView {
   if (done) return after(page, ui, watch);
-  const { def, track, jewels, tracks, cars, sky, distance, made } = setUp(ui);
+  const { def, track, jewels, tracks, cars, sky, distance, formats, made } = setUp(ui);
   const { world, ticket: { setup } } = made, event = world.calendar[0];
   const field = (name: string, label: string, options: Options | Html) => html`<label>${label} <select data-ui="${name}">${Array.isArray(options) ? options.map(o => option(name, o)) : options}</select></label>`;
   const option = (name: string, [value, label]: Options[number]) => html`<option value="${value}"${ui[name] === value ? html` selected` : none}>${label}</option>`;
@@ -62,8 +65,9 @@ export function single(page: Page, ui: Ui, watch: (label: string, made: Single) 
     body: html`<section class="setup"><h2>Your race</h2><div class="fields">${field('series', 'Series', series.map(s => [s.id, s.name] as const))}
         ${cars.length > 1 ? field('cars', 'Cars', cars) : none}
         ${field('track', 'Track', html`${jewels.length ? html`<optgroup label="Big races">${jewels.map(j => option('track', ['*' + j.trackId, j.name]))}</optgroup>` : none}${(Object.keys(regionNames) as (keyof typeof regionNames)[]).map(r => { const here = tracks.filter(t => t.region === r).sort((a, b) => a.name.localeCompare(b.name)); return here.length ? html`<optgroup label="${regionNames[r]}">${here.map(t => option('track', [t.id, t.name]))}</optgroup>` : none; })}`)}
-        ${field('weather', 'Weather', sky)}${distance.length ? field('length', 'Distance', distance) : none}</div>
+        ${field('weather', 'Weather', sky)}${distance.length ? field('length', 'Distance', distance) : none}${formats.length ? field('qualifying', 'Qualifying', formats) : none}</div>
         <p class="quiet">${sky.length === 1 ? 'This race waits for a dry track. ' : ''}You only watch, and nothing is saved.</p></section>
+      ${qualifying({ ...page, world }, setup, false)}
       ${classes.map(c => html`<section><h2>${classes.length > 1 ? data.classes.find(x => x.id === c)?.name : 'Who races'}</h2><table><thead><tr><th class="num">No.</th><th>Team</th><th>Drivers</th><th>Make</th><th></th></tr></thead>
         <tbody>${setup.entries.filter(x => x.classId === c).map(x => html`<tr><td class="pos">${x.number}</td><td>${chip(x.team.colours)}${x.team.name}</td><td>${x.drivers.map(d => d.name).join(', ')}</td><td>${data.makes.find(m => m.id === x.makeId)?.name}</td><td class="ride">${carPicture(world, x, 'side')}</td></tr>`)}</tbody></table></section>`)}`,
   };

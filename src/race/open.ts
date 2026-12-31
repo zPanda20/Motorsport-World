@@ -298,5 +298,11 @@ const runner = (id: OpenKind['cls']): Runner => ({
   id, rules: OPEN_RULES, engine: ENGINE_VERSION,
   canRun: setup => { const plan = planOf(setup); return typeof plan !== 'string' && plan.kind.cls === id; },
   run: (setup, orders) => runOpenRace(setup, orders),
+  lapMs(setup) {
+    const plan = planOf(setup);
+    if (typeof plan === 'string') return undefined;
+    const measured = (lapTimes as Record<string, { lap: number }>)[plan.layout]?.lap;
+    return measured && measured * PACE[id][plan.layout.endsWith('-oval') ? 0 : 1] * 1000;
+  },
 });
 export const openRunners: Runner[] = [runner('gp1'), runner('r500'), runner('stock'), runner('gt3')];
