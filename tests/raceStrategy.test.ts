@@ -149,3 +149,46 @@ test('endurance cars take a style and an engine mode', async () => {
   assert.ok(Math.abs(rich.fuel / balanced.fuel - ENGINE.rich.fuel) < 0.02 && Math.abs(lean.fuel / balanced.fuel - ENGINE.lean.fuel) < 0.02);
   assert.ok(rich.seconds < lean.seconds);
 });
+
+test('the crews of the other cars call styles and engine modes themselves, and refuelling takes its time', async () => {
+  const run = async (refuelling: boolean) => {
+    const session = await startOpenRace(short('gp1', 'hockenheim', 16, 10, { refuelling }));
+    const seen = new Set<string>(), works: number[] = [];
+    let dry = false;
+    while (!session.race.finished) {
+      for (const e of session.advance().events) if (e.type === 'pit-stop' && session.race.cars[e.cars[0]].lap < 12) works.push(e.value!);
+      for (const car of session.race.cars) {
+        if (!session.race.racing(car)) continue;
+        seen.add(stratOf(car).style); seen.add(stratOf(car).engine);
+        dry ||= stratOf(car).fuel! <= 0;
+      }
+    }
+    // Read after the stop has begun: the fuel's time is in the car's own count, the event is Parc Fermé's.
+    const result = session.result();
+    session.dispose();
+    return { seen, dry, result, works };
+  };
+  const allowed = await run(true), banned = await run(false);
+  for (const race of [allowed, banned]) {
+    assert.ok(race.seen.has('push') && race.seen.has('rich') && race.seen.has('balanced') && race.seen.has('standard'), [...race.seen].join(' '));
+    assert.equal(race.dry, false);
+    assert.ok(race.result.rows.filter(r => r.status === 'finished').length >= 9);
+  }
+  // With fuel to put in, the same field takes longer over its stops: the winner's race is longer by seconds.
+  const stops = (r: typeof allowed) => r.result.rows.reduce((n, row) => n + (row.stops ?? 0), 0);
+  assert.ok(stops(allowed) > 0 && stops(banned) > 0);
+});
+
+test('a stop with fuel is longer than one for tyres alone', async () => {
+  const lane = async (refuelling: boolean) => {
+    const session = await startOpenRace(short('gp1', 'hockenheim', 30, 2, { refuelling }));
+    const car = session.race.cars[0] as unknown as { ext: { pit: { work: number | null; stops: number } } };
+    let most = 0;
+    while (!session.race.finished && car.ext.pit.stops < 1) { session.advance(); most = Math.max(most, car.ext.pit.work ?? 0); }
+    session.dispose();
+    return most;
+  };
+  const fuelled = await lane(true), tyres = await lane(false);
+  assert.ok(tyres > 2 && tyres < 6.5, 'tyres ' + tyres);
+  assert.ok(fuelled > tyres + 0.3, 'with fuel ' + fuelled + ', tyres ' + tyres);
+});

@@ -40,6 +40,46 @@ export function coast(race: Race<any, any>, car: Car<any>, target: DriveTarget, 
   return true;
 }
 
+// ───────────────────────── the crews ─────────────────────────
+// Every crew makes these calls for its car, until its team makes one itself. Once a second, from what the crew can see.
+
+export type CrewView = {
+  /** Laps to the flag, laps the fuel has to last, and laps to the next set of tyres. */
+  lapsLeft: number; fuelFor: number; tyresFor: number;
+  /** Laps of fuel on board, tyre wear (0 new, 1 worn out), and seconds to the car ahead (null: nobody near). */
+  fuel: number; wear: number; gap: number | null;
+  /** Wear a lap on this set, driven balanced. Null: too soon to say. */
+  rate: number | null;
+  /** 0 to 1: how soon this crew goes for it. */
+  keen: number;
+  now: { style: Style; engine: Engine };
+};
+export function crewCall(v: CrewView): { style: Style; engine: Engine } {
+  const spare = v.fuel - v.fuelFor;
+  const chasing = v.gap !== null && v.gap < 0.6 + 1.2 * v.keen, home = v.lapsLeft < 3;
+  // Tyres that won't see the stop are nursed. A car with someone to catch, or nearly home, pushes while its tyres and tank allow.
+  const atStop = (share: number) => v.wear + v.tyresFor * (v.rate ?? 0) * share;
+  const nurse = v.tyresFor > 1.5 && (v.rate === null ? v.wear > 0.8 : atStop(1) > 1);
+  const canPush = (home || (v.rate === null ? v.wear < 0.4 : atStop(STYLE.push.wear) < (v.now.style === 'push' ? 0.9 : 0.82))) && spare > (STYLE.push.fuel - 1) * v.fuelFor + (v.now.style === 'push' ? 0.1 : 0.3);
+  const style: Style = nurse ? 'gentle' : (chasing || home) && canPush ? 'push' : spare < (v.now.style === 'coast' ? 0.35 : 0.1) ? 'coast' : 'balanced';
+  // The engine goes rich with fuel in hand and a reason, and lean when the tank is tight. Some way apart, so that nobody keeps changing their mind.
+  const rich = (ENGINE.rich.fuel - 1) * v.fuelFor;
+  const engine: Engine = (chasing || home) && spare > rich + (v.now.engine === 'rich' ? 0.15 : 0.5) ? 'rich' : spare < (v.now.engine === 'lean' ? 0.5 : 0.2) ? 'lean' : 'standard';
+  return { style, engine };
+}
+/** Seconds to the car one place ahead, if both are on the lap's road and it is near. */
+export function gapAhead(race: Race<any, any>, car: Car<any>): number | null {
+  const place = race.order.indexOf(car.idx), other = place > 0 ? race.cars[race.order[place - 1]] : null;
+  if (!other || car.path !== 'main' || other.path !== 'main' || !race.racing(other)) return null;
+  const metres = (other.lap - car.lap) * race.lapLength + other.s - car.s;
+  return metres > 0 && metres < 400 ? metres / Math.max(10, car.v) : null;
+}
+export const keenOf = (index: number) => ((index * 37) % 10) / 10;
+/** A crew looks once a second, and after a change leaves it alone for this long (s). */
+export const CREW_HOLD = 40;
+/** Is it this crew's moment to look? `next` is when it may change its mind again. */
+export const crewLooks = (race: Race<any, any>, car: Car<any>, next: number) => (race.tick + car.idx * 7) % 60 === 0 && car.lap > 1 && race.t >= next;
+
 // ───────────────────────── Parc Fermé's classes: GP1, R500, stock cars, GT3 ─────────────────────────
 // Their rules know one call, push / balanced / save, and fuel only on ovals. This adds the two calls above to any of
 // them, and fuel on road circuits: it weighs the car down, burns off, and is put back at a stop where the series allows.
@@ -48,6 +88,8 @@ export function coast(race: Race<any, any>, car: Car<any>, target: DriveTarget, 
 const FUEL_WEIGHT = 0.0012;
 /** Laps of fuel more than the crew expects to need. */
 const SPARE = 1.2;
+/** Laps of fuel that go in each second at a stop. The tyres are changed meanwhile. */
+const FILL = 2.5;
 /** A crew that sees the tank run short has the driver save: lean and lifting burn about this share. */
 const SAVING = ENGINE.lean.fuel * 0.95;
 /** Parc Fermé's cars take only part of a change in target speed, so the engine's mode is asked for more strongly. */
@@ -61,8 +103,12 @@ export type Strat = {
   fuel: number | null;
   /** The crew is saving fuel to reach the stop or the flag. */
   saving: boolean; stops: number; asked: number;
+  /** The team has made a call: the crew leaves style and engine alone from then on. */
+  own: boolean; next: number;
+  /** The lap on which this set of tyres went on. */
+  fitted: number;
 };
-type PfExt = { mode: string; modeSet: boolean; fuel: number | null; tyre: { compound: string; wear: number }; pit: { plan: { lap: number } | null; stops: number }; strat: Strat };
+type PfExt = { mode: string; modeSet: boolean; fuel: number | null; tyre: { compound: string; wear: number }; pit: { plan: { lap: number } | null; later: { lap: number }[] | null; work: number | null; stops: number }; strat: Strat };
 type PfRules = {
   channels?: string[];
   setupCar(ctx: any): any; command?(race: any, car: any, command: any): true | string;
@@ -84,9 +130,9 @@ export function withStrategy<R>(given: R, opts: { refuel: boolean }): R {
     setupCar(ctx) {
       const car = base.setupCar(ctx);
       const ext = car.ext as PfExt, laps = ctx.setup.laps as number;
-      // Without a plan (rain) a crew that may refuel starts on half the distance and comes in when it has to.
-      const first = !opts.refuel ? laps : ext.pit.plan ? Math.min(laps, ext.pit.plan.lap) : laps > 12 ? Math.ceil(laps / 2) : laps;
-      ext.strat = { style: 'balanced', engine: 'standard', rolling: false, fuel: ext.fuel === null ? first + SPARE : null, saving: false, stops: 0, asked: 0 };
+      // Without a planned stop the car carries fuel for the whole race.
+      const first = opts.refuel && ext.pit.plan ? Math.min(laps, ext.pit.plan.lap) : laps;
+      ext.strat = { style: 'balanced', engine: 'standard', rolling: false, fuel: ext.fuel === null ? first + SPARE : null, saving: false, stops: 0, asked: 0, own: false, next: 0, fitted: 0 };
       return car;
     },
     command(race, car, command) {
@@ -96,22 +142,24 @@ export function withStrategy<R>(given: R, opts: { refuel: boolean }): R {
         if (!ENGINES.includes(command.value)) return 'no such engine mode';
         // Rich or lean a second time goes back to standard: one key each.
         strat.engine = strat.engine === command.value ? 'standard' : command.value;
+        strat.own = true;
         return true;
       }
       if (command.type === 'style' || command.type === 'mode') {
         const style = command.type === 'mode' ? OLD_MODE[command.value] : STYLES.find(s => s === command.value);
         if (!style) return 'no such style';
         const said = base.command!(race, car, { ...command, type: 'mode', value: PF_MODE[style] });
-        if (said === true) strat.style = style;
+        if (said === true) { strat.style = style; strat.own = true; }
         return said;
       }
       return base.command!(race, car, command);
     },
     beforeTick(race, dt) {
-      const before = race.cars.map((car: any) => [(car.ext as PfExt).tyre.wear, (car.ext as PfExt).fuel]);
+      const before = race.cars.map((car: any) => [(car.ext as PfExt).tyre.wear, (car.ext as PfExt).fuel, (car.ext as PfExt).pit.work]);
       base.beforeTick?.(race, dt);
       for (const car of race.cars) {
-        const ext = car.ext as PfExt, strat = ext.strat, [wear, fuel] = before[car.idx];
+        const ext = car.ext as PfExt, strat = ext.strat, [wear, fuel, work] = before[car.idx];
+        if (ext.tyre.wear < wear) strat.fitted = car.lap + car.s / race.lapLength;
         const lifts = strat.style === 'coast' || strat.saving;
         // Lifting is a little kinder to the tyres than Parc Fermé's balanced.
         if (lifts && ext.tyre.wear > wear) ext.tyre.wear = wear + (ext.tyre.wear - wear) * STYLE.coast.wear;
@@ -119,6 +167,12 @@ export function withStrategy<R>(given: R, opts: { refuel: boolean }): R {
         // On an oval the tank is Parc Fermé's: the engine and the lifting change what it just burned.
         if (fuel !== null && ext.fuel !== null && ext.fuel < fuel) ext.fuel = Math.max(0, fuel - (fuel - ext.fuel) * burn);
         if (strat.fuel === null || !race.racing(car)) continue;
+        // The stop has just begun: the fuel for the next stint takes its time, while the tyres are changed.
+        if (opts.refuel && work === null && ext.pit.work !== null) {
+          const next = ext.pit.later?.[0]?.lap, left = lapsLeft(race, car);
+          const stint = next && next > car.lap ? Math.min(left, next - car.lap) : left;
+          ext.pit.work = Math.max(ext.pit.work, (stint + SPARE - strat.fuel) / FILL);
+        }
         if (ext.pit.stops > strat.stops) {
           strat.stops = ext.pit.stops;
           // Filled for the next stint, with the tyres. Where refuelling is banned the tank stays as it is.
@@ -127,6 +181,13 @@ export function withStrategy<R>(given: R, opts: { refuel: boolean }): R {
         if (car.path !== 'main' || car.lap < 1) continue;
         strat.fuel = Math.max(0, strat.fuel - (car.v * dt) / race.lapLength * STYLE[strat.style].fuel * burn);
         const need = until(race, car);
+        if (!strat.own && crewLooks(race, car, strat.next)) {
+          const left = lapsLeft(race, car), plan = ext.pit.plan;
+          const call = crewCall({ lapsLeft: left, fuelFor: need, tyresFor: plan ? Math.min(left, plan.lap - car.lap) : left, fuel: strat.fuel, wear: ext.tyre.wear, rate: car.lap + car.s / race.lapLength - strat.fitted > 1.5 ? ext.tyre.wear / (car.lap + car.s / race.lapLength - strat.fitted) : null,
+            gap: gapAhead(race, car), keen: keenOf(car.idx), now: strat });
+          if (call.style !== strat.style || call.engine !== strat.engine) strat.next = race.t + CREW_HOLD;
+          strat.style = call.style; strat.engine = call.engine; ext.mode = PF_MODE[call.style];
+        }
         // Short of the stop or the flag: the driver saves, and not a moment sooner. With fuel in hand again, back to the team's call.
         if (!strat.saving && strat.fuel < need * SAVING + 0.1) strat.saving = true;
         else if (strat.saving && strat.fuel > need * SAVING + 0.5) strat.saving = false;

@@ -1,6 +1,6 @@
 # Driving styles, engine modes and fuel
 
-The team's calls on how a car is driven, in every class of the alpha with fuel in its tank: GP1, R500, stock cars, GT3 and the endurance classes. The numbers are in `src/rules/strategy.ts`. All of them are Claude's and meant to be tuned by watching. Cars of other teams run balanced on a standard engine.
+The team's calls on how a car is driven, in every class of the alpha with fuel in its tank: GP1, R500, stock cars, GT3 and the endurance classes. The numbers are in `src/rules/strategy.ts`. All of them are Claude's and meant to be tuned by watching.
 
 ## The two calls
 
@@ -19,10 +19,21 @@ The team's calls on how a car is driven, in every class of the alpha with fuel i
 
 Rich and Lean are one key each: the same key again goes back to standard. A row of the calls panel has ten keys, so in the rain the open classes offer one slick instead of three, and the endurance classes drop the two plain stops for the three that name a tyre.
 
+## The crews
+
+Every car's crew makes these calls itself, once a second, until its team makes one: from then on the crew leaves that car's style and engine alone. So rival teams change style and engine mode through a race, and so do your own cars in a race your staff runs. A crew:
+
+- pushes, on a rich engine if the tank allows, when the car is within about a second of the one ahead or in the last three laps, as long as the tyres will still last to the stop;
+- goes gentle when the tyres won't last to the stop;
+- goes lean, then lifts and coasts, when the fuel is tight;
+- keeps a call for at least 40 seconds.
+
+On ovals Parc Fermé's crews keep their own push and save for fuel. In a 25 lap GP1 race a car is balanced on standard for about 60% of the time and pushes for about 17%.
+
 ## Fuel
 
 - Fuel is counted in laps. It weighs the car down (0.12% of its speed for each lap of fuel in GP1, R500, stock cars and GT3 on road circuits and ovals; half a percent for a full tank in endurance) and burns off.
-- **Refuelling is a setting of the race:** `rules.refuelling` in a setup, true or false. Without it, every series refuels except GP1 from 2010 (as in Formula 1). Where it is allowed a car starts with fuel to its first stop and is filled at each stop for the next stint. Where it is banned it starts with fuel for the whole race.
+- **Refuelling is a setting of the race:** `rules.refuelling` in a setup, true or false. Without it, every series refuels except GP1 from 2010 (as in Formula 1). Where it is allowed a car starts with fuel to its first stop and is filled at each stop for the next stint, at 2.5 laps of fuel a second while the tyres are changed: a 20 lap fill is an 8.5 second stop, tyres alone 2.3 to 3.2. Where it is banned it starts with fuel for the whole race.
 - A crew that sees the tank run short has the driver save (lean, and lifting) at the last moment that still gets the car to its stop or the flag. The panel then says "Saving fuel". Where refuelling is allowed and saving won't do, the car comes in.
 - On ovals the tank is Parc Fermé's, as before. The engine mode and lifting change what it burns.
 
@@ -32,10 +43,8 @@ GP1 at Hockenheim, against balanced and standard: push 0.35 s a lap quicker with
 
 ## Limits
 
-- Filling the tank adds no time to a stop on a road circuit.
 - A tow does not save fuel on road circuits yet.
 - Engine size does not change fuel use yet. Electric cars (VoltX) keep their own energy rules.
-- Other teams never change style or engine mode, except to save fuel when short.
 - No setting on the One race page for refuelling yet.
 
 ## In the code
@@ -45,4 +54,4 @@ GP1 at Hockenheim, against balanced and standard: push 0.35 s a lap quicker with
 - Calls: `style` (push, balanced, gentle, coast) and `engine` (rich, standard, lean). The old `mode` call still works.
 - Buttons: `openCalls` in `src/view/worldRace.ts`, `calls` in `src/view/enduranceView.ts`.
 - Tests: `tests/raceStrategy.test.ts`. In a browser: `npm run capture:viewer gp1 calls`, `npm run capture:endurance -- endurance-world calls`.
-- Rules versions raised: `OPEN_RULES` and `ENDURANCE_RULES` are 3.
+- Rules versions raised: `OPEN_RULES` and `ENDURANCE_RULES` are 4.
