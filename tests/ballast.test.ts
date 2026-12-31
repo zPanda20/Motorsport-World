@@ -69,7 +69,7 @@ test('weight slows the car, a watched race counts like any other, and the race p
     const free = without.entries.find(x => x.entryId === e.entryId)!.pace;
     assert.ok(Math.abs(e.pace - free * (1 - (kg[e.entryId] ?? 0) * BALLAST.perKg)) < 2e-5, e.entryId);
   }
-  const page: Page = { world: w, data: DATA, args: [rounds[i].id], ui: {}, check: () => ({ ok: true }) as never, decide: () => none, advance: () => none, race: () => none, select: () => none };
+  const page: Page = { world: w, data: DATA, args: [rounds[i].id], ui: {}, check: () => ({ ok: true }) as never, decide: () => none, advance: () => none, race: () => none, select: () => none, toggle: () => none };
   assert.match(String(racePage(page).body), new RegExp('>' + heavy[1] + ' kg<'));
   // Put a result in by hand, as a race screen does.
   const result = { ...quickRace(ticket.setup, DATA), source: 'watched' as const };

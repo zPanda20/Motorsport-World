@@ -1,7 +1,7 @@
 // Time. One week at a time: this week's races, then the week's business, then the date moves on.
 import type { AdvanceTo, CalendarEvent, Ctx, Id, RaceResult, RaceSetup, RaceTicket, StopReason, World, WorldData, WorldDate } from './types.ts';
 import { makeCtx, seriesDef } from './build.ts';
-import { before, coreOf, isPlayers, reached } from './core.ts';
+import { before, coreOf, isPlayers, reached, toWatch } from './core.ts';
 import { quickRace, setupFor } from './race.ts';
 import { openWeek, runSetup, score, ticketFor } from './weekend.ts';
 import { rollover, seasonEnd, winterHooks, winterPeople, winterRules } from './seasonEnd.ts';
@@ -57,11 +57,12 @@ function* run(world: World, to: AdvanceTo, data: WorldData, options: AdvanceOpti
   for (let guard = 0; guard < 60 * 53; guard++) {
     for (const event of openEvents(world, data)) {
       const def = seriesDef(data, event.seriesId);
-      const mine = mineIn(world, event), follows = world.player.follows.includes(event.seriesId);
+      const mine = mineIn(world, event), pick = world.player.picks?.[event.id];
       if (!def.resultsOnly && !core.asked.includes(event.id)) {
         const kind = mine && (world.player.stops['my-race'] || to.until === 'next-event') ? 'my-race' as const
-          : event.crown && world.player.stops['crown-jewel'] ? 'crown-jewel' as const
-          : follows && to.until === 'next-event' ? 'event' as const : null;
+          : event.crown && pick !== false && world.player.stops['crown-jewel'] ? 'crown-jewel' as const
+          // A race that was picked by itself is never skipped over.
+          : toWatch(world, event) && (pick || to.until === 'next-event') ? 'event' as const : null;
         if (kind) {
           core.asked.push(event.id);
           return { stopped: { kind, date: { ...world.date }, eventId: event.id, text: def.short + ': ' + event.name }, eventId: event.id, mode: mine ? 'calls' : 'watch' };

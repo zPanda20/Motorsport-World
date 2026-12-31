@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DATA } from '../src/universe/data/index.ts';
-import { advanceNow, calendarView, check, newWorld, openRace } from '../src/universe/api.ts';
+import { advanceNow, calendarView, check, decide, finishRace, newWorld, openRace, singleRace } from '../src/universe/api.ts';
 import type { World } from '../src/universe/types.ts';
 import type { Inbox, Decision } from '../src/universe/types.ts';
 import { canShow } from '../src/view/raceScreens.ts';
@@ -12,11 +12,15 @@ import { html, none } from '../src/view/career/html.ts';
 import type { Page } from '../src/view/career/page.ts';
 import { drawStage } from '../src/view/career/stage.ts';
 import { pages } from '../src/view/career/pages/index.ts';
+import { setUp, single } from '../src/view/career/pages/single.ts';
+import { trackMap } from '../src/view/career/art.ts';
+import { quickRace } from '../src/universe/race.ts';
 
 const pageOf = (world: World, args: string[]): Page => ({
   world, data: DATA, args, ui: {}, check: d => check(world, d),
   decide: (label, d) => { check(world, d); return html`<button>${label}</button>`; },
   advance: label => html`<button>${label}</button>`, race: label => html`<button>${label}</button>`,
+  toggle: (label, _on, d) => { assert.ok(check(world, d).ok); return html`<button>${label}</button>`; },
   select: (_n, options) => html`${options.length ? '' : none}`,
 });
 function tour(world: World) {
@@ -26,10 +30,10 @@ function tour(world: World) {
     const address = queue.shift()!;
     if (seen.has(address)) continue;
     const [name, ...args] = address.split('/').map(decodeURIComponent);
-    assert.ok(name === 'saves' || Object.hasOwn(pages, name), 'a link leads to an unknown page: ' + address);
+    assert.ok(name === 'saves' || name === 'single' || Object.hasOwn(pages, name), 'a link leads to an unknown page: ' + address);
     // A few of each kind are enough.
     const n = (perKind.get(name) ?? 0) + 1;
-    if (name === 'saves' || n > 6) continue;
+    if (name === 'saves' || name === 'single' || n > 6) continue;
     perKind.set(name, n);
     const view = pages[name](pageOf(world, args));
     const text = view.title + String(view.body) + String(drawStage(world, view.title, view.stage));
@@ -100,4 +104,46 @@ test('the Triple Crown emblem goes to those who have won all three races, and to
   assert.match(String(personLink(world, driver.id)), /triple-crown-mini/);
   for (const c of ['monaco', 'indy-500', 'le-mans'] as const) win(c, 'kingswood-motorsport', 1999);
   assert.match(show(), /triple-crown\.svg/);
+});
+
+test('every track has its outline on the calendar', () => {
+  assert.deepEqual(DATA.tracks.filter(t => !String(trackMap(t.id))).map(t => t.id), []);
+});
+test('time stops only for the races a spectator picked', () => {
+  let world = newWorld({ seed: 9, name: 'Test', mode: 'spectator' });
+  world = decide(world, { type: 'player/watch', all: 'none' });
+  const gp1 = calendarView(world, DATA).filter(e => e.seriesId === 'gp1');
+  world = decide(world, { type: 'player/watch', eventId: gp1[2].id, on: true });
+  world = decide(world, { type: 'player/watch', eventId: gp1[4].id, on: true });
+  // A picked race is never skipped over, whichever button lets time pass.
+  const first = advanceNow(world, { until: 'season-end' });
+  assert.equal(first.ticket?.setup.eventId, gp1[2].id);
+  const second = advanceNow(first.world, { until: 'next-event' });
+  assert.equal(second.ticket?.setup.eventId, gp1[4].id);
+  assert.equal(calendarView(second.world, DATA).find(e => e.id === gp1[3].id)!.status, 'done', 'the race between them was run');
+  const over = advanceNow(second.world, { until: 'next-event' });
+  assert.equal(over.stopped.kind, 'season-end');
+  // A whole series, with one race left out.
+  world = decide(decide(world, { type: 'player/watch', seriesId: 'gp1', on: true }), { type: 'player/watch', eventId: gp1[0].id, on: false });
+  assert.equal(advanceNow(world, { until: 'next-event' }).ticket?.setup.eventId, gp1[1].id);
+  // Only the Triple Crown.
+  const crown = advanceNow(decide(world, { type: 'player/watch', all: 'crown' }), { until: 'stop' });
+  assert.equal(crown.stopped.kind, 'crown-jewel');
+});
+test('one race outside a career can be set up in every series, and shows its result', () => {
+  const buttons = (label: string) => html`<button>${label}</button>`;
+  for (const def of DATA.series.filter(s => !s.resultsOnly && !s.qualifies)) for (const cycle of def.cycles) {
+    const ui: Record<string, string> = { world: '3', series: def.id, cars: cycle.id };
+    const { made, track, sky } = setUp(ui);
+    assert.equal(canShow(def, track, made.ticket.setup, DATA), true, def.id);
+    assert.ok(sky.length && made.ticket.setup.entries.length > 10 && made.ticket.setup.cycleId === cycle.id, def.id + '/' + cycle.id);
+    const view = single(pageOf(made.world, []), ui, buttons);
+    assert.doesNotMatch(String(view.body) + String(drawStage(made.world, view.title, view.stage)), /undefined|\[object|NaN/);
+    const world = finishRace(made.world, made.ticket, { ...quickRace(made.ticket.setup, DATA), source: 'watched' });
+    const after = single(pageOf(world, []), ui, buttons, { world, ticket: made.ticket });
+    const text = String(after.body) + String(drawStage(world, after.title, after.stage));
+    assert.doesNotMatch(text, /undefined|\[object|NaN|<a /);
+  }
+  const { ticket } = singleRace({ seed: 1, seriesId: 'r500', cycleId: 'r500-05', trackId: 'indianapolis-oval', jewel: true });
+  assert.ok(ticket.setup.entries.length > 26, 'the Indy 500 brings its own grid');
 });

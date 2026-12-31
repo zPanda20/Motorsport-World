@@ -70,7 +70,7 @@
 .career .words { position: absolute; inset: 0; padding: 26px var(--edge) 0; z-index: 1; }
 .career .scene:has(.facts) { height: 304px; }
 .career .kicker { font-size: 17px; font-weight: 650; margin: 0 0 6px; }
-.career .stage a { color: inherit; }
+.career .stage a:not(.poster) { color: inherit; }
 .career .huge { display: block; margin: 0; line-height: 1.04; letter-spacing: 0; white-space: nowrap; }
 .career .huge span { display: block; }
 .career h1.huge { font-size: min(calc(158px - 42px * var(--lines)), calc(41cqw / (var(--n) * .47))); }
@@ -305,17 +305,42 @@
 
 /* ── the season at a glance ── */
 .career .season-map { background: var(--sheet); padding: 0 0 14px; }
-.career .season-map table { table-layout: fixed; margin: 0; }
-.career .season-map th { width: 240px; padding: 3px 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.career .season-map thead th:first-child { width: 240px; }
+.career .season-map .wider { overflow-x: auto; }
+.career .season-map table { table-layout: fixed; margin: 0; min-width: 1310px; background: none; }
+.career .season-map th { width: 216px; padding: 3px 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.career .season-map tbody th { position: sticky; left: 0; z-index: 2; background: var(--sheet); }
+.career .season-map thead th:first-child { width: 216px; position: sticky; left: 0; z-index: 2; }
 .career .season-map thead th + th { width: auto; padding: 7px 5px; }
-.career .season-map td { padding: 2px 1.5px; height: 26px; border-left: 1px solid var(--faint); }
+.career .season-map td { padding: 2px 1px; height: 38px; border-left: 1px solid var(--faint); }
 .career .season-map td.today { background: #ffd3e1; }
-.career .season-map td a { display: block; height: 20px; background: #a9b4bc; transform: skewX(-12deg); }
-.career .season-map td a:hover { box-shadow: 0 0 0 3px var(--hot); }
-.career .season-map .mine a, .career i.race.mine { background: var(--own); }
-.career .season-map .crown a, .career i.race.crown { background: var(--gold); }
-.career .season-map .done a { opacity: .38; }
+.career .square { all: unset; box-sizing: border-box; cursor: pointer; position: relative; }
+.career :is(.square, .spot a) { display: grid; place-items: center; height: 34px; background: #b4bec5; color: #10151a; }
+.career .square::before { content: none; }
+.career button.square { width: 100%; }
+.career .square.wide { margin: 0 -6px; z-index: 1; }
+.career button.square.wide { width: calc(100% + 12px); }
+.career .square:hover { box-shadow: 0 0 0 3px var(--hot); z-index: 2; }
+.career .square:focus-visible { outline: 3px solid var(--hot); }
+.career :is(.square, .spot a) .map { display: block; position: absolute; inset: 0; width: 100%; height: 100%; padding: 2px; overflow: visible; }
+.career :is(.square, .spot a) .map polygon { stroke-width: 1.6; }
+.career :is(.square, .spot a, i.race).mine { background: var(--own); color: var(--on-own); }
+.career :is(.square, .spot a, i.race).crown { background: var(--gold); color: #1d1402; }
+.career :is(.square, .spot a, i.race).left { background: #edf0f1; color: #8b959d; box-shadow: inset 0 0 0 1px #cdd4d9; }
+.career :is(.square, .spot a, i.race).left.crown { background: #f8efd9; color: #a98a42; box-shadow: inset 0 0 0 1px #e0c98f; }
+.career :is(.square, .spot a, i.race).done { opacity: .42; }
+.career td.spot { width: 62px; padding-top: 3px; padding-bottom: 3px; }
+.career .spot a { position: relative; width: 50px; height: 42px; }
+.career .spot .map { padding: 4px; }
+.career .season-map .box, .career .pick-race { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.career .season-map th > div { display: flex; align-items: center; gap: 9px; }
+.career .season-map th .link { white-space: normal; text-align: left; font-size: 14px; line-height: 1.15; }
+.career .season-map .box::before, .career .pick-race::before { content: ""; position: static; z-index: 0; transform: none; box-shadow: none !important; width: 18px; height: 18px; flex: none; border: 2px solid #8b959d; background: #fff; }
+.career :is(.box, .pick-race)[aria-pressed=true]::before { border-color: var(--hot); background: var(--hot) url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="%2314060c" stroke-width="2.6"/></svg>') center / contain; }
+.career .box.some::before { border-color: var(--hot); background: linear-gradient(var(--hot), var(--hot)) center / 10px 4px no-repeat #fff; }
+.career :is(.box, .pick-race):hover::before { border-color: var(--hot); }
+.career :is(.box, .pick-race):focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.career .pick-race { min-height: 34px; }
+.career .watching strong { font: 400 20px/1.2 var(--poster); text-transform: uppercase; margin-right: 6px; }
 .career .season-map .key { padding: 0 14px; }
 .career i.race { background: #a9b4bc; } .career i.race.done { opacity: .38; }
 
@@ -382,3 +407,16 @@
 /* The alpha's offline copy (src/offline/save.ts). */
 .career offline-copy p { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 0; }
 .career offline-copy progress { width: 220px; height: 12px; accent-color: var(--hot); }
+/* one race outside a career */
+.career .do { display: flex; gap: 12px; margin-top: 18px; }
+.career .do .main { min-height: 50px; font-size: 18px; padding: 0 28px; }
+@media (max-width: 760px) { .career .season-map th, .career .season-map thead th:first-child { width: 124px; padding: 3px 8px; } .career .season-map th .link { font-size: 12.5px; } .career .season-map table { min-width: 1230px; } }
+/* a phone */
+@media (max-width: 760px) {
+  .career .stage:has(.side) { flex-direction: column; } .career .side { width: 100%; } .career .side .poster { min-height: 210px; }
+  .career .stage.big .scene { height: 430px; } .career .stage:has(.side) .scene { flex: none; }
+  .career .scene > .logo { max-width: 92px; max-height: 48px; top: 12px; }
+  .career fieldset { grid-template-columns: 1fr; } .career .choice { padding: 14px 18px; }
+  .career .content table { display: block; overflow-x: auto; } .career .season-map table { display: table; }
+  .career .strip { grid-auto-columns: 148px; overflow-x: auto; }
+}

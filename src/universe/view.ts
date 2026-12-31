@@ -1,11 +1,12 @@
 // Read-only views of the world for screens and reports. No DOM, no storage, stable ids.
 import type { CalendarEvent, Contract, Entry, Id, Org, Person, ResultRow, SeasonRecord, SeriesDef, SeriesState, Standings, TrackRef, Transfer, World, WorldData } from './types.ts';
+import { toWatch } from './core.ts';
 import { covers, driversOfEntry, freeOf, seasonOf } from './build.ts';
 
 export type SeriesView = { def: SeriesDef; state: SeriesState; open: boolean; cycle: SeriesDef['cycles'][number] | null; classes: Id[]; entries: Entry[];
   /** False while the series is still a secret or a rumour: don't show its first year yet. */
   announced: boolean };
-export type EventView = CalendarEvent & { series: SeriesDef; track: TrackRef; mine: boolean; clashes: Id[] };
+export type EventView = CalendarEvent & { series: SeriesDef; track: TrackRef; mine: boolean; clashes: Id[]; /** The player wants to watch it. */ watch: boolean };
 export type TeamView = { org: Org; entries: (Entry & { drivers: Person[] })[]; staff: { contract: Contract; person: Person }[]; seasons: SeasonRecord[] };
 export type PersonView = { person: Person; age: number; contracts: Contract[]; seasons: { record: SeasonRecord; position: number; points: number; orgId: Id }[]; transfers: Transfer[] };
 
@@ -28,7 +29,7 @@ export function calendarView(world: World, data: WorldData): EventView[] {
     const mine = mineIn.has(event.seriesId);
     // A clash is another race of the player's teams in the same week.
     const clashes = mine ? world.calendar.filter(o => o.id !== event.id && o.week === event.week && mineIn.has(o.seriesId)).map(o => o.id) : [];
-    return { ...event, series, track: data.tracks.find(t => t.id === event.trackId) ?? { ...fallback, id: event.trackId }, mine, clashes };
+    return { ...event, series, track: data.tracks.find(t => t.id === event.trackId) ?? { ...fallback, id: event.trackId }, mine, clashes, watch: !series.resultsOnly && toWatch(world, event) };
   });
 }
 

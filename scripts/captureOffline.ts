@@ -69,6 +69,15 @@ await page.locator('.busy').waitFor({ state: 'detached' });
 await page.waitForTimeout(500);
 say('no server: a new career runs, ' + await page.locator('.bar .state strong').textContent());
 
+// One race outside a career, on the track and in the cars it starts with.
+await page.goto(base + '#single');
+await page.locator('.stage button', { hasText: 'Watch the race' }).click();
+await page.frameLocator('iframe').locator('#play:enabled').click();
+await page.waitForTimeout(8000);
+await page.screenshot({ path: 'captures/offline-single.png', timeout: 120000 });
+say('no server: one race outside a career opens');
+await page.goto('about:blank');
+
 // A failure leaves a picture and the errors so far.
 process.on('unhandledRejection', async error => { console.error(error, errors); await page.screenshot({ path: 'captures/offline-failed.png' }).catch(() => {}); process.exit(1); });
 for (const id of only ? [only] : ['gp1', 'stock', 'gt3-world', 'rallyx-europe', 'voltx']) {

@@ -34,6 +34,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
     try { paint(); } finally { drawing = false; }
   };
   const paint = () => {
+    if (location.hash === '#single') return;                // the player went on while the saves were read
     const seed = Number(ui.seed) || 0;
     const world = peek(seed, Number(ui.start));
     const views = seriesViews(world, data).filter(v => v.open && v.def.ownable);
@@ -61,6 +62,7 @@ export async function startPage({ host, store, ui, open, fail }: Start) {
         <td><button class="link" data-open="${s.id}">${s.name}</button></td><td>${dateText(s)}</td>
         <td class="quiet">Saved ${new Date(s.saved).toLocaleString()}</td>
         <td class="end"><button data-export="${s.id}">Export</button> <button data-remove="${s.id}">${ui.remove === s.id ? 'Delete for good' : 'Delete'}</button></td></tr>`)}</tbody></table></section>` : none}
+      <section class="tile alone"><h2>Watch one race</h2><p>Any series, its cars of any era, any track, in the weather you like. No career needed.</p><p><a class="go" href="#single">Set up a race</a></p></section>
       ${offline}
       <section><h2>New career</h2><form>
         <div class="fields"><label>Your name <input data-start="name" value="${ui.name ?? ''}" maxlength="40" required autocomplete="off"></label>

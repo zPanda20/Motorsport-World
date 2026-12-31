@@ -6,6 +6,7 @@ import { createWorld, type NewCareer } from './create.ts';
 import { advanceWorld, advanceQuick, type AdvanceOptions, type Progress } from './time.ts';
 import { checkDecision, applyDecision } from './decisions.ts';
 import { ticketFor, applyResult, resolveInBackground } from './weekend.ts';
+import { singleRace as single, type SingleRace } from './single.ts';
 import { summaryFor } from './seasonEnd.ts';
 import { textOf } from './news.ts';
 export { effectsOn, activeEffects } from './effects.ts';
@@ -42,6 +43,10 @@ export function openRace(world: World, eventId: Id, mode: 'watch' | 'calls'): Ra
 export function finishRace(world: World, ticket: RaceTicket, result: RaceResult): World { return applyResult(world, ticket, result, DATA); }
 /** Resolve a race without a picture: the series' runner if it can, else the quick model. */
 export function simulate(world: World, ticket: RaceTicket, orders: RaceOrder[] = []): Promise<World> { return resolveInBackground(world, ticket, DATA, orders); }
+
+/** One race outside a career, in a world of its own: watch it with the ticket, and put its result into that world to show it. */
+export function singleRace(options: SingleRace): { world: World; ticket: RaceTicket } { return single(options, DATA); }
+export type { SingleRace };
 
 /** The summary of a finished season: champions, movements, retirements, rule news. */
 export function seasonSummary(world: World, year: number): SeasonSummary { return summaryFor(world, year); }

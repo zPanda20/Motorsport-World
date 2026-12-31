@@ -338,6 +338,10 @@ export function addOneOffs(world: World, ctx: Ctx, event: CalendarEvent) {
   }
   core.oneOffs[event.id] = made;
 }
+/** Does the player want to watch this race: picked by itself, else as a Triple Crown race or by its series? */
+export const toWatch = (world: World, event: CalendarEvent): boolean =>
+  world.player.picks?.[event.id] ?? ((!!event.crown && world.player.stops['crown-jewel']) || world.player.follows.includes(event.seriesId));
+
 export function removeOneOffs(world: World, event: CalendarEvent) {
   const core = coreOf(world), ids = core.oneOffs[event.id];
   if (!ids) return;
