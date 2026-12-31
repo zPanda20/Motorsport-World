@@ -3,6 +3,7 @@
 // health is set. The player's own teams are never touched here.
 import type { Ctx, Id, Movement, Org, RegionId, SeasonSummary, SeriesDef, World, WorldData } from '../types.ts';
 import { addEntry, addOrg, makesFor, removeEntry, roomIn } from './build.ts';
+import { areRivals } from '../stories.ts';
 import { stateOf, TUNING } from './state.ts';
 import { alive, carCost, classSpec, cycleOf, defOf, entriesIn, entriesOf, finishShare, record, seasonCost, teamOrder, teamsIn } from './util.ts';
 
@@ -275,7 +276,8 @@ export function updateHealth(world: World, data: WorldData, year: number, ctx: C
   }
 }
 
-/** When one team has won twice running, its closest rivals that can afford it spend to catch it. */
+/** When one team has won twice running, the teams behind it that can afford it spend to catch it.
+ *  A named rival of the champion goes first, and doesn't wait for a second title. */
 function challengers(world: World, data: WorldData, summary: SeasonSummary, ctx: Ctx) {
   const year = summary.year;
   for (const def of data.series) {
@@ -283,10 +285,13 @@ function challengers(world: World, data: WorldData, summary: SeasonSummary, ctx:
     for (const spec of cycle?.classes ?? []) {
       const order = teamOrder(world, def.id, spec.classId, year);
       const champion = order[0];
-      if (!champion || teamOrder(world, def.id, spec.classId, year - 1)[0] !== champion) continue;
+      if (!champion) continue;
+      const twice = teamOrder(world, def.id, spec.classId, year - 1)[0] === champion;
+      const rival = (id: Id) => areRivals(id, champion, def.family);
+      const behind = order.slice(1, 6), hunters = [...behind.filter(rival), ...(twice ? behind.filter(id => !rival(id)) : [])];
       const isSpec = data.classes.find(c => c.id === spec.classId)?.spec;
       let spent = 0;
-      for (const orgId of order.slice(1, 6)) {
+      for (const orgId of hunters) {
         const org = world.orgs[orgId];
         const cars = entriesIn(world, def.id, spec.classId).filter(e => e.orgId === orgId);
         const cost = Math.round(cars.length * carCost(def) * TUNING.challenge.cost);

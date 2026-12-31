@@ -1,7 +1,9 @@
 // News as words. Items are data; this is the only place that turns them into sentences.
 import type { Inbox, NewsItem, World, WorldData } from './types.ts';
 import { ownerText } from './owner/text.ts';
+import { areRivals } from './stories.ts';
 
+const nth = (n: number) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
 type Text = { text: string; links: { text: string; ref: string }[] };
 const CROWN = { 'le-mans': 'the 24 Hours of Le Mans', 'indy-500': 'the Indianapolis 500', monaco: 'the Monaco Grand Prix' } as const;
 
@@ -41,6 +43,9 @@ function core(world: World, item: NewsItem | Inbox, data: WorldData): Text {
     case 'support/up': text = `${make()} steps up its support for ${org()} in ${series()}.`; break;
     case 'support/down': text = `${make()} cuts its support for ${org()} in ${series()}.`; break;
     case 'evo': text = `${make()} brings a new car: the ${v.model}, from ${v.year}.`; break;
+    case 'stories/rivals': text = v.first === 1 ? `${org()} takes the ${series()} team title, with its rival ${org(r.otherOrgId)} ${nth(Number(v.second))}.`
+      : `${org()} finishes ahead of its rival ${org(r.otherOrgId)} in ${series()}, ${nth(Number(v.first))} to ${nth(Number(v.second))}.`; break;
+    case 'tiers/challenge': text = `${org()} spends big to catch ${r.orgId && r.otherOrgId && areRivals(r.orgId, r.otherOrgId) ? 'its rival ' : ''}${org(r.otherOrgId)} in ${series()}.`; break;
     default: text = item.type.replace(/[/-]/g, ' ');
   }
   return { text, links };

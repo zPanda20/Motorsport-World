@@ -82,6 +82,9 @@ export function createWorld(o: NewCareer, data: WorldData): World {
       }
     }
   }
+  // A career that starts after RallyX or VoltX opened has their own teams and drivers too.
+  for (const def of data.series) if (world.series[def.id].cycleId) for (const m of modules) if (m.seriesOpens?.(world, def.id, ctx) === true) break;
+  const brought = new Map(Object.values(world.orgs).map(o => [o.id, o.money]));
   // Made-up independents fill the rest of every grid.
   for (const def of data.series) {
     const state = world.series[def.id];
@@ -90,7 +93,7 @@ export function createWorld(o: NewCareer, data: WorldData): World {
     for (const c of cycle.classes) for (const e of fillClass(world, ctx, def.id, c.classId, c.cars)) if (!def.factoryTeams) setSupport(world, ctx, e, e.support);
   }
   for (const org of Object.values(world.orgs)) {
-    org.money = Math.round(carCosts(world, data, org.id) * (0.25 + org.reputation / 100 * 0.5));
+    org.money = (brought.get(org.id) ?? 0) + Math.round(carCosts(world, data, org.id) * (0.25 + org.reputation / 100 * 0.5));
     backing(world, ctx, org);
   }
   fillSeats(world, ctx, 'seed');

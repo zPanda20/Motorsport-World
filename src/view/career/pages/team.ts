@@ -1,5 +1,5 @@
 // A team: its cars, people, deals and past seasons. The player's own teams come first.
-import { seriesViews, teamView, standingsOf } from '../../../universe/api.ts';
+import { countryName, ownerOf, rivalsOf, seriesViews, teamView, standingsOf } from '../../../universe/api.ts';
 import type { Id } from '../../../universe/types.ts';
 import { crownMark, numberOf, link, money, personLink, plural, regionNames, roleNames, teamLink, teamsOfPlayer } from '../format.ts';
 import { html, none } from '../html.ts';
@@ -17,6 +17,7 @@ export function team(page: Page, inside = false): PageView {
   const { entries, staff, seasons } = teamView(world, org.id);
   const views = seriesViews(world, data);
   const own = org.owner === 'player';
+  const home = countryName(org.country), boss = ownerOf(world, org.id), rivals = rivalsOf(world, org.id);
   const deals = Object.values(world.deals).filter(d => d.until >= world.date.year && d.from <= world.date.year
     && (d.holder.kind === 'org' && d.holder.id === org.id || d.holder.kind === 'entry' && entries.some(e => e.id === d.holder.id)));
   const series = [...new Set(entries.map(e => e.seriesId))];
@@ -24,11 +25,12 @@ export function team(page: Page, inside = false): PageView {
     title: org.name,
     stage: {
       colours: org.colours, car: seatOf(world, org.id), logo: org.id,
-      kicker: html`${crownMark(world, org.id)}${org.kind === 'factory' ? 'Factory team' : 'Independent team'} from ${regionNames[org.region]}. ${org.folded ? 'Closed in ' + org.folded + '.' : 'Founded in ' + org.founded + '.'} ${link('team', 'All teams')}`,
+      kicker: html`${crownMark(world, org.id)}${org.kind === 'factory' ? 'Factory team' : 'Independent team'} from ${home ? html`${home} (${regionNames[org.region]})` : regionNames[org.region]}. ${org.folded ? 'Closed in ' + org.folded + '.' : 'Founded in ' + org.founded + '.'} ${link('team', 'All teams')}`,
       body: html`<dl class="facts"><div><dt>Money</dt><dd>${money(org.money)}</dd></div><div><dt>Reputation</dt><dd>${Math.round(org.reputation)} of 100</dd></div>
         <div><dt>Cars</dt><dd>${entries.length}</dd></div><div><dt>Series</dt><dd>${series.length}</dd></div></dl>`,
     },
     body: html`${own && !inside ? html`<p><a class="go" href="#mine/${org.id}">Run this team</a></p>` : none}
+      ${boss || rivals.length ? html`<p class="lead">${boss ? html`Owner and team boss: ${personLink(world, boss.id)}${rivals.length ? '. ' : ''}` : none}${rivals.length ? html`${rivals.length > 1 ? 'Rivals' : 'Rival'}: ${rivals.map((r, i) => html`${i ? ', ' : ''}${teamLink(world, r.org.id)}${r.where ? ' ' + r.where : ''}`)}` : none}</p>` : none}
       ${series.map(id => {
         const v = views.find(x => x.def.id === id)!;
         const cars = entries.filter(e => e.seriesId === id);
