@@ -19,6 +19,8 @@ Work on `claude/project-thread-sp2a94` from main at 9597694. The cautions are ap
 
 **The race screen** of every race the viewer shows from a career, with `npm run capture:hud`: see [RACE-SCREEN.md](RACE-SCREEN.md).
 
+**Engine sound in stock car races**, from Parc Fermé: see [SOUND.md](SOUND.md).
+
 **Races run by the staff** and the stored racing lines: see [RACE-SPEED.md](RACE-SPEED.md). Run `npm run lines` after a change to a track or to a car's speed, grip or brakes.
 
 ## Previous Gen 4 sprint handoff • Gen 4 sprint trials
