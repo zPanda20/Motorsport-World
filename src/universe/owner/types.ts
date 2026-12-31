@@ -101,7 +101,11 @@ export type MoneyView = {
   endOfSeason: number;                                              // forecast balance
   budget: Record<Heading, { set: number; committed: number; left: number }>;
   budgetSet: boolean;                                               // false: no budget yet, nothing is capped
+  debt: DebtView;
 };
+
+/** How far a team may go into the red. `lastChance`: the season that must not end past the limit again. */
+export type DebtView = { limit: number; past: boolean; lastChance?: number };
 
 export type DevelopmentMode = 'spec' | 'part-spec' | 'winter' | 'season';
 /** Car page: an upgrade that can be started now. */
@@ -143,4 +147,6 @@ export type OwnerState = {
   crowns: CrownCredit[];
   seen: Record<Id, number>;                                         // org money before an event, to read prize money
   leaving: { orgId: Id; seriesId: Id; year: number }[];
+  debt: Record<Id, { running: number; since?: number }>;            // the player's teams: what their cars cost at the last season's end, and the season that ended past the debt limit
+  lost: { orgId: Id; year: number }[];                              // teams a backer took over from the player
 };

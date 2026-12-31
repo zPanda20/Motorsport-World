@@ -14,7 +14,7 @@ import { toSave } from '../src/storage/careers.ts';
 const flag = (name: string) => process.argv.includes('--' + name), wet = flag('wet'), finish = flag('finish');
 const named = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const all = ['gp1', 'r500', 'stock', 'endurance-world', 'endurance-europe', 'gt3-world', 'rallyx-europe', 'voltx'];
-const port = 5800 + Math.floor(Math.random() * 500), root = '/Motorsport-World/alpha/', base = `http://127.0.0.1:${port}${root}`;
+const port = 7100 + Math.floor(Math.random() * 500), root = '/Motorsport-World/alpha/', base = `http://127.0.0.1:${port}${root}`;
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
 const server = createServer((request, response) => {
   let path = decodeURIComponent(new URL(request.url!, base).pathname);
@@ -89,6 +89,8 @@ for (const id of named.length ? named : all) {
       if (id === 'voltx') {
         await page.waitForTimeout(12000);
         await page.screenshot({ path: `captures/races-${tag}.png` });
+        await page.mouse.move(600, 500);                     // its buttons fade while the mouse rests
+        await page.mouse.move(640, 520);
         await frame.locator('#menu').click();
       } else {
         await frame.locator('#play:enabled').waitFor();
