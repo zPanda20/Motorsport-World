@@ -45,6 +45,7 @@ function core(world: World, item: NewsItem | Inbox, data: WorldData): Text {
     case 'support/up': text = `${make()} steps up its support for ${org()} in ${series()}.`; break;
     case 'support/down': text = `${make()} cuts its support for ${org()} in ${series()}.`; break;
     case 'evo': text = `${make()} brings a new car: the ${v.model}, from ${v.year}.`; break;
+    case 'gt3/new-make': text = `${org()} buys the ${v.model} for ${series()}.`; break;
     case 'stories/rivals': text = v.first === 1 ? `${org()} takes the ${series()} team title, with its rival ${org(r.otherOrgId)} ${nth(Number(v.second))}.`
       : `${org()} finishes ahead of its rival ${org(r.otherOrgId)} in ${series()}, ${nth(Number(v.first))} to ${nth(Number(v.second))}.`; break;
     case 'tiers/challenge': text = `${org()} spends big to catch ${r.orgId && r.otherOrgId && areRivals(r.orgId, r.otherOrgId) ? 'its rival ' : ''}${org(r.otherOrgId)} in ${series()}.`; break;

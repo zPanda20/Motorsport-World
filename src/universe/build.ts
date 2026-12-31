@@ -1,6 +1,7 @@
 // The helpers every lane uses to change who is in the world, so ids, numbers and models stay consistent.
 import type { CarModelDef, Contract, Ctx, Entry, Id, NewsItem, Org, Person, RegionId, SeriesDef, StaffRole, World, WorldData } from './types.ts';
 import { rngOf } from './rng.ts';
+import { badgeFor, isTwin, NEW_GT3 } from './data/gt3Cars.ts';
 import { makePerson, refreshRatings, type NewPerson } from './people.ts';
 
 export function makeCtx(world: World, data: WorldData): Ctx {
@@ -30,14 +31,19 @@ export const cycleOf = (world: World, data: WorldData, seriesId: Id) => {
 };
 export const isOpen = (world: World, seriesId: Id) => !!world.series[seriesId]?.cycleId;
 
+/** Can a team race this model in a season? First cars always; an evo or a make's late first car once it has arrived in this save. */
+export function available(world: World, m: CarModelDef, year = seasonOf(world), customer = true): boolean {
+  // Customers get an evo a season after the factory.
+  if (m.evoOf || NEW_GT3.has(m.id)) return (planOf(world).evo[m.id] ?? Infinity) + (customer ? 1 : 0) <= year;
+  return (m.from ?? 0) <= year;
+}
 /** The car a make runs in a class this year: its evo once that has arrived in this save. */
 export function modelFor(world: World, data: WorldData, makeId: Id, classId: Id, year = seasonOf(world), customer = false): CarModelDef | undefined {
-  const all = data.models.filter(m => m.makeId === makeId && m.classId === classId);
-  // Customers get an evo a season after the factory.
-  const evo = all.find(m => m.evoOf && (planOf(world).evo[m.id] ?? Infinity) + (customer ? 1 : 0) <= year);
-  return evo ?? all.find(m => !m.evoOf);
+  return data.models.filter(m => m.makeId === makeId && m.classId === classId && available(world, m, year, customer)).pop();
 }
-export const makesIn = (data: WorldData, classId: Id) => [...new Set(data.models.filter(m => m.classId === classId).map(m => m.makeId))];
+/** The makes a team can choose from in a class. */
+export const makesIn = (data: WorldData, classId: Id, world: World, year = seasonOf(world)) =>
+  [...new Set(data.models.filter(m => m.classId === classId && !isTwin(m) && available(world, m, year)).map(m => m.makeId))];
 
 export function addOrg(world: World, _ctx: Ctx, o: { id?: Id; name: string; short: string; region: RegionId; country: string; colours: [string, string];
   kind?: Org['kind']; makeId?: Id; reputation?: number; money?: number; owner?: Org['owner'] }): Org {
@@ -57,8 +63,9 @@ export function addEntry(world: World, ctx: Ctx, o: { orgId: Id; seriesId: Id; c
   if (!state) throw Error('Unknown series ' + o.seriesId);
   const org = world.orgs[o.orgId];
   if (!org) throw Error('Unknown team ' + o.orgId);
-  const model = modelFor(world, ctx.data, o.makeId, o.classId, seasonOf(world), (o.status ?? 'independent') !== 'factory');
-  if (!model) throw Error(o.makeId + ' has no car for ' + o.classId);
+  const makeId = badgeFor(o.classId, o.makeId, org.region);
+  const model = modelFor(world, ctx.data, makeId, o.classId, seasonOf(world), (o.status ?? 'independent') !== 'factory');
+  if (!model) throw Error(makeId + ' has no car for ' + o.classId);
   let car = 1;
   while (world.entries[o.orgId + '/' + o.seriesId + '/' + car]) car++;
   const taken = numbersIn(world, o.seriesId);
@@ -73,7 +80,7 @@ export function addEntry(world: World, ctx: Ctx, o: { orgId: Id; seriesId: Id; c
   }
   const entry: Entry = {
     id: o.orgId + '/' + o.seriesId + '/' + car, orgId: o.orgId, seriesId: o.seriesId, classId: o.classId, car, number: number!,
-    makeId: o.makeId, modelId: model.id, status: o.status ?? 'independent', support: o.support ?? 0, since: seasonOf(world), development: 1,
+    makeId, modelId: model.id, status: o.status ?? 'independent', support: o.support ?? 0, since: seasonOf(world), development: 1,
     ...(o.rule ? { rule: o.rule } : {}),
   };
   world.entries[entry.id] = entry;

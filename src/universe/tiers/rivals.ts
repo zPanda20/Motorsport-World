@@ -136,7 +136,7 @@ function factories(world: World, data: WorldData, summary: SeasonSummary, ctx: C
       const tiered = def.kind === 'world' && !!def.feeders?.length && !def.promotionOff?.includes(spec.classId) && !locked;
       if (tiered) continue;
       const family = data.series.filter(s => s.family === def.family).map(s => s.id);
-      for (const makeId of makesFor(data, spec.classId, year + 1)) {
+      for (const makeId of makesFor(world, data, spec.classId, year + 1)) {
         if (def.kind === 'regional' && def.region !== regionOfMake(data, makeId)) continue;
         if (roomIn(world, data, def.id, spec.classId) < cars) break;
         const there = Object.values(world.entries).some(e => family.includes(e.seriesId) && e.classId === spec.classId && e.makeId === makeId && e.status === 'factory');
@@ -184,7 +184,7 @@ function expansion(world: World, data: WorldData, summary: SeasonSummary, ctx: C
         if (mine.some(e => defOf(data, e.seriesId)?.family === def.family && e.classId === spec.classId)) continue;
         const known = Math.max(...mine.map(e => related(data, defOf(data, e.seriesId)?.discipline ?? '', def.discipline)));
         if (known < 0.4 && org.reputation < 72) continue;
-        const makes = makesFor(data, spec.classId, year + 1);
+        const makes = makesFor(world, data, spec.classId, year + 1);
         if (makes.length) options.push({ def, classId: spec.classId, makeId: mine.find(e => makes.includes(e.makeId))?.makeId ?? rng.pick(makes), added: false });
       }
     }
@@ -235,7 +235,7 @@ function balance(world: World, data: WorldData, summary: SeasonSummary, ctx: Ctx
       const health = world.series[def.id]?.health ?? 60;
       const want = cars.length < low ? low + (health >= 50 ? rng.int(3) : 0)
         : cars.length < high && rng.next() < 0.3 * (health / 100) ? cars.length + 1 : cars.length;
-      const makes = makesFor(data, spec.classId, year + 1);
+      const makes = makesFor(world, data, spec.classId, year + 1);
       for (let guard = 0; makes.length && entriesIn(world, def.id, spec.classId).length < Math.min(want, high) && guard < 60; guard++) {
         const now = entriesIn(world, def.id, spec.classId);
         // Makes with few cars on the grid are the likelier choice, so no make takes a class over.
@@ -262,7 +262,7 @@ export function updateHealth(world: World, data: WorldData, year: number, ctx: C
     for (const spec of cycle.classes) {
       const cars = entriesIn(world, def.id, spec.classId);
       fill += Math.min(1, cars.length / (spec.cars * 0.9));
-      makes += Math.min(1, new Set(cars.map(e => e.makeId)).size / Math.min(4, Math.max(1, makesFor(data, spec.classId, year + 1).length)));
+      makes += Math.min(1, new Set(cars.map(e => e.makeId)).size / Math.min(4, Math.max(1, makesFor(world, data, spec.classId, year + 1).length)));
     }
     fill /= cycle.classes.length; makes /= cycle.classes.length;
     const champs = world.history.seasons.filter(s => s.seriesId === def.id && s.year > year - 5).map(s => `${s.classId}:${s.champion.orgId}`);

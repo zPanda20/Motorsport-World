@@ -7,6 +7,7 @@ import { applyPace, openClasses, openRules, trimFor, type OpenClass, type OpenEr
 import { stockRules } from '../rules/stock.ts';
 import { drawWeather, type WeatherPlan } from '../../content/generated/parc-ferme-gen4/shared/weather.ts';
 import { gt3Rules } from '../rules/gt3.ts';
+import { NEW_GT3 } from '../universe/data/gt3Cars.ts';
 import { cautionRules } from '../rules/caution.ts';
 import { stockTracks, type StockTrack } from './stockTracks.ts';
 import { lineBook } from './lineBook.ts';
@@ -139,7 +140,9 @@ export type OpenField = ReturnType<typeof fieldOf>;
 
 export type OpenPlan = { kind: OpenKind; layout: string; laps: number; cautions: boolean; overtime: boolean;
   /** Rain in this race. Never on an oval or for stock cars: those run when it is dry. */
-  weather: 'dry' | 'damp' | 'wet' | 'changing' };
+  weather: 'dry' | 'damp' | 'wet' | 'changing';
+  /** GT3: how far the field has moved on to the makes' later cars, 0 to 1. The class is at their pace once half of it has. */
+  newer: number };
 
 /** What we would run for this setup, or why not. */
 export function planOf(setup: RaceSetup): OpenPlan | string {
@@ -154,7 +157,8 @@ export function planOf(setup: RaceSetup): OpenPlan | string {
   if (!Number.isInteger(laps) || laps < 2 || laps > 500) return 'no race distance';
   const cautions = kind.cls === 'stock' && setup.rules.cautions !== false;
   const rain = kind.cls !== 'stock' && !layout.endsWith('-oval');
-  return { kind, layout, laps, cautions, overtime: cautions && setup.rules.overtime !== false, weather: rain ? setup.weather : 'dry' };
+  return { kind, layout, laps, cautions, overtime: cautions && setup.rules.overtime !== false, weather: rain ? setup.weather : 'dry',
+    newer: kind.cls === 'gt3' ? Math.min(1, 2 * setup.entries.filter(e => NEW_GT3.has(e.modelId)).length / setup.entries.length) : 0 };
 }
 
 // Minutes into laps: Parc Fermé's measured lap for its own open-wheel car, how much slower or quicker
@@ -174,7 +178,7 @@ function lapsFor(kind: OpenKind, layout: string, minutes: number) {
 
 export function rulesFor(plan: Pick<OpenPlan, 'kind' | 'layout' | 'cautions' | 'overtime'>, def: TrackDef, lapMetres: number) {
   const { kind, layout } = plan;
-  if (kind.cls === 'gt3') return gt3Rules(def);
+  if (kind.cls === 'gt3') return gt3Rules(def, plan.newer);
   if (kind.cls !== 'stock') return openRules(kind.cls, kind.era, trimFor(def, lapMetres));
   const stock = plan.cautions ? cautionRules(layout as StockTrack, { overtime: plan.overtime }) : stockRules(layout as StockTrack);
   // The stock rules know no difference between cars: a team's pace goes on here, as in the other classes.

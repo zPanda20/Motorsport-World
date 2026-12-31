@@ -62,7 +62,7 @@ export function fillClass(world: World, ctx: Ctx, seriesId: Id, classId: Id, tar
   const cls = cycle?.classes.find(c => c.classId === classId);
   if (!cycle || !cls || def.qualifies) return [];
   const made: Entry[] = [];
-  const makes = makesIn(ctx.data, classId);
+  const makes = makesIn(ctx.data, classId, world);
   if (!makes.length) return [];
   const rng = ctx.rng('fill', seriesId, classId, seasonOf(world));
   const level = def.kind === 'junior' ? 28 : def.kind === 'regional' ? 40 : 48;

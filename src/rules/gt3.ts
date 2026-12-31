@@ -25,6 +25,12 @@ export const gt3Size = { length: 4.66, width: 2, wheelbase: 2.72, mass: 1290 };
 // Solo laps are matched to the owner's 2012 rows: `npm run gt3` prints the table.
 export const gt3Pace: Gt3Numbers = { maxSpeed: 78.5, accel: 6.9, downforce: 0.00021, grip: 1.3, brake: 11.5 };
 
+// The same for the 2018 rows: what a race gets once half its field has the makes' later cars.
+export const gt3Late: Gt3Numbers = { maxSpeed: 80, accel: 7.5, downforce: 0.00022, grip: 1.34, brake: 12 };
+/** The class's numbers between the two: 0 is the first cars' pace, 1 the later ones'. */
+export const gt3At = (late: number): Gt3Numbers => late <= 0 ? gt3Pace : late >= 1 ? gt3Late
+  : Object.fromEntries(Object.entries(gt3Pace).map(([k, v]) => [k, v + (gt3Late[k as keyof Gt3Numbers] - v) * late])) as Gt3Numbers;
+
 export const gt3Tuning: Tuning = {
   battles: { ...BATTLES, room: 2.6, cleanRoom: 0.2, nerve: 0.018 },
   contact: { ...CONTACT,
@@ -38,12 +44,12 @@ export const gt3Tuning: Tuning = {
 
 export type Gt3Rules = RulesPlugin<HipCar, OpenWheelRace> & { tuning: Tuning };
 
-export function gt3Rules(_track: Pick<TrackDef, 'id'>, override: Partial<Gt3Numbers> = {}, hip: HipNumbers = HIP): Gt3Rules {
-  const n = { ...gt3Pace, ...override };
+export function gt3Rules(_track: Pick<TrackDef, 'id'>, late = 0, override: Partial<Gt3Numbers> = {}, hip: HipNumbers = HIP): Gt3Rules {
+  const n = { ...gt3At(late), ...override };
   const base = openWheel as unknown as RulesPlugin<HipCar, OpenWheelRace>;
   const lean = hipChecks(hip);
   return {
-    ...base, id: 'gt3', version: 'early-2010s.' + VERSION,
+    ...base, id: 'gt3', version: (late > 0 ? 'late-2010s-' + Math.round(late * 100) + '.' : 'early-2010s.') + VERSION,
     vehicle: { ...gt3Size, accel: n.accel, downforce: n.downforce, maxSpeed: n.maxSpeed, followGap: gt3Size.length + 0.9 },
     surfaces: { ...base.surfaces, asphalt: { ...base.surfaces.asphalt!, grip: n.grip, brake: n.brake } },
     tuning: gt3Tuning,

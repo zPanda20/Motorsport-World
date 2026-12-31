@@ -295,7 +295,7 @@ function changeCycle(world: World, ctx: Ctx, def: SeriesDef, old: RulesCycleDef,
   const moved = new Map<Id, Entry[]>(cycle.classes.map(c => [c.classId, []]));
   old.classes.forEach((was, i) => {
     let to = cycle.classes[Math.min(i, cycle.classes.length - 1)];
-    const makes = makesIn(data, to.classId);
+    const makes = makesIn(data, to.classId, world, next);
     const byOrg = new Map<Id, Entry[]>();
     for (const e of entriesIn(world, def.id, was.classId)) byOrg.set(e.orgId, [...(byOrg.get(e.orgId) ?? []), e]);
     for (const [orgId, entries] of byOrg) {
@@ -304,14 +304,14 @@ function changeCycle(world: World, ctx: Ctx, def: SeriesDef, old: RulesCycleDef,
       if (entries[0].status === 'factory') {
         if (!list.includes(entries[0].makeId)) {
           // The make builds no car for the new class. Its team stays on as a customer further down, or goes.
-          const down = cycle.classes.find(c => makesIn(data, c.classId).includes(entries[0].makeId));
+          const down = cycle.classes.find(c => makesIn(data, c.classId, world, next).includes(entries[0].makeId));
           if (!down) { leave(orgId, was.classId, entries); ctx.news({ type: 'team/left', weight: 2, refs: { orgId, seriesId: def.id, makeId: entries[0].makeId }, values: { reason: 'rules' } }); continue; }
-          target = down; list = makesIn(data, down.classId);
+          target = down; list = makesIn(data, down.classId, world, next);
         }
       } else if (target.factoryLocked) {
         // No customer cars in this class: independents move to the class below, if there is one.
         if (target === lastClass) { leave(orgId, was.classId, entries); continue; }
-        target = lastClass; list = makesIn(data, lastClass.classId);
+        target = lastClass; list = makesIn(data, lastClass.classId, world, next);
       }
       const makeId = list.includes(entries[0].makeId) ? entries[0].makeId : rng.pick(list);
       for (const e of entries) {
@@ -323,7 +323,7 @@ function changeCycle(world: World, ctx: Ctx, def: SeriesDef, old: RulesCycleDef,
     }
   });
   for (const c of cycle.classes) {
-    const makes = makesIn(data, c.classId);
+    const makes = makesIn(data, c.classId, world, next);
     const here = () => entriesIn(world, def.id, c.classId);
     // Makes with a car for the class send a factory team, where the series has them.
     if (def.factoryTeams && (c.factoryCarsPerTeam || c.factoryLocked)) for (const makeId of makes) {

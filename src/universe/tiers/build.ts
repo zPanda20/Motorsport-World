@@ -50,9 +50,7 @@ export function signDriver(world: World, ctx: Ctx, s: Signing, summary?: SeasonS
 }
 
 /** The makes that have a car for a class in a given season. */
-export function makesFor(data: WorldData, classId: Id, year: number): Id[] {
-  return [...new Set(data.models.filter(m => m.classId === classId && (m.from ?? 0) <= year).map(m => m.makeId))];
-}
+export const makesFor = (world: World, data: WorldData, classId: Id, year: number): Id[] => core.makesIn(data, classId, world, year);
 export const driversPerCar = (data: WorldData, classId: Id) => data.classes.find(c => c.id === classId)?.driversPerCar ?? 1;
 export const roomIn = (world: World, data: WorldData, seriesId: Id, classId: Id) => {
   const spec = classSpec(world, data, seriesId, classId);

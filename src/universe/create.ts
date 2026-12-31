@@ -6,6 +6,7 @@ import { addEntry, addOrg, makeCtx, seriesDef, type CorePlan } from './build.ts'
 import { backing, carCosts, coreOf, entriesIn, fillClass, fillSeats, fillStaff, setSupport, supportFor, type CoreState } from './core.ts';
 import { addPerson, followOwn } from './build.ts';
 import { teams as seeds } from './data/teams.ts';
+import { drawGt3Cars } from './data/gt3Cars.ts';
 import { buildCalendar } from './calendar.ts';
 import { modules } from './modules.ts';
 import { openWeek } from './weekend.ts';
@@ -22,7 +23,8 @@ export const DEFAULT_STOPS: Player['stops'] = { 'my-race': true, 'crown-jewel': 
 
 /** When each family opens, when each rules cycle starts and when each evo arrives: drawn once, never shown. */
 export function drawPlan(seed: number, data: WorldData): CorePlan {
-  const plan: CorePlan = { opens: {}, cycles: {}, evo: {} };
+  // GT3's new cars have a year of their own for each make. Its teams are customers, who get a car a season after this date.
+  const plan: CorePlan = { opens: {}, cycles: {}, evo: Object.fromEntries(Object.entries(drawGt3Cars(seed)).map(([id, year]) => [id, year - 1])) };
   for (const def of data.series) {
     const rng = rngOf(seed, 'plan', def.family);
     plan.opens[def.family] ??= def.opens.from + rng.int(def.opens.to - def.opens.from + 1);

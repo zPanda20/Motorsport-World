@@ -86,10 +86,12 @@ export const models: CarModelDef[] = [
   ...garage('gte', 'gte', [['ferrari', 'ferrari-458', 'Ferrari 458 GTE', ['ferrari-488', 'Ferrari 488 GTE']], ['chevrolet', 'corvette-c6r', 'Corvette C6.R', ['corvette-c7r', 'Corvette C7.R']],
     ['porsche', 'porsche-997', 'Porsche 911 GT3 RSR (997)', ['porsche-911-rsr', 'Porsche 911 RSR']], ['ford', 'ford-gt-early', 'Ford GT (2011)', ['ford-gt-late', 'Ford GT (2016)']],
     ['aston-martin', 'aston-martin-v8', 'Aston Martin V8 Vantage GTE', ['aston-martin-amr', 'Aston Martin Vantage AMR']], ['bmw', 'bmw-m3', 'BMW M3 GT2', ['bmw-m8', 'BMW M8 GTE']]]),
-  ...garage('gt3', 'gt3', [['mercedes', 'mercedes-sls', 'Mercedes SLS AMG GT3'], ['bmw', 'bmw-z4', 'BMW Z4 GT3'], ['lamborghini', 'lamborghini-gallardo', 'Lamborghini Gallardo GT3'],
-    ['audi', 'audi-r8', 'Audi R8 LMS'], ['ferrari', 'ferrari-458-gt3', 'Ferrari 458 GT3'], ['mclaren', 'mclaren-12c', 'McLaren 12C GT3'], ['jaguar', 'jaguar-xkr', 'Jaguar XKR GT3'],
-    ['nissan', 'nissan-gt-r', 'Nissan GT-R GT3'], ['aston-martin', 'aston-martin-v12', 'Aston Martin V12 Vantage GT3'], ['bentley', 'bentley-continental', 'Bentley Continental GT3'],
-    ['porsche', 'porsche-997-gt3', 'Porsche 911 GT3 R (997)']]),
+  ...garage('gt3', 'gt3', [['mercedes', 'mercedes-sls', 'Mercedes SLS AMG GT3', ['mercedes-amg-gt3', 'Mercedes-AMG GT3']], ['bmw', 'bmw-z4', 'BMW Z4 GT3'], ['lamborghini', 'lamborghini-gallardo', 'Lamborghini Gallardo GT3', ['lamborghini-huracan-gt3', 'Lamborghini Huracán GT3']],
+    ['audi', 'audi-r8', 'Audi R8 LMS', ['audi-r8-2015-gt3', 'Audi R8 LMS (second generation)']], ['ferrari', 'ferrari-458-gt3', 'Ferrari 458 GT3'], ['mclaren', 'mclaren-12c', 'McLaren 12C GT3'], ['jaguar', 'jaguar-xkr', 'Jaguar XKR GT3', ['emil-frey-jaguar', 'Emil Frey Jaguar GT3']],
+    ['nissan', 'nissan-gt-r', 'Nissan GT-R GT3', ['nissan-gtr-nismo-gt3', 'Nissan GT-R Nismo GT3']], ['aston-martin', 'aston-martin-v12', 'Aston Martin V12 Vantage GT3'], ['bentley', 'bentley-continental', 'Bentley Continental GT3'],
+    ['porsche', 'porsche-997-gt3', 'Porsche 911 GT3 R (997)', ['porsche-991-gt3', 'Porsche 911 GT3 R (991)']],
+    // Makes that join later, in a year drawn per save (gt3Cars.ts).
+    ['cadillac', 'cadillac-ats-v-gt3', 'Cadillac ATS-V.R GT3'], ['honda', 'honda-nsx', 'Honda NSX GT3'], ['acura', 'acura-nsx', 'Acura NSX GT3']]),
   ...garage('stock-gen4', 'stock-car', [['chevrolet', 'chevrolet', 'Chevrolet Camaro'], ['ford', 'ford', 'Ford Mustang'], ['dodge', 'dodge', 'Dodge Charger'], ['toyota', 'toyota', 'Toyota Camry'],
     ['honda', 'honda', 'Honda Accord'], ['nissan', 'nissan', 'Nissan Z'], ['hyundai', 'hyundai', 'Hyundai Ioniq 6'], ['bmw', 'bmw', 'BMW M4'], ['cadillac', 'cadillac', 'Cadillac CT5'], ['lexus', 'lexus', 'Lexus RC']]),
   // Spec and engine-make classes: one chassis, the make is the engine or the badge.
