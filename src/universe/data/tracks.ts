@@ -13,7 +13,7 @@ export const tracks: TrackRef[] = [
     ['montreal', 'Montreal', 4.36], ['mosport', 'Mosport', 3.96], ['watkins-glen-long', 'Watkins Glen', 5.43], ['cleveland', 'Cleveland', 3.39]]),
   ...make('americas', 'street', 'c1', [['long-beach', 'Long Beach', 3.17]]),
   ...make('asia-pacific', 'road', 'c1', [['chang', 'Chang', 4.55], ['fuji', 'Fuji', 4.56], ['kyalami', 'Kyalami', 4.52], ['mount-panorama', 'Mount Panorama', 6.21], ['suzuka', 'Suzuka', 5.81]]),
-  ...make('asia-pacific', 'street', 'c1', [['surfers-paradise', 'Surfers Paradise', 4.47]]),
+  ...make('asia-pacific', 'street', 'c1', [['surfers-paradise', 'Surfers Paradise', 4.47], ['shuto-c1', 'Shuto C1 Tower Loop', 9.12]]),
   // Monaco's full circuit isn't built for these cars yet, so GP1's race there is a quick result until it is.
   ...make('europe', 'street', null, [['monaco', 'Monaco', 3.34]]),
   ...make('americas', 'oval', 'stock', [['auto-club-oval', 'Auto Club Speedway', 3.22], ['bristol-oval', 'Bristol', 0.86], ['charlotte-oval', 'Charlotte', 2.41], ['chicagoland-oval', 'Chicagoland', 2.41],
