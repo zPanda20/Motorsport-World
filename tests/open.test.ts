@@ -81,10 +81,10 @@ test('R500 on an oval and stock cars with cautions finish through the same door'
   const oval = await runOpenRace(trialSetup(trial({ cls: 'r500', track: 'milwaukee-oval', laps: 6 })));
   assert.equal(oval.rows.length, 24);
   assert.ok(oval.fastestLap!.ms > 21000 && oval.fastestLap!.ms < 25000);
-  const stock = await runOpenRace(trialSetup(trial({ cls: 'stock', track: 'bristol-oval', laps: 16, seed: 27 })));
+  const stock = await runOpenRace(trialSetup(trial({ cls: 'stock', track: 'bristol-oval', laps: 25, seed: 27 })));
   assert.equal(stock.rows.length, 24);
   assert.ok(stock.incidents.some(i => i.kind === 'safety-car'));
-  const green = await runOpenRace({ ...trialSetup(trial({ cls: 'stock', track: 'bristol-oval', laps: 16, seed: 27 })), rules: { cautions: false } });
+  const green = await runOpenRace({ ...trialSetup(trial({ cls: 'stock', track: 'bristol-oval', laps: 25, seed: 27 })), rules: { cautions: false } });
   assert.equal(green.incidents.filter(i => i.kind === 'safety-car').length, 0);
 });
 

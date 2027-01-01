@@ -13,7 +13,10 @@ export const ROLLING = {
 /** `PAINTED_SLIDES=1 npm run crab`: the old slides, to compare with. Never in the game. */
 const painted = typeof process !== 'undefined' && process.env?.PAINTED_SLIDES === '1';
 
-/** These rules for cars that roll. The rallycross drift through tight corners goes: what is left is the rear tyres' slip under load. */
+/**
+ * These rules for cars that roll. `knobs.hairpinDrift` stays: with a body that trails its rear axle it is the rear
+ * tyres' slip under load, which keeps the nose from pointing outside the car's path in a slow corner.
+ */
 export function rolls<R extends { knobs: RaceKnobs }>(rules: R, kind: keyof typeof ROLLING): R & { rolling?: RollingRules } {
-  return painted ? rules : { ...rules, rolling: ROLLING[kind], knobs: { ...rules.knobs, hairpinDrift: 0 } };
+  return painted ? rules : { ...rules, rolling: ROLLING[kind] };
 }
