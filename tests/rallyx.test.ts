@@ -94,9 +94,15 @@ test('RallyX draws its own field into the world when it opens', async () => {
   assert.equal(Object.keys((world.modules.rallyx as { surfaces: object }).surfaces).length, 332);
 });
 
-test("the world's calendar calls RallyX's tracks what RallyX calls them", async () => {
+test("the world has every RallyX track, in its own region and under RallyX's name", async () => {
   const { DATA } = await import('../src/universe/data/index.ts');
-  for (const t of rallyxTracks()) assert.equal(DATA.tracks.find(x => x.id === 'rallyx-' + t.key)?.name, t.name, t.key);
+  for (const t of rallyxTracks()) {
+    const ours = DATA.tracks.find(x => x.id === 'rallyx-' + t.key);
+    assert.deepEqual([ours?.name, ours?.region], [t.name, t.region], t.key);
+    // A season draws its rounds from the region's pool, and One race offers every track.
+    for (const id of ['rallyx-' + t.region, 'rallyx-world']) assert.ok(DATA.series.find(s => s.id === id)!.pool.includes('rallyx-' + t.key), t.key + ' in ' + id);
+  }
+  assert.equal(DATA.tracks.filter(x => x.source?.catalogue === 'rallyx').length, rallyxTracks().length);
 });
 
 test('a career that starts after RallyX and VoltX opened has their own teams, and a team RallyX never had keeps its name', async () => {
