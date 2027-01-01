@@ -72,7 +72,7 @@ export type CrashClass = 'gp1' | 'r500' | 'stock' | 'gt3' | 'endurance';
 export const CRASH_RATE: Record<CrashClass, { road: number; oval: number; tracks?: Record<string, number> }> = {
   gp1: { road: 0.08, oval: 0.08 },
   r500: { road: 0.06, oval: 0.2, tracks: { 'indianapolis-oval': 1 } },
-  stock: { road: 0.05, oval: 0.14, tracks: { 'daytona-oval': 0.4, 'talladega-oval': 0.4 } },
+  stock: { road: 0.05, oval: 0.14, tracks: { 'daytona-oval': 0.15, 'talladega-oval': 0.15 } },
   gt3: { road: 0.12, oval: 0.12 },
   endurance: { road: 0.08, oval: 0.08, tracks: { 'le-mans': 1 } },
 };
