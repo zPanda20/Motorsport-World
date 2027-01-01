@@ -23,11 +23,12 @@ export const tracks: TrackRef[] = [
   ...make('asia-pacific', 'street', 'voltx', [['voltx-hong-kong', 'Hong Kong', 1.86], ['voltx-seoul', 'Seoul', 2.6]]),
   ...make('europe', 'street', 'voltx', [['voltx-monaco', 'Monaco (short)', 1.76], ['voltx-bern', 'Bern', 2.75], ['voltx-tempelhof', 'Berlin Tempelhof', 2.38], ['voltx-marrakesh', 'Marrakesh', 2.97]]),
   ...(['europe', 'americas', 'asia-pacific'] as const).flatMap((region, r) => make(region, 'rallycross', 'rallyx',
-    // RallyX's own names for its tracks (its tracks/*.json at the pinned commit). The lap length is a round figure: RallyX's laps are 0.9 to 1.3 km.
-    ([[[1, 'Serra Alta'], [2, "Vall d'Or"], [3, 'Hell-Lanke'], [4, 'Spa-Francorchamps'], [6, 'Istanbul Park'], [11, 'Switzerland'], [19, 'Silverstone'], [20, 'Lohéac']],
-      [[7, 'Trois-Rivières'], [8, 'Argentina'], [15, 'Iceland'], [16, 'Mexico'], [17, 'USA'], [18, 'Brazil'], [23, 'Puerto Rico'], [24, 'Colombia']],
-      [[5, 'Cape Town'], [9, 'Hong Kong'], [10, 'Abu Dhabi'], [12, 'Angola'], [13, 'Australia'], [14, 'India'], [21, 'Jakarta'], [22, 'Japan']]] as [number, string][][])[r]
-      .map(([n, name]): Row => ['rallyx-track-' + String(n).padStart(2, '0'), name, 1.1]))),
+    // RallyX's own names for its tracks (its tracks/*.json at the pinned commit). Without a length of its own a lap is the round figure 1.1 km.
+    // A season draws its rounds from all tracks of its region, so a region may have more tracks than rounds.
+    ([[[1, 'Serra Alta'], [2, "Vall d'Or"], [3, 'Hell-Lanke'], [4, 'Spa-Francorchamps'], [6, 'Istanbul Park'], [11, 'Switzerland'], [19, 'Silverstone'], [20, 'Lohéac'], [26, 'Mont Saint-Michel', 1.24]],
+      [[7, 'Trois-Rivières'], [8, 'Argentina'], [15, 'Iceland'], [16, 'Mexico'], [17, 'USA'], [18, 'Brazil'], [23, 'Puerto Rico'], [24, 'Colombia'], [27, 'Pikes Peak', 1.56], [28, 'Tail of the Dragon', 1.34]],
+      [[5, 'Cape Town'], [9, 'Hong Kong'], [10, 'Abu Dhabi'], [12, 'Angola'], [13, 'Australia'], [14, 'India'], [21, 'Jakarta'], [22, 'Japan'], [25, 'Skeleton Coast', 1.42]]] as [number, string, number?][][])[r]
+      .map(([n, name, lapKm = 1.1]): Row => ['rallyx-track-' + String(n).padStart(2, '0'), name, lapKm]))),
 ];
 
 export const tracksOf = (kind: TrackRef['kind'] | TrackRef['kind'][], region?: RegionId, catalogue?: string) => tracks
