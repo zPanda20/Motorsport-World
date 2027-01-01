@@ -7,7 +7,7 @@ export const ROLLING = {
   formula: { catch: 0.12 },
   prototype: { catch: 0.14 },
   gt: { catch: 0.17 },
-  stock: { catch: 0.26 },
+  stock: { catch: 0.2, wide: 0 },
 } satisfies Record<string, RollingRules>;
 
 /** `PAINTED_SLIDES=1 npm run crab`: the old slides, to compare with. Never in the game. */
