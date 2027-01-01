@@ -13,7 +13,7 @@ const entryId = setup.entries[0].entryId;
 test('crew plans finish the full distance with no orders', () => {
   const result = headless(ctx, null);
   assert.deepEqual(result.orders, []);
-  assert.equal(result.checksum, '8ff2dc769f969d2b');
+  assert.equal(result.checksum, '65ac7dec5c66304e');
   for (const row of result.classification) {
     assert.equal(row.status, 'finished');
     assert.equal(row.lapTimes.length, 5);

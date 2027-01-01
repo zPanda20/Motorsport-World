@@ -1,3 +1,4 @@
+import { rolls } from './rolling.ts';
 import type { RulesPlugin, TrackDef } from 'race-manager-3d-engine';
 import { openWheel, type OpenWheelCar, type OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
 import { bestStrategies, planRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/pits.ts';
@@ -95,7 +96,7 @@ export function openRules(cls: OpenClass, era: OpenEra, trim: Trim, override: Pa
   const n = { ...spec, ...spec.trims[trim], ...override };
   const { length, width, wheelbase, mass } = spec;
   return {
-    ...openWheel,
+    ...rolls(openWheel, 'formula'),
     id: cls, version: era + '.' + trim + '.' + VERSION,
     vehicle: { length, width, wheelbase, mass, accel: n.accel, downforce: n.downforce, maxSpeed: n.maxSpeed, followGap: length + 1.2 },
     surfaces: { ...openWheel.surfaces, asphalt: { ...openWheel.surfaces.asphalt!, grip: n.grip, brake: n.brake } },

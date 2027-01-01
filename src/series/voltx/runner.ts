@@ -1,5 +1,6 @@
 // A VoltX weekend without a picture: qualifying in groups and a shootout, then the race, all with VoltX's own rules.
 // The same setup and orders give the same result as the race screen does (tests/voltx.test.ts).
+import { rolls } from '../../rules/rolling.ts';
 import { createRace, createRaceContext, ENGINE_VERSION, initPhysics, raceChecksum, raceResults, step, Track, type Command, type RaceContext, type TrackDef } from 'race-manager-3d-engine';
 import { qualify, type QualifyingLap, type StreetCalls, type StreetSetup } from '../../../content/generated/voltx/shared/street.ts';
 import { street } from '../../../content/generated/voltx/rules/street/index.ts';
@@ -22,7 +23,7 @@ async function circuit(key: string) {
   let found = built.get(key);
   if (!found) {
     const track = new Track(DEFS[key]!);
-    found = { track, race: createRaceContext(track, street, await lineBook()) };
+    found = { track, race: createRaceContext(track, rolls(street, 'prototype'), await lineBook()) };
     if (built.size >= 2) built.delete(built.keys().next().value!);
     built.set(key, found);
   }
