@@ -1,3 +1,4 @@
+import { rolls } from './rolling.ts';
 import type { RulesPlugin, TrackDef } from 'race-manager-3d-engine';
 import { openWheel, type OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
 import { bestStrategies, planRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/pits.ts';
@@ -49,7 +50,7 @@ export function gt3Rules(_track: Pick<TrackDef, 'id'>, late = 0, override: Parti
   const base = openWheel as unknown as RulesPlugin<HipCar, OpenWheelRace>;
   const lean = hipChecks(hip);
   return {
-    ...base, id: 'gt3', version: (late > 0 ? 'late-2010s-' + Math.round(late * 100) + '.' : 'early-2010s.') + VERSION,
+    ...rolls(base, 'gt'), id: 'gt3', version: (late > 0 ? 'late-2010s-' + Math.round(late * 100) + '.' : 'early-2010s.') + VERSION,
     vehicle: { ...gt3Size, accel: n.accel, downforce: n.downforce, maxSpeed: n.maxSpeed, followGap: gt3Size.length + 0.9 },
     surfaces: { ...base.surfaces, asphalt: { ...base.surfaces.asphalt!, grip: n.grip, brake: n.brake } },
     tuning: gt3Tuning,

@@ -1,3 +1,4 @@
+import { rolls } from './rolling.ts';
 import type { Seat } from '../world/roster.ts';
 import type { RulesPlugin } from 'race-manager-3d-engine';
 import { dragSpins, driveInGravel } from '../../content/generated/parc-ferme/rules/openwheel/gravel.ts';
@@ -19,6 +20,7 @@ export const prototypeRules: RulesPlugin<Draft> = {
   ...c1Rules,
   id: 'lmp900', version: 'trial.2', maxLapSeconds: 450,
   lines: KERB_LINES,
+  ...rolls({ knobs: c1Rules.knobs }, 'prototype'),
   vehicle: {
     length, width, wheelbase, mass: 900, maxSpeed: 91, accel: 10.2,
     downforce: 0.00047, followGap: length + 1,

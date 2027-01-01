@@ -1,3 +1,4 @@
+import { rolls } from './rolling.ts';
 import type { Car, Race, DriveTarget } from 'race-manager-3d-engine';
 import { stockCar, type StockCar } from '../../content/generated/parc-ferme-gen4/rules/stock/index.ts';
 import type { OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
@@ -58,7 +59,7 @@ export function stockRules(track: StockTrack): typeof stockCar {
   const bristol = track === 'bristol-oval';
   const road = track === 'watkins-glen-short';
   const { surfaces, tuning, knobs, vehicle } = stockCar;
-  return {
+  return rolls({
     ...stockCar, version: 'gen4-1',
     vehicle: { ...vehicle, followGap: plate ? -5.8 : vehicle.followGap },
     knobs: { ...knobs, failureRate: 0, stallChance: 0, jumpStartChance: 0 },
@@ -164,5 +165,5 @@ export function stockRules(track: StockTrack): typeof stockCar {
       Object.assign(move(rear), { pusher: true, pair: front.idx, action, until, cooldown, shift: rear.d });
       race.event(plate ? 'bump-draft' : 'bump-run', [rear.idx, front.idx], impact.closing);
     },
-  };
+  }, 'stock');
 }

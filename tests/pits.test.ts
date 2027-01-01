@@ -28,7 +28,7 @@ const rules: RulesPlugin<Fixture, PitState> = {
 
 const ctx = await prepareContext(rules);
 
-// Seed 1 arrives out of grid order and has two cars waiting simultaneously.
+// Both seeds have two cars waiting simultaneously. Seed 1 arrives out of grid order.
 // Seed 27 places the unrelated car in fast-lane traffic during release.
 for (const seed of [1, 27]) test('shared Mazda box and separate Peugeot release, seed ' + seed, () => {
   const entries = [0, 5, 10, 1].map(i => setup.entries[i]);
@@ -56,7 +56,7 @@ for (const seed of [1, 27]) test('shared Mazda box and separate Peugeot release,
     assert.deepEqual(order('pit-stop'), order('pit-in'));
     assert.deepEqual(order('pit-release'), order('pit-in'));
     assert.deepEqual(order('pit-out'), order('pit-in'));
-    assert.equal(waiting, seed === 1 ? 2 : 1);
+    assert.equal(waiting, 2);
     const [lead, second, third] = order('pit-in').map(i => race.cars[i].ext.pit);
     const rival = race.cars[3].ext.pit;
     assert.equal(lead.queue, 0);

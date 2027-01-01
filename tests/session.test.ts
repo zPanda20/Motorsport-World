@@ -63,7 +63,7 @@ test('M1 headless and irregular playback requests produce the same five-lap resu
         for (const e of tl.events) {
           if (e.type === 'overtake') passes[crossings.filter(lap => lap.t <= e.t).length]++;
         }
-        assert.deepEqual(passes, [13, 0, 1, 4, 0]);
+        assert.deepEqual(passes, [20, 1, 2, 1, 1]);
         break;
       }
     }
