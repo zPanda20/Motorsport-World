@@ -4,10 +4,11 @@ RallyX is in the world as it is: its own race code, event format, tracks, cars, 
 
 ## How it comes in
 
-- `content/sources.json` pins `rallyx` to a RallyX commit (now `fd58aaf`). `npm run rallyx` (also part of `npm run content`) downloads that commit, installs it and builds two things, both untracked:
+- `content/sources.json` pins `rallyx` to a RallyX commit (now `2149c33`, the first with Skeleton Coast, Mont Saint-Michel, Pikes Peak and Tail of the Dragon). `npm run rallyx` (also part of `npm run content`) downloads that commit, installs it and builds two things, both untracked:
   - `content/generated/rallyx/headless.js`: RallyX's race code, event format and data as one module. Only `src/series/rallyx/upstream.ts` imports it, and gives it types.
-  - `public/rallyx/`: RallyX's own pages, 169 MB with cars, liveries, tracks and sound. Only `race.html`, its broadcast, is used.
+  - `public/rallyx/`: RallyX's own pages, 176 MB with cars, liveries, tracks and sound. Only `race.html`, its broadcast, is used.
 - Nothing in RallyX is edited, and `RallyX-manager` itself is not touched. To move to a newer RallyX, change the commit and run `npm run rallyx && npm run rallyx:check && npm test`. The checksums below change when its racing changes.
+- New tracks there also need a line here: a row in `src/universe/data/tracks.ts` under their region, then `npx tsx scripts/outlines.ts` for their maps. `tests/rallyx.test.ts` fails while one is missing. That puts a track in **One race** and in the draw for the seasons.
 - RallyX races on its own sim (with Rapier), not on the shared engine, so Motorsport World's two engine versions don't matter to it.
 
 ## One event is one race for the world
@@ -30,7 +31,7 @@ The world hands over one `RaceSetup` per round. `event.ts` turns it into a Rally
 
 ## Season
 
-Three regional series (`rallyx-europe`, `rallyx-americas`, `rallyx-asia-pacific`; RallyX calls the third `africa-asia-pacific`), then `rallyx-world`: the best 24 drivers of each region, three rounds, from zero points. The number of rounds is the world's setting (6 per region today). The world makes the World Championship's field (`SeriesDef.qualifies`); this lane only runs its events, where everyone starts.
+Three regional series (`rallyx-europe`, `rallyx-americas`, `rallyx-asia-pacific`; RallyX calls the third `africa-asia-pacific`), then `rallyx-world`: the best 24 drivers of each region, three rounds, from zero points. The number of rounds is the world's setting (6 per region today). Regions have 9 or 10 tracks, and every season draws its rounds from all of them, so a track is in most seasons but not in all. A career that is under way keeps its season's calendar; new tracks join the draw from the next season. The world makes the World Championship's field (`SeriesDef.qualifies`); this lane only runs its events, where everyone starts.
 
 `seed.ts` is RallyX's field for the world: 72 teams (name, region, colours, car) and 288 + 44 drivers. Sauber Racing is Alfa Corse and Ralliart is Mitsubishi Motorsports in the world (`WORLD_NAME`). The world's `Org.externalIds.rallyx` is RallyX's team id, which finds the car and the livery.
 
@@ -63,4 +64,4 @@ When a regional series opens, `seriesOpens` in `module.ts` draws that region's 2
 - Incidents are not reported to the world (`incidents` is empty), so no RallyX injuries.
 - Skipped races run on the page's main thread, about half a second each. A worker would keep the page smooth.
 - RallyX's music player is not started; a race has its own sound.
-- The offline build has to carry `public/rallyx/` (169 MB).
+- The offline build has to carry `public/rallyx/` (176 MB).
