@@ -1,5 +1,7 @@
 import { drawStart, type RaceKnobs, type RulesPlugin } from 'race-manager-3d-engine';
-import { grass, recovery, runoff } from '../../../content/generated/parc-ferme/rules/openwheel/runoff.ts';
+import { grass, recovery, runoff as older } from '../../../content/generated/parc-ferme/rules/openwheel/runoff.ts';
+import { runoff as newest } from '../../../content/generated/parc-ferme-circuits/rules/openwheel/runoff.ts';
+import { isNewCircuit } from '../../race/newCircuits.ts';
 import { applyTow, carrySpeed, type Draft } from './slipstream.ts';
 import { dimensions } from './dimensions.ts';
 
@@ -47,6 +49,11 @@ export const smokeRules = {
 } satisfies RulesPlugin<null>;
 
 // Use the same barrier widths as Parc Fermé's scenery, including pit-lane clearance.
+const runoff: typeof older = {
+  ...older,
+  width: (track, s, side) => (isNewCircuit(track.def.id) ? newest : older).width(track, s, side),
+  paved: (track, s, side) => (isNewCircuit(track.def.id) ? newest : older).paved!(track, s, side),
+};
 export const c1Rules: RulesPlugin<Draft> = {
   ...smokeRules,
   version: 'm1.2',

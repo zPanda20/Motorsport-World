@@ -3,7 +3,7 @@
 // events, whichever lane's rules it runs on. Only the picture: nothing here reaches the race.
 import * as THREE from 'three';
 
-const CLOUD = new THREE.Color('#8c959c');
+const DAY_CLOUD = new THREE.Color('#8c959c');
 const WET_ROAD = 0.5;
 
 export type RainLook = {
@@ -11,7 +11,8 @@ export type RainLook = {
   set(rain: number, water: number, dt: number): void;
 };
 
-export function rainLook(scene: THREE.Scene, horizon: THREE.Object3D): RainLook {
+export function rainLook(scene: THREE.Scene, horizon: THREE.Object3D, clouds?: string): RainLook {
+  const CLOUD = clouds ? new THREE.Color(clouds) : DAY_CLOUD;
   const sky = (scene.background as THREE.Color).clone();
   const fog = scene.fog instanceof THREE.Fog ? scene.fog : undefined;
   const far = fog?.far ?? 0;

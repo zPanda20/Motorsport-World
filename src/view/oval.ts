@@ -118,5 +118,5 @@ export function ovalCircuit(canvas: HTMLCanvasElement, id: string, definition: T
   lightCircuit(stage.scene);
   // Same public camera/placement API, separate private fields across versions.
   // Keep the stock Track instance so wheel and camera heights use progressive banking.
-  return { track: track as unknown as ViewTrack, stage, horizon, solids: [...speedway.solids, ...pits.solids] };
+  return { track: track as unknown as ViewTrack, stage, horizon, solids: [...speedway.solids, ...pits.solids], cover: undefined, clouds: undefined };
 }

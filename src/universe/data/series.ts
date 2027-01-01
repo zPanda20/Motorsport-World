@@ -82,7 +82,7 @@ export const series: SeriesDef[] = [
     ],
     runner: 'r500',
     jewels: [{ round: 5, trackId: 'indianapolis-oval', name: 'Indianapolis 500', week: 22, crown: 'indy-500', race: { minutes: 45 }, cars: 33 }],
-    pool: [...roads('americas'), 'surfers-paradise', ...ovals.filter(t => !['bristol-oval', 'talladega-oval', 'daytona-oval', 'indianapolis-oval'].includes(t))],
+    pool: [...roads('americas'), 'surfers-paradise', 'lava-coast', ...ovals.filter(t => !['bristol-oval', 'talladega-oval', 'daytona-oval', 'indianapolis-oval'].includes(t))],
     weeks: { first: 9, last: 40 }, development: 'part-spec', money: { carCost: 8000, prizeFund: 104000 },
   },
   {

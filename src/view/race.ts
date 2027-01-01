@@ -86,7 +86,7 @@ back.set(stock ? 'stock' : endurance ? 'lmp1' : mixed ? 'mixed' : prototypes ? '
 const callOrgs = handover ? (handover.ticket.mode === 'calls' ? handover.ticket.orgIds : []) : world && params.has('calls') ? [world.field.entries[0].org] : [];
 const callCars = world?.calls ? world.field.entries.flatMap((e, index) => callOrgs.includes(e.org) ? [{ entryId: e.entryId, index, label: '#' + e.driver.number + ' ' + e.driver.code }] : []).slice(0, KEY_ROWS.length) : [];
 const loading = `Loading ${setup.entries.length} cars and circuit…`;
-const footer = `Shape © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+const footer = credit === 'invented circuit' ? 'Invented circuit' : `Shape © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
     (ODbL) via Protomaps · Heights ${credit} via Mapterhorn`;
 const classFilter = `<label>Timing <select id="classification">
       <option value="">Overall</option>${classIds.map(id => `<option value="${id}">${id.toUpperCase()}</option>`).join('')}
@@ -590,12 +590,12 @@ async function watch() {
     } catch (error) { fail(error); }
   };
   const layout = world ? await world.layout() : stock ? await loadStockLayout(exhibition.track) : exhibition ? await loadLayout(exhibition.track) : undefined;
-  const { track, stage, solids, horizon } = (stock || open) && trackId.endsWith('-oval')
+  const { track, stage, solids, horizon, cover, clouds } = (stock || open) && trackId.endsWith('-oval')
     ? (await import('./oval.ts')).ovalCircuit(canvas, trackId, layout!)
     : circuit(canvas, stock ? 'watkins-glen-short' : exhibition?.track ?? event?.track, mixed ? mixedLayout(layout!, exhibition.size) : layout);
   hud?.drawMap(track);
   stage.renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
-  const look = rainy ? (await import('./rainLook.ts')).rainLook(stage.scene, horizon) : undefined;
+  const look = rainy ? (await import('./rainLook.ts')).rainLook(stage.scene, horizon, clouds) : undefined;
   const spots = buildCameraSpots(track, trackWorld(track, solids));
   const effects = new Effects();
   stage.scene.add(effects.object);
@@ -702,6 +702,7 @@ async function watch() {
       }
       const shot = director.update(clock.t, elapsed ? dt : 0);
       const car = follow ?? shot.car;
+      const cut = shot !== previous || follow !== lastFollow;
       if (follow !== null) {
         if (lastFollow !== follow) rig.setMode('chase');
       } else if (shot !== previous || lastFollow !== null) {
@@ -748,7 +749,10 @@ async function watch() {
       // The pole sitter and the other lane must both fit past the timing line.
       const start = follow === null && !lostSpot && shot.cam === 'start';
       stage.camera.zoom = Math.min(start ? 0.74 : 1, stage.camera.aspect / (start ? 2 : 1.15));
+      const under = cover && sampleCar(tl, clock.t, car);
+      if (under) cover.before(under, follow === null && !lostSpot && shot.cam === 'heli');
       rig.update(tl, clock.t, car, elapsed);
+      if (under) cover.after(under, cut, elapsed);
       if (!stage.camera.position.toArray().every(Number.isFinite) ||
           !stage.camera.quaternion.toArray().every(Number.isFinite)) throw Error('Invalid camera pose');
       horizon.position.x = stage.camera.position.x;
