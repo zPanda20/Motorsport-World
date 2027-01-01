@@ -1,4 +1,5 @@
 import { rolls } from './rolling.ts';
+import { looseInRow, mayWiden } from './lanes.ts';
 import type { Car, Race, DriveTarget } from 'race-manager-3d-engine';
 import { stockCar, type StockCar } from '../../content/generated/parc-ferme-gen4/rules/stock/index.ts';
 import type { OpenWheelRace } from '../../content/generated/parc-ferme-gen4/rules/openwheel/index.ts';
@@ -90,6 +91,7 @@ export function stockRules(track: StockTrack): typeof stockCar {
     },
     drive(race, car, aim) {
       stockCar.drive!(race, car, aim);
+      if (!road) looseInRow(race, car, aim);
       if (!plate && !bristol) return;
       const own = move(car);
       if (own.until <= race.t) return closeUp(race, car, aim, plate);
@@ -117,6 +119,7 @@ export function stockRules(track: StockTrack): typeof stockCar {
         if (aim.v > car.v - 1 && push > 0) aim.v = Math.max(aim.v, Math.min(89, other.v + 0.55));
       }
     },
+    mayPass: (race, car, other) => stockCar.mayPass!(race, car, other) && (road || mayWiden(race, car, other)),
     onContact(race, impact) {
       // A broadside collision with a spinning car is much harder to catch
       // than ordinary door rubbing. Only actual secondary hits can propagate.

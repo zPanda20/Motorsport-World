@@ -42,7 +42,7 @@ test('cautions are on unless the trial turns them off', () => {
 });
 
 test('a crash plays out, then come the yellow, stops, a free pass and a double-file restart', async () => {
-  const trial = { format: 'stock', track: 'bristol-oval', laps: 25, seed: 28, cautions: true } as unknown as StockTrial;
+  const trial = { format: 'stock', track: 'bristol-oval', laps: 25, seed: 73, cautions: true } as unknown as StockTrial;
   const def = JSON.parse(await readFile('content/generated/parc-ferme-gen4/tracks/bristol-oval.json', 'utf8'));
   const race = createRace<StockCar, CautionRace>(await stockContext(trial, def), stockField(trial), { frames: 'none' });
   const seen: RaceEvent[] = [];
@@ -63,7 +63,7 @@ test('a crash plays out, then come the yellow, stops, a free pass and a double-f
       if (race.state.caution.phase) assert.ok(!events.some(e => e.type === 'spin'), 'Spin behind the pace car');
     }
     const at = (type: string) => seen.find(e => e.type === type)!.t;
-    const spin = seen.filter(e => e.type === 'spin' && e.t < at('caution')).at(-1)!.t;
+    const spin = seen.filter(e => (e.type === 'spin' || e.type === 'crash') && e.t < at('caution')).at(-1)!.t;
     assert.ok(at('caution') - spin > 1.5, 'Yellow before the crash was over');
     assert.ok(at('caution') < at('pace-car') && at('pace-car') < at('pits-open'));
     assert.ok(at('pits-open') < at('one-to-go') && at('one-to-go') < at('pace-car-in') && at('pace-car-in') < at('restart'));
@@ -84,8 +84,8 @@ test('a crash plays out, then come the yellow, stops, a free pass and a double-f
 test('a late caution adds laps until the last attempt, and only when the series allows it', async () => {
   const def = JSON.parse(await readFile('content/generated/parc-ferme-gen4/tracks/daytona-oval.json', 'utf8'));
   async function run(overtime: boolean, used: number) {
-    // Seed 92 has its accident late. The trial page only offers 27, 51 and 83.
-    const trial = { format: 'stock', track: 'daytona-oval', laps: 5, seed: 92, cautions: true, overtime } as unknown as StockTrial;
+    // Seed 110 has its accident late. The trial page only offers 27, 51 and 83.
+    const trial = { format: 'stock', track: 'daytona-oval', laps: 5, seed: 110, cautions: true, overtime } as unknown as StockTrial;
     const field = stockField(trial);
     const race = createRace<StockCar, CautionRace>(await stockContext(trial, def), field, { frames: 'none' });
     race.state.caution.overtimes = used;

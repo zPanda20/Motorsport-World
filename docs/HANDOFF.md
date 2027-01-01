@@ -383,3 +383,14 @@ Luke, 1 January 2027: the cars looked like slot cars pulled along at the wrong a
 - Passes, contacts and spins over four races each, old and new: GP1 Monza 472 and 416 passes, 47 and 44 contacts, 11 and 16 spins. R500 Laguna Seca 507 and 419, 57 and 66, 20 and 17. Stock cars were compared before their slides stopped carrying them wide, and not since.
 - `npm run stock` fails: Daytona seed 83 was picked for its crash and has none now. `npm run rallyx:check` gives the same three events twice, and `npm run race` passes.
 - Not run: `npm run tight`, `traffic`, `lmp900`, `le-mans`, `daytona`, `open`, `gt3` and the VoltX checks. They compare with recorded races and need the same re-recording. The browser `m1-browser.json` evidence is from before.
+
+## Stock cars: risk that grows with the lanes (1 January 2027)
+
+Luke: step-outs and cars pushing wide are welcome in stock cars, the risk should rise as the pack grows in lanes, drivers should know it and open a fourth or fifth lane only when the race gets urgent, and it should feed "the big one".
+
+- `src/rules/lanes.ts`, switched on in `src/rules/stock.ts` for every oval (not Watkins Glen). All numbers are `LANES` and are Claude's.
+- **Risk.** `row()` counts the lanes abreast of a car. Two abreast is as safe as single file. From three on a tail may step out in a turn although a car is beside it, the outside car most (`loose`, per second). The car is carried up to 1.3 m up the track. By the row's width a share of them spins (`spin`) or starts a huge crash (`crash`, through the engine's `bigCrash`, so it brings a yellow).
+- **Drivers.** `lanesFor()`: three abreast always, four and five only with `urgency()`, which rises from 65% of the distance or with three laps to go, for everyone but the leader, sooner for aggressive drivers. A car a lane too far out lifts and tucks in; `mayPass` refuses to widen the row.
+- **Huge crashes.** The scheduled rate at Daytona and Talladega fell from 0.4 to 0.15 a race (`CRASH_RATE`), because wide rows now start their own. Measured at Daytona, 8 races of 40 laps with cautions: 3 huge crashes, 5 to 24 step-outs in a row per race, 0 to 3 spins from them. Four and five abreast: about 20% of the race before, about 7% now, and most of it in the last third. Overtakes 2,600 before, 3,500 now.
+- Not measured: a full 80-lap career race, a whole season's count of huge crashes, `npm run stock` (still fails on its old Daytona reference, as before this change). Nothing was looked at in a browser: Luke saw a top-down drawing (`stock-four-wide.mp4`).
+- Tests that need an accident got new seeds: `tests/caution.test.ts` (Bristol 73, Daytona 110; the Bristol test now also takes a huge crash as the start of a yellow), `tests/open.test.ts` (Bristol 31).
