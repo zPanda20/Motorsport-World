@@ -40,7 +40,7 @@ const OVALS = Object.keys(stockTracks).filter(id => id.endsWith('-oval'));
 const ROADS = ['barcelona', 'brno', 'chang', 'cleveland', 'daytona', 'dijon', 'enna-pergusa', 'fuji', 'hockenheim', 'imola',
   'indianapolis', 'interlagos', 'kyalami', 'laguna-seca', 'le-mans', 'long-beach', 'montreal', 'monza', 'mosport',
   'mount-panorama', 'mugello', 'norisring', 'nurburgring', 'portimao', 'red-bull-ring', 'sachsenring', 'silverstone', 'spa',
-  'shuto-c1', 'surfers-paradise', 'suzuka', 'valencia', 'watkins-glen-long', 'watkins-glen-short', 'monaco'];
+  'shuto-c1', 'lava-coast', 'pedras-negras', 'chongqing', 'surfers-paradise', 'suzuka', 'valencia', 'watkins-glen-long', 'watkins-glen-short', 'monaco'];
 export const openTracks: Record<OpenKind['cls'], readonly string[]> = {
   gp1: ROADS, r500: [...OVALS, ...ROADS], stock: Object.keys(stockTracks), gt3: ROADS,
 };

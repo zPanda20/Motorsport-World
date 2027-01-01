@@ -17,36 +17,19 @@ const root = 'content/generated/';
 const hash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
 // A namespace is a second pinned revision of a repository, kept in a folder of its own.
-const upstream = (repo: string) => repo === 'parc-ferme-gen4' ? 'parc-ferme' : repo.startsWith('livery-garage-') ? 'livery-garage' : repo;
+const upstream = (repo: string) => repo.startsWith('parc-ferme-') ? 'parc-ferme' : repo.startsWith('livery-garage-') ? 'livery-garage' : repo;
 
 // Retain Imola and Surfers Paradise maps. Monaco is outside this catalogue.
 function adapt(key: string, bytes: Buffer) {
   if (!key.endsWith('.ts')) return bytes;
   // VoltX's files are used as they are: it is built on engine 0.6 and runs the same on 0.7 (docs/voltx.md).
   if (key.startsWith('voltx/')) return bytes;
-  // The Tokyo night circuit is from a later revision than the scenery it stands in: it brings the two types that revision added.
-  if (key.endsWith('/trackside/shuto.ts')) {
-    const source = bytes.toString();
-    assert.ok(source.includes("import type { GroundShape } from '../ground';") && source.includes("import type { Roof } from './overpass';"));
-    return Buffer.from(source
-      .replace("import type { GroundShape } from '../ground';", "import type { GroundShape as Ground } from '../ground';\ntype GroundShape = Ground & { plain?: number; farAt?: (x: number, z: number) => boolean; kindAt?: (x: number, z: number) => number; offAt?: number; mesh?: THREE.Mesh };")
-      .replace("import type { Roof } from './overpass';", "interface Roof { over: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>[]; covers(x: number, z: number): boolean; indoors?(x: number, y: number, z: number): boolean }"));
-  }
-  // That circuit's look, in the scenery's own table. The later revision's lamp light is in src/view/circuit.ts.
-  if (key === 'parc-ferme/client/src/race/trackside/looks.ts') {
-    const source = bytes.toString(), table = 'const LOOKS: Record<string, Look> = {\n';
-    assert.ok(source.includes(table));
-    return Buffer.from(source.replace(table, table + `  'shuto-c1': {
-    ...DEFAULT,
-    palette: { ...lowland, sky: '#0b1022', bounce: '#5a4a3a', grass: ['#191c22', '#1d2026', '#16191e', '#20232a'], verge: '#3f4247', hills: ['#10131c', '#0e1119', '#12151f'], relief: 0, woods: 0 },
-    kerbs: ['#e7c21f', '#1b1c1e'],
-    colours: ['#e0462f', WHITE, '#1b1c1e'],
-    stands: [0, 0],
-    street: true,
-    plain: true,
-    haze: [260, 2400],
-  },
-`));
+  // The scenery of the newest circuits is a revision of its own (src/view/circuit.ts), used as it is. Map data of
+  // circuits that aren't shown with it stays out, and its types are checked in Parc Fermé, which has that data.
+  if (key.startsWith('parc-ferme-circuits/')) {
+    const here = key.slice(0, key.lastIndexOf('/') + 1);
+    return Buffer.from('// @ts-nocheck\n' + bytes.toString().replace(/^import (\w+) from '(.*\/tracks\/.*\.json)';$/gm,
+      (line, name, path) => join(here, path) in sources.sha256 ? line : `const ${name} = {};`));
   }
   // Gen 4 sources are a second copy of the rules, at their own revision. Keep strategy types
   // and constants, omitting the validator that eagerly imports the full PF calendar.

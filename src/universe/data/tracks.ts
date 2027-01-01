@@ -12,8 +12,10 @@ export const tracks: TrackRef[] = [
   ...make('americas', 'road', 'c1', [['daytona', 'Daytona road course', 5.73], ['indianapolis', 'Indianapolis road course', 3.93], ['interlagos', 'Interlagos', 4.31], ['laguna-seca', 'Laguna Seca', 3.6],
     ['montreal', 'Montreal', 4.36], ['mosport', 'Mosport', 3.96], ['watkins-glen-long', 'Watkins Glen', 5.43], ['cleveland', 'Cleveland', 3.39]]),
   ...make('americas', 'street', 'c1', [['long-beach', 'Long Beach', 3.17]]),
-  ...make('asia-pacific', 'road', 'c1', [['chang', 'Chang', 4.55], ['fuji', 'Fuji', 4.56], ['kyalami', 'Kyalami', 4.52], ['mount-panorama', 'Mount Panorama', 6.21], ['suzuka', 'Suzuka', 5.81]]),
-  ...make('asia-pacific', 'street', 'c1', [['surfers-paradise', 'Surfers Paradise', 4.47], ['shuto-c1', 'Shuto C1 Tower Loop', 9.12]]),
+  ...make('asia-pacific', 'road', 'c1', [['chang', 'Chang', 4.55], ['fuji', 'Fuji', 4.56], ['kyalami', 'Kyalami', 4.52], ['mount-panorama', 'Mount Panorama', 6.21], ['suzuka', 'Suzuka', 5.81],
+    // Invented: Cabo Verde and Angola, in the region that Africa's tracks are in.
+    ['lava-coast', 'Lava Coast', 6.16], ['pedras-negras', 'Black Rocks Valley', 5.87]]),
+  ...make('asia-pacific', 'street', 'c1', [['surfers-paradise', 'Surfers Paradise', 4.47], ['shuto-c1', 'Shuto C1 Tower Loop', 9.12], ['chongqing', 'Chongqing: The Slipstream', 4.66]]),
   // Monaco's full circuit isn't built for these cars yet, so GP1's race there is a quick result until it is.
   ...make('europe', 'street', null, [['monaco', 'Monaco', 3.34]]),
   ...make('americas', 'oval', 'stock', [['auto-club-oval', 'Auto Club Speedway', 3.22], ['bristol-oval', 'Bristol', 0.86], ['charlotte-oval', 'Charlotte', 2.41], ['chicagoland-oval', 'Chicagoland', 2.41],
