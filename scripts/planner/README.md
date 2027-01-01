@@ -21,3 +21,7 @@ Needs the other repositories next to this one (`REPOS`, default `/home/user/`).
 `ideas.txt`, `plans.json` and `extra.txt` are the notebook's words (Claude's suggestions). `luke.txt` is what Luke decided
 on the team pages and in the chat: add a line there when Luke decides something. Grid sizes and which era has which class
 are in `build.py`; each has `who`: `game` (in the alpha), `you` (Luke decided), `me` (a suggestion).
+
+## Adding to it later
+
+New teams without a car, their sponsors and their places are lines in `luke.txt` (`team|`, `sponsor|`, `seat|`), their logos files in `logos/<team id>.png`. Keep what Luke's saved changes point at: grid ids, the ids of the starting places (`team:grid:from`) and the order of a team's plans (add with `wish+`). A new build gets a new version, and a device with an older offline copy loads it on its next visit online.

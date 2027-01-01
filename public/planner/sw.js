@@ -1,7 +1,7 @@
 // The planner's offline copy: every file in files.json is saved when the page is first opened, and from then on
 // the page always comes from that copy. A new version (another VERSION here) is saved in full before it takes over.
 // Written by scripts/planner/build.py from sw.template.js.
-const VERSION = 'ea5d95681c', CACHE = 'planner-' + VERSION, scope = self.registration.scope;
+const VERSION = '421c576745', CACHE = 'planner-' + VERSION, scope = self.registration.scope;
 self.addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(CACHE), list = await (await fetch(scope + 'files.json?v=' + VERSION, { cache: 'no-store' })).json();
   const all = ['./', 'files.json', ...list.files], have = new Set((await cache.keys()).map(r => r.url));

@@ -81,6 +81,7 @@ function fill(g, e) {
 function openings() {
   const out = [];
   for (const g of B.grids) {
+    if (g.drivers) continue;
     let run = null;
     for (let y = Y0; y <= Y1 + 1; y++) {
       const cap = y <= Y1 ? capAt(g, y) : null, open = cap === null ? 0 : cap - usedAt(g, y), cls = cap === null ? '' : ge(g, eraOf(y)).cls;
@@ -100,7 +101,7 @@ const limitOf = t => [2, 2, 2, 3, 5, 7][t.size || 3];
 function warnings() {
   const w = [];
   for (const g of B.grids) for (let e = 0; e < 8; e++) {
-    const f = fill(g, e); if (!f) continue; const d = ge(g, e), era = B.eras[e][1], r = runs(g, e);
+    const f = fill(g, e); if (!f || g.drivers) continue; const d = ge(g, e), era = B.eras[e][1], r = runs(g, e);
     if (f.over) w.push({ bad: 1, g, e, t: `${g.name}, ${era}: ${f.over} car${f.over > 1 ? 's' : ''} too many (${f.max} for ${f.cap} places).` });
     const here = M.list.filter(x => x.on && x.grid === g.id && x.from <= r[1] && x.to >= r[0]);
     if (NOFACTORY.includes(g.family)) for (const x of here) if (x.level === 'works') w.push({ g, e, team: x.team, t: `${g.name}, ${era}: ${nameOf(T(x.team))} is entered as a works effort, but this grid has no factory teams.` });
@@ -108,6 +109,7 @@ function warnings() {
     for (const m in works) if (new Set(works[m].map(x => x.team)).size > 1) w.push({ g, e, t: `${g.name}, ${era}: two works teams for ${works[m][0].make} (${[...new Set(works[m].map(x => nameOf(T(x.team))))].join(' and ')}).` });
     if (!g.guest && f.cap && f.max && f.max < f.cap / 2 && d.built !== 'no') w.push({ thin: 1, g, e, t: `${g.name}, ${era}: thin grid, ${f.max} of ${f.cap} cars.` });
   }
+  for (const x of M.list) { const g = G(x.grid); if (!x.on || !g) continue; let lost = []; for (let y = x.from; y <= x.to; y++) if (capAt(g, y) === null) lost.push(y); if (lost.length) w.push({ team: x.team, t: `${nameOf(T(x.team))} is placed in ${g.name} for ${yrs(lost[0], lost[lost.length - 1])}, when it doesn't run.` }); }
   for (const t of M.teams.values()) {
     if ((t.status || 'active') !== 'active' || t.into) continue;
     const mine = M.list.filter(x => x.on && x.team === t.id && !G(x.grid).guest && (x.level === 'works' || x.level === 'full'));
@@ -163,7 +165,7 @@ function render() {
 function vOpen() {
   const groups = [...new Set(B.grids.map(g => g.group))], op = openings(), shown = B.grids.filter(g => !ui.group || g.group === ui.group);
   const total = op.filter(o => !o.g.guest).length;
-  let h = `<h1>Open spots on every grid</h1><p class="mu">Tap a box to see who is there and fill the gaps. The big number is the cars still open, below it the cars placed and the size of the grid.</p>
+  let h = `<h1>Open spots on every grid</h1><p class="mu sm">Planner of ${new Date(B.built).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p><p class="mu">Tap a box to see who is there and fill the gaps. The big number is the cars still open, below it the cars placed and the size of the grid.</p>
   <div class="row" style="margin:10px 0"><div class="chips"><button class="chip ${!ui.group ? 'on' : ''}" data-act="group" data-v="">All</button>${groups.map(x => `<button class="chip ${ui.group === x ? 'on' : ''}" data-act="group" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <span class="right chips"><button class="chip ${ui.mode === 'matrix' ? 'on' : ''}" data-act="mode" data-v="matrix">By era</button><button class="chip ${ui.mode === 'list' ? 'on' : ''}" data-act="mode" data-v="list">As a list (${total})</button></span></div>`;
   if (ui.mode === 'list') {
@@ -179,6 +181,7 @@ function vOpen() {
     for (let e = 0; e < 8; e++) {
       const f = fill(g, e), d = ge(g, e);
       if (!f) { h += '<td><span class="cell none">–</span></td>'; continue; }
+      if (g.drivers) { h += `<td><a class="cell full" href="#g/${g.id}/${e}" title="${esc(d.cls)}"><b style="color:var(--mu)">${d.cap}</b><i>drivers · ${esc(d.cls.length > 14 ? d.cls.slice(0, 13) + '…' : d.cls)}</i></a></td>`; continue; }
       const c = f.over ? 'over' : f.open === 0 ? 'full' : f.min === 0 ? 'empty' : 'open';
       h += `<td><a class="cell ${c}" href="#g/${g.id}/${e}" title="${esc(d.cls)}"><b>${f.over ? '+' + f.over : f.open === 0 ? '✓' : f.open}</b><i>${f.min}/${f.cap} · ${esc(d.cls.length > 14 ? d.cls.slice(0, 13) + '…' : d.cls)}</i><span class="bar"><u style="width:${Math.min(100, 100 * f.min / f.cap)}%"></u></span></a></td>`;
     }
@@ -200,6 +203,7 @@ function vGrid(id, e) {
   const d = ge(g, e), nav = `<div class="row" style="margin:10px 0"><a href="#open">‹ All grids</a><span class="right chips">${B.eras.map((x, i) => g.eras[i] ? `<a class="chip ${i === e ? 'on' : ''}" href="#g/${g.id}/${i}">${x[1]}</a>` : '').join('')}</span></div>`;
   if (!d) return nav + `<h1>${esc(g.name)}</h1><p class="mu">Doesn't run in the ${B.eras[e][1].toLowerCase()}.</p>`;
   const r = runs(g, e), f = fill(g, e);
+  if (g.drivers) return nav + `<h1>${esc(g.name)}</h1><div class="mu">${esc(d.cls)} · ${B.eras[e][1]} (${yrs(r[0], r[1])})</div><div class="card" style="margin-top:12px"><p><b>${d.cap} drivers, no team entries.</b> ${tag(d.who)}</p><p>${esc(d.rule || '')}</p><p class="mu">${esc(g.note || '')}</p></div><h3>Your notes on this series</h3><textarea data-ch="txt" data-k="gn:${g.id}:${e}" placeholder="Anything about this series in this era…">${esc(val(`gn:${g.id}:${e}`) || '')}</textarea>`;
   const here = M.list.filter(x => x.grid === g.id && x.from <= r[1] && x.to >= r[0]).sort((a, b) => (b.on - a.on) || ((T(b.team)?.size || 0) - (T(a.team)?.size || 0)) || nameOf(T(a.team)).localeCompare(nameOf(T(b.team))));
   const season = here.filter(x => counts(g, x)), guests = here.filter(x => !counts(g, x));
   const ts = [...new Set(season.filter(x => x.on).map(x => x.team))].map(T), big = ts.filter(t => t.size >= 4).length, mid = ts.filter(t => t.size === 3).length, small = ts.filter(t => t.size <= 2).length;
@@ -302,6 +306,7 @@ function vTeam(id) {
   ${st !== 'active' ? `<p class="warnline">${st === 'cut' ? 'Cut' : 'Parked'}: its places on the grids count as open. Nothing is deleted, "Bring back" restores it.</p>` : ''}
   ${ws.map(w => `<div class="warnline">⚠ ${esc(w.t)}</div>`).join('')}
   ${(t.notes || []).length ? `<h3>What you decided</h3><div class="card sm">${t.notes.map(n => `<div>• ${esc(n)}</div>`).join('')}</div>` : ''}
+  ${(t.sponsors || []).length ? `<h3>Sponsors</h3><div class="card sm">${t.sponsors.map(x => `<div><span class="chip ${x.l === 'locked' ? 'on' : ''}">${{ locked: 'Locked', close: 'Close partner', open: 'Level open' }[x.l]}</span> <b>${esc(x.n)}</b> · ${esc(x.t)}</div>`).join('')}<p class="mu" style="margin-top:6px">Three levels: locked (always there, only the price changes), close partner (very likely to sign again, can be lost), ordinary. Add more under Partners below.</p></div>` : ''}
   <h3>Your notes</h3><textarea data-ch="txt" data-k="note:${esc(id)}" placeholder="New notes on this team…">${esc(val('note:' + id) || '')}</textarea>
   <div class="row"><h3 style="flex:1">Where it races, by era</h3><button data-act="addgrid" data-t="${esc(id)}">＋ Add to a grid</button></div>${tl}
   ${mine.length ? `<div class="list" style="margin-top:8px">${mine.map(x => entryItem(x, G(x.grid), eraOf(Math.max(x.from, (runs(G(x.grid), eraOf(x.from)) || [x.from])[0])), true)).join('')}</div>` : ''}
@@ -317,7 +322,7 @@ function vTeam(id) {
   ${t.char || t.makers || t.also || t.idea ? `<div class="card sm" style="margin-top:8px">${t.idea ? `<p><b>Idea:</b> ${esc(t.idea)}</p>` : ''}${t.char ? `<p>${esc(t.char)}</p>` : ''}${t.makers ? `<p><b>Makers:</b> ${esc(t.makers)}</p>` : ''}${t.also ? `<p><b>Also:</b> ${esc(t.also)}</p>` : ''}${t.custom ? '' : `<p>${tag('me')} <span class="mu">These lines, size and quality are from the notebook.</span></p>`}</div>` : ''}
   ${(t.plans || []).length ? `<h3>Plans and ideas</h3><div class="card">${t.plans.map((p, i) => { const v = val(`plan:${id}:${i}`); return `<div class="plan ${v === 'no' ? 'no' : ''}"><span class="grow">${esc(p.t)} ${tag(p.w)}</span><span class="chips">${[['yes', 'Yes'], ['no', 'No'], ['later', 'Later']].map(([k, n]) => `<button class="chip ${v === k ? 'on' : ''}" data-act="plan" data-k="plan:${esc(id)}:${i}" data-v="${k}">${n}</button>`).join('')}</span></div>`; }).join('')}</div>` : ''}
   <h3>Partners: title sponsors, "run by" deals, maker ties</h3><div class="list">${partners.map(p => `<div class="item" style="cursor:default"><span class="grow"><span class="t">${esc(p.kind)}: ${esc(p.wth)}</span><br><span class="s">${esc(p.when || '')} ${esc(p.note || '')}</span></span><button class="sm" data-act="delrec" data-k="${esc(p.k)}">Remove</button></div>`).join('')}</div>
-  <div class="row" style="margin-top:6px"><select id="pk"><option>Title sponsor</option><option>Runs the cars of</option><option>Run by</option><option>Maker tie</option><option>Engine from</option><option>Other</option></select><input id="pw" placeholder="With whom" style="flex:1;min-width:120px"><input id="pwhen" placeholder="When" style="width:110px"><button data-act="addpartner" data-t="${esc(id)}">Add</button></div>
+  <div class="row" style="margin-top:6px"><select id="pk"><option>Locked sponsor</option><option>Close partner sponsor</option><option>Title sponsor</option><option>Runs the cars of</option><option>Run by</option><option>Maker tie</option><option>Engine from</option><option>Other</option></select><input id="pw" placeholder="With whom" style="flex:1;min-width:120px"><input id="pwhen" placeholder="When" style="width:110px"><button data-act="addpartner" data-t="${esc(id)}">Add</button></div>
   <h3>Liveries (${livs.length})</h3>${Object.entries(byK).map(([k, ls]) => `<div class="mu sm" style="margin:8px 0 4px">${KN[k] || k}</div><div class="gallery">${ls.map(l => `<figure><img src="${esc(l.i)}" alt="" loading="lazy"><figcaption>${esc(l.n)}${l.e.length === 1 && ['gt3', 'lmp1', 'gte'].includes(k) ? ' · ' + B.eras[l.e[0]][1] : ''}</figcaption></figure>`).join('')}</div>`).join('') || '<p class="mu">No painted car yet.</p>'}
   <h3>Livery ideas, by era</h3><p class="mu sm">A note and reference pictures for each era. Pictures stay on this device and travel in the full backup file.</p>
   ${B.eras.map((e, i) => { const k = `ln:${id}:${i}`, open = val(k) || [...recs.keys()].some(x => x.startsWith(`pic:${id}:${i}:`) && recs.get(x).v); return `<details class="card" style="margin-bottom:6px" ${open ? 'open' : ''}><summary>${e[1]}${open ? ' ●' : ''}</summary><textarea style="margin-top:8px;min-height:70px" data-ch="txt" data-k="${k}" placeholder="What should its cars look like in the ${e[1].toLowerCase()}?">${esc(val(k) || '')}</textarea><div class="pics" data-pics="${i}"></div><label class="chip" style="margin-top:6px;cursor:pointer">＋ Add pictures<input type="file" accept="image/*" multiple hidden data-ch="pic" data-t="${esc(id)}" data-e="${i}"></label></details>`; }).join('')}`;
@@ -455,7 +460,7 @@ function act(el, ev) {
     return modal(`<header><h2>Merge ${esc(nameOf(t))}</h2><button data-act="close">Close</button></header><div class="body"><div class="form"><label class="wide">With which team?<select id="mt">${others.map(o => `<option value="${esc(o.id)}">${esc(nameOf(o))}</option>`).join('')}</select></label>
     <label class="wide">How?<select id="mm"><option value="into">${esc(nameOf(t))} becomes part of that team (its places and liveries move over)</option><option value="runBy">${esc(nameOf(t))} keeps its name, and that team runs it</option></select></label></div><p class="mu sm">Undo, or the team's page, splits them again.</p></div><footer><button data-act="close">Cancel</button><button class="pri" data-act="merge2" data-t="${esc(d.t)}">Merge</button></footer>`); }
   if (a === 'merge2') { const o = $('#mt').value, m = $('#mm').value; closeModal(); set(`tf:${d.t}:${m}`, o, `${T(d.t).name}: ${m === 'into' ? 'merged into' : 'run by'} ${nameOf(T(o))}`); if (m === 'into') location.hash = '#t/' + o; return; }
-  if (a === 'addgrid') { return modal(`<header><h2>Add ${esc(nameOf(T(d.t)))} to a grid</h2><button data-act="close">Close</button></header><div class="body"><div class="form"><label class="wide">Grid<select id="ag">${B.grids.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></label><label class="wide">Starting in<select id="ae">${B.eras.map((e, i) => `<option value="${i}" ${i === 2 ? 'selected' : ''}>${e[1]}</option>`).join('')}</select></label></div></div><footer><button data-act="close">Cancel</button><button class="pri" data-act="addgrid2" data-t="${esc(d.t)}">Next</button></footer>`); }
+  if (a === 'addgrid') { return modal(`<header><h2>Add ${esc(nameOf(T(d.t)))} to a grid</h2><button data-act="close">Close</button></header><div class="body"><div class="form"><label class="wide">Grid<select id="ag">${B.grids.filter(g => !g.drivers).map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></label><label class="wide">Starting in<select id="ae">${B.eras.map((e, i) => `<option value="${i}" ${i === 2 ? 'selected' : ''}>${e[1]}</option>`).join('')}</select></label></div></div><footer><button data-act="close">Cancel</button><button class="pri" data-act="addgrid2" data-t="${esc(d.t)}">Next</button></footer>`); }
   if (a === 'addgrid2') { const g = G($('#ag').value); let e = +$('#ae').value; while (e < 8 && !g.eras[e]) e++; if (e > 7) return toast('That grid doesn\'t run then.'); return act({ dataset: { act: 'place', t: d.t, g: g.id, e } }); }
   if (a === 'newteam') { return modal(`<header><h2>New team</h2><button data-act="close">Close</button></header><div class="body"><div class="form" id="nt" data-g="${d.g || ''}" data-e="${d.e || ''}"><label class="wide">Name<input name="name" autofocus></label>
     <label>Home region<select name="home"><option value="">Not set</option>${Object.entries(B.regions).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label><label>Main colour<input name="c1" type="color" value="#ff3d8b"></label><label>Second colour<input name="c2" type="color" value="#101216"></label>
@@ -502,7 +507,9 @@ const offline = { text: 'Checking the offline copy…' };
 async function goOffline() {
   const st = $('#state');
   if (!('serviceWorker' in navigator)) { offline.text = 'This browser can\'t keep the page for use without internet.'; st.textContent = 'online only'; return; }
-  try { await navigator.serviceWorker.register('sw.js'); } catch { st.textContent = 'online only'; return; }
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !$('#newer')) document.body.insertAdjacentHTML('beforeend', '<button id="newer" class="pri" style="position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:50" onclick="location.reload()">A newer planner is saved. Tap to load it (your changes stay)</button>'); });
+  try { (await navigator.serviceWorker.register('sw.js')).update().catch(() => {}); } catch { st.textContent = 'online only'; return; }
   navigator.storage?.persist?.();
   const check = async () => {
     try {

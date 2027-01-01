@@ -134,3 +134,54 @@ note|raven-shadows|Trait: better set-ups for rain and fog
 note|strakka-racing|RallyX budget goes up
 # owner|team|name
 owner|palanca-negra-racing|Papa Fox
+
+# Lines added later are note+ and wish+: they go after a team's earlier plans, so that the numbers of those plans (which
+# Luke's answers are saved under) stay the same.
+# ---- 1 January 2027: the Japanese teams, Super GT, Rising Zero, sponsor levels
+# team|id|name|home|country|colour 1|colour 2|kind   (a new team without a car yet)
+team|impul|Team Impul|asia-pacific|JPN|#1a4fd6|#ffffff|Japanese team, no car yet
+team|super-aguri|Super Aguri|asia-pacific|JPN|#e10600|#ffffff|Japanese team, no car yet
+team|takata|Takata|asia-pacific|JPN|#2bb673|#f5e11a|Japanese team, no car yet
+team|raybrig|Raybrig|asia-pacific|JPN|#5a2d91|#c8ccd2|Japanese team, no car yet
+team|racing-project-bandoh|Racing Project Bandoh|asia-pacific|JPN|#1c4fc4|#ffe500|Japanese team, no car yet
+team|team-daishin|Team Daishin|asia-pacific|JPN|#f28c00|#111111|Japanese team, no car yet
+team|endless|Endless|asia-pacific|JPN|#0b1e5b|#4aa8ff|Japanese team, no car yet
+team|re-amemiya|RE Amemiya|asia-pacific|JPN|#ffd900|#1f4fbf|Japanese team, no car yet
+# sponsor|team|sponsor|locked/close/open|text
+sponsor|impul|Calsonic|locked|On almost all Impul cars. The contract is locked, only the amount is renegotiated
+sponsor|extreme-speed-motorsports|Tequila Patrón|locked|Locked. Taking on the team means taking on the sponsor
+sponsor|racing-project-bandoh|WedsSport|locked|Locked sponsor
+sponsor|midnight-pack|NVIDIA|open|Locked, or a close partner that is very likely to sign: not decided
+# seat|team|grid|from|to|cars|level|make|you/me
+seat|impul|c1-asia-pacific|1993|2019|1|full|Nissan|you
+seat|nismo|c1-asia-pacific|1993|2019|1|full|Nissan|you
+seat|super-aguri|c1-asia-pacific|1993|2019|1|full||you
+seat|takata|c1-asia-pacific|1993|2009|1|full|Honda|you
+seat|raybrig|c1-asia-pacific|1993|2019|1|full|Honda|you
+seat|racing-project-bandoh|c1-asia-pacific|2010|2019|1|full|Toyota|you
+seat|racing-project-bandoh|sgt-gt300|1995|1999|1|full|Toyota|you
+seat|team-daishin|sgt-gt300|1995|2029|1|full|Nissan|you
+seat|endless|sgt-gt300|2005|2009|1|full|Nissan|you
+seat|re-amemiya|sgt-gt300|1995|2009|1|full|Mazda|you
+seat|midnight-pack|sgt-gt300|2010|2029|1|full|Nissan|you
+seat|raybrig|sgt-gt300|2010|2029|1|full|Honda|you
+seat|impul|rz|1990|2029|2|full||me
+seat|super-aguri|rz|1990|2029|2|full||me
+seat|mugen-power|rz|1990|2029|2|full|Honda|me
+note+|impul|In Super GT with one GT500 car, the Calsonic Nissan (number 12). Its logo gets redrawn cleanly later
+note+|super-aguri|In Super GT with one GT500 car. Its logo goes without the "Formula 1" line
+note+|nismo|Runs the Pennzoil car in GT500. Xanavi is out: that Nissan place goes to a different team
+note+|takata|In Super GT's GT500 in the 90s and 2000s with the Honda NSX, number 18: yellow first, green later
+note+|raybrig|GT500 Honda, number 100. The 90s livery with the big red outlined word mark, and a throwback to it in the 2020s. Also GT3 cars in GT300, purple with silver shards
+note+|racing-project-bandoh|WedsSport is its locked sponsor. Number 19. Blue and yellow, neon yellow wheels. The Celica in GT300 in the late 90s
+note+|team-daishin|Number 81. One Silvia for GT300 with the red-orange and the pale orange livery, the 350Z in the 2000s with one offset stripe, all vibrant orange later
+note+|endless|Number 3, with the 350Z in GT300. Dark blue with the light blue panther
+note+|re-amemiya|The Mazda RX-7 in GT300, yellow and blue, number 7
+note+|midnight-pack|GT3 cars in Super GT's GT300 from the 2010s, in purple and acid green
+wish+|midnight-pack|c1|me|The open Nissan GT500 place of the 90s, where Xanavi was, with a purple and green Skyline
+wish+|super-aguri|c1|me|Zexel as its GT500 car of the 90s, the Autobacs car later
+wish+|mugen-power|c1,rz|maybe|An extra Mugen entry in black and light blue. Its class is not settled: a GT500 Honda or Rising Zero
+wish+|racing-project-bandoh|c1|me|The years are my guess: GT300 Celica in the late 90s, GT500 Toyota from the 2010s, then C1
+wish+|team-daishin|gt300|me|Later years on the GT-R Nismo GT3
+wish+|raybrig|gt3|me|The purple and silver GT3 look on the Honda NSX GT3
+wish+|impul|rz|me|A red and white Rising Zero car in the 90s

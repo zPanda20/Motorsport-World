@@ -68,6 +68,15 @@ def thumb(path, name, w=300, h=170):
 FAC = dict(re.findall(r"'([\w-]+)': '([\w-]+)'", open(G + 'src/logos.ts').read()))
 missing = []
 def logo(i):
+    for ext in ('png', 'jpg', 'gif'):
+        p = HERE + f'logos/{i}.{ext}'
+        if os.path.exists(p):
+            o = OUT + f'img/logo/{i}.png'
+            if not os.path.exists(o):
+                im = Image.open(p).convert('RGBA')
+                if i == 'super-aguri': im = im.crop((0, 0, im.width, int(im.height * .84)))   # without the "Formula 1" line (Luke)
+                im.thumbnail((240, 150)); im.save(o, optimize=True)
+            return f'img/logo/{i}.png'
     for ext, p in (('webp', G + f'assets/logos/{i}-on-dark.webp'), ('webp', G + f'assets/logos/{i}-on-light.webp')):
         if os.path.exists(p):
             o = OUT + f'img/logo/{i}.png'
@@ -103,6 +112,7 @@ for l in open(HERE + 'luke.txt', encoding='utf8'):
 BYT = collections.defaultdict(list)
 for kind, rows in LUKE.items():
     for f in rows: BYT[f[0]].append([kind] + f[1:])
+OLD = ('wish', 'note', 'cut', 'runby', 'fold', 'name', 'owner')
 RXN = json.load(open('/mnt/project-files/team-notebook/source/rallyx.json'))
 
 # ---- what the alpha knows: homes, colours, the 2000 grid, RallyX regions and budgets, rivals
@@ -165,10 +175,24 @@ G3 = lambda cap: [N] * 4 + [era('GT3', cap, 2, 'yes', 'gt3', 'you', GT3M[0], rul
     era('GT3', cap, 2, 'some', 'gt3', 'you', GT3M[2], rule='No factory teams. Two cars per team.'), era('GT3', cap, 2, 'no', 'gt3', 'you', [], rule='No factory teams. Two cars per team.')]
 grid('gt3-world', 'GT3 World Championship', 'GT3 World', 'GT3', 'gt3', '', G3(36))
 for r in REG: grid(f'gt3-{r}', f'GT3 {RSHORT[r]}', f'GT3 {RSHORT[r][:3]}', 'GT3', 'gt3', r, G3(30))
-C1E = lambda: [era('Group A / Class 1', 24, 2, 'no'), era('Group A / Class 1', 24, 2, 'no'), era('Early silhouette', 24, 2, 'no'), era('Early silhouette', 24, 2, 'no'),
-    era('DTM / Super GT', 24, 2, 'no'), era('DTM / Super GT, then Class 1', 24, 2, 'no'), era('C1', 24, 2, 'yes', 'class-1', 'me', C1), era('C1', 24, 2, 'yes', 'class-1', 'me', C1)]
-grid('c1-world', 'C1 World Championship', 'C1 World', 'Touring cars', 'c1', '', C1E(), 'Sizes are my suggestion: 12 teams of two in the world, 12 in each region. Region champions go up, the bottom three go down. Every team with painted C1 cars starts in its home region: move the ones you want in the World Championship up.')
-for r in REG: grid(f'c1-{r}', f'C1 {RSHORT[r]}', f'C1 {RSHORT[r][:3]}', 'Touring cars', 'c1', r, C1E())
+C1L = [era('C1', 24, 2, 'yes', 'class-1', 'me', C1, rule='C1 starts around 2018 to 2022: the exact year is open. 2020 here.'), era('C1', 24, 2, 'yes', 'class-1', 'me', C1)]
+C1NOTE = 'Sizes are my suggestion: 12 teams of two in the world, 12 in each region. Region champions go up, the bottom three go down. Every team with painted C1 cars starts in its home region: move the ones you want in the World Championship up.'
+grid('c1-world', 'C1 World Championship', 'C1 World', 'Touring cars', 'c1', '', [N] * 6 + C1L, C1NOTE + ' Starts with C1.')
+DTM = lambda c: era(c, 24, 2, 'no', rule='DTM does not end: it becomes the European region of C1.')
+grid('c1-europe', 'DTM, then C1 Europe', 'DTM / C1 Eur', 'Touring cars', 'c1', 'europe', [DTM('DTM: Group A / Class 1'), DTM('DTM: Class 1'), DTM('DTM: early silhouette'), DTM('DTM: early silhouette'), DTM('DTM'), DTM('DTM')] + C1L,
+    'You decided: DTM grows into the European region of C1. Teams, history and champions carry on. 24 cars before C1 is my suggestion.')
+grid('c1-americas', 'C1 Americas', 'C1 Ame', 'Touring cars', 'c1', 'americas', [N] * 6 + C1L, 'What this region grows out of is open. My suggestion: a new series that starts with C1.')
+G500 = lambda c, makes: era(c, 15, 1, 'no', '', 'you', makes, rule='One GT500 car per team, two drivers share it. Nissan, Toyota and Honda each back 4 to 6 rival teams. One more Nissan place is open, where Xanavi was.')
+grid('c1-asia-pacific', 'Super GT GT500, then C1 Africa/Asia/Pacific', 'GT500 / C1 Afr', 'Touring cars', 'c1', 'asia-pacific',
+    [dict(G500('Super GT GT500', ['Nissan Skyline GT-R', 'Honda NSX', 'Toyota Supra']), **{'from': 1993}), G500('Super GT GT500', ['Nissan Skyline GT-R', 'Honda NSX', 'Toyota Supra']),
+     G500('Super GT GT500', ['Nissan Skyline GT-R', 'Nissan 350Z', 'Honda NSX', 'Toyota Supra']), G500('Super GT GT500', ['Nissan 350Z', 'Nissan GT-R', 'Honda NSX', 'Toyota']),
+     G500('Super GT GT500', ['Nissan GT-R', 'Honda HSV-010', 'Honda NSX', 'Toyota']), G500('Super GT GT500', ['Nissan GT-R', 'Honda NSX', 'Toyota'])] + C1L,
+    'You decided: Super GT grows into the Africa, Asia and Pacific region of C1. About 15 GT500 cars, one per team. GT300 is its second class, a grid of its own here. The start in 1993 is my choice.')
+G300 = lambda makes, rule='': era('Super GT GT300', 20, 1, 'no', '', 'me', makes, rule='The second class of Super GT. One car per team; a GT500 team may add one GT300 car. 20 cars is my suggestion.' + rule)
+grid('sgt-gt300', 'Super GT, GT300 class', 'GT300', 'Touring cars', 'gt300', 'asia-pacific',
+    [dict(G300(['Toyota Celica', 'Mazda RX-7', 'Nissan Silvia']), **{'from': 1993}), G300(['Toyota Celica', 'Mazda RX-7', 'Nissan Silvia']), G300(['Nissan 350Z', 'Mazda RX-7', 'Nissan Silvia']), G300(['Nissan 350Z', 'Mazda RX-7']),
+     G300(GT3M[0], ' GT3 cars race here from the 2010s.'), G300(GT3M[1], ' GT3 cars race here.'), G300(GT3M[2], ' GT3 cars race here.'), G300([], ' GT3 cars race here.')],
+    'Whether GT300 stays beside C1 in the 2020s is open: it does here.')
 GEN = ['Gen 3', 'Gen 3', 'Gen 4', 'Gen 4', 'Gen 5 (Car of Tomorrow)', 'Gen 6', 'Gen 6', 'Gen 7']
 grid('stock', 'Stock Car Cup', 'Stock Cup', 'Stock cars', 'stock', 'americas', [era(GEN[e], 40, 2, 'yes' if e in (2, 3) else 'no', 'stock-car' if e in (2, 3) else '', 'you', STOCK if e in (2, 3) else [], rule='No factory teams. Two cars per team.') for e in range(8)])
 grid('stock2', 'Stock Car second tier', 'Stock 2', 'Stock cars', 'stock2', 'americas', [era('Second tier', 34, 2, 'no', '', 'game') for _ in range(8)])
@@ -179,6 +203,12 @@ for r in REG:
 grid('voltx', 'VoltX', 'VoltX', 'VoltX', 'voltx', '', [N] * 4 + [era('VoltX', 24, 2, 'yes', 'voltx', 'you', VXMAKES, frm=2012 if e == 4 else None, rule='12 teams of two. One team for each make.') for e in range(4, 8)], 'Starts in 2012.')
 GID = {g['id']: g for g in GRIDS}
 
+grid('rz', 'Rising Zero (RZ)', 'RZ', 'Single seaters', 'rz', 'asia-pacific', [era('Rising Zero', 20, 2, 'no', '', 'me', rule='Asia\'s top single seater series, beside GP1 and R500. One car for all: low, fat, short, with a partly exposed engine. From the early 90s and 20 cars are my suggestions.') for _ in range(8)],
+    'You named it Rising Zero, RZ for short. Mugen, Impul and Super Aguri are the teams talked about so far.')
+CUP = lambda c, frm=None: era(c, 26, 1, 'no', '', 'you', rule='Single make, below GT4. No teams: the series picks 26 young drivers of 15 to 17 and runs identical cars, one livery in 26 colour schemes. The champion gets a GT4 seat.', frm=frm)
+grid('junior-cup', 'Junior cup, single make', 'Junior cup', 'GT3', 'cup', '', [N] * 3 + [CUP('VW Polo Cup'), CUP('VW Scirocco R-Cup'), CUP('Audi TT Cup'), CUP('Audi TT Cup, then Porsche Mission R'), CUP('Porsche Mission R')],
+    'Polo, Scirocco, Audi TT, then the Porsche Mission R from about 2022. Nothing to fill here: it has no team entries.')
+GRIDS[-1]['drivers'] = True
 # ---- teams
 teams = {}
 KEYMAP = {'single-seater': 'single-seater', 'r500': 'r500'}
@@ -208,21 +238,26 @@ for t in D['teams']:
     a = ALPHA.get(i, {})
     cols = a.get('colours') or next(([c['paint'], c['paint2']] for s in t['series'] for c in s['cars']), ['#888888', '#222222'])
     plans = [dict(w=w, f=f.split(','), t=x) for kind, *rest in BYT[i] if kind == 'wish' for f, w, x in [rest]]
-    if not BYT[i]:
+    if not any(b[0] in OLD for b in BYT[i]):
         plans += [dict(w='you' if s == 'A' else 'open', f=[], t=x) for s, x in PLANS.get(i, [])]
         if k: plans += [dict(w='me', f=[], t=x.strip()) for x in k[6].split(';;') if x.strip()]
     else:
         have = ' '.join(p['t'] for p in plans).lower()
         plans += [dict(w='open', f=[], t=x) for s, x in PLANS.get(i, []) if s == 'O']
+    plans += [dict(w=w, f=f.split(','), t=x) for kind, *rest in BYT[i] if kind == 'wish+' for f, w, x in [rest]]
     teams[i] = dict(id=i, name=t['name'].split(' / ')[0], logo=logo(i), col=cols, home=home, homeWho=hw, country=a.get('country', ''),
         kind=k[0] if k else '', size=int(k[2]) if k else 3, quality=int(k[3]) if k else 3, char=k[4] if k else '', makers=k[5] if k else '', also=k[7] if k else '',
         budget={'rich': 'big', 'poor': 'small', 'middle': 'middle'}.get(money, ''), rival=(RIV.get(i) or [''])[0], owner='', liv=liv, plans=plans,
-        notes=[x[0] for kind, *x in BYT[i] if kind == 'note'], factory=a.get('factory') or (FAC.get(i, '') if (k and k[0].startswith('Factory')) else ''))
+        notes=[x[0] for kind, *x in BYT[i] if kind in ('note', 'note+')], factory=a.get('factory') or (FAC.get(i, '') if (k and k[0].startswith('Factory')) else ''))
 # new teams with a logo and no car yet, and the notebook's teams without a livery
 for n in D['newTeams']:
     if n['id'] not in teams:
         teams[n['id']] = dict(id=n['id'], name=n['name'], logo=logo(n['id']), col=['#888888', '#222222'], home='', homeWho='', country='', kind='New team, no car yet', size=3, quality=3, char='', makers='', also='',
             budget='', rival='', owner='', liv=[], plans=[dict(w=w, f=f.split(','), t=x) for kind, *rest in BYT[n['id']] if kind == 'wish' for f, w, x in [rest]], notes=[], factory='')
+for f in LUKE.get('team', []):
+    i, name, home, country, c1, c2, kind = f
+    teams[i] = dict(id=i, name=name, logo=logo(i), col=[c1, c2], home=home, homeWho='me', country=country, kind=kind, size=2, quality=3, char='', makers='', also='',
+        budget='', rival='', owner='', liv=[], plans=[dict(w=w, f=ff.split(','), t=x) for kind2, *rest in BYT[i] if kind2 == 'wish+' for ff, w, x in [rest]], notes=[x[0] for kind2, *x in BYT[i] if kind2 == 'note+'], factory='')
 for l in open(HERE + 'extra.txt', encoding='utf8'):
     f = l.rstrip('\n').split('|')
     if len(f) < 10: continue
@@ -242,6 +277,8 @@ for kind, rows in [(k, v) for k, v in list(LUKE.items()) if k in ('cut', 'runby'
         if kind == 'name': t['was'] = t['name']; t['name'] = f[1]
         if kind == 'owner': t['owner'] = f[1]
 
+for f in LUKE.get('sponsor', []):
+    teams[f[0]].setdefault('sponsors', []).append(dict(n=f[1], l=f[2], t=f[3]))
 # ---- seats the planner starts with
 entries = []; eid = set()
 def seat(team, g, frm, to, cars, level, make, who):
@@ -287,8 +324,10 @@ for i, t in teams.items():
 for i, mk in (('ds-voltx', 'DS'), ('mahindra-voltx', 'Mahindra'), ('venturi-voltx', 'Venturi'), ('arclight-voltx', 'Arclight'), ('lynk-co-voltx', 'Lynk & Co')): seat(i, 'voltx', 2012, 2029, 2, 'works', mk, 'game')
 seat('copperline-racing', 'voltx', 2012, 2029, 2, 'full', '', 'you')
 
+for f in LUKE.get('seat', []):
+    seat(f[0], f[1], int(f[2]), int(f[3]), int(f[4]), f[5], f[6], f[7])
 import datetime
-data = dict(v=1, built=os.environ.get('BUILT') or datetime.date.today().isoformat(), eras=ERAS, regions=REG, grids=GRIDS, teams=sorted(teams.values(), key=lambda t: t['name'].lower()), entries=entries)
+data = dict(v=2, built=os.environ.get('BUILT') or datetime.date.today().isoformat(), eras=ERAS, regions=REG, grids=GRIDS, teams=sorted(teams.values(), key=lambda t: t['name'].lower()), entries=entries)
 json.dump(data, open(OUT + 'data.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 size = lambda d: sum(os.path.getsize(os.path.join(p, f)) for p, _, fs in os.walk(d) for f in fs)
 print(len(teams), 'teams,', len(entries), 'seats,', sum(len(t['liv']) for t in teams.values()), 'pictures,', round(size(OUT + 'img') / 1e6, 1), 'MB of pictures,', round(os.path.getsize(OUT + 'data.json') / 1e3), 'kB of data')
