@@ -204,6 +204,7 @@ export function career(host: HTMLElement, store: SaveStore) {
     const focus = (document.activeElement as HTMLElement | null)?.dataset?.ui;
     if (name === 'single') return drawSingle();
     one = undefined;
+    if (name === 'playlist') return drawPlaylist();
     if (!world || name === 'saves') {
       header.innerHTML = notice ? String(html`<p class="notice${notice.bad ? ' bad' : ''}" role="status">${notice.text}</p>`) : '';
       if (!uis.has('saves')) uis.set('saves', {});
@@ -265,6 +266,19 @@ export function career(host: HTMLElement, store: SaveStore) {
     main.classList.toggle('enter', now !== shown);
     if (now !== shown) { scrollTo(0, 0); shown = now; }
   }
+  /** The playlist has a page and a player of its own (src/view/playlist/). */
+  function drawPlaylist() {
+    if (shown === 'playlist') return;
+    shown = 'playlist';
+    main.oninput = main.onchange = main.onclick = main.onsubmit = null;
+    header.innerHTML = String(html`<div class="bar"><a class="badge" href="#${world ? 'home' : 'saves'}" style="${posterStyle(PLAIN)}" aria-label="Back"><strong>MW</strong></a>
+      <nav><a href="#${world ? 'home' : 'saves'}"><span>${world ? 'Back to your career' : 'Back to the start'}</span></a><a href="#playlist" aria-current="page"><span>The playlist</span></a></nav></div>`);
+    host.style.cssText = pageStyle(PLAIN);
+    main.inert = false;
+    main.innerHTML = '<div></div>';
+    document.title = 'The playlist · Motorsport World';
+    void import('../playlist/player.ts').then(m => { if (shown === 'playlist') m.playlistPage(main.firstElementChild as HTMLElement); }).catch(fail);
+  }
   async function open(id: string, loaded?: World) {
     await saving;
     world = loaded ?? await store.load(id);
@@ -296,7 +310,7 @@ export function career(host: HTMLElement, store: SaveStore) {
   addEventListener('hashchange', () => { armed = ''; if (notice?.old) notice = undefined; render(); });
   // Space goes on, 1 to 9 open the pages, Backspace goes back.
   addEventListener('keydown', e => {
-    if (!world || busy || shown === 'saves' || shown.startsWith('single') || !raceHost.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (!world || busy || shown === 'saves' || shown.startsWith('single') || shown === 'playlist' || !raceHost.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const at = e.target as HTMLElement;
     if (at.closest('input:not([type=checkbox]),select,textarea') || e.key === ' ' && at.closest('button,a,input')) return;
     const links = [...header.querySelectorAll<HTMLAnchorElement>('nav a')];
