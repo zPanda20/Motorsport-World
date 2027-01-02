@@ -15,16 +15,18 @@ export type SingleRace = {
   length?: number;
   /** Another qualifying format than the series' own. */
   qualifying?: QualifyingFormat;
+  /** A certain year of these cars, such as GT3's later ones. Without it, their second. */
+  year?: number;
 };
 
 const worlds = new Map<string, World>();
 /** The world of this number in a year in which the series runs these cars. */
-function worldFor(seed: number, seriesId: Id, cycleId: Id, data: WorldData): World {
+function worldFor(seed: number, seriesId: Id, cycleId: Id, data: WorldData, year?: number): World {
   const def = seriesDef(data, seriesId), plan = drawPlan(seed, data);
   const from = def.opens.from, years = Array.from({ length: 40 }, (_, i) => from + i).filter(y => plannedCycle(plan, def, y)?.id === cycleId);
   if (!years.length) throw Error(def.name + ' never runs these cars');
   // A year in, when every other series has had time to change as well.
-  const start = years[Math.min(1, years.length - 1)], key = seed + '/' + start;
+  const start = year !== undefined && years.includes(year) ? year : years[Math.min(1, years.length - 1)], key = seed + '/' + start;
   if (!worlds.has(key)) {
     if (worlds.size > 5) worlds.clear();
     worlds.set(key, createWorld({ seed, start, name: '', mode: 'spectator' }, data));
@@ -35,7 +37,7 @@ function worldFor(seed: number, seriesId: Id, cycleId: Id, data: WorldData): Wor
 export function singleRace(o: SingleRace, data: WorldData): { world: World; ticket: RaceTicket } {
   const def = seriesDef(data, o.seriesId);
   if (def.resultsOnly || def.qualifies) throw Error(def.name + ' can’t be raced by itself');
-  const world = structuredClone(worldFor(o.seed, o.seriesId, o.cycleId, data));
+  const world = structuredClone(worldFor(o.seed, o.seriesId, o.cycleId, data, o.year));
   const track = data.tracks.find(t => t.id === o.trackId);
   if (!track) throw Error('There is no track ' + o.trackId);
   const jewel = o.jewel ? def.jewels?.find(j => j.trackId === o.trackId) : undefined;

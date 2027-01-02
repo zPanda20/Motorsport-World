@@ -29,7 +29,7 @@ if (!handover || parent === window) {
       event: weekend.event,
       series: weekend.series,
       team: mine < 0 ? null : weekend.teams[mine]!,
-      qualifying: true,
+      qualifying: setup.rules.quick !== true,       // the playlist goes straight to the race
       done: outcome => done(outcome
         ? { result: resultOf(setup, outcome, mine < 0 ? 'watched' : 'played', ENGINE_VERSION), orders: [] }
         : { orders: [] }),

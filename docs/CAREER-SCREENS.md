@@ -48,6 +48,14 @@ A race weekend offers **Make the calls**, **Watch** or **Let your staff run it**
 
 The race screen sits outside the career's own element, so the career's styles don't reach it.
 
+## The playlist
+
+`#playlist` (linked from the first page) plays one short race on every track, every class in turn, for Luke's watch-through of 6 January 2027. It lives in `src/view/playlist/`:
+
+- `races.ts` is the list: which cars race where, in what order, how many laps. Every race has a fixed seed, so a note can be looked up again. **A new circuit or oval needs a line in `groups`** (`tests/playlist.test.ts` says so). VoltX's and RallyX's tracks come by themselves. Class 1 uses its trial, as it is no series of the world yet.
+- `player.ts` opens the same race screens as the career and presses their own buttons (start, pause, speed). It reads the page in the frame: `#play` or `#pause`, `[data-speed]`, `#tv`, `#results`, `.results`. Rename one of those and `npm run capture:playlist` fails.
+- `notes.ts` keeps the voice (one recording for each race), the words Chrome writes down, and the drawings in IndexedDB, and packs them into two zips.
+
 ## Checks
 
 `tests/career-pages.test.ts` draws every page on a new world and after a season, follows their links, and answers a promotion offer.

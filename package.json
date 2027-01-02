@@ -18,6 +18,7 @@
     "build": "vite build",
     "build:alpha": "vite build --mode alpha --base /Motorsport-World/alpha/ && tsx scripts/offline.ts",
     "capture:races": "tsx scripts/captureRaces.ts",
+    "capture:playlist": "tsx scripts/capturePlaylist.ts",
     "capture:saves": "tsx scripts/captureSaves.ts",
     "capture:offline": "tsx scripts/captureOffline.ts",
     "preview": "vite preview",

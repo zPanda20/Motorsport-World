@@ -19,12 +19,12 @@ export const formats = {
   feature: '20 cars · Split strategies',
   pit: '20 cars · Shared pit test',
 };
-export type Trial = { track: Layout; model: Make; format: keyof typeof formats };
+export type Trial = { track: Layout; model: Make; format: keyof typeof formats; laps?: number };
 export function parseTrial(params: URLSearchParams): Trial {
-  const track = params.get('track'), model = params.get('model'), format = params.get('format');
+  const track = params.get('track'), model = params.get('model'), format = params.get('format'), laps = Number(params.get('laps'));
   if (!track || !Object.hasOwn(layouts, track) || !model || !Object.hasOwn(makes, model) ||
       !format || !Object.hasOwn(formats, format)) throw Error('Unavailable C1 race. Choose a listed layout, make and grid.');
-  return { track, model, format } as Trial;
+  return { track, model, format, ...(Number.isInteger(laps) && laps >= 2 && laps <= 50 ? { laps } : {}) } as Trial;
 }
 
 export function parseExhibition(params: URLSearchParams) {
@@ -56,7 +56,7 @@ export function exhibitionField(trial: Trial | PrototypeTrial | MixedTrial | Sto
 
 // Exhibition grids reuse the fictional drivers and numbers, independently of the
 // saved championship. The selected make starts first. Its teammates share a box.
-export function trialField({ model, format }: Trial): Field {
+export function trialField({ model, format, laps = 5 }: Trial): Field {
   const roster54 = roster(54);
   const works = roster54.filter(e => !e.independent);
   const customers = roster54.filter(e => e.independent);
@@ -86,7 +86,7 @@ export function trialField({ model, format }: Trial): Field {
         calls: { feature, split: format === 'pit' ? 0 : (t + seat) % 3 } });
     }
   }
-  return { entries: slots, seed: 27, laps: 5, weather: 'dry' };
+  return { entries: slots, seed: 27, laps, weather: 'dry' };
 }
 
 export function trialContext(ctx: RaceContext, trial: Trial): RaceContext {

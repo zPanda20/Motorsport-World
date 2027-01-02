@@ -1,0 +1,25 @@
+/* The playlist (#playlist): its list is a page of the career, its player lies over everything. */
+.career .playlist-page h1 { font-size: 64px; line-height: 1; margin: 0 0 14px; }
+.career .playlist-page .ticks { display: flex; flex-wrap: wrap; gap: 6px 26px; }
+.career .playlist-page table { max-width: 1000px; }
+.playlist { display: flex; flex-direction: column; color: #fff; font: 600 15px/1.2 "Hanken Grotesk Variable", "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.playlist [hidden] { display: none !important; }
+.playlist > header { flex: none; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px; background: #15191d; }
+.playlist button { font: inherit; color: #fff; background: #2b3239; border: 0; min-height: 32px; padding: 0 14px; cursor: pointer; white-space: nowrap; }
+.playlist button:hover { background: #3d464f; }
+.playlist button.hot { background: #ff3d7f; color: #14060c; font-weight: 750; }
+.playlist :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.playlist > header p { display: flex; gap: 10px; margin: 0 8px; white-space: nowrap; overflow: hidden; }
+.playlist > header p span { color: #b9c2ca; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.playlist > header output { white-space: nowrap; }
+.playlist > header .mic { flex: 1; justify-content: flex-end; align-items: center; min-width: 0; }
+.playlist .mic i { flex: none; width: 44px; height: 8px; background: linear-gradient(90deg, #4fd18b calc(var(--level, 0) * 100%), #2b3239 0); }
+.playlist .mic .off { color: #ffb02e; }
+.playlist .stage { flex: 1; position: relative; min-height: 0; }
+.playlist .stage iframe { display: block; border: 0; width: 100%; height: 100%; }
+.playlist .poster { position: absolute; inset: 44px 0 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 6vw; background: linear-gradient(171deg, #15191d 62%, #ff3d7f 62.1% 68%, #15191d 68.1%); font-size: 22px; }
+.playlist .poster strong { font: 400 min(11vw, 150px)/1.05 "Anton", "Impact", sans-serif; text-transform: uppercase; }
+.playlist .poster small { font-size: 18px; color: #b9c2ca; }
+.playlist .sheet { position: absolute; inset: 44px 0 0; box-shadow: inset 0 0 0 3px #ff3d7f; }
+.playlist .sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.playlist .sheet div { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; background: #15191d; }
